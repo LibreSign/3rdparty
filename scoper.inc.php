@@ -19,12 +19,39 @@ return [
 		Finder::create()->files()
 			->exclude([
 				'bamarni',
+				'cweagans',
 				'bin',
 				'roave',
 			])
 			->in('vendor'),
 	],
 	'patchers' => [
+		// Composer Patches is a build tool; omit its classes from the runtime autoloader
+		// as well as from the scoped source tree.
+		static function (string $filePath, string $prefix, string $content): string {
+			if (!str_contains($filePath, 'composer/autoload')
+				|| !in_array(basename($filePath), ['autoload_classmap.php', 'autoload_psr4.php', 'autoload_static.php'], true)) {
+				return $content;
+			}
+			$content = preg_replace([
+				<<<'REGEX'
+~'[^']*cweagans[^']*' => (?:\$vendorDir|__DIR__ \. '/\.\.') \. '/cweagans/[^']+',? ?~
+REGEX,
+				<<<'REGEX'
+~'cweagans[^']*' => array\([^()]*\),? ?~
+REGEX,
+				<<<'REGEX'
+~'cweagans[^']*' => \d+,? ?~
+REGEX,
+				<<<'REGEX'
+~'c' => array\(\),? ?~
+REGEX,
+			], '', $content);
+			if ($content === null || str_contains($content, 'cweagans')) {
+				throw new \RuntimeException('Unable to remove build-only Composer Patches autoload entries');
+			}
+			return $content;
+		},
 		// patchers for twig
 		static function (string $filePath, string $prefix, string $content): string {
 			if (!str_contains($filePath, 'twig/twig') || !str_ends_with($filePath, '.php')) {

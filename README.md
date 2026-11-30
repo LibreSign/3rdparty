@@ -46,3 +46,17 @@ php -d error_reporting=E_ALL\&~E_DEPRECATED\&~E_USER_DEPRECATED \
     vendor-bin/php-scoper/vendor/humbug/php-scoper/bin/php-scoper add-prefix --force
 composer dump-autoload -o
 ```
+
+## Temporary dependency patches
+
+The local patch in patches/phpseclib/2319-ecdsa-cms.patch is the production
+code hunk from [phpseclib #2319](https://github.com/phpseclib/phpseclib/pull/2319)
+(commit [a58e759](https://github.com/phpseclib/phpseclib/commit/a58e7596906f370b645d07b60a683445596d7e4f)),
+under phpseclib's MIT license. It fixes [LibreSign #9700](https://github.com/LibreSign/libresign/issues/9700).
+The local file and patches.lock.json pin the patch contents.
+Remove the patch and regenerate the lockfiles when a phpseclib release
+contains the fix.
+
+Composer Patches runs before PHP-Scoper and is required for
+composer install --no-dev. Its own classes are excluded from the scoped
+runtime. Never edit the generated phpseclib source directly.
