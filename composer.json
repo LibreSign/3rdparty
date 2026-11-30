@@ -14,14 +14,17 @@
 	"scripts": {
 		"bin": "echo 'bin not installed'",
 		"lint": "find . -name \\*.php -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
-		"post-install-cmd": [
+		"build-scoped": [
 			"@composer bin all install --ansi",
+			"COMPOSER_HOME=\"$PWD/vendor-bin/composer-patches\" \"$PHP_BINARY\" \"$COMPOSER_BINARY\" --no-scripts --no-interaction reinstall phpseclib/phpseclib",
 			"php -d error_reporting=E_ALL\\&~E_DEPRECATED\\&~E_USER_DEPRECATED vendor-bin/php-scoper/vendor/humbug/php-scoper/bin/php-scoper add-prefix --force",
 			"composer dump-autoload -o"
 		],
+		"post-install-cmd": [
+			"@build-scoped"
+		],
 		"post-update-cmd": [
-			"php -d error_reporting=E_ALL\\&~E_DEPRECATED\\&~E_USER_DEPRECATED vendor-bin/php-scoper/vendor/humbug/php-scoper/bin/php-scoper add-prefix --force",
-			"composer dump-autoload"
+			"@build-scoped"
 		]
 	},
 	"extra": {

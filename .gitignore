@@ -4,6 +4,7 @@
 .vscode
 /vendor/
 /vendor-bin/**/vendor/
+/vendor-bin/composer-patches/*
 
 .DS_Store
 bin
@@ -29,6 +30,8 @@ bin
 */*/composer.json
 */*/composer.json.license
 */*/composer.lock
+!/vendor-bin/composer-patches/composer.json
+!/vendor-bin/composer-patches/composer.lock
 # ignore README and UPGRADE
 */**/README.md
 */**/README.rst
