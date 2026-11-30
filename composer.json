@@ -5,8 +5,7 @@
 		"classmap-authoritative": true,
 		"sort-packages": true,
 		"allow-plugins": {
-			"bamarni/composer-bin-plugin": true,
-			"cweagans/composer-patches": true
+			"bamarni/composer-bin-plugin": true
 		},
 		"platform": {
 			"php": "8.3"
@@ -15,14 +14,17 @@
 	"scripts": {
 		"bin": "echo 'bin not installed'",
 		"lint": "find . -name \\*.php -not -path './vendor/*' -print0 | xargs -0 -n1 php -l",
-		"post-install-cmd": [
+		"build-scoped": [
 			"@composer bin all install --ansi",
+			"COMPOSER_HOME=\"$PWD/vendor-bin/composer-patches\" composer --no-scripts --no-interaction reinstall phpseclib/phpseclib",
 			"php -d error_reporting=E_ALL\\&~E_DEPRECATED\\&~E_USER_DEPRECATED vendor-bin/php-scoper/vendor/humbug/php-scoper/bin/php-scoper add-prefix --force",
 			"composer dump-autoload -o"
 		],
+		"post-install-cmd": [
+			"@build-scoped"
+		],
 		"post-update-cmd": [
-			"php -d error_reporting=E_ALL\\&~E_DEPRECATED\\&~E_USER_DEPRECATED vendor-bin/php-scoper/vendor/humbug/php-scoper/bin/php-scoper add-prefix --force",
-			"composer dump-autoload"
+			"@build-scoped"
 		]
 	},
 	"extra": {
@@ -38,7 +40,6 @@
 	},
 	"require": {
 		"bamarni/composer-bin-plugin": "^1.8.2",
-		"cweagans/composer-patches": "^2.0",
 		"endroid/qr-code": "^6.0.9",
 		"geoip2/geoip2": "^3.5.0",
 		"jsignpdf/jsignpdf-php": "^3.3.0",
