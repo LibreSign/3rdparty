@@ -1,0 +1,14 @@
+{
+    "require": {
+        "cweagans/composer-patches": "^2.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "cweagans/composer-patches": true
+        },
+        "platform": {
+            "php": "8.1"
+        },
+        "sort-packages": true
+    }
+}
