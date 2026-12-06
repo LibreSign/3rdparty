@@ -3,5 +3,5 @@
 
 # workflow-lock-schema: 3
 
-{"workflow":"command-submodule-pr.yml","sha256":"391661947eefca437036b646dda026de7152186004921e04875a7aa04f957590","catalog_commit":"53615d6a5d5ab75254f0e4c8eb321e9cf1f27d96"}
-{"workflow":"sync-workflow-templates.yml","sha256":"f0490b0bbc98ace569c871a4d58bf787c84d03b7af12a20fdef2637cfe0d11bf","catalog_commit":"bb89cf9101eaffb25cc3af5bfb861aa3b83fafc0"}
+{"workflow":"command-submodule-pr.yml","sha256":"c22d797d98257b44d54d70c63a6a4b2a8a1cd502e72c3e28ba4bd7642dd25ddb","catalog_commit":"6fdd6f655752fc12d52a8ca73853de28208c3027"}
+{"workflow":"sync-workflow-templates.yml","sha256":"28b9b7ac78b0a240e2a7b7bbde7a96816c9de4aa7099abebff0668a05a3b69cc","catalog_commit":"6fdd6f655752fc12d52a8ca73853de28208c3027"}
