@@ -52,7 +52,7 @@
 		"phpseclib/phpseclib": "^4.0",
 		"roave/security-advisories": "dev-latest",
 		"signerphp/pdf-signer": "^0.5.3",
-		"smalot/pdfparser": "^2.12.4",
+		"smalot/pdfparser": "^2.14.0",
 		"symfony/process": "^7.4",
 		"twig/twig": "^3.31.1",
 		"wobeto/email-blur": "^1.0.0"
