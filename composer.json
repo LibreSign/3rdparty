@@ -45,7 +45,7 @@
 		"libresign/pdf-signature-validator": "^0.7.0",
 		"libresign/whatosami": "^0.0.2",
 		"mikehaertl/php-pdftk": "^0.14.4",
-		"mpdf/mpdf": "^8.2.6",
+		"mpdf/mpdf": "^8.3.2",
 		"pagerfanta/pagerfanta": "^4.7.1",
 		"phpseclib/phpseclib": "^4.0",
 		"roave/security-advisories": "dev-latest",
