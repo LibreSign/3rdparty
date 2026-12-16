@@ -469,7 +469,6 @@
                 "roave\/security-advisories": "dev-latest"
             },
             "time": "2026-11-25T19:21:35+00:00",
-            "published-time": "2026-11-25T19:22:08+00:00",
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -2913,17 +2912,17 @@
         },
         {
             "name": "smalot\/pdfparser",
-            "version": "v2.13.1",
-            "version_normalized": "2.13.1.0",
+            "version": "v2.15.0",
+            "version_normalized": "2.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/smalot\/pdfparser.git",
-                "reference": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/smalot\/pdfparser\/zipball\/a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
-                "reference": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
+                "url": "https:\/\/api.github.com\/repos\/smalot\/pdfparser\/zipball\/5554d3d8e075332e591b6f16923ebc8bc0823e07",
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07",
                 "shasum": ""
             },
             "require": {
@@ -2932,7 +2931,7 @@
                 "php": ">=7.1",
                 "symfony\/polyfill-mbstring": "^1.18"
             },
-            "time": "2026-10-13T08:49:45+00:00",
+            "time": "2026-12-07T11:19:25+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2961,7 +2960,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/smalot\/pdfparser\/issues",
-                "source": "https:\/\/github.com\/smalot\/pdfparser\/tree\/v2.13.1"
+                "source": "https:\/\/github.com\/smalot\/pdfparser\/tree\/v2.15.0"
             },
             "install-path": "..\/smalot\/pdfparser"
         },
@@ -3215,17 +3214,17 @@
         },
         {
             "name": "symfony\/polyfill-mbstring",
-            "version": "v1.38.2",
-            "version_normalized": "1.38.2.0",
+            "version": "v1.44.1",
+            "version_normalized": "1.44.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/symfony\/polyfill-mbstring.git",
-                "reference": "d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6"
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/symfony\/polyfill-mbstring\/zipball\/d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6",
-                "reference": "d3d318bad5e7a1bfbd026009c8bfb8d8f99ae6b6",
+                "url": "https:\/\/api.github.com\/repos\/symfony\/polyfill-mbstring\/zipball\/405fab322b57b5de45db8af1b1ef00d2190c8637",
+                "reference": "405fab322b57b5de45db8af1b1ef00d2190c8637",
                 "shasum": ""
             },
             "require": {
@@ -3238,7 +3237,7 @@
             "suggest": {
                 "ext-mbstring": "For best performance"
             },
-            "time": "2026-05-27T06:59:30+00:00",
+            "time": "2026-12-05T12:29:41+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -3279,7 +3278,7 @@
                 "shim"
             ],
             "support": {
-                "source": "https:\/\/github.com\/symfony\/polyfill-mbstring\/tree\/v1.38.2"
+                "source": "https:\/\/github.com\/symfony\/polyfill-mbstring\/tree\/v1.44.1"
             },
             "funding": [
                 {
