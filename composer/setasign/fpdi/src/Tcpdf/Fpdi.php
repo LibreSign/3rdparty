@@ -44,7 +44,7 @@ class Fpdi extends \OCA\Libresign\Vendor\TCPDF
      *
      * @string
      */
-    const VERSION = '2.6.8';
+    const VERSION = '2.6.10';
     /**
      * A counter for template ids.
      *
