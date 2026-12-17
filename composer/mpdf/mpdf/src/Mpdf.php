@@ -31,7 +31,7 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
     use Strict;
     use FpdiTrait;
     use MpdfPsrLogAwareTrait;
-    const VERSION = '8.3.1';
+    const VERSION = '8.3.2';
     const SCALE = 72 / 25.4;
     const OBJECT_IDENTIFIER = "\xbb\xa4\xac";
     var $useFixedNormalLineHeight;
@@ -517,7 +517,6 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
     var $tbrot_h;
     var $mb_enc;
     var $originalMbEnc;
-    var $originalMbRegexEnc;
     var $directionality;
     var $extgstates;
     // Used for alpha channel - Transparency (Watermark)
@@ -1005,7 +1004,6 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
         $this->extgstates = [];
         $this->mb_enc = 'windows-1252';
         $this->originalMbEnc = \mb_internal_encoding();
-        $this->originalMbRegexEnc = \mb_regex_encoding();
         $this->directionality = 'ltr';
         $this->defaultAlign = 'L';
         $this->defaultTableAlign = 'L';
@@ -1256,8 +1254,6 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
             $this->setMBencoding('UTF-8');
             // sets $this->mb_enc
         }
-        @\mb_regex_encoding('UTF-8');
-        // required only for mb_ereg... and mb_split functions
         // Adobe CJK fonts
         $this->available_CJK_fonts = ['gb', 'big5', 'sjis', 'uhc', 'gbB', 'big5B', 'sjisB', 'uhcB', 'gbI', 'big5I', 'sjisI', 'uhcI', 'gbBI', 'big5BI', 'sjisBI', 'uhcBI'];
         // Standard fonts
@@ -1353,7 +1349,6 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
     public function cleanup()
     {
         \mb_internal_encoding($this->originalMbEnc);
-        @\mb_regex_encoding($this->originalMbRegexEnc);
         // this will free up the readers, based on code from Setasign's FpdiTrait::cleanUp()
         foreach ($this->createdReaders as $id) {
             $this->readers[$id]->getParser()->getStreamReader()->cleanUp();
@@ -5696,7 +5691,8 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                     $content[$k] = $chunk = \str_replace(\chr(173), '', $chunk);
                     $content[$k] = $chunk = \str_replace(\chr(160), \chr(32), $chunk);
                 }
-                $contentWidth += $this->GetStringWidth($chunk, \true, isset($cOTLdata[$k]) ? $cOTLdata[$k] : \false, $this->textvar) * Mpdf::SCALE;
+                $widthChunk = $this->aliasReplaceForWidth($chunk);
+                $contentWidth += $this->GetStringWidth($widthChunk, \true, isset($cOTLdata[$k]) ? $cOTLdata[$k] : \false, $this->textvar) * Mpdf::SCALE;
             } elseif (isset($this->objectbuffer[$k]) && $this->objectbuffer[$k]) {
                 // LIST MARKERS	// mPDF 6  Lists
                 if ($this->objectbuffer[$k]['type'] == 'image' && isset($this->objectbuffer[$k]['listmarker']) && $this->objectbuffer[$k]['listmarker'] && $this->objectbuffer[$k]['listmarkerposition'] == 'outside') {
@@ -6053,8 +6049,9 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                 }
                 // WORD SPACING
                 // mPDF 5.7.1
-                $stringWidth = $this->GetStringWidth($chunk, \true, isset($cOTLdata[$aord]) ? $cOTLdata[$aord] : \false, $this->textvar);
-                $nch = \mb_strlen($chunk, $this->mb_enc);
+                $widthChunk = $this->aliasReplaceForWidth($chunk);
+                $stringWidth = $this->GetStringWidth($widthChunk, \true, isset($cOTLdata[$aord]) ? $cOTLdata[$aord] : \false, $this->textvar);
+                $nch = \mb_strlen($widthChunk, $this->mb_enc);
                 // Use GPOS OTL
                 if (isset($this->CurrentFont['useOTL']) && $this->CurrentFont['useOTL']) {
                     if (isset($cOTLdata[$aord]['group']) && $cOTLdata[$aord]['group']) {
@@ -6353,7 +6350,7 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                             } elseif ($c == 'translatey' && \count($vv)) {
                                 $translate_y = $this->sizeConverter->convert($vv[0], $maxsize_y, \false, \false);
                                 $tr2 .= $this->transformTranslate(0, $translate_y, \true) . ' ';
-                            } elseif ($c == 'scale' && \count($vv)) {
+                            } elseif ($c == 'scale' && \count($vv) && \is_numeric($vv[0])) {
                                 $scale_x = $vv[0] * 100;
                                 if (\count($vv) == 2) {
                                     $scale_y = $vv[1] * 100;
@@ -6361,10 +6358,10 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                                     $scale_y = $scale_x;
                                 }
                                 $tr2 .= $this->transformScale($scale_x, $scale_y, $cx, $cy, \true) . ' ';
-                            } elseif ($c == 'scalex' && \count($vv)) {
+                            } elseif ($c == 'scalex' && \count($vv) && \is_numeric($vv[0])) {
                                 $scale_x = $vv[0] * 100;
                                 $tr2 .= $this->transformScale($scale_x, 0, $cx, $cy, \true) . ' ';
-                            } elseif ($c == 'scaley' && \count($vv)) {
+                            } elseif ($c == 'scaley' && \count($vv) && \is_numeric($vv[0])) {
                                 $scale_y = $vv[0] * 100;
                                 $tr2 .= $this->transformScale(0, $scale_y, $cx, $cy, \true) . ' ';
                             } elseif ($c == 'skew' && \count($vv)) {
@@ -8534,13 +8531,6 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
         if (!\function_exists('mb_substr')) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('mbstring extension must be loaded in order to run mPDF');
         }
-        if (!\function_exists('mb_regex_encoding')) {
-            $mamp = '';
-            if (\strtoupper(\substr(\PHP_OS, 0, 3)) === 'WIN') {
-                $mamp = ' If using MAMP, there is a bug in its PHP build causing this.';
-            }
-            throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('mbstring extension with mbregex support must be loaded in order to run mPDF.' . $mamp);
-        }
     }
     function _puthtmlheaders()
     {
@@ -10206,6 +10196,7 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
         }
         $decToAlpha = new Conversion\DecToAlpha();
         $decToCjk = new Conversion\DecToCjk();
+        $decToGreek = new Conversion\DecToGreek();
         $decToHebrew = new Conversion\DecToHebrew();
         $decToRoman = new Conversion\DecToRoman();
         $decToOther = new Conversion\DecToOther($this);
@@ -10218,6 +10209,8 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
             $ppgno = $decToRoman->convert($ppgno, \true);
         } elseif ($lowertype == 'lower-roman' || $type == 'i') {
             $ppgno = $decToRoman->convert($ppgno, \false);
+        } elseif ($lowertype == 'lower-greek') {
+            $ppgno = $decToGreek->convert($ppgno);
         } elseif ($lowertype == 'hebrew') {
             $ppgno = $decToHebrew->convert($ppgno, $reverse);
         } elseif (\preg_match('/(arabic-indic|bengali|devanagari|gujarati|gurmukhi|kannada|malayalam|oriya|persian|tamil|telugu|thai|urdu|cambodian|khmer|lao|myanmar)/i', $lowertype, $m)) {
@@ -12867,6 +12860,8 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                     $this->HTMLheaderPageAnnots = [];
                     $this->HTMLheaderPageForms = [];
                     $this->pageBackgrounds = [];
+                    $this->pageoutput[$this->page] = [];
+                    $this->pageoutput[$this->page]['Font'] = '';
                     $this->WriteHTML($html, HTMLParserMode::HTML_HEADER_BUFFER);
                     $actual_h = $this->y - $y;
                     $ratio = $actual_h / $use_w;
@@ -13901,6 +13896,11 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                 } else {
                     $blt_width = $this->GetStringWidth(\str_repeat('m', \strlen($maxnuma)) . $this->list_number_suffix);
                 }
+                break;
+            case 'lower-greek':
+                $decToGreek = new Conversion\DecToGreek();
+                $maxnumg = $decToGreek->convert($maxnum);
+                $blt_width = $this->GetStringWidth(\str_repeat('ω', \mb_strlen($maxnumg, 'UTF-8')) . $this->list_number_suffix);
                 break;
             case 'upper-roman':
             case 'I':
@@ -19976,16 +19976,20 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                     }
                     // lookahead for pagebreak
                     $pagebreaklookahead = 1;
+                    $pagebreaklookaheadheight = $h;
                     while (isset($table['pagebreak-before']) && isset($table['pagebreak-before'][$i + $pagebreaklookahead]) && $table['pagebreak-before'][$i + $pagebreaklookahead] == 'avoid') {
                         // pagebreak-after is mapped to pagebreak-before on i+1 in Tags/Tr.php
                         $pagebreaklookahead++;
+                        list($y2, $h2) = $this->_tableGetHeight($table, $i + $pagebreaklookahead, $j);
+                        $pagebreaklookaheadheight += $h2;
                     }
                     // corner case: if the pagelookahead is bigger than the pagesize, we break anyway, so fill up the page
-                    if ($pagebreaklookahead * $maxrowheight + $extra > $pagetrigger + 0.001) {
+                    if ($pagebreaklookaheadheight + $extra > $pagetrigger + 0.001) {
                         $pagebreaklookahead = 1;
+                        $pagebreaklookaheadheight = $h;
                     }
                     // if we exceed page boundaries: restart table on next page before printing the line
-                    if ($j == $startcol && ($y + $pagebreaklookahead * $maxrowheight + $extra > $pagetrigger + 0.001 || ($this->keepColumns || !$this->ColActive) && !empty($tablefooter) && $y + $maxrowheight + $tablefooterrowheight + $extra > $pagetrigger && ($this->tableLevel == 1 && $i < $numrows - $table['headernrows'])) && ($y0 > 0 || $x0 > 0) && !$this->InFooter && $this->autoPageBreak) {
+                    if ($j == $startcol && ($y + $pagebreaklookaheadheight + $extra > $pagetrigger + 0.001 || ($this->keepColumns || !$this->ColActive) && !empty($tablefooter) && $y + $maxrowheight + $tablefooterrowheight + $extra > $pagetrigger && ($this->tableLevel == 1 && $i < $numrows - $table['headernrows'])) && ($y0 > 0 || $x0 > 0) && !$this->InFooter && $this->autoPageBreak) {
                         if (!$skippage) {
                             $finalSpread = \true;
                             $firstSpread = \true;
@@ -22175,9 +22179,11 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
             $last_col = 0;
             // Recursively add previous column's height
             for ($i = 1; $i < $this->NbCol; $i++) {
+                // Required for columns with breakpoints but no printed entries
+                $previousBottomMargin = isset($this->ColDetails[$i - 1]['bottom_margin']) ? $this->ColDetails[$i - 1]['bottom_margin'] : $this->y0;
+                $this->ColDetails[$i]['add_y'] = $previousBottomMargin - $this->y0 + $this->ColDetails[$i - 1]['add_y'];
                 if (isset($this->ColDetails[$i]['bottom_margin']) && $this->ColDetails[$i]['bottom_margin']) {
                     // If any entries in the column
-                    $this->ColDetails[$i]['add_y'] = $this->ColDetails[$i - 1]['bottom_margin'] - $this->y0 + $this->ColDetails[$i - 1]['add_y'];
                     $last_col = $i;
                     // Last column actually printed
                 }
@@ -23374,6 +23380,9 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                     $prevFontSizePt = $this->FontSizePt;
                     $this->SetFont($this->backupSIPFont, '', '', \false);
                     $this->SetFont($prevFontFamily, $prevFontStyle, $prevFontSizePt, \false);
+                    if ($this->fontCache->has($font . '.cw.dat')) {
+                        $cw = $this->fontCache->load($font . '.cw.dat');
+                    }
                 }
                 if (!$cw) {
                     return 0;
@@ -24351,7 +24360,7 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
                 }
             }
         } else {
-            $angle = $s + 0;
+            $angle = \is_numeric($s) ? $s + 0 : 0;
         }
         return $angle;
     }
@@ -24750,6 +24759,19 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
         $this->writer->write($s);
     }
     /**
+     * Replace {PAGENO}, {nb}, and {nbpg} placeholders with current/estimated page numbers
+     * for width calculation purposes. This ensures text-align right/center calculates
+     * positions based on the actual rendered string width, not the placeholder string width.
+     */
+    protected function aliasReplaceForWidth($text)
+    {
+        $pageNo = (string) $this->page;
+        $text = \str_replace('{PAGENO}', $pageNo, $text);
+        $text = \str_replace($this->aliasNbPg, $pageNo, $text);
+        $text = \str_replace($this->aliasNbPgGp, $pageNo, $text);
+        return $text;
+    }
+    /**
      * @param string $html
      * @param string $PAGENO
      * @param string $NbPgGp
@@ -24770,6 +24792,14 @@ class Mpdf implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
         // {nbpg}
         $html = \str_replace(\mb_convert_encoding($this->aliasNbPg, 'UTF-16BE', 'UTF-8'), \mb_convert_encoding($NbPg, 'UTF-16BE', 'UTF-8'), $html);
         // {nb}
+        // Replaces for the body written in SIP/SMP subset fonts (hex strings of subset indexes, ASCII maps 1:1)
+        $search = ['{PAGENO}', $this->aliasNbPgGp, $this->aliasNbPg];
+        $replace = [$PAGENO, $NbPgGp, $NbPg];
+        $html = \preg_replace_callback('/<((?:[0-9A-F]{2})+)>/', function ($matches) use($search, $replace) {
+            $text = \hex2bin($matches[1]);
+            $replaced = \str_replace($search, $replace, $text);
+            return $replaced === $text ? $matches[0] : '<' . \strtoupper(\bin2hex($replaced)) . '>';
+        }, $html);
         // Date replace
         $html = \preg_replace_callback('/\\{DATE\\s+(.*?)\\}/', [$this, 'date_callback'], $html);
         // mPDF 5.7

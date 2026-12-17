@@ -4,6 +4,7 @@ namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Conversion\DecToAlpha;
 use OCA\Libresign\Vendor\Mpdf\Conversion\DecToCjk;
+use OCA\Libresign\Vendor\Mpdf\Conversion\DecToGreek;
 use OCA\Libresign\Vendor\Mpdf\Conversion\DecToHebrew;
 use OCA\Libresign\Vendor\Mpdf\Conversion\DecToOther;
 use OCA\Libresign\Vendor\Mpdf\Conversion\DecToRoman;
@@ -229,6 +230,10 @@ abstract class BlockTag extends Tag
                     case 'lower-roman':
                     case 'i':
                         $blt = $decToRoman->convert($counter, \false) . $this->mpdf->list_number_suffix;
+                        break;
+                    case 'lower-greek':
+                        $decToGreek = new DecToGreek();
+                        $blt = $decToGreek->convert($counter) . $this->mpdf->list_number_suffix;
                         break;
                     case 'decimal':
                     case '1':
