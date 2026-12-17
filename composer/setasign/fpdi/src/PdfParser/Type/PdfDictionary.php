@@ -24,10 +24,12 @@ class PdfDictionary extends PdfType
      * @param Tokenizer $tokenizer
      * @param StreamReader $streamReader
      * @param PdfParser $parser
+     * @param int $level
+     * @param int $valueCount
      * @return bool|self
      * @throws PdfTypeException
      */
-    public static function parse(Tokenizer $tokenizer, StreamReader $streamReader, PdfParser $parser)
+    public static function parse(Tokenizer $tokenizer, StreamReader $streamReader, PdfParser $parser, int $level = 0, int &$valueCount = 0)
     {
         $entries = [];
         while (\true) {
@@ -36,7 +38,7 @@ class PdfDictionary extends PdfType
                 $streamReader->addOffset(1);
                 break;
             }
-            $key = $parser->readValue($token);
+            $key = $parser->readValue($token, null, $level + 1, $valueCount);
             if ($key === \false) {
                 return \false;
             }
@@ -52,7 +54,7 @@ class PdfDictionary extends PdfType
                 }
                 break;
             }
-            $value = $parser->readValue();
+            $value = $parser->readValue(null, null, $level + 1, $valueCount);
             if ($value === \false) {
                 return \false;
             }
@@ -64,7 +66,8 @@ class PdfDictionary extends PdfType
                 $streamReader->addOffset(1);
                 break;
             }
-            $entries[$key->value] = $value;
+            // ensure unique entries
+            $entries[PdfName::escape(PdfName::unescape($key->value))] = $value;
         }
         $v = new self();
         $v->value = $entries;
