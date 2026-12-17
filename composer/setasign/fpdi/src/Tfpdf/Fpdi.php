@@ -26,5 +26,5 @@ class Fpdi extends FpdfTpl
      *
      * @string
      */
-    const VERSION = '2.6.12';
+    const VERSION = '2.6.8';
 }

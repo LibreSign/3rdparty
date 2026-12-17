@@ -96,9 +96,6 @@ class FixedReader extends AbstractReader implements ReaderInterface
             if (\sscanf($line, '%d %d', $startObject, $entryCount) !== 2) {
                 continue;
             }
-            if ($startObject < 0 || $entryCount < 0) {
-                throw new CrossReferenceException('Invalid object number or entry count.', CrossReferenceException::INVALID_DATA);
-            }
             $oldPosition = $this->reader->getPosition();
             $position = $oldPosition + $this->reader->getOffset();
             if (!$validityChecked && $entryCount > 0) {

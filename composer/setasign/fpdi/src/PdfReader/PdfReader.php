@@ -114,9 +114,6 @@ class PdfReader
             throw new \InvalidArgumentException(\sprintf('Page number "%s" out of available page range (1 - %s)', $pageNumber, $this->getPageCount()));
         }
         $this->readPages();
-        if (!isset($this->pages[$pageNumber - 1])) {
-            throw new PdfReaderException(\sprintf('Page %s not found in the page tree.', $pageNumber), PdfReaderException::MISSING_DATA);
-        }
         $page = $this->pages[$pageNumber - 1];
         if ($page instanceof PdfIndirectObjectReference) {
             $alreadyReadKids = [];
@@ -153,9 +150,7 @@ class PdfReader
                     // let's reset the pages array and read all page objects
                     $this->pages = [];
                     $this->readPages(\true);
-                    if (!isset($this->pages[$pageNumber - 1])) {
-                        throw new PdfReaderException(\sprintf('Page %s not found in the page tree.', $pageNumber), PdfReaderException::MISSING_DATA);
-                    }
+                    // @phpstan-ignore-next-line
                     $page = $this->pages[$pageNumber - 1];
                 }
             } else {

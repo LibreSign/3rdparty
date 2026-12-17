@@ -938,6 +938,7 @@
                 "ext-zlib": "Needed for compression of embedded resources, such as fonts"
             },
             "time": "2026-12-01T09:05:37+00:00",
+            "published-time": "2026-12-01T09:10:13+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1082,21 +1083,21 @@
         },
         {
             "name": "myclabs\/deep-copy",
-            "version": "1.14.0",
-            "version_normalized": "1.14.0.0",
+            "version": "1.13.4",
+            "version_normalized": "1.13.4.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/myclabs\/DeepCopy.git",
-                "reference": "8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae"
+                "reference": "07d290f0c47959fd5eed98c95ee5602db07e0b6a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/myclabs\/DeepCopy\/zipball\/8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae",
-                "reference": "8680aa248f8e07bc8fb43f56f0f5fc77a0c96aae",
+                "url": "https:\/\/api.github.com\/repos\/myclabs\/DeepCopy\/zipball\/07d290f0c47959fd5eed98c95ee5602db07e0b6a",
+                "reference": "07d290f0c47959fd5eed98c95ee5602db07e0b6a",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.0"
+                "php": "^7.1 || ^8.0"
             },
             "conflict": {
                 "doctrine\/collections": "<1.6.8",
@@ -1108,7 +1109,7 @@
                 "phpspec\/prophecy": "^1.10",
                 "phpunit\/phpunit": "^7.5.20 || ^8.5.23 || ^9.5.13"
             },
-            "time": "2026-08-11T10:17:44+00:00",
+            "time": "2025-08-01T08:46:24+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1133,12 +1134,12 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/myclabs\/DeepCopy\/issues",
-                "source": "https:\/\/github.com\/myclabs\/DeepCopy\/tree\/1.14.0"
+                "source": "https:\/\/github.com\/myclabs\/DeepCopy\/tree\/1.13.4"
             },
             "funding": [
                 {
-                    "url": "https:\/\/github.com\/mnapoli",
-                    "type": "github"
+                    "url": "https:\/\/tidelift.com\/funding\/github\/packagist\/myclabs\/deep-copy",
+                    "type": "tidelift"
                 }
             ],
             "install-path": "..\/myclabs\/deep-copy"
@@ -2700,22 +2701,22 @@
         },
         {
             "name": "setasign\/fpdi",
-            "version": "v2.6.12",
-            "version_normalized": "2.6.12.0",
+            "version": "v2.6.8",
+            "version_normalized": "2.6.8.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/Setasign\/FPDI.git",
-                "reference": "f4d38c174b4b348fdc4bff8dc75a2372dd7b40be"
+                "reference": "881945be29a4996ad3d008eb18ddc01fa3df890c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/Setasign\/FPDI\/zipball\/f4d38c174b4b348fdc4bff8dc75a2372dd7b40be",
-                "reference": "f4d38c174b4b348fdc4bff8dc75a2372dd7b40be",
+                "url": "https:\/\/api.github.com\/repos\/Setasign\/FPDI\/zipball\/881945be29a4996ad3d008eb18ddc01fa3df890c",
+                "reference": "881945be29a4996ad3d008eb18ddc01fa3df890c",
                 "shasum": ""
             },
             "require": {
                 "ext-zlib": "*",
-                "php": ">=7.2 <8.7"
+                "php": ">=7.2 <=8.5.99999"
             },
             "conflict": {
                 "setasign\/tfpdf": "<1.31"
@@ -2724,12 +2725,13 @@
                 "phpunit\/phpunit": "^8.5.52",
                 "setasign\/fpdf": "^1.9.0",
                 "setasign\/tfpdf": "~1.33",
-                "tecnickcom\/tcpdf": "^6.11.4"
+                "squizlabs\/php_codesniffer": "^3.5",
+                "tecnickcom\/tcpdf": "^6.8"
             },
             "suggest": {
                 "setasign\/fpdf": "FPDI will extend this class but as it is also possible to use TCPDF or tFPDF as an alternative. There's no fixed dependency configured."
             },
-            "time": "2026-12-16T10:06:59+00:00",
+            "time": "2026-06-11T10:37:24+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2762,7 +2764,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/Setasign\/FPDI\/issues",
-                "source": "https:\/\/github.com\/Setasign\/FPDI\/tree\/v2.6.12"
+                "source": "https:\/\/github.com\/Setasign\/FPDI\/tree\/v2.6.8"
             },
             "funding": [
                 {

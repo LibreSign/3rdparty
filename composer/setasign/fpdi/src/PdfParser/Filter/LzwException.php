@@ -19,8 +19,4 @@ class LzwException extends FilterException
      * @var integer
      */
     const LZW_FLAVOUR_NOT_SUPPORTED = 0x501;
-    /**
-     * @var integer
-     */
-    const DECODED_SIZE_EXCEEDED = 0x502;
 }
