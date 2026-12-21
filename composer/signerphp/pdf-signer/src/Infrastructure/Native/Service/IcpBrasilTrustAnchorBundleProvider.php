@@ -39,7 +39,12 @@ final class IcpBrasilTrustAnchorBundleProvider
             return null;
         }
         $bundlePath = $directory . '/trust-anchors-bundle.pem';
-        if (@\file_put_contents($bundlePath, $bundle) === \false) {
+        // Reuse the cached aggregate only when it matches the currently available anchors.
+        // An unchanged, readable bundle does not need write access.
+        if (\is_file($bundlePath) && @\file_get_contents($bundlePath) === $bundle) {
+            return $bundlePath;
+        }
+        if (@\file_put_contents($bundlePath, $bundle) !== \strlen($bundle)) {
             return null;
         }
         return $bundlePath;

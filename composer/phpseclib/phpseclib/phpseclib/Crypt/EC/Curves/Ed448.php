@@ -19,9 +19,7 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
-/** @psalm-api
- * @internal
- */
+/** @internal */
 class Ed448 extends TwistedEdwards
 {
     public const HASH = 'shake256-912';
@@ -79,7 +77,7 @@ class Ed448 extends TwistedEdwards
      *
      * Used by the various key handlers
      */
-    public function extractSecret(string $str) : array
+    public function extractSecret(#[\SensitiveParameter] string $str) : array
     {
         if (\strlen($str) != 57) {
             throw new UnexpectedValueException('Private Key should be 57-bytes long');
@@ -194,9 +192,6 @@ class Ed448 extends TwistedEdwards
         }
         if (!isset($p[2]) || !isset($q[2])) {
             throw new UnsupportedValueException('Affine coordinates need to be manually converted to "Jacobi" coordinates or vice versa');
-        }
-        if ($p[0]->equals($q[0])) {
-            return !$p[1]->equals($q[1]) ? [] : $this->doublePoint($p);
         }
         // from https://tools.ietf.org/html/rfc8032#page-17
         [$x1, $y1, $z1] = $p;

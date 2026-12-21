@@ -13,6 +13,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\File\Common\Traits;
 
+use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\AsymmetricKey;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\PrivateKey;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\PublicKey;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\DSA;
@@ -38,9 +39,10 @@ trait ASN1Signature
      *
      * @throws UnsupportedAlgorithmException if the algorithm is unsupported
      */
-    private static function identifySignatureAlgorithmHelper(PrivateKey $key) : array
+    private static function identifySignatureAlgorithmHelper(#[\SensitiveParameter] PrivateKey $key) : array
     {
         $key = $key->getPublicKey();
+        /** @var AsymmetricKey&PublicKey $key standard keys expose an AsymmetricKey as public key; anything else is rejected below */
         $hash = \str_replace('-', '/', (string) $key->getHash());
         if ($key instanceof RSA) {
             if ($key->getPadding() & RSA::SIGNATURE_PSS) {
@@ -116,15 +118,10 @@ trait ASN1Signature
             }
         }
         if ($key instanceof DSA) {
-            switch ($signatureAlgorithm) {
-                case 'id-dsa-with-sha1':
-                case 'id-dsa-with-sha224':
-                case 'id-dsa-with-sha256':
-                    $key = $key->withHash(\preg_replace('#^id-dsa-with-#', '', \strtolower($signatureAlgorithm)));
-                    break;
-                default:
-                    throw new UnsupportedAlgorithmException('Signature algorithm unsupported');
-            }
+            $key = match ($signatureAlgorithm) {
+                'id-dsa-with-sha1', 'id-dsa-with-sha224', 'id-dsa-with-sha256' => $key->withHash(\preg_replace('#^id-dsa-with-#', '', \strtolower($signatureAlgorithm))),
+                default => throw new UnsupportedAlgorithmException('Signature algorithm unsupported'),
+            };
         }
         if ($key instanceof EC) {
             switch ($signatureAlgorithm) {

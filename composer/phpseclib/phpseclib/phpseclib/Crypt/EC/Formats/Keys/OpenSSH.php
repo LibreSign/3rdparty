@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * OpenSSH Formatted EC Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class OpenSSH extends Progenitor
@@ -42,6 +41,23 @@ abstract class OpenSSH extends Progenitor
     protected static array $types = ['ecdsa-sha2-nistp256', 'ecdsa-sha2-nistp384', 'ecdsa-sha2-nistp521', 'ssh-ed25519'];
     /**
      * Break a public or private key down into its constituent components
+     *
+     * @return array{
+     *     curve: Ed25519,
+     *     dA: BigInteger,
+     *     secret: string,
+     *     QA: list<Integer>,
+     *     comment: string,
+     * }|array{
+     *     curve: BaseCurve,
+     *     dA: BigInteger,
+     *     QA: list<Integer>,
+     *     comment: string,
+     * }|array{
+     *     curve: BaseCurve,
+     *     QA: list<Integer>,
+     *     comment: ?string,
+     * }
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -64,15 +80,30 @@ abstract class OpenSSH extends Progenitor
             return ['curve' => $curve, 'dA' => $privateKey, 'QA' => self::extractPoint("\x00{$publicKey}", $curve), 'comment' => $comment];
         }
         if ($parsed['type'] == 'ssh-ed25519') {
-            if (Strings::shift($parsed['publicKey'], 4) != "\x00\x00\x00 ") {
+            // RFC 8709 § 4: string "ssh-ed25519", string key (32 bytes)
+            [$publicKey] = Strings::unpackSSH2('s', $parsed['publicKey']);
+            if (\strlen($publicKey) != 32) {
                 throw new UnexpectedValueException('Length of ssh-ed25519 key should be 32');
             }
+            if (\strlen($parsed['publicKey'])) {
+                throw new UnexpectedValueException('Unexpected trailing data after the public key (' . \strlen($parsed['publicKey']) . ' bytes)');
+            }
             $curve = new Ed25519();
-            $qa = self::extractPoint($parsed['publicKey'], $curve);
+            $qa = self::extractPoint($publicKey, $curve);
         } else {
+            // RFC 5656 § 3.1: string "ecdsa-sha2-[identifier]", string [identifier], string Q
             [$curveName, $publicKey] = Strings::unpackSSH2('ss', $parsed['publicKey']);
-            $curveName = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . $curveName;
-            $curve = new $curveName();
+            if ('ecdsa-sha2-' . $curveName != $parsed['type']) {
+                throw new UnexpectedValueException('Key type ' . $parsed['type'] . ' does not match curve ' . $curveName);
+            }
+            if (\strlen($parsed['publicKey'])) {
+                throw new UnexpectedValueException('Unexpected trailing data after the public key (' . \strlen($parsed['publicKey']) . ' bytes)');
+            }
+            $curveClass = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . $curveName;
+            if (!\class_exists($curveClass)) {
+                throw new UnsupportedCurveException('Named Curve of ' . $curveName . ' is not supported');
+            }
+            $curve = new $curveClass();
             $qa = self::extractPoint("\x00" . $publicKey, $curve);
         }
         return ['curve' => $curve, 'QA' => $qa, 'comment' => $parsed['comment']];
@@ -89,7 +120,7 @@ abstract class OpenSSH extends Progenitor
             throw new UnsupportedCurveException($name . ' is not a curve that the OpenSSH plugin supports');
         }
         $oid = Curves::OIDs[$name];
-        $aliases = \array_filter(Curves::OIDs, fn($v) => $v == $oid);
+        $aliases = \array_filter(Curves::OIDs, fn($v): bool => $v == $oid);
         $aliases = \array_keys($aliases);
         for ($i = 0; $i < \count($aliases); $i++) {
             if (\in_array('ecdsa-sha2-' . $aliases[$i], self::$types)) {

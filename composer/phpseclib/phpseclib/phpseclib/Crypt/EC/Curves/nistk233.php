@@ -13,9 +13,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
-/** @psalm-api
- * @internal
- */
+/** @internal */
 final class nistk233 extends sect233k1
 {
 }

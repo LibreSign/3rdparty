@@ -22,7 +22,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File;
  * Pure-PHP ANSI Decoder
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 class ANSI
@@ -57,8 +56,6 @@ class ANSI
     private int $y;
     /**
      * Old Column
-     *
-     * @psalm-suppress UnusedProperty
      */
     private int $old_x;
     /**
@@ -394,9 +391,9 @@ class ANSI
         //    $this->y++;
         //}
         while ($this->y >= $this->max_y) {
-            $this->history = \array_merge($this->history, [\array_shift($this->screen)]);
+            $this->history[] = \array_shift($this->screen);
             $this->screen[] = '';
-            $this->history_attrs = \array_merge($this->history_attrs, [\array_shift($this->attrs)]);
+            $this->history_attrs[] = \array_shift($this->attrs);
             $this->attrs[] = $this->attr_row;
             if (\count($this->history) >= $this->max_history) {
                 \array_shift($this->history);

@@ -26,6 +26,7 @@
         "ext-curl": "*",
         "ext-zlib": "*",
         "ext-fileinfo": "*",
+        "phpseclib\/phpseclib": "^4.0.5",
         "signerphp\/pdf-core": "^0.2.0"
     },
     "require-dev": {

@@ -15,15 +15,39 @@ namespace OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines;
 
 use OCA\Libresign\Vendor\phpseclib4\Common\Functions\Strings;
 use OCA\Libresign\Vendor\phpseclib4\Exception\BadConfigurationException;
+use OCA\Libresign\Vendor\phpseclib4\Exception\DivisionByZeroException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\ResourceLimitException;
 /**
  * Base Engine.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
+ *
+ * @method Engine add(Engine $y)
+ * @method Engine subtract(Engine $y)
+ * @method Engine multiply(Engine $x)
+ * @method array{Engine, Engine} divide(Engine $y)
+ * @method ?Engine modInverse(Engine $n)
+ * @method array{gcd: Engine, x: Engine, y: Engine} extendedGCD(Engine $n)
+ * @method Engine gcd(Engine $n)
+ * @method ?Engine modPow(Engine $e, Engine $n)
+ * @method ?Engine powMod(Engine $e, Engine $n)
+ * @method int compare(Engine $y)
+ * @method bool equals(Engine $x)
+ * @method Engine bitwise_and(Engine $x)
+ * @method Engine bitwise_or(Engine $x)
+ * @method Engine bitwise_xor(Engine $x)
+ * @method bool between(Engine $min, Engine $max)
+ * @method Engine pow(Engine $n)
+ * @method static Engine randomRange(Engine $min, Engine $max)
+ * @method static ?Engine randomRangePrime(Engine $min, Engine $max)
+ * @method static Engine min(Engine ...$nums)
+ * @method static Engine max(Engine ...$nums)
+ * @method static int scan1divide(Engine $r)
+ * @phpstan-consistent-constructor
  * @internal
  */
-abstract class Engine implements \JsonSerializable
+abstract class Engine implements \JsonSerializable, \Stringable
 {
     public const ENGINE_DIR = '';
     public const FAST_BITWISE = \false;
@@ -81,7 +105,7 @@ abstract class Engine implements \JsonSerializable
      *
      * $base is ignored if $x is an int or an instance of \GMP
      *
-     * @param int|numeric-string|\GMP $x integer Base-10 number or base-$base number if $base set.
+     * @param int|string|\GMP $x integer Base-10 number or base-$base number if $base set.
      */
     public function __construct(int|string|\GMP $x = '0', int $base = 10)
     {
@@ -252,6 +276,7 @@ abstract class Engine implements \JsonSerializable
             return null;
         }
         $x = $x->compare(static::$zero[static::class]) < 0 ? $x->add($n) : $x;
+        // @phpstan-ignore smaller.alwaysFalse (BI-006: keep this post-extendedGCD guard rather than assume an overridable engine method cannot change receiver state.)
         return $this->compare(static::$zero[static::class]) < 0 ? $this->normalize($n->subtract($x)) : $this->normalize($x);
     }
     /**
@@ -293,7 +318,7 @@ abstract class Engine implements \JsonSerializable
      *
      * Will be called, automatically, when json_encode() is called on a BigInteger object.
      *
-     * @return array{hex: string, precision?: int]
+     * @return array{hex: string, precision?: int}
      */
     public function jsonSerialize() : mixed
     {
@@ -362,7 +387,7 @@ abstract class Engine implements \JsonSerializable
      */
     public function bitwise_not() : Engine
     {
-        // calculuate "not" without regard to $this->precision
+        // calculate "not" without regard to $this->precision
         // (will always result in a smaller number.  ie. ~1 isn't 1111 1110 - it's 0)
         $temp = $this->toBytes();
         if ($temp == '') {
@@ -494,6 +519,9 @@ abstract class Engine implements \JsonSerializable
     protected function powModOuter(Engine $e, Engine $n) : ?Engine
     {
         $n = isset($this->bitmask) && $this->bitmask->compare($n) < 0 ? $this->bitmask : $n->abs();
+        if ($n->equals(new static())) {
+            throw new DivisionByZeroException('Division by zero');
+        }
         if ($n->equals(static::$one[static::class])) {
             return $this->normalize(new static());
         }
@@ -515,7 +543,7 @@ abstract class Engine implements \JsonSerializable
      * Sliding Window k-ary Modular Exponentiation
      *
      * Based on {@link http://www.cacr.math.uwaterloo.ca/hac/about/chap14.pdf#page=27 HAC 14.85} /
-     * {@link http://math.libtomcrypt.com/files/tommath.pdf#page=210 MPM 7.7}.  In a departure from those algorithims,
+     * {@link http://math.libtomcrypt.com/files/tommath.pdf#page=210 MPM 7.7}.  In a departure from those algorithms,
      * however, this function performs a modular reduction after every multiplication and squaring operation.
      * As such, this function has the same preconditions that the reductions being used do.
      *
@@ -570,7 +598,6 @@ abstract class Engine implements \JsonSerializable
             }
         }
         $temp = new $class();
-        /** @psalm-suppress UndefinedPropertyAssignment */
         $temp->value = static::reduce($result, $n_value, $class);
         return $temp;
     }
@@ -635,9 +662,7 @@ abstract class Engine implements \JsonSerializable
             $max = $min;
             $min = $temp;
         }
-        if (!isset(static::$one[static::class])) {
-            static::$one[static::class] = new static(1);
-        }
+        static::$one[static::class] ??= new static(1);
         $max = $max->subtract($min->subtract(static::$one[static::class]));
         $size = \strlen(\ltrim($max->toBytes(), \chr(0)));
         /*
@@ -676,9 +701,7 @@ abstract class Engine implements \JsonSerializable
      */
     protected static function randomRangePrimeInner(Engine $x, Engine $min, Engine $max) : ?Engine
     {
-        if (!isset(static::$two[static::class])) {
-            static::$two[static::class] = new static('2');
-        }
+        static::$two[static::class] ??= new static('2');
         $x->make_odd();
         if ($x->compare($max) > 0) {
             // if $x > $max then $max is even and if $min == $max then no prime number exists between the specified range
@@ -773,7 +796,7 @@ abstract class Engine implements \JsonSerializable
         return \true;
     }
     /**
-     * Checks a numer to see if it's prime
+     * Checks a number to see if it's prime
      *
      * Assuming the $t parameter is not set, this function has an error rate of 2**-80.  The main motivation for the
      * $t parameter is distributability.  BigInteger::randomPrime() can be distributed across multiple pageloads
@@ -789,9 +812,15 @@ abstract class Engine implements \JsonSerializable
         if ($length > 8196) {
             throw new ResourceLimitException("Primality testing is not supported for numbers larger than 8196 bits ({$length})");
         }
-        if (!isset($t)) {
-            $t = $this->setupIsPrime();
+        // 0, 1 and negative numbers are not prime; 2 is, but the Miller-Rabin
+        // loop in testPrimality() has no valid base to pick for it
+        if ($this->compare(static::$two[static::class]) < 0) {
+            return \false;
         }
+        if ($this->equals(static::$two[static::class])) {
+            return \true;
+        }
+        $t ??= $this->setupIsPrime();
         return $this->testPrimality($t);
     }
     /**
@@ -880,9 +909,16 @@ abstract class Engine implements \JsonSerializable
     }
     /**
      * Return the minimum BigInteger between an arbitrary number of BigIntegers.
+     *
+     * @template T of Engine
+     * @param list<T> $nums
+     * @return T
      */
     protected static function minHelper(array $nums) : Engine
     {
+        if (!\count($nums)) {
+            throw new InvalidArgumentException('min() expects at least one BigInteger');
+        }
         if (\count($nums) == 1) {
             return $nums[0];
         }
@@ -893,10 +929,17 @@ abstract class Engine implements \JsonSerializable
         return $min;
     }
     /**
-     * Return the minimum BigInteger between an arbitrary number of BigIntegers.
+     * Return the maximum BigInteger between an arbitrary number of BigIntegers.
+     *
+     * @template T of Engine
+     * @param list<T> $nums
+     * @return T
      */
     protected static function maxHelper(array $nums) : Engine
     {
+        if (!\count($nums)) {
+            throw new InvalidArgumentException('max() expects at least one BigInteger');
+        }
         if (\count($nums) == 1) {
             return $nums[0];
         }
@@ -924,7 +967,6 @@ abstract class Engine implements \JsonSerializable
                 return $r;
             };');
         }
-        /** @psalm-suppress UndefinedThisPropertyFetch */
         $n = $this->value;
         return eval('return function(' . static::class . ' $x) use ($n, $fqengine, $class) {
             $r = new $class();
@@ -959,6 +1001,12 @@ abstract class Engine implements \JsonSerializable
             $b = $d;
             $d = $temp->subtract($b->multiply($q));
         }
+        // the remainders take the sign of the numbers, but the gcd is positive
+        if ($u->isNegative()) {
+            $u = $u->negate();
+            $a = $a->negate();
+            $b = $b->negate();
+        }
         return ['gcd' => $u, 'x' => $a, 'y' => $b];
     }
     /**
@@ -984,6 +1032,8 @@ abstract class Engine implements \JsonSerializable
     }
     /**
      * Logical And
+     *
+     * @return static
      */
     protected function bitwiseAndHelper(Engine $x) : Engine
     {
@@ -996,6 +1046,8 @@ abstract class Engine implements \JsonSerializable
     }
     /**
      * Logical Or
+     *
+     * @return static
      */
     protected function bitwiseOrHelper(Engine $x) : Engine
     {
@@ -1008,6 +1060,8 @@ abstract class Engine implements \JsonSerializable
     }
     /**
      * Logical Exclusive Or
+     *
+     * @return static
      */
     protected function bitwiseXorHelper(Engine $x) : Engine
     {
@@ -1018,4 +1072,16 @@ abstract class Engine implements \JsonSerializable
         $right = \str_pad($right, $length, \chr(0), \STR_PAD_LEFT);
         return $this->normalize(new static($left ^ $right, -256));
     }
+    protected abstract function initialize(int $base) : void;
+    protected abstract function make_odd() : void;
+    public static abstract function isValidEngine() : bool;
+    public abstract function toString() : string;
+    public abstract function toBytes(bool $twos_compliment = \false) : string;
+    public abstract function isOdd() : bool;
+    public abstract function isNegative() : bool;
+    public abstract function testBit(int $x) : bool;
+    public abstract function abs() : Engine;
+    public abstract function negate() : Engine;
+    public abstract function bitwise_leftShift(int $shift) : Engine;
+    public abstract function bitwise_rightShift(int $shift) : Engine;
 }

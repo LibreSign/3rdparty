@@ -17,34 +17,43 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Formats\Signature;
 
+use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Base as BaseCurve;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 /**
  * ASN1 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class IEEE
 {
     /**
      * Loads a signature
+     *
+     * @return array{
+     *     r: BigInteger,
+     *     s: BigInteger,
+     * }
      */
-    public static function load(string $sig) : array
+    public static function load(string $sig, ?BaseCurve $curve = null) : array
     {
         $len = \strlen($sig);
         if ($len & 1) {
             throw new UnexpectedValueException('String length should be an even number');
         }
+        // IEEE P1363 / RFC 4754 section 7: r and s are each padded to the length of the curve order, so the
+        // signature has exactly one valid length. without this check a signature with its leading zeros stripped
+        // (a second encoding of the same signature) would verify
+        if (isset($curve) && $len != 2 * $curve->getLengthInBytes()) {
+            throw new UnexpectedValueException('String length should be twice the curve length in bytes');
+        }
         $r = new BigInteger(\substr($sig, 0, $len >> 1), 256);
         $s = new BigInteger(\substr($sig, $len >> 1), 256);
-        return \compact('r', 's');
+        return ['r' => $r, 's' => $s];
     }
     /**
      * Returns a signature in the appropriate format
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function save(BigInteger $r, BigInteger $s, string $curve, int $length) : string
     {

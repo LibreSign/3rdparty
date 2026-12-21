@@ -45,7 +45,7 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\SignedData\Signer;
  * @implements \Iterator<int|string, mixed>
  * @internal
  */
-class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
+class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringable
 {
     private ?array $mapping = null;
     public ?array $decoded = null;
@@ -55,8 +55,26 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
     public array $rules = [];
     private string $wrapping = '';
     private bool $forcedCache = \false;
-    public function __construct(private string $encoded, private int $class, private int $tag, private int $start, private int $encoded_pos, private int $headerlength, private string $rawheader, private bool $indefinite)
+    /**
+     * The content is $buffer from $contentStart up to $contentEnd. $buffer is usually the whole of what was decoded,
+     * shared with the parent and children, instead of a copy of just this element's content
+     */
+    private string $buffer;
+    private int $contentStart;
+    private int $contentEnd;
+    /**
+     * $encoded is the content unless $contentStart is set, in which case the content is $encoded from $contentStart
+     * up to $contentEnd (or the end of $encoded)
+     */
+    public function __construct(string $encoded, private readonly int $class, private int $tag, private readonly int $start, private readonly int $encoded_pos, private readonly int $headerlength, private string $rawheader, private readonly bool $indefinite, ?int $contentStart = null, ?int $contentEnd = null)
     {
+        $this->buffer = $encoded;
+        $this->contentStart = $contentStart ?? 0;
+        $this->contentEnd = $contentEnd ?? \strlen($encoded);
+    }
+    private function encoded() : string
+    {
+        return \substr($this->buffer, $this->contentStart, $this->contentEnd - $this->contentStart);
     }
     // you'd want to do this if you have a non-universal tag.
     // like to identify if it's present in a SEQUENCE you need the original tag
@@ -65,7 +83,6 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
     {
         $this->tag = $tag;
     }
-    /** @psalm-api */
     public function getTag() : int
     {
         return $this->tag;
@@ -97,12 +114,14 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
     {
         $origOffset = $offset;
         while (\true) {
-            if (\substr($this->encoded, $offset, 2) === "\x00\x00") {
+            $pos = $this->contentStart + $offset;
+            if ($this->contentEnd - $pos >= 2 && \substr($this->buffer, $pos, 2) === "\x00\x00") {
                 $offset += 2;
                 break;
             }
-            ASN1::decodeTag($this->encoded, $offset);
-            $length = ASN1::decodeLength($this->encoded, $offset);
+            ASN1::decodeTag($this->buffer, $pos, $this->contentEnd);
+            $length = ASN1::decodeLength($this->buffer, $pos, $this->contentEnd);
+            $offset = $pos - $this->contentStart;
             if (!isset($length)) {
                 // the nested element is one level deeper than this one; its siblings are not
                 $nested = $depth;
@@ -133,13 +152,12 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                 $this->decoded[$offset]->decodeCurrent();
             } catch (\Exception $e) {
                 if (ASN1::isBlobsOnBadDecodesEnabled()) {
-                    $temp = new MalformedData($this->decoded[$offset]->encoded);
+                    $temp = new MalformedData($this->decoded[$offset]->encoded());
                     return $temp;
                 }
                 throw $e;
             }
         }
-        /** @psalm-suppress NonVariableReferenceReturn */
         return $this->decoded[$offset];
     }
     public function count() : int
@@ -203,27 +221,27 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
          *
          * then it should parse that using the existing logic
          */
-        if ($this->tag == ASN1::TYPE_OCTET_STRING && ($this->encoded[0] ?? '') === \chr(ASN1::TYPE_OCTET_STRING)) {
-            $sample = ASN1::decodeBER($this->encoded, $this->start + $offset, $offset);
+        if ($this->tag == ASN1::TYPE_OCTET_STRING && $this->contentEnd > $this->contentStart && $this->buffer[$this->contentStart] === \chr(ASN1::TYPE_OCTET_STRING)) {
+            $sample = ASN1::decodeBER($this->buffer, $this->start + $offset, $this->contentStart + $offset, $this->contentEnd);
             $len = $sample['length'];
             // the header bytes go into the pattern, so they have to be quoted, and PCRE caps {n} at 65535
             if ($len <= 65535) {
                 $taglength = \preg_quote(\chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($len), '#');
-                $prefix = \preg_replace('#((?:' . $taglength . '.{' . $len . '})*).*#s', '$1', $this->encoded);
+                $prefix = \preg_replace('#((?:' . $taglength . '.{' . $len . '})*).*#s', '$1', $this->encoded());
                 $chunks = $prefix === null ? null : \preg_replace('#' . $taglength . '(.{' . $len . '})#s', '$1', $prefix);
                 // on a PCRE error (eg. backtrack limit) fall back to the loop below
                 if ($chunks !== null) {
-                    $this->encoded = \substr($this->encoded, \strlen($prefix));
+                    $this->contentStart += \strlen($prefix);
                     $result = $chunks;
                 }
             }
         }
         $malformed = null;
-        $content_len = \strlen($this->encoded);
+        $content_len = $this->contentEnd - $this->contentStart;
         while ($offset < $content_len) {
             $elementOffset = $offset;
             try {
-                $temp = ASN1::decodeBER($this->encoded, $this->start + $offset, $offset);
+                $temp = ASN1::decodeBER($this->buffer, $this->start + $offset, $this->contentStart + $offset, $this->contentEnd);
                 $offset += $temp['headerlength'];
                 $length = $temp['length'] ?? $this->calculateIndefiniteLength($offset);
                 if (isset($temp['length'])) {
@@ -231,13 +249,13 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                 } else {
                     $temp['actuallength'] = $length;
                     if ($temp['content'] instanceof Constructed) {
-                        $temp['content']->encoded = \substr($temp['content']->encoded, 0, $length);
+                        $temp['content']->contentEnd = $temp['content']->contentStart + $length;
                     }
                 }
                 $decoded[] = $temp;
             } catch (EOCException $e) {
                 if (!$this->indefinite) {
-                    throw new UnexpectedValueException('End-of-contents in definite-length content');
+                    throw new UnexpectedValueException('End-of-contents in definite-length content', previous: $e);
                 }
                 break;
             } catch (\Exception $e) {
@@ -245,7 +263,7 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                 if (!$canHoldBlob || !ASN1::isBlobsOnBadDecodesEnabled() || $e instanceof ExcessivelyDeepDataException) {
                     throw $e;
                 }
-                $malformed = new MalformedData(\substr($this->encoded, $elementOffset));
+                $malformed = new MalformedData(\substr($this->buffer, $this->contentStart + $elementOffset, $content_len - $elementOffset));
                 break;
             }
         }
@@ -259,7 +277,7 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                 if (!$this->parent instanceof Constructed) {
                     throw new InvalidStateException('The only parent to a constructed time tag should be Constructed');
                 }
-                if (!isset($decoded[0])) {
+                if (!\count($decoded)) {
                     throw new UnexpectedValueException('Constructed time without content');
                 }
                 $this->parent->decoded[$this->key] = ASN1::map($decoded[0], $mapping);
@@ -267,9 +285,7 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                 break;
             case ASN1::TYPE_BIT_STRING:
             case ASN1::TYPE_OCTET_STRING:
-                if (!isset($result)) {
-                    $result = '';
-                }
+                $result ??= '';
                 $excessivelyDeepData = \false;
                 $segments = [];
                 foreach ($decoded as $content) {
@@ -359,9 +375,17 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                             $map[$key] = $candidate;
                             if (isset($rules[$key]) && !$map[$key] instanceof Element) {
                                 if (!\is_callable($rules[$key])) {
+                                    if (!$map[$key] instanceof Constructed && !$map[$key] instanceof Choice) {
+                                        $message = "Unable to propagate rule to '{$key}'";
+                                        $current = self::reconstituteKey();
+                                        if (\strlen($current)) {
+                                            $message .= " from {$current}";
+                                        }
+                                        throw new UnexpectedValueException($message);
+                                    }
                                     $map[$key]->rules = $rules[$key];
                                 } else {
-                                    $rules[$key]($map[$key]);
+                                    self::applyRule($rules[$key], $map[$key]);
                                     $this->rules = [];
                                 }
                             }
@@ -440,7 +464,10 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                             $map[$key] = self::fillInDefault($child);
                         } elseif (!isset($child['optional'])) {
                             if (ASN1::isBlobsOnBadDecodesEnabled()) {
-                                $map[$key] = new MalformedData($temp['content']);
+                                if (!\count($decoded)) {
+                                    throw new UnexpectedValueException("Unable to find a matching element for {$key} in the SET");
+                                }
+                                $map[$key] = new MalformedData($decoded[\count($decoded) - 1]['content']);
                                 break;
                             }
                             throw new UnexpectedValueException("Unable to find a matching element for {$key} in the SET");
@@ -505,9 +532,9 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
         $start = $temp['start'] - $this->start - (isset($temp['constant']) ? $temp['headerlength'] : 0);
         $length = $temp['length'] ?? $temp['actuallength'];
         if (isset($mapping['explicit'])) {
-            return \substr($this->encoded, $start + $temp['headerlength'], $length);
+            return \substr($this->buffer, $this->contentStart + $start + $temp['headerlength'], $length);
         }
-        return \substr($this->encoded, $start, $length + $temp['headerlength']);
+        return \substr($this->buffer, $this->contentStart + $start, $length + $temp['headerlength']);
     }
     private function setSeqOuterLoop(array $decoded, array $children) : array
     {
@@ -525,7 +552,7 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                         if (!\is_callable($rules['*'])) {
                             $temp->rules = $rules['*'];
                         } else {
-                            $rules['*']($temp);
+                            self::applyRule($rules['*'], $temp);
                             $this->rules = [];
                         }
                     }
@@ -541,6 +568,26 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
             }
         }
         return $map;
+    }
+    /**
+     * Applies a decoding rule
+     *
+     * Rules run when an element is first decoded, which, for elements nested a few levels down, can
+     * be well after mapInExtensions() and the like have turned cache invalidation back on. Whatever
+     * a rule changes is part of decoding, not a change to the structure, so it shouldn't invalidate
+     * the cached encoding, otherwise the whole structure gets re-encoded the next time it's needed.
+     */
+    private static function applyRule(callable $rule, mixed &$value) : void
+    {
+        $invalidateCache = ASN1::invalidateCache();
+        ASN1::disableCacheInvalidation();
+        try {
+            $rule($value);
+        } finally {
+            if ($invalidateCache) {
+                ASN1::enableCacheInvalidation();
+            }
+        }
     }
     private function setSeqInnerLoop(array $child, array $temp, int $tempClass, string $key) : BaseType|Element|null
     {
@@ -597,7 +644,8 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
     public function invalidateCache() : void
     {
         $this->rawheader = '';
-        $this->encoded = '';
+        $this->buffer = '';
+        $this->contentStart = $this->contentEnd = 0;
         $this->wrapping = '';
         if ($this->parent) {
             $this->parent->invalidateCache();
@@ -635,7 +683,6 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
         unset($this->decoded[$offset]);
         $this->invalidateCache();
     }
-    /** @psalm-api */
     public function firstKey() : mixed
     {
         if (!$this->mapping) {
@@ -681,7 +728,7 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
                     $value->__debugInfo();
                 } catch (\Exception $e) {
                     if (ASN1::isBlobsOnBadDecodesEnabled()) {
-                        $this->decoded[$key] = new MalformedData($value->encoded);
+                        $this->decoded[$key] = new MalformedData($value->encoded());
                     } else {
                         throw $e;
                     }
@@ -709,7 +756,7 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
     }
     public function getEncodedWithWrapping() : string
     {
-        return $this->wrapping . $this->rawheader . $this->encoded;
+        return $this->wrapping . $this->rawheader . $this->encoded();
     }
     public function hasEncoded() : bool
     {
@@ -717,20 +764,22 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
     }
     public function getEncoded() : string
     {
-        return $this->rawheader . $this->encoded;
+        return $this->rawheader . $this->encoded();
     }
     public function getEncodedLength() : int
     {
-        return \strlen($this->rawheader) + \strlen($this->encoded);
+        return \strlen($this->rawheader) + $this->contentEnd - $this->contentStart;
     }
     public function setEncoded(string $header, string $encoded) : void
     {
         $this->rawheader = $header;
-        $this->encoded = $encoded;
+        $this->buffer = $encoded;
+        $this->contentStart = 0;
+        $this->contentEnd = \strlen($encoded);
     }
     public function getEncodedWithoutHeader() : string
     {
-        return $this->encoded;
+        return $this->encoded();
     }
     public function keys() : array
     {
@@ -821,9 +870,9 @@ class Constructed implements \ArrayAccess, \Countable, \Iterator, BaseType
             } catch (\Exception $e) {
                 if (ASN1::isBlobsOnBadDecodesEnabled()) {
                     $value = match ($value::class) {
-                        Choice::class => $value->value->encoded,
-                        Constructed::class => $value->encoded,
-                        default => throw new UnexpectedValueException($value::class . ' found - expecting Choice or Constructed'),
+                        Choice::class => $value->value->encoded(),
+                        Constructed::class => $value->encoded(),
+                        default => throw new UnexpectedValueException($value::class . ' found - expecting Choice or Constructed', previous: $e),
                     };
                     $result[$key] = new MalformedData($value);
                     continue;

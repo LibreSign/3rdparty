@@ -28,7 +28,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PKCS#8 Formatted DH Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class PKCS8 extends Progenitor
@@ -61,6 +60,7 @@ abstract class PKCS8 extends Progenitor
         }
         $decoded = ASN1::decodeBER($key[$type . 'Algorithm']['parameters']->value);
         $components = ASN1::map($decoded, Maps\DHParameter::MAP)->toArray();
+        // @phpstan-ignore method.notFound
         $decoded = ASN1::decodeBER((string) $key[$type]);
         if (!$decoded['content'] instanceof BigInteger) {
             throw new UnexpectedValueException('Unable to decode BER of parameters');
@@ -70,10 +70,8 @@ abstract class PKCS8 extends Progenitor
     }
     /**
      * Convert a private key to the appropriate format.
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
-    public static function savePrivateKey(BigInteger $prime, BigInteger $base, BigInteger $privateKey, BigInteger $publicKey, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(BigInteger $prime, BigInteger $base, #[\SensitiveParameter] BigInteger $privateKey, BigInteger $publicKey, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
     {
         $params = ['prime' => $prime, 'base' => $base];
         $params = ASN1::encodeDER($params, Maps\DHParameter::MAP);

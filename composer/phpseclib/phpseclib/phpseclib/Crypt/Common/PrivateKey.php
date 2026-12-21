@@ -28,4 +28,8 @@ interface PrivateKey
      * @return static
      */
     public function withPassword(#[\SensitiveParameter] ?string $password = null) : PrivateKey;
+    /**
+     * @return static
+     */
+    public function withoutPassword() : PrivateKey;
 }

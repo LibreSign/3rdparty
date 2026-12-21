@@ -3,14 +3,23 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service;
 
-use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignatureValidationException;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\ProcessRunnerInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\SignatureCryptoVerifierInterface;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\CmsSignatureVerifier;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\CmsSignedData;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\SignatureCryptoVerification;
-/** @internal */
+/**
+ * Verifies a detached CMS signature over the signed ByteRange in PHP (no `openssl` binary).
+ * @internal
+ */
 final class OpenSslSignatureCryptoVerifier implements SignatureCryptoVerifierInterface
 {
-    public function __construct(private readonly ProcessRunnerInterface $processRunner = new ShellProcessRunner())
+    /**
+     * @param  ProcessRunnerInterface|null  $processRunner  unused since verification became native; kept for constructor compatibility
+     *
+     * @psalm-suppress UnusedParam
+     */
+    public function __construct(?ProcessRunnerInterface $processRunner = null, private readonly CmsSignatureVerifier $cmsVerifier = new CmsSignatureVerifier())
     {
     }
     public function verify(string $signedContent, string $signatureHex) : SignatureCryptoVerification
@@ -18,35 +27,15 @@ final class OpenSslSignatureCryptoVerifier implements SignatureCryptoVerifierInt
         if ($signatureHex === '' || \preg_match('/\\A[0]+\\z/', $signatureHex) === 1) {
             return new SignatureCryptoVerification(\false, 'Empty signature contents.');
         }
-        $signatureDer = \hex2bin($signatureHex);
-        if ($signatureDer === \false) {
+        if (\strlen($signatureHex) % 2 !== 0 || !\ctype_xdigit($signatureHex)) {
             return new SignatureCryptoVerification(\false, 'Invalid signature hex payload.');
         }
-        $tmpDir = \sys_get_temp_dir();
-        $contentFile = $this->createTempFile($tmpDir, 'pdf-sig-content');
-        $signatureFile = $this->createTempFile($tmpDir, 'pdf-sig-cms');
-        $outputFile = $this->createTempFile($tmpDir, 'pdf-sig-out');
-        \file_put_contents($contentFile, $signedContent);
-        \file_put_contents($signatureFile, $signatureDer);
         try {
-            $command = \sprintf('openssl cms -verify -binary -inform DER -in %s -content %s -noverify -out %s', \escapeshellarg($signatureFile), \escapeshellarg($contentFile), \escapeshellarg($outputFile));
-            $result = $this->processRunner->run($command);
-            if (!$result->succeeded()) {
-                return new SignatureCryptoVerification(\false, $result->outputAsString());
-            }
-            return new SignatureCryptoVerification(\true);
-        } finally {
-            @\unlink($contentFile);
-            @\unlink($signatureFile);
-            @\unlink($outputFile);
+            $signedData = CmsSignedData::fromHex($signatureHex);
+        } catch (\UnexpectedValueException $exception) {
+            return new SignatureCryptoVerification(\false, 'Invalid CMS signature: ' . $exception->getMessage());
         }
-    }
-    private function createTempFile(string $tmpDir, string $prefix) : string
-    {
-        $path = \tempnam($tmpDir, $prefix);
-        if ($path === \false) {
-            throw new SignatureValidationException('Could not create temporary files for signature validation.');
-        }
-        return $path;
+        $result = $this->cmsVerifier->verify($signedData, $signedContent);
+        return new SignatureCryptoVerification($result->valid, $result->message);
     }
 }

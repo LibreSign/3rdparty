@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\BCMath\Base;
  * PHP Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class EvalBarrett extends Base
@@ -49,9 +48,11 @@ abstract class EvalBarrett extends Base
         $m = $m->value;
         $m_length = \strlen($m);
         if ($m_length < 5) {
-            $code = 'return bcmod($x, $n, 0);';
+            $code = 'return bcmod($n, \'' . $m . '\', 0);';
             eval('$func = function ($n) { ' . $code . '};');
+            // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
             self::$custom_reduction = $func;
+            // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
             return $func;
         }
         $lhs = '1' . \str_repeat('0', $m_length + ($m_length >> 1));
@@ -62,6 +63,10 @@ abstract class EvalBarrett extends Base
         $u = "'{$u}'";
         $m1 = "'{$m1}'";
         $code = '
+            if (strlen($n) > ' . 2 * $m_length . ') {
+                return bcmod($n, ' . $m . ', 0);
+            }
+
             $lsd = substr($n, -' . $cutoff . ');
             $msd = substr($n, 0, -' . $cutoff . ');
 
@@ -86,7 +91,9 @@ abstract class EvalBarrett extends Base
 
             return $result;';
         eval('$func = function ($n) { ' . $code . '};');
+        // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
         self::$custom_reduction = $func;
+        // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
         return $func;
     }
 }

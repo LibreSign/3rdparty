@@ -8,17 +8,25 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\PdfSignatureVal
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\PdfSigningService;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\TimestampService;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Legacy\OpenSslCertificateValidator;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Legacy\OpenSslPkcs12Reader;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\NativePdfProtectionEngine;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\NativePdfSignatureValidationEngine;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\NativePdfSigningEngine;
 /** @internal */
 final class Signer
 {
-    public static function signer() : SignerBuilder
+    public static function signer(bool $allowLegacyPkcs12 = \false) : SignerBuilder
     {
-        $signingService = new PdfSigningService(new OpenSslCertificateValidator(), new NativePdfSigningEngine());
+        $signingService = new PdfSigningService(new OpenSslCertificateValidator(new OpenSslPkcs12Reader($allowLegacyPkcs12)), new NativePdfSigningEngine());
         $protectionService = new PdfProtectionService(new NativePdfProtectionEngine());
         return SignerBuilder::new($signingService, $protectionService);
+    }
+    /**
+     * Read or normalize PKCS#12 archives with the same policy as signer().
+     */
+    public static function pkcs12(bool $allowLegacyPkcs12 = \false) : Pkcs12Reader
+    {
+        return new Pkcs12Reader($allowLegacyPkcs12);
     }
     public static function externalSigner() : ExternalSignerBuilder
     {

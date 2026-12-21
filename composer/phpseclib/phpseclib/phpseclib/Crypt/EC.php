@@ -128,7 +128,7 @@ abstract class EC extends AsymmetricKey
             // OPENSSL_KEYTYPE_X448 introduced in PHP 8.4.0
             'Curve448' => ['OpenSSL' => \defined('OPENSSL_KEYTYPE_X448')],
             // exclude curve25519 and curve448 from testing
-            default => ['OpenSSL' => \function_exists('openssl_get_curve_names') && \substr($curveEngineName, 0, 5) != 'curve' && \in_array($curveEngineName, \openssl_get_curve_names())],
+            default => ['OpenSSL' => \function_exists('openssl_get_curve_names') && !\str_starts_with($curveEngineName, 'curve') && \in_array($curveEngineName, \openssl_get_curve_names())],
         };
         foreach ($providers as $engine => $isSupported) {
             // if an engine is being forced and the forced engine doesn't match $engine, skip it
@@ -149,6 +149,7 @@ abstract class EC extends AsymmetricKey
         $curve = new $curve();
         if ($curve instanceof TwistedEdwardsCurve) {
             $arr = $curve->extractSecret(\random_bytes($curve instanceof Ed448 ? 57 : 32));
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide extractSecret().)
             $privatekey->dA = $dA = $arr['dA'];
             $privatekey->secret = $arr['secret'];
         } else {
@@ -177,7 +178,7 @@ abstract class EC extends AsymmetricKey
         if (\preg_match('#(?:^curve|^ed)\\d+$#', $curveName)) {
             return \ucfirst($curveName);
         }
-        if (\substr($curveName, 0, 10) == 'brainpoolp') {
+        if (\str_starts_with($curveName, 'brainpoolp')) {
             return 'brainpoolP' . \substr($curveName, 10);
         }
         return $curveName;
@@ -203,6 +204,7 @@ abstract class EC extends AsymmetricKey
                 $kp = \sodium_crypto_sign_keypair();
                 $privatekey = EC::loadPrivateKeyFormat('libsodium', \sodium_crypto_sign_secretkey($kp));
                 //$publickey = EC::loadFormat('libsodium', sodium_crypto_sign_publickey($kp));
+                /** @var PrivateKey $privatekey */
                 $privatekey->format = null;
                 $privatekey->curveName = 'Ed25519';
                 //$publickey->curveName = $curve;
@@ -251,6 +253,7 @@ abstract class EC extends AsymmetricKey
         }
         // some versions of OpenSSL / PHP return PKCS1 keys, others return PKCS8 keys
         $privatekey = EC::loadPrivateKey($privateKeyStr);
+        /** @var PrivateKey $privatekey */
         $privatekey->format = null;
         $privatekey->curveName = match ($curveName) {
             'prime256v1' => 'secp256r1',
@@ -262,12 +265,13 @@ abstract class EC extends AsymmetricKey
     /**
      * OnLoad Handler
      */
-    protected static function onLoad(array $components) : static
+    protected static function onLoad(#[\SensitiveParameter] array $components) : static
     {
         if (!isset($components['dA']) && !isset($components['QA'])) {
             $new = new Parameters();
             $new->curve = $components['curve'];
             return $new;
+            // @phpstan-ignore return.type (CRYPT-002: the built-in parameter child is valid for EC; further user-defined facade subclasses are outside the supported loader contract.)
         }
         // SEC1 3.2.2: a public key is not the point at infinity, which the encoding 00 stands for
         if (isset($components['QA']) && !\count($components['QA'])) {
@@ -284,8 +288,10 @@ abstract class EC extends AsymmetricKey
         $new->QA = $components['QA'];
         if ($new->curve instanceof TwistedEdwardsCurve) {
             return $new->withHash($components['curve']::HASH);
+            // @phpstan-ignore return.type (CRYPT-002: the built-in key child is valid for EC; further user-defined facade subclasses are outside the supported loader contract.)
         }
         return $new;
+        // @phpstan-ignore return.type (CRYPT-002: the built-in key child is valid for EC; further user-defined facade subclasses are outside the supported loader contract.)
     }
     /**
      * Constructor
@@ -358,11 +364,12 @@ abstract class EC extends AsymmetricKey
         }
         if ($this->curve instanceof TwistedEdwardsCurve) {
             return $this->curve->encodePoint($this->QA);
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide encodePoint().)
         }
         return "\x04" . $this->QA[0]->toBytes(\true) . $this->QA[1]->toBytes(\true);
     }
     // for Weierstrass curves, if only the x coordinate is present (as is the case after doing a round of ECDH)
-    // then we'll guess at the y coordinate. there are only two possible y values and, atleast in-so-far as
+    // then we'll guess at the y coordinate. there are only two possible y values and, at least in-so-far as
     // multiplication is concerned, neither value affects the resultant x value
     public static function convertPointToPublicKey(string $curveName, #[\SensitiveParameter] string $secret, bool $toPublicKey = \true) : PublicKey|string
     {
@@ -388,6 +395,7 @@ abstract class EC extends AsymmetricKey
         $QA = PKCS8::extractPoint($secret, $curve);
         $key = PKCS8::savePublicKey($curve, $QA);
         return EC::loadFormat('PKCS8', $key);
+        // @phpstan-ignore return.type (The fixed PKCS8 public-key encoding reloads as EC\PublicKey.)
     }
     /**
      * Returns the parameters
@@ -417,8 +425,6 @@ abstract class EC extends AsymmetricKey
     }
     /**
      * Returns the signature format currently being used
-     *
-     * @psalm-api
      */
     public function getSignatureFormat() : string
     {
@@ -450,8 +456,6 @@ abstract class EC extends AsymmetricKey
     }
     /**
      * Returns the context
-     *
-     * @psalm-api
      */
     public function getContext() : string
     {

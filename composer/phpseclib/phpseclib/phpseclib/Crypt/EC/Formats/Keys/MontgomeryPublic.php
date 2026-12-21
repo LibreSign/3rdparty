@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * Montgomery Public Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class MontgomeryPublic
@@ -34,8 +33,6 @@ abstract class MontgomeryPublic
     public const IS_INVISIBLE = \true;
     /**
      * Break a public or private key down into its constituent components
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -52,7 +49,6 @@ abstract class MontgomeryPublic
      * Convert an EC public key to the appropriate format
      *
      * @param Integer[] $publicKey
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePublicKey(MontgomeryCurve $curve, array $publicKey, array $options = []) : string
     {

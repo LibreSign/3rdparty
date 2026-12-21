@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * OpenSSH Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class OpenSSH extends Progenitor
@@ -34,13 +33,27 @@ abstract class OpenSSH extends Progenitor
     protected static array $types = ['ssh-rsa'];
     /**
      * Break a public or private key down into its constituent components
+     *
+     * @return array{
+     *     publicExponent: BigInteger,
+     *     modulus: BigInteger,
+     *     privateExponent: BigInteger,
+     *     primes: array{1: BigInteger, 2: BigInteger},
+     *     coefficients: array{2: BigInteger},
+     *     exponents: array{1: ?BigInteger, 2: ?BigInteger},
+     *     comment: string,
+     *     isPublicKey: false,
+     * }|array{
+     *     isPublicKey: true,
+     *     modulus: BigInteger,
+     *     publicExponent: BigInteger,
+     *     comment: ?string,
+     * }
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
         static $one;
-        if (!isset($one)) {
-            $one = new BigInteger(1);
-        }
+        $one ??= new BigInteger(1);
         $parsed = parent::load($key, $password);
         if (isset($parsed['paddedKey'])) {
             [$type] = Strings::unpackSSH2('s', $parsed['paddedKey']);
@@ -54,9 +67,13 @@ abstract class OpenSSH extends Progenitor
             $temp = $primes[2]->subtract($one);
             $exponents[] = $publicExponent->modInverse($temp);
             $isPublicKey = \false;
-            return \compact('publicExponent', 'modulus', 'privateExponent', 'primes', 'coefficients', 'exponents', 'comment', 'isPublicKey');
+            return ['publicExponent' => $publicExponent, 'modulus' => $modulus, 'privateExponent' => $privateExponent, 'primes' => $primes, 'coefficients' => $coefficients, 'exponents' => $exponents, 'comment' => $comment, 'isPublicKey' => $isPublicKey];
         }
+        // RFC 4253 § 6.6: string "ssh-rsa", mpint e, mpint n
         [$publicExponent, $modulus] = Strings::unpackSSH2('ii', $parsed['publicKey']);
+        if (\strlen($parsed['publicKey'])) {
+            throw new UnexpectedValueException('Unexpected trailing data after the public key (' . \strlen($parsed['publicKey']) . ' bytes)');
+        }
         return ['isPublicKey' => \true, 'modulus' => $modulus, 'publicExponent' => $publicExponent, 'comment' => $parsed['comment']];
     }
     /**
@@ -74,8 +91,6 @@ abstract class OpenSSH extends Progenitor
     }
     /**
      * Convert a private key to the appropriate format.
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
     {

@@ -11,10 +11,11 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\SignatureObject;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Xref\Xref;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\TimestampOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignProcessException;
-use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\DocumentTimestampApplierInterface;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\EncryptedDocumentTimestampApplierInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\TimestampTokenProviderInterface;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Encryption\EncryptedPdfDocument;
 /** @internal */
-final readonly class DocumentTimestampApplier implements DocumentTimestampApplierInterface
+final readonly class DocumentTimestampApplier implements EncryptedDocumentTimestampApplierInterface
 {
     public function __construct(private PdfDocumentPreparer $documentPreparer = new PdfDocumentPreparer(), private XrefContentResolver $xrefContentResolver = new XrefContentResolver(), private DocumentTimestampObjectAssembler $timestampAssembler = new DocumentTimestampObjectAssembler(), private TimestampTokenProviderInterface $timestampTokenProvider = new OpenSslRfc3161TimestampTokenProvider())
     {
@@ -37,6 +38,20 @@ final readonly class DocumentTimestampApplier implements DocumentTimestampApplie
         $timestamp['Contents'] = new PDFValueHexString($timestampHex);
         $docToXref->data($timestamp->toPdfEntry());
         return (string) new Buffer($docToXref->raw() . $docFromXref->raw());
+    }
+    public function applyToEncrypted(EncryptedPdfDocument $document, TimestampOptionsDto $options) : EncryptedPdfDocument
+    {
+        $pdfDocument = $this->documentPreparer->prepare($document->plainMirror());
+        $timestamp = $this->timestampAssembler->assemble($pdfDocument);
+        [$docToXref, $objectOffsets] = Xref::new()->withPdfDocument($pdfDocument)->generateContentToXref();
+        $xrefOffset = $docToXref->size();
+        $objectOffsets[$timestamp->getOid()] = $docToXref->size();
+        $xrefOffset += \strlen($timestamp->toPdfEntry());
+        $docFromXref = $this->xrefContentResolver->resolve($pdfDocument, $objectOffsets, $xrefOffset);
+        $timestamp->withSizes($docToXref->size(), $docFromXref->size());
+        // All-zero placeholder: the encrypted revision computes /ByteRange and fills it with the token.
+        $timestamp['Contents'] = new PDFValueHexString(\str_repeat('0', SignatureObject::SIGNATURE_MAX_LENGTH));
+        return $document->appendSignedRevision($docToXref->raw() . $timestamp->toPdfEntry() . $docFromXref->raw(), fn(string $signedBytes, array $byteRange): string => $this->normalizeTimestampHexSize($this->timestampTokenProvider->requestTokenHex($signedBytes, $this->byteRangeWithinSignableDocument($byteRange, \strlen($signedBytes)), $options)));
     }
     private function normalizeTimestampHexSize(string $timestampHex) : string
     {

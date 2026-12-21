@@ -32,10 +32,11 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS;
  * @implements \Iterator<string, mixed>
  * @internal
  */
-class CompressedData implements \ArrayAccess, \Countable, \Iterator
+class CompressedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
     private Constructed|array $cms;
-    private string $decompressed;
+    private ?string $decompressed = null;
+    private ?string $compressed = null;
     /**
      * @param string $data
      */
@@ -45,14 +46,16 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator
             throw new BadConfigurationException('zlib_encode() is not available');
         }
         $this->decompressed = $data;
-        $this->cms = ['contentType' => 'id-ct-compressedData', 'content' => ['version' => 'v0', 'compressionAlgorithm' => ['algorithm' => 'id-alg-zlibCompress'], 'encapContentInfo' => ['eContentType' => 'id-data', 'eContent' => \zlib_encode($data, \ZLIB_ENCODING_DEFLATE)]]];
+        $compressed = \zlib_encode($data, \ZLIB_ENCODING_DEFLATE);
+        $this->compressed = (string) $compressed;
+        $this->cms = ['contentType' => 'id-ct-compressedData', 'content' => ['version' => 'v0', 'compressionAlgorithm' => ['algorithm' => 'id-alg-zlibCompress'], 'encapContentInfo' => ['eContentType' => 'id-data', 'eContent' => $compressed]]];
     }
     // CMS::load() takes care of the PEM / DER encoding toggling
     // if you want to load an array or Constructed as a SignedData instance you'll
     // need to call CMS\SignedData::load()
     public static function load(string|array|Constructed $encoded) : self
     {
-        $r = new \ReflectionClass(__CLASS__);
+        $r = new \ReflectionClass(self::class);
         $cms = $r->newInstanceWithoutConstructor();
         $cms->cms = \is_string($encoded) ? self::loadString($encoded) : $encoded;
         return $cms;
@@ -60,14 +63,14 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator
     private static function loadString(string $encoded) : Constructed
     {
         $decoded = ASN1::decodeBER($encoded);
-        $cms = ASN1::map($decoded, Maps\ContentInfo::MAP);
+        $cms = ASN1::mapConstructed($decoded, Maps\ContentInfo::MAP);
         // content is [0] EXPLICIT ANY: only a constructed type comes back as its raw encoding
         $content = $cms['content'];
         if (!$content instanceof Element) {
             throw new UnexpectedValueException('The ContentInfo content should be a constructed type');
         }
         $decoded = ASN1::decodeBER($content->value);
-        $cms['content'] = ASN1::map($decoded, Maps\CompressedData::MAP);
+        $cms['content'] = ASN1::mapConstructed($decoded, Maps\CompressedData::MAP);
         $cms['content']->parent = $cms;
         $cms['content']->key = 'content';
         return $cms;
@@ -75,7 +78,6 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator
     public function &offsetGet(mixed $offset) : mixed
     {
         $this->compile();
-        /** @psalm-suppress NonVariableReferenceReturn */
         return $this->cms[$offset];
     }
     public function offsetExists(mixed $offset) : bool
@@ -156,15 +158,17 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator
     }
     public function getContent() : string
     {
-        if (!isset($this->decompressed)) {
+        $compressed = (string) $this->cms['content']['encapContentInfo']['eContent'];
+        if ($this->decompressed === null || $this->compressed !== $compressed) {
             if (!\function_exists('zlib_decode')) {
                 throw new BadConfigurationException('zlib_decode() is not available');
             }
-            $result = \zlib_decode((string) $this->cms['content']['encapContentInfo']['eContent']);
+            $result = \zlib_decode($compressed);
             if ($result === \false) {
                 throw new UnsupportedValueException('zlib_decode() returned false');
             }
             $this->decompressed = $result;
+            $this->compressed = $compressed;
         }
         return $this->decompressed;
     }

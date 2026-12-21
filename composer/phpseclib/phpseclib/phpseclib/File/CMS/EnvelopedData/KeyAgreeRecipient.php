@@ -21,7 +21,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
 /** @internal */
 class KeyAgreeRecipient extends Recipient
 {
-    /** @psalm-api */
     protected static function loadString(string $encoded) : Constructed
     {
         //ASN1::disableCacheInvalidation();
@@ -29,7 +28,7 @@ class KeyAgreeRecipient extends Recipient
         $rules = [];
         $rules['keyEncryptionAlgorithm'] = self::mapInAlgoParams(...);
         $rules['recipientEncryptedKeys'] = self::mapInEncryptedKeys(...);
-        $recipient = ASN1::map($decoded, Maps\KeyAgreeRecipientInfo::MAP, $rules);
+        $recipient = ASN1::mapConstructed($decoded, Maps\KeyAgreeRecipientInfo::MAP, $rules);
         //ASN1::enableCacheInvalidation();
         return $recipient;
     }
@@ -62,7 +61,6 @@ class KeyAgreeRecipient extends Recipient
             ASN1::enableCacheInvalidation();
         }
     }
-    /** @psalm-api */
     public function toString() : string
     {
         $recipient = ASN1::encodeDER($this->recipient, Maps\KeyAgreeRecipientInfo::MAP);
@@ -86,7 +84,6 @@ class KeyAgreeRecipient extends Recipient
             $this->recipient[$key] = $val;
         }
     }
-    /** @psalm-api */
     public function getEncryptedKeys() : array
     {
         $result = [];

@@ -15,9 +15,7 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Binary;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
-/** @psalm-api
- * @internal
- */
+/** @internal */
 class sect113r2 extends Binary
 {
     public function __construct()
