@@ -15,9 +15,7 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Prime;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
-/** @psalm-api
- * @internal
- */
+/** @internal */
 class secp160r2 extends Prime
 {
     public function __construct()

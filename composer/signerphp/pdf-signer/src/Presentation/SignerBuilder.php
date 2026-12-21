@@ -32,6 +32,7 @@ final class SignerBuilder
     private ?TimestampOptionsDto $timestamp = null;
     private ?TimestampOptionsDto $defaultTimestamp = null;
     private ?ProtectionOptionsDto $protection = null;
+    private ?string $pdfPassword = null;
     private bool $useDefaultAppearance = \true;
     private bool $useDefaultTimestamp = \false;
     private SignatureProfile $signatureProfile = SignatureProfile::PdfBasic;
@@ -95,6 +96,15 @@ final class SignerBuilder
     public function withProtection(ProtectionOptionsDto $protection) : self
     {
         $this->protection = $protection;
+        return $this;
+    }
+    /**
+     * Password that opens an already encrypted input PDF (user or owner password). Not needed when the PDF
+     * has no user password, and set automatically by protectThenSign().
+     */
+    public function withPdfPassword(#[\SensitiveParameter] string $password) : self
+    {
+        $this->pdfPassword = $password;
         return $this;
     }
     public function withPadesBaselineB() : self
@@ -179,7 +189,17 @@ final class SignerBuilder
         if ($this->signaturePolicy?->requiresSignatureTimestamp === \true && $this->resolveTimestamp() === null) {
             throw new SignerException(\sprintf('Signature policy %s requires a signature timestamp. Use withTimestamp().', $this->signaturePolicy->oid));
         }
-        $request = new SignPdfRequestDto(new PdfContentDto($pdfContent), $this->certificate, new SigningOptionsDto($this->metadata, $this->appearance, $resolvedTimestamp, $this->useDefaultAppearance, $this->signatureProfile, $this->certificationLevel, $this->signaturePolicy));
+        $request = new SignPdfRequestDto(new PdfContentDto($pdfContent), $this->certificate, new SigningOptionsDto(
+            $this->metadata,
+            $this->appearance,
+            $resolvedTimestamp,
+            $this->useDefaultAppearance,
+            $this->signatureProfile,
+            $this->certificationLevel,
+            $this->signaturePolicy,
+            // The protection just applied is opened with its user password; otherwise the caller's password.
+            $this->protection !== null ? $this->protection->userPassword : $this->pdfPassword
+        ));
         return $this->service->sign($request);
     }
     private function resolveTimestamp() : ?TimestampOptionsDto

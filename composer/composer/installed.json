@@ -1250,17 +1250,17 @@
         },
         {
             "name": "paragonie\/constant_time_encoding",
-            "version": "v3.1.4",
-            "version_normalized": "3.1.4.0",
+            "version": "v3.1.5",
+            "version_normalized": "3.1.5.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/paragonie\/constant_time_encoding.git",
-                "reference": "5efef6e6cb43e088ccab7d0c1e2f2ab25b9e8b54"
+                "reference": "ceed38ba49d98b85808edfc4f04750ff61eb9739"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/paragonie\/constant_time_encoding\/zipball\/5efef6e6cb43e088ccab7d0c1e2f2ab25b9e8b54",
-                "reference": "5efef6e6cb43e088ccab7d0c1e2f2ab25b9e8b54",
+                "url": "https:\/\/api.github.com\/repos\/paragonie\/constant_time_encoding\/zipball\/ceed38ba49d98b85808edfc4f04750ff61eb9739",
+                "reference": "ceed38ba49d98b85808edfc4f04750ff61eb9739",
                 "shasum": ""
             },
             "require": {
@@ -1272,7 +1272,8 @@
                 "phpunit\/phpunit": "^9|^10|^11",
                 "vimeo\/psalm": "^4|^5|^6"
             },
-            "time": "2026-11-06T20:31:19+00:00",
+            "time": "2026-11-18T13:55:22+00:00",
+            "published-time": "2026-11-18T13:55:46+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1375,17 +1376,17 @@
         },
         {
             "name": "phpseclib\/phpseclib",
-            "version": "4.0.4",
-            "version_normalized": "4.0.4.0",
+            "version": "4.0.5",
+            "version_normalized": "4.0.5.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/phpseclib\/phpseclib.git",
-                "reference": "44303c95a83b6071229cdea56cdcd52712730476"
+                "reference": "1b897b63639864ddc5506a806cb81162b16f7bef"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/phpseclib\/phpseclib\/zipball\/44303c95a83b6071229cdea56cdcd52712730476",
-                "reference": "44303c95a83b6071229cdea56cdcd52712730476",
+                "url": "https:\/\/api.github.com\/repos\/phpseclib\/phpseclib\/zipball\/1b897b63639864ddc5506a806cb81162b16f7bef",
+                "reference": "1b897b63639864ddc5506a806cb81162b16f7bef",
                 "shasum": ""
             },
             "require": {
@@ -1394,20 +1395,22 @@
                 "symfony\/polyfill-php82": "^1.26"
             },
             "require-dev": {
-                "brianium\/paratest": "7.27.5",
+                "brianium\/paratest": "7.31.0",
                 "ext-xml": "*",
                 "php-parallel-lint\/php-parallel-lint": "1.4.0",
-                "phpunit\/phpunit": "13.4.6",
-                "squizlabs\/php_codesniffer": "4.0.4",
-                "vimeo\/psalm": "7.6.0"
+                "phpstan\/phpstan": "2.4.0",
+                "phpstan\/phpstan-phpunit": "2.1.11",
+                "phpunit\/phpunit": "13.5.2",
+                "squizlabs\/php_codesniffer": "4.0.4"
             },
             "suggest": {
                 "ext-dom": "Install the DOM extension to load XML formatted public keys.",
                 "ext-gmp": "Install the GMP (GNU Multiple Precision) extension in order to speed up arbitrary precision integer arithmetic operations.",
-                "ext-libsodium": "SSH2\/SFTP can make use of some algorithms provided by the libsodium-php extension.",
-                "ext-openssl": "Install the OpenSSL extension in order to speed up a wide variety of cryptographic operations."
+                "ext-openssl": "Install the OpenSSL extension in order to speed up a wide variety of cryptographic operations.",
+                "ext-sodium": "SSH2\/SFTP can make use of some algorithms provided by the libsodium-php extension."
             },
-            "time": "2026-11-20T07:41:04+00:00",
+            "time": "2026-12-21T05:14:19+00:00",
+            "published-time": "2026-12-21T05:21:03+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1474,7 +1477,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/phpseclib\/phpseclib\/issues",
-                "source": "https:\/\/github.com\/phpseclib\/phpseclib\/tree\/4.0.4"
+                "source": "https:\/\/github.com\/phpseclib\/phpseclib\/tree\/4.0.5"
             },
             "funding": [
                 {
@@ -2800,6 +2803,7 @@
                 "pestphp\/pest": "^3.0"
             },
             "time": "2026-11-24T02:41:24+00:00",
+            "published-time": "2026-11-24T02:42:19+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -2839,17 +2843,17 @@
         },
         {
             "name": "signerphp\/pdf-signer",
-            "version": "v0.5.3",
-            "version_normalized": "0.5.3.0",
+            "version": "v0.6.0",
+            "version_normalized": "0.6.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/SignerPHP\/pdf-signer.git",
-                "reference": "b6de848cc4fcf87c9d0ca06c693e4cbb30e4dad5"
+                "reference": "a98ccd73006ee7252f661d13f2714a8ca73ea63c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-signer\/zipball\/b6de848cc4fcf87c9d0ca06c693e4cbb30e4dad5",
-                "reference": "b6de848cc4fcf87c9d0ca06c693e4cbb30e4dad5",
+                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-signer\/zipball\/a98ccd73006ee7252f661d13f2714a8ca73ea63c",
+                "reference": "a98ccd73006ee7252f661d13f2714a8ca73ea63c",
                 "shasum": ""
             },
             "require": {
@@ -2858,6 +2862,7 @@
                 "ext-openssl": "*",
                 "ext-zlib": "*",
                 "php": "^8.2",
+                "phpseclib\/phpseclib": "^4.0.5",
                 "signerphp\/pdf-core": "^0.2.0"
             },
             "require-dev": {
@@ -2869,7 +2874,8 @@
                 "symfony\/var-dumper": "^6.4.2",
                 "vimeo\/psalm": "^6.15"
             },
-            "time": "2026-11-24T02:50:49+00:00",
+            "time": "2026-12-21T15:32:02+00:00",
+            "published-time": "2026-12-21T15:33:24+00:00",
             "bin": [
                 "bin\/signer-sign",
                 "bin\/signer-inspect",
@@ -2907,7 +2913,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/SignerPHP\/pdf-signer\/issues",
-                "source": "https:\/\/github.com\/SignerPHP\/pdf-signer\/tree\/v0.5.3"
+                "source": "https:\/\/github.com\/SignerPHP\/pdf-signer\/tree\/v0.6.0"
             },
             "install-path": "..\/signerphp\/pdf-signer"
         },
@@ -3320,6 +3326,7 @@
                 "php": ">=7.2"
             },
             "time": "2026-09-25T15:50:05+00:00",
+            "published-time": "2026-09-30T10:23:32+00:00",
             "type": "library",
             "extra": {
                 "thanks": {

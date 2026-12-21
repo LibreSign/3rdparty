@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * PuTTY Formatted EC Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class PuTTY extends Progenitor
@@ -53,10 +52,12 @@ abstract class PuTTY extends Progenitor
         $temp = Strings::base64_encode(Strings::packSSH2('s', $components['type']) . $components['public']);
         $components = OpenSSH::load($components['type'] . ' ' . $temp . ' ' . $components['comment']);
         if ($components['curve'] instanceof TwistedEdwardsCurve) {
-            if (Strings::shift($private, 4) != "\x00\x00\x00 ") {
+            [$private] = Strings::unpackSSH2('s', $private);
+            if (\strlen($private) != 32) {
                 throw new UnexpectedValueException('Length of ssh-ed25519 key should be 32');
             }
             $arr = $components['curve']->extractSecret($private);
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide extractSecret().)
             $components['dA'] = $arr['dA'];
             $components['secret'] = $arr['secret'];
         } else {
@@ -93,7 +94,6 @@ abstract class PuTTY extends Progenitor
      * Convert an EC public key to the appropriate format
      *
      * @param Integer[] $publicKey
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []) : string
     {

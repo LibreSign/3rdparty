@@ -25,7 +25,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Microsoft BLOB Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class MSBLOB
@@ -60,8 +59,6 @@ abstract class MSBLOB
     private const RSA2 = 0x32415352;
     /**
      * Break a public or private key down into its constituent components
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -134,8 +131,6 @@ abstract class MSBLOB
     }
     /**
      * Convert a private key to the appropriate format.
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
     {
@@ -160,8 +155,6 @@ abstract class MSBLOB
     }
     /**
      * Convert a public key to the appropriate format
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
     {

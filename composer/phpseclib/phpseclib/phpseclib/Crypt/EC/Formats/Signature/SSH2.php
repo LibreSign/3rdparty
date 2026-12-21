@@ -16,6 +16,7 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Formats\Signature;
 
 use OCA\Libresign\Vendor\phpseclib4\Common\Functions\Strings;
+use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Base as BaseCurve;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedCurveException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
@@ -23,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * SSH2 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class SSH2
@@ -31,7 +31,7 @@ abstract class SSH2
     /**
      * Loads a signature
      */
-    public static function load(string $sig) : array
+    public static function load(string $sig, ?BaseCurve $curve = null) : array
     {
         [$type, $blob] = Strings::unpackSSH2('ss', $sig);
         switch ($type) {

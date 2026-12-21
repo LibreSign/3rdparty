@@ -7,11 +7,11 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract\PdfProtectionE
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\ProtectPdfRequestDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\ProtectionProcessException;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\PdfProtectionApplierInterface;
-use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\QpdfPdfProtectionApplier;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\NativePdfProtectionApplier;
 /** @internal */
 final readonly class NativePdfProtectionEngine implements PdfProtectionEngineInterface
 {
-    public function __construct(private PdfProtectionApplierInterface $protectionApplier = new QpdfPdfProtectionApplier())
+    public function __construct(private PdfProtectionApplierInterface $protectionApplier = new NativePdfProtectionApplier())
     {
     }
     public function protect(ProtectPdfRequestDto $request) : string

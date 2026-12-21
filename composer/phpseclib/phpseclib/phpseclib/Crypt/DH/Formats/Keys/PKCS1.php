@@ -29,7 +29,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * "PKCS1" Formatted DH Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class PKCS1 extends Progenitor
@@ -42,6 +41,7 @@ abstract class PKCS1 extends Progenitor
         $key = parent::loadHelper($key, $password);
         $decoded = ASN1::decodeBER($key);
         return ASN1::map($decoded, Maps\DHParameter::MAP)->toArray();
+        // @phpstan-ignore method.notFound
     }
     /**
      * Convert EC parameters to the appropriate format

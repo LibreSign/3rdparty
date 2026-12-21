@@ -32,10 +32,11 @@ abstract class Integer implements \JsonSerializable
      */
     public function jsonSerialize() : mixed
     {
-        return ['hex' => $this->toHex(\true)];
+        return ['hex' => $this->toHex()];
     }
     /**
      * Converts an Integer to a hex string (eg. base-16).
      */
     public abstract function toHex() : string;
+    public abstract function toBytes() : string;
 }

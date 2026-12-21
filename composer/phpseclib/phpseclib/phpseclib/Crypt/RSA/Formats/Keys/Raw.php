@@ -29,15 +29,12 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Raw RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class Raw
 {
     /**
      * Break a public or private key down into its constituent components
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function load(#[\SensitiveParameter] array $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -101,9 +98,7 @@ abstract class Raw
             $exponents[] = $components['publicExponent']->modInverse($temp);
             $components['exponents'] = $exponents;
         }
-        if (!isset($components['coefficients'])) {
-            $components['coefficients'] = [2 => $components['primes'][2]->modInverse($components['primes'][1])];
-        }
+        $components['coefficients'] ??= [2 => $components['primes'][2]->modInverse($components['primes'][1])];
         foreach (['privateexponent', 'd'] as $index) {
             if (isset($key[$index])) {
                 $components['privateExponent'] = $key[$index];

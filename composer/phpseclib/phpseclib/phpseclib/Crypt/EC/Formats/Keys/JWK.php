@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * JWK Formatted EC Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class JWK extends Progenitor
@@ -39,7 +38,22 @@ abstract class JWK extends Progenitor
     /**
      * Break a public or private key down into its constituent components
      *
-     * @psalm-suppress PossiblyUnusedParam
+     * @return array{
+     *     curve: TwistedEdwardsCurve,
+     *     QA: list<\phpseclib4\Math\Common\FiniteField\Integer>,
+     * }|array{
+     *     curve: TwistedEdwardsCurve,
+     *     QA: list<\phpseclib4\Math\Common\FiniteField\Integer>,
+     *     dA: BigInteger,
+     *     secret: string,
+     * }|array{
+     *     curve: \phpseclib4\Crypt\EC\BaseCurves\Prime,
+     *     QA: list<\phpseclib4\Math\Common\FiniteField\Integer>,
+     * }|array{
+     *     curve: \phpseclib4\Crypt\EC\BaseCurves\Prime,
+     *     QA: list<\phpseclib4\Math\Common\FiniteField\Integer>,
+     *     dA: BigInteger,
+     * }
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -73,21 +87,22 @@ abstract class JWK extends Progenitor
         if ($curve instanceof TwistedEdwardsCurve) {
             $QA = self::extractPoint(Strings::base64url_decode($key->x), $curve);
             if (!isset($key->d)) {
-                return \compact('curve', 'QA');
+                return ['curve' => $curve, 'QA' => $QA];
             }
             $arr = $curve->extractSecret(Strings::base64url_decode($key->d));
-            return \compact('curve', 'QA') + $arr;
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide extractSecret().)
+            return ['curve' => $curve, 'QA' => $QA] + $arr;
         }
         $QA = [$curve->convertInteger(new BigInteger(Strings::base64url_decode($key->x), 256)), $curve->convertInteger(new BigInteger(Strings::base64url_decode($key->y), 256))];
         if (!$curve->verifyPoint($QA)) {
             throw new UnexpectedValueException('Unable to verify that point exists on curve');
         }
         if (!isset($key->d)) {
-            return \compact('curve', 'QA');
+            return ['curve' => $curve, 'QA' => $QA];
         }
         $dA = new BigInteger(Strings::base64url_decode($key->d), 256);
         $curve->rangeCheck($dA);
-        return \compact('curve', 'dA', 'QA');
+        return ['curve' => $curve, 'dA' => $dA, 'QA' => $QA];
     }
     /**
      * Returns the alias that corresponds to a curve

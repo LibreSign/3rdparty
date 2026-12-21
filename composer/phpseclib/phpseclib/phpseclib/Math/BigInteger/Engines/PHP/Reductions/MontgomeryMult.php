@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP;
  * PHP Montgomery Modular Exponentiation Engine with interleaved multiplication
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class MontgomeryMult extends Montgomery

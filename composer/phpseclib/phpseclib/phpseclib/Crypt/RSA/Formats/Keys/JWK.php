@@ -22,15 +22,12 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * JWK Formatted RSA Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class JWK extends Progenitor
 {
     /**
      * Break a public or private key down into its constituent components
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -75,9 +72,11 @@ abstract class JWK extends Progenitor
             }
         }
         if ($count == \count($vars)) {
+            // @phpstan-ignore variable.undefined ($count reaching 8 means every loop iteration above assigned a $components entry.)
             return $components + ['isPublicKey' => \false];
         }
         if ($count == 2 && $publicCount == 2) {
+            // @phpstan-ignore variable.undefined ($publicCount reaching 2 means both the 'n' and 'e' arms above assigned $components entries.)
             return $components + ['isPublicKey' => \true];
         }
         throw new UnexpectedValueException('Key does not have an appropriate number of RSA parameters');

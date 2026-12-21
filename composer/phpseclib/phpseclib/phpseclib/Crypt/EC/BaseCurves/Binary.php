@@ -39,11 +39,11 @@ class Binary extends Base
      */
     protected BinaryField $factory;
     /**
-     * Cofficient for x^1
+     * Coefficient for x^1
      */
     protected BinaryInteger $a;
     /**
-     * Cofficient for x^0
+     * Coefficient for x^0
      */
     protected BinaryInteger $b;
     /**
@@ -62,6 +62,17 @@ class Binary extends Base
      * @var int[]
      */
     protected array $modulo;
+    /**
+     * Use a custom defined modular reduction function
+     *
+     * BinaryField does its own reduction, which is specific to the reduction polynomial, so there's nothing to replace
+     *
+     * @throws BadMethodCallException anytime it's called
+     */
+    public function setReduction(\Closure $func) : void
+    {
+        throw new BadMethodCallException('Custom reductions are not supported for binary curves');
+    }
     /**
      * Sets the modulo
      */
@@ -113,7 +124,6 @@ class Binary extends Base
      * Adds two points on the curve
      *
      * @return BinaryInteger[]
-     * @psalm-api
      */
     public function addPoint(array $p, array $q) : array
     {
@@ -218,9 +228,6 @@ class Binary extends Base
      * "Due to patent issues the compressed option is disabled by default for binary curves
      *  and can be enabled by defining the preprocessor macro OPENSSL_EC_BIN_PT_COMP at
      *  compile time."
-     *
-     * @psalm-suppress PossiblyUnusedParam
-     * @psalm-api
      */
     public function derivePoint(string $m) : array
     {
@@ -228,8 +235,6 @@ class Binary extends Base
     }
     /**
      * Tests whether or not the x / y values satisfy the equation
-     *
-     * @psalm-api
      */
     public function verifyPoint(array $p) : bool
     {
@@ -284,7 +289,8 @@ class Binary extends Base
     /**
      * Converts an affine point to a jacobian coordinate
      *
-     * @return BinaryInteger[]
+     * Preserves input coordinates and metadata, adding Z and a boolean 'fresh'
+     * marker for affine input; the returned array is not field-integer-only.
      */
     public function convertToInternal(array $p) : array
     {

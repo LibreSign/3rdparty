@@ -6,35 +6,35 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Legacy;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract\CertificateValidatorInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\CertificateCredentialsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\InvalidCertificateException;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\InvalidCertificateReason;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\ValueObject\VerifiedCertificate;
 /** @internal */
 final class OpenSslCertificateValidator implements CertificateValidatorInterface
 {
+    public function __construct(private readonly OpenSslPkcs12Reader $reader = new OpenSslPkcs12Reader())
+    {
+    }
     public function validate(CertificateCredentialsDto $credentials) : VerifiedCertificate
     {
         $content = $credentials->certificateContent;
         if ($content === null || $content === '') {
             $path = $credentials->certificatePath;
             if (!\is_string($path) || $path === '' || !\is_file($path)) {
-                throw new InvalidCertificateException(\sprintf('Could not read certificate file: %s', (string) $path));
+                throw InvalidCertificateException::because(InvalidCertificateReason::Unreadable, \sprintf('Could not read certificate file: %s', (string) $path));
             }
             $content = @\file_get_contents($path);
             if ($content === \false) {
-                throw new InvalidCertificateException(\sprintf('Could not read certificate file: %s', $path));
+                throw InvalidCertificateException::because(InvalidCertificateReason::Unreadable, \sprintf('Could not read certificate file: %s', $path));
             }
         }
-        $certificate = [];
-        if (!\openssl_pkcs12_read($content, $certificate, $credentials->password)) {
-            $error = \openssl_error_string() ?: 'unknown error';
-            throw new InvalidCertificateException(\sprintf('Could not decode PKCS#12 certificate: %s', $error));
-        }
+        $certificate = $this->reader->read($content, $credentials->password);
         $parsed = \openssl_x509_parse((string) ($certificate['cert'] ?? ''));
         if (!\is_array($parsed)) {
-            throw new InvalidCertificateException('Could not parse certificate metadata.');
+            throw InvalidCertificateException::because(InvalidCertificateReason::InvalidCertificate, 'Could not parse certificate metadata.');
         }
         $verified = new VerifiedCertificate($credentials, $parsed, ['cert' => (string) ($certificate['cert'] ?? ''), 'pkey' => (string) ($certificate['pkey'] ?? ''), 'extracerts' => $certificate['extracerts'] ?? '']);
         if ($verified->isExpiredAt(\time())) {
-            throw new InvalidCertificateException('Certificate has expired.');
+            throw InvalidCertificateException::because(InvalidCertificateReason::Expired, 'Certificate has expired.');
         }
         return $verified;
     }

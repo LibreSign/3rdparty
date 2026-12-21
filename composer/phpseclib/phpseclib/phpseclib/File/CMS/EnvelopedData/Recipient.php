@@ -22,23 +22,25 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\EncryptedData;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
+ * @phpstan-consistent-constructor
  * @internal
  */
-abstract class Recipient implements \ArrayAccess, \Countable, \Iterator
+abstract class Recipient implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
     use \OCA\Libresign\Vendor\phpseclib4\File\Common\Traits\KeyDerivation;
     public Constructed|array|null $recipient;
     public ?EncryptedData $cms = null;
-    /** @psalm-suppress PossiblyUnusedProperty */
     public ?Choice $parent;
-    /** @psalm-suppress PossiblyUnusedProperty */
     public int $depth = 0;
-    /** @psalm-suppress PossiblyUnusedProperty */
     public int|string $key;
     public function __construct(Constructed|array|null $recipient = null)
     {
         $this->recipient = $recipient;
     }
+    /**
+     * Decodes a recipient of this type
+     */
+    protected static abstract function loadString(string $encoded) : Constructed;
     public static function load(string|array|Constructed $encoded) : static
     {
         $recipient = new static();
@@ -68,7 +70,6 @@ abstract class Recipient implements \ArrayAccess, \Countable, \Iterator
     public function &offsetGet(mixed $offset) : mixed
     {
         $this->compile();
-        /** @psalm-suppress NonVariableReferenceReturn */
         return $this->recipient[$offset];
     }
     public function offsetExists(mixed $offset) : bool
@@ -112,13 +113,13 @@ abstract class Recipient implements \ArrayAccess, \Countable, \Iterator
         $this->compile();
         return $this->recipient->valid();
     }
-    /** @psalm-api */
     public function keys() : array
     {
         return $this->recipient instanceof Constructed ? $this->recipient->keys() : \array_keys($this->recipient);
     }
     public function __toString() : string
     {
+        // @phpstan-ignore method.notFound (BI-032: all internal concrete Recipient subclasses implement toString())
         return $this->toString();
     }
     public function __debugInfo() : array

@@ -99,7 +99,7 @@ final readonly class ExternalPdfSigningService
         $certificateChain = $this->decodeCertificateChain($payload['certificateChain'] ?? null);
         $attributes = \base64_decode((string) ($payload['signedAttributes'] ?? ''), \true);
         $digest = HashAlgorithm::tryFrom((string) ($payload['digestAlgorithm'] ?? ''));
-        $signature = \OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignatureAlgorithm::tryFrom((string) ($payload['signatureAlgorithm'] ?? ''));
+        $signature = SignatureAlgorithm::tryFrom((string) ($payload['signatureAlgorithm'] ?? ''));
         if (!\is_string($pdf) || $pdf === '' || !\is_string($certificate) || $certificate === '' || $certificateChain === null || !\is_string($attributes) || $attributes === '' || $digest === null || $signature === null) {
             throw new SignProcessException('External signing state is incomplete or corrupted.');
         }

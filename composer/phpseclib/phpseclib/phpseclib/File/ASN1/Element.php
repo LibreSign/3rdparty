@@ -22,9 +22,8 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @internal
  */
-class Element
+class Element implements \Stringable
 {
-    /** @psalm-suppress PossiblyUnusedProperty */
     public array $metadata = [];
     /**
      * Constructor

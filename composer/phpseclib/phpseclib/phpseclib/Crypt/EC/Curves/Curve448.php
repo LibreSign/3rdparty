@@ -16,9 +16,7 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Montgomery;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
-/** @psalm-api
- * @internal
- */
+/** @internal */
 class Curve448 extends Montgomery
 {
     public const SIZE = 56;
@@ -48,7 +46,7 @@ class Curve448 extends Montgomery
      *
      * Modifies the scalar as described at https://tools.ietf.org/html/rfc7748#page-8
      */
-    public function multiplyPoint(array $p, BigInteger $d) : array
+    public function multiplyPoint(array $p, #[\SensitiveParameter] BigInteger $d) : array
     {
         $d = $d->toBytes();
         $d = \str_pad($d, 56, "\x00", \STR_PAD_LEFT);

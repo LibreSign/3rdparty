@@ -32,7 +32,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PKCS#8 Formatted DSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class PKCS8 extends Progenitor
@@ -71,6 +70,7 @@ abstract class PKCS8 extends Progenitor
         }
         $decoded = ASN1::decodeBER((string) $key[$type . 'Algorithm']['parameters']);
         $components = ASN1::map($decoded, Maps\DSAParams::MAP)->toArray();
+        // @phpstan-ignore method.notFound
         $decoded = ASN1::decodeBER((string) $key[$type]);
         $var = $type == 'privateKey' ? 'x' : 'y';
         $components[$var] = ASN1::map($decoded, Maps\DSAPublicKey::MAP);
@@ -84,8 +84,6 @@ abstract class PKCS8 extends Progenitor
     }
     /**
      * Convert a private key to the appropriate format.
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePrivateKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, #[\SensitiveParameter] BigInteger $x, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
     {
