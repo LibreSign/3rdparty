@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "34a804e1df11f75daf3154c5d03e545d",
+    "content-hash": "81ac7d5987de8d9beff25f9cd041f8f8",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -2766,16 +2766,16 @@
         },
         {
             "name": "signerphp/pdf-signer",
-            "version": "v0.6.0",
+            "version": "v0.6.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SignerPHP/pdf-signer.git",
-                "reference": "a98ccd73006ee7252f661d13f2714a8ca73ea63c"
+                "reference": "a33137e7775539b20811f953a2b24ad2e2b892dd"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SignerPHP/pdf-signer/zipball/a98ccd73006ee7252f661d13f2714a8ca73ea63c",
-                "reference": "a98ccd73006ee7252f661d13f2714a8ca73ea63c",
+                "url": "https://api.github.com/repos/SignerPHP/pdf-signer/zipball/a33137e7775539b20811f953a2b24ad2e2b892dd",
+                "reference": "a33137e7775539b20811f953a2b24ad2e2b892dd",
                 "shasum": ""
             },
             "require": {
@@ -2832,10 +2832,10 @@
             ],
             "support": {
                 "issues": "https://github.com/SignerPHP/pdf-signer/issues",
-                "source": "https://github.com/SignerPHP/pdf-signer/tree/v0.6.0"
+                "source": "https://github.com/SignerPHP/pdf-signer/tree/v0.6.1"
             },
-            "time": "2026-12-21T15:32:02+00:00",
-            "published-time": "2026-12-21T15:33:24+00:00"
+            "time": "2026-12-26T18:06:14+00:00",
+            "published-time": "2026-12-26T18:07:33+00:00"
         },
         {
             "name": "smalot/pdfparser",
