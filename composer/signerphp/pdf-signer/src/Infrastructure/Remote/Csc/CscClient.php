@@ -29,7 +29,9 @@ final readonly class CscClient
         if (!\in_array($operation, ['info', 'credentials/list', 'credentials/info', 'credentials/authorize', self::SIGN_HASH_OPERATION], \true)) {
             throw new \InvalidArgumentException('Unsupported CSC operation.');
         }
-        $response = $this->sendRequest($operation, \json_encode($payload, \JSON_THROW_ON_ERROR));
+        // CSC request bodies are JSON objects; an empty PHP array would encode as a list.
+        $body = \json_encode($payload === [] ? new \stdClass() : $payload, \JSON_THROW_ON_ERROR);
+        $response = $this->sendRequest($operation, $body);
         try {
             return $this->decodeResponse($response, $operation);
         } catch (SignerException $exception) {
