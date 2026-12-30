@@ -6,7 +6,7 @@ updates:
     prefix: "ci"
     include: "scope"
   schedule:
-    interval: "monthly"
+    interval: "daily"
   groups:
     github-actions:
       patterns:
@@ -47,6 +47,11 @@ updates:
   directory: "/vendor-bin/php-scoper"
   schedule:
     interval: "daily"
+  ignore:
+    # 0.19 no longer prefixes class names in strings (phpseclib, mPDF, PdfParser)
+    # and writes to another directory. scoper.inc.php must be adapted first.
+    - dependency-name: "humbug/php-scoper"
+      versions: [">=0.19.0"]
   open-pull-requests-limit: 20
   commit-message:
     prefix: "build"
