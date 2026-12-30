@@ -23,7 +23,6 @@ updates:
   directories:
     - "/"
     - "/vendor-bin/composer-patches"
-    - "/vendor-bin/php-scoper"
   schedule:
     interval: "daily"
   open-pull-requests-limit: 20
@@ -42,6 +41,23 @@ updates:
       applies-to: version-updates
       patterns:
         - "*"
+
+# PHP-Scoper generates the vendored code, so it is updated apart from the libraries.
+- package-ecosystem: composer
+  directory: "/vendor-bin/php-scoper"
+  schedule:
+    interval: "daily"
+  open-pull-requests-limit: 20
+  commit-message:
+    prefix: "build"
+    include: "scope"
+  versioning-strategy: "increase"
+  rebase-strategy: "disabled"
+  cooldown:
+    default-days: 7
+  labels:
+    - "dependencies"
+    - "main"
 
 - package-ecosystem: composer
   directory: "/"
