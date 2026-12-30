@@ -25,8 +25,10 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves;
 
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves\Curve25519;
+use OCA\Libresign\Vendor\phpseclib4\Exception\BadMethodCallException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidStateException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
+use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer as FiniteFieldInteger;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField;
 use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
@@ -65,14 +67,21 @@ class Montgomery extends Base
     protected array $p;
     /**
      * The modulo
-     *
-     * @psalm-suppress PossiblyUnusedProperty
      */
     protected BigInteger $modulo;
     /**
      * The Order
      */
     protected BigInteger $order;
+    /**
+     * Returns a random integer from the curve's prime field
+     *
+     * @return PrimeInteger
+     */
+    public function randomInteger() : FiniteFieldInteger
+    {
+        return $this->factory->randomInteger();
+    }
     /**
      * Sets the modulo
      */
@@ -85,8 +94,6 @@ class Montgomery extends Base
     }
     /**
      * Set coefficients a
-     *
-     * @psalm-api
      */
     public function setCoefficients(BigInteger $a) : void
     {
@@ -100,8 +107,6 @@ class Montgomery extends Base
     }
     /**
      * Set x and y coordinates for the base point
-     *
-     * @psalm-api
      */
     public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y) : void
     {
@@ -114,7 +119,6 @@ class Montgomery extends Base
      * Retrieve the base point as an array
      *
      * @return PrimeInteger[]
-     * @psalm-api
      */
     public function getBasePoint() : array
     {
@@ -174,7 +178,7 @@ class Montgomery extends Base
      * https://en.wikipedia.org/wiki/Elliptic_curve_point_multiplication#Montgomery_ladder
      * https://github.com/phpecc/phpecc/issues/16#issuecomment-59176772
      */
-    public function multiplyPoint(array $p, BigInteger $d) : array
+    public function multiplyPoint(array $p, #[\SensitiveParameter] BigInteger $d) : array
     {
         $p1 = [$this->one, $this->zero];
         $alreadyInternal = isset($p[1]);
@@ -193,6 +197,16 @@ class Montgomery extends Base
             }
         }
         return $alreadyInternal ? $p1 : $this->convertToAffine($p1);
+    }
+    /**
+     * Multiply and Add Points
+     *
+     * The Montgomery ladder only uses the x-coordinate and, without the y-coordinate, arbitrary points can't be added
+     * together. Montgomery curves are only used for key agreement (eg. X25519 and X448), which doesn't need this.
+     */
+    public function multiplyAddPoints(array $points, array $scalars) : array
+    {
+        throw new BadMethodCallException('Montgomery curves do not support the addition of arbitrary points');
     }
     /**
      * Converts an affine point to an XZ coordinate

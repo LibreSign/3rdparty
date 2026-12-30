@@ -32,7 +32,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PKCS#8 Formatted RSA-PSS Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class PSS extends Progenitor
@@ -76,14 +75,10 @@ abstract class PSS extends Progenitor
         };
         $key = parent::load($key, $password);
         if (isset($key['privateKey'])) {
-            if (!isset($components['isPublicKey'])) {
-                $components['isPublicKey'] = \false;
-            }
+            $components['isPublicKey'] ??= \false;
             $type = 'private';
         } else {
-            if (!isset($components['isPublicKey'])) {
-                $components['isPublicKey'] = \true;
-            }
+            $components['isPublicKey'] ??= \true;
             $type = 'public';
         }
         $result = $components + PKCS1::load((string) $key[$type . 'Key']);
@@ -100,9 +95,7 @@ abstract class PSS extends Progenitor
         } else {
             $params['maskGenAlgorithm'] = ['algorithm' => 'id-mgf1', 'parameters' => ['algorithm' => 'id-sha1']];
         }
-        if (!isset($params['hashAlgorithm']['algorithm'])) {
-            $params['hashAlgorithm']['algorithm'] = 'id-sha1';
-        }
+        $params['hashAlgorithm']['algorithm'] ??= 'id-sha1';
         $result['hash'] = \str_replace('id-', '', (string) $params['hashAlgorithm']['algorithm']);
         $result['MGFHash'] = \str_replace('id-', '', (string) $params['maskGenAlgorithm']['parameters']['algorithm']);
         if (isset($params['saltLength'])) {

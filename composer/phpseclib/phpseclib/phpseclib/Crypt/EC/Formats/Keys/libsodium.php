@@ -28,7 +28,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * libsodium Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class libsodium
@@ -40,8 +39,6 @@ abstract class libsodium
     public const IS_INVISIBLE = \true;
     /**
      * Break a public or private key down into its constituent components
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -70,14 +67,13 @@ abstract class libsodium
             $components['dA'] = $arr['dA'];
             $components['secret'] = $arr['secret'];
         }
-        $components['QA'] = isset($public) ? self::extractPoint($public, $curve) : $curve->multiplyPoint($curve->getBasePoint(), $components['dA']);
+        $components['QA'] = self::extractPoint($public, $curve);
         return $components;
     }
     /**
      * Convert an EC public key to the appropriate format
      *
      * @param Integer[] $publicKey
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePublicKey(Ed25519 $curve, array $publicKey, array $options = []) : string
     {
@@ -87,7 +83,6 @@ abstract class libsodium
      * Convert a private key to the appropriate format.
      *
      * @param Integer[] $publicKey
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePrivateKey(#[\SensitiveParameter] BigInteger $privateKey, Ed25519 $curve, array $publicKey, #[\SensitiveParameter] ?string $secret = null, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
     {
