@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * OpenSSH Formatted DSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class OpenSSH extends Progenitor
@@ -35,6 +34,21 @@ abstract class OpenSSH extends Progenitor
     protected static array $types = ['ssh-dss'];
     /**
      * Break a public or private key down into its constituent components
+     *
+     * @return array{
+     *     p: BigInteger,
+     *     q: BigInteger,
+     *     g: BigInteger,
+     *     y: BigInteger,
+     *     x: BigInteger,
+     *     comment: string,
+     * }|array{
+     *     p: BigInteger,
+     *     q: BigInteger,
+     *     g: BigInteger,
+     *     y: BigInteger,
+     *     comment: ?string,
+     * }
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -45,11 +59,15 @@ abstract class OpenSSH extends Progenitor
                 throw new UnexpectedValueException("The public and private keys are not of the same type ({$type} vs {$parsed['type']})");
             }
             [$p, $q, $g, $y, $x, $comment] = Strings::unpackSSH2('i5s', $parsed['paddedKey']);
-            return \compact('p', 'q', 'g', 'y', 'x', 'comment');
+            return ['p' => $p, 'q' => $q, 'g' => $g, 'y' => $y, 'x' => $x, 'comment' => $comment];
         }
+        // RFC 4253 § 6.6: string "ssh-dss", mpint p, mpint q, mpint g, mpint y
         [$p, $q, $g, $y] = Strings::unpackSSH2('iiii', $parsed['publicKey']);
+        if (\strlen($parsed['publicKey'])) {
+            throw new UnexpectedValueException('Unexpected trailing data after the public key (' . \strlen($parsed['publicKey']) . ' bytes)');
+        }
         $comment = $parsed['comment'];
-        return \compact('p', 'q', 'g', 'y', 'comment');
+        return ['p' => $p, 'q' => $q, 'g' => $g, 'y' => $y, 'comment' => $comment];
     }
     /**
      * Convert a public key to the appropriate format

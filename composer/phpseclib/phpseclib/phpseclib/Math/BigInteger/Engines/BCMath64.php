@@ -23,7 +23,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines;
  * BCMath64 Engine.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 class BCMath64 extends BCMath

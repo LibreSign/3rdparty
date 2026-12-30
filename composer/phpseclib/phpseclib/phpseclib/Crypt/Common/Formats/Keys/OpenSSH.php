@@ -50,6 +50,8 @@ abstract class OpenSSH
      * Break a public or private key down into its constituent components
      *
      * $type can be either ssh-dss or ssh-rsa
+     *
+     * @return array<string, mixed>
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -102,9 +104,11 @@ abstract class OpenSSH
                 throw new UnexpectedValueException("The two checkints do not match ({$checkint1} vs. {$checkint2})");
             }
             self::checkType($type);
-            return \compact('type', 'publicKey', 'paddedKey');
+            return ['type' => $type, 'publicKey' => $publicKey, 'paddedKey' => $paddedKey];
         }
-        $parts = \preg_split("#[\t ]+#", $key, 3);
+        // trim() so that the trailing newline that's typically present when a key is read from a file
+        // (eg. authorized_keys or id_rsa.pub) doesn't wind up in the comment
+        $parts = \preg_split("#[\t ]+#", \trim($key), 3);
         if (!isset($parts[1])) {
             $key = Strings::base64_decode($parts[0]);
             $comment = null;
@@ -123,7 +127,7 @@ abstract class OpenSSH
             throw new UnexpectedValueException('Key appears to be malformed');
         }
         $publicKey = $key;
-        return \compact('type', 'publicKey', 'comment');
+        return ['type' => $type, 'publicKey' => $publicKey, 'comment' => $comment];
     }
     /**
      * Enable binary output

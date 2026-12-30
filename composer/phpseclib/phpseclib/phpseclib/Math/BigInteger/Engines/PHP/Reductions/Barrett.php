@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Base;
  * PHP Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class Barrett extends Base

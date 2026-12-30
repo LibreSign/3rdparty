@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Base;
  * PHP Dynamic Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class EvalBarrett extends Base
@@ -35,8 +34,6 @@ abstract class EvalBarrett extends Base
      *
      * This calls a dynamically generated loop unrolled function that's specific to a given modulo.
      * Array lookups are avoided as are if statements testing for how many bits the host OS supports, etc.
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     protected static function reduce(array $n, array $m, string $class) : array
     {
@@ -59,8 +56,10 @@ abstract class EvalBarrett extends Base
                 return $temp->value;
             ';
             eval('$func = function ($x) { ' . $code . '};');
+            // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
             self::$custom_reduction = $func;
             //self::$custom_reduction = \Closure::bind($func, $m, $class);
+            // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
             return $func;
         }
         $correctionNeeded = \false;
@@ -95,7 +94,7 @@ abstract class EvalBarrett extends Base
                 $rhs = new ' . $class . '();
                 $lhs->value = $n;
                 $rhs->value = [' . \implode(',', \array_map(self::float2string(...), $m)) . '];
-                [, $temp] = $lhs->divide($rhs);
+                [, $temp] = $lhs->divide($rhs);' . ($correctionNeeded ? 'array_shift($temp->value);' : '') . '
                 return $temp->value;
             }
 
@@ -125,7 +124,9 @@ abstract class EvalBarrett extends Base
         }
         $code .= 'return $temp;';
         eval('$func = function ($n) { ' . $code . '};');
+        // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
         self::$custom_reduction = $func;
+        // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
         return $func;
         //self::$custom_reduction = \Closure::bind($func, $m, $class);
     }
@@ -150,7 +151,7 @@ abstract class EvalBarrett extends Base
     private static function generateInlineMultiply(string $input, array $arr, string $output, string $class) : string
     {
         if (!\count($arr)) {
-            return 'return [];';
+            return '$' . $output . ' = [];';
         }
         $regular = '
             $length = count($' . $input . ');

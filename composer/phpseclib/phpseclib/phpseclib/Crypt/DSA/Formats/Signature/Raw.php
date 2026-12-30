@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\Formats\Signature\Raw as Progen
  * Raw DSA Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class Raw extends Progenitor

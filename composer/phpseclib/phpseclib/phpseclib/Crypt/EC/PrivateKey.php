@@ -50,8 +50,6 @@ final class PrivateKey extends EC implements Common\PrivateKey
      * Curve Order
      *
      * Used for deterministic ECDSA
-     *
-     * @psalm-suppress PossiblyUnusedProperty
      */
     protected BigInteger $q;
     /**
@@ -61,8 +59,6 @@ final class PrivateKey extends EC implements Common\PrivateKey
      * with x you have x * the base point yielding an (x, y)-coordinate that is the
      * public key. But the x is different depending on which side of the equal sign
      * you're on. It's less ambiguous if you do dA * base point = (x, y)-coordinate.
-     *
-     * @psalm-suppress PossiblyUnusedProperty
      */
     protected BigInteger $x;
     /**
@@ -88,7 +84,7 @@ final class PrivateKey extends EC implements Common\PrivateKey
                     return \sodium_crypto_scalarmult($dA, $coordinates);
                 } catch (\SodiumException $e) {
                     if (self::$forcedEngine == 'libsodium') {
-                        throw new BadConfigurationException('Engine libsodium is forced but was unable to perform multiplication because of ' . $e->getMessage());
+                        throw new BadConfigurationException('Engine libsodium is forced but was unable to perform multiplication because of ' . $e->getMessage(), previous: $e);
                     }
                 }
             }
@@ -105,6 +101,7 @@ final class PrivateKey extends EC implements Common\PrivateKey
         $point = $this->curve->multiplyPoint($point, $this->dA);
         if ($this->curve instanceof TwistedEdwardsCurve) {
             return $this->curve->encodePoint($point);
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide encodePoint().)
         }
         if (empty($point)) {
             throw new UnexpectedValueException('The infinity point is invalid');
@@ -189,6 +186,7 @@ final class PrivateKey extends EC implements Common\PrivateKey
             // quoting https://tools.ietf.org/html/rfc8032#section-8.5 ,
             // "The Ed25519ph and Ed448ph variants ... SHOULD NOT be used"
             $A = $this->curve->encodePoint($this->QA);
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide encodePoint().)
             $curve = $this->curve;
             $hash = new Hash($curve::HASH);
             $secret = \substr($hash->hash($this->secret), $curve::SIZE);
@@ -203,8 +201,9 @@ final class PrivateKey extends EC implements Common\PrivateKey
             $r = \strrev($r);
             $r = new BigInteger($r, 256);
             [, $r] = $r->divide($order);
-            $R = $curve->multiplyPoint($curve->getBasePoint(), $r);
+            $R = $curve->multiplyPoint($curve->getBasePoint(), self::padNonce($r, $order));
             $R = $curve->encodePoint($R);
+            // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide encodePoint().)
             $k = $hash->hash($dom . $R . $A . $message);
             $k = \strrev($k);
             $k = new BigInteger($k, 256);
@@ -259,13 +258,13 @@ final class PrivateKey extends EC implements Common\PrivateKey
         while (\true) {
             $k = BigInteger::randomRange(self::$one, $order->subtract(self::$one));
             // multiplyPoint() always returns [$x, $y]; only $x is needed here
-            [$x] = $this->curve->multiplyPoint($this->curve->getBasePoint(), $k);
+            [$x] = $this->curve->multiplyPoint($this->curve->getBasePoint(), self::padNonce($k, $order));
             $x = $x->toBigInteger();
             [, $r] = $x->divide($order);
             if ($r->equals(self::$zero)) {
                 continue;
             }
-            $kinv = $k->modInverse($order);
+            $kinv = self::invertNonce($k, $order);
             $temp = $z->add($dA->multiply($r));
             $temp = $kinv->multiply($temp);
             [, $s] = $temp->divide($order);
@@ -273,26 +272,6 @@ final class PrivateKey extends EC implements Common\PrivateKey
                 break;
             }
         }
-        // the following is an RFC6979 compliant implementation of deterministic ECDSA
-        // it's unused because it's mainly intended for use when a good CSPRNG isn't
-        // available. if phpseclib's CSPRNG isn't good then even key generation is
-        // suspect
-        /*
-        // if this were actually being used it'd probably be better if this lived in load() and createKey()
-        $q = $this->curve->getOrder();
-        $x = $this->dA->toBigInteger();
-        
-        $h1 = $this->hash->hash($message);
-        $k = $this->computek($h1);
-        [$x, $y] = $this->curve->multiplyPoint($this->curve->getBasePoint(), $k);
-        $x = $x->toBigInteger();
-        [, $r] = $x->divide($q);
-        $kinv = $k->modInverse($q);
-        $h1 = $this->bits2int($h1);
-        $temp = $h1->add($dA->multiply($r));
-        $temp = $kinv->multiply($temp);
-        [, $s] = $temp->divide($q);
-        */
         $signature = $this->formatSignature($r, $s);
         if ($source instanceof Signable) {
             if (\is_array($signature)) {
@@ -329,12 +308,14 @@ final class PrivateKey extends EC implements Common\PrivateKey
         $key->format = $this->format;
         if ($this->curve instanceof MontgomeryCurve) {
             return $key;
+            // @phpstan-ignore return.type (MontgomeryPublic serializes and reloads an EC\PublicKey.)
         }
         $key = $key->withHash($this->hash->getHash())->withSignatureFormat($this->shortFormat);
         if ($this->curve instanceof TwistedEdwardsCurve) {
             $key = $key->withContext($this->context);
         }
         return $key;
+        // @phpstan-ignore return.type (PKCS8 public-key serialization reloads as EC\PublicKey.)
     }
     /**
      * Returns a signature in the appropriate format
