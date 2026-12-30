@@ -149,7 +149,7 @@ jobs:
 
       - name: Commit verified scoped vendor changes
         id: vendor
-        uses: LibreCodeCoop/.github/actions/commit-generated-vendor@ceba40c6087165248735a47c81f1b0c1ac3dace6 # source pinned
+        uses: LibreCodeCoop/.github/actions/commit-generated-vendor@9e9668a56802b3fb754b9ee15bc7b67813c158ab # source pinned
         with:
           token: ${{ steps.workflow-app-token.outputs.token }}
           source-head: ${{ needs.init.outputs.head_sha }}
