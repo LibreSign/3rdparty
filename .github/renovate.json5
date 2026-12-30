@@ -25,18 +25,6 @@
       "matchManagers": ["github-actions"],
       "matchDepTypes": ["container", "docker", "service", "uses-with"],
       "enabled": true
-    },
-    {
-      "description": "Node.js and npm versions in package.json engines, not covered by Dependabot",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["engines"],
-      "enabled": true
-    },
-    {
-      "description": "PHP constraint in composer.json, not covered by Dependabot",
-      "matchManagers": ["composer"],
-      "matchDepNames": ["php"],
-      "enabled": true
     }
   ]
 }
