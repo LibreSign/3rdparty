@@ -60,6 +60,7 @@ final class PrivateKey extends DSA implements Common\PrivateKey
         $key = DSA::loadFormat('PKCS8', $key)->withHash($this->hash->getHash())->withSignatureFormat($this->shortFormat);
         $key->format = $this->format;
         return $key;
+        // @phpstan-ignore return.type (This fixed PKCS8 public-key encoding reloads as DSA\PublicKey.)
     }
     /**
      * Create a signature
@@ -117,12 +118,12 @@ final class PrivateKey extends DSA implements Common\PrivateKey
         $h = $this->bits2int($h);
         while (\true) {
             $k = BigInteger::randomRange(self::$one, $this->q->subtract(self::$one));
-            $r = $this->g->powMod($k, $this->p);
+            $r = $this->g->powMod(self::padNonce($k, $this->q), $this->p);
             [, $r] = $r->divide($this->q);
             if ($r->equals(self::$zero)) {
                 continue;
             }
-            $kinv = $k->modInverse($this->q);
+            $kinv = self::invertNonce($k, $this->q);
             $temp = $h->add($this->x->multiply($r));
             $temp = $kinv->multiply($temp);
             [, $s] = $temp->divide($this->q);
@@ -130,21 +131,6 @@ final class PrivateKey extends DSA implements Common\PrivateKey
                 break;
             }
         }
-        // the following is an RFC6979 compliant implementation of deterministic DSA
-        // it's unused because it's mainly intended for use when a good CSPRNG isn't
-        // available. if phpseclib's CSPRNG isn't good then even key generation is
-        // suspect
-        /*
-        $h1 = $this->hash->hash($message);
-        $k = $this->computek($h1);
-        $r = $this->g->powMod($k, $this->p);
-        [, $r] = $r->divide($this->q);
-        $kinv = $k->modInverse($this->q);
-        $h1 = $this->bits2int($h1);
-        $temp = $h1->add($this->x->multiply($r));
-        $temp = $kinv->multiply($temp);
-        [, $s] = $temp->divide($this->q);
-        */
         $signature = $format::save($r, $s);
         if ($source instanceof Signable) {
             $source->setSignature($signature);

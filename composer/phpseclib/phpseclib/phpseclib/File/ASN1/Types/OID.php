@@ -21,7 +21,7 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Element;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @internal
  */
-class OID implements BaseType
+class OID implements BaseType, \Stringable
 {
     use Common;
     public const TYPE = 6;
