@@ -29,6 +29,7 @@ use OCA\Libresign\Vendor\Twig\ExpressionParser\InfixAssociativity;
 use OCA\Libresign\Vendor\Twig\ExpressionParser\PrecedenceChange;
 use OCA\Libresign\Vendor\Twig\ExpressionParser\Prefix\GroupingExpressionParser;
 use OCA\Libresign\Vendor\Twig\ExpressionParser\Prefix\LiteralExpressionParser;
+use OCA\Libresign\Vendor\Twig\ExpressionParser\Prefix\SpreadExpressionParser;
 use OCA\Libresign\Vendor\Twig\ExpressionParser\Prefix\UnaryOperatorExpressionParser;
 use OCA\Libresign\Vendor\Twig\MacroNamespace;
 use OCA\Libresign\Vendor\Twig\Markup;
@@ -76,14 +77,15 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Test\ConstantTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\DefinedTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\DivisiblebyTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\EvenTest;
+use OCA\Libresign\Vendor\Twig\Node\Expression\Test\NonStringCoercingInputTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\NullTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\OddTest;
+use OCA\Libresign\Vendor\Twig\Node\Expression\Test\SameAsFalseTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\SameasTest;
-use OCA\Libresign\Vendor\Twig\Node\Expression\Test\TrueTest;
+use OCA\Libresign\Vendor\Twig\Node\Expression\Test\SameAsTrueTest;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\NegUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\NotUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\PosUnary;
-use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\SpreadUnary;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\NodeVisitor\CorrectnessNodeVisitor;
 use OCA\Libresign\Vendor\Twig\Parser;
@@ -245,7 +247,7 @@ final class CoreExtension extends AbstractExtension
     }
     public function getTests() : array
     {
-        return [new TwigTest('even', null, ['node_class' => EvenTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('odd', null, ['node_class' => OddTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('defined', null, ['node_class' => DefinedTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('same as', null, ['node_class' => SameasTest::class, 'one_mandatory_argument' => \true, 'always_allowed_in_sandbox' => \true]), new TwigTest('none', null, ['node_class' => NullTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('null', null, ['node_class' => NullTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('divisible by', null, ['node_class' => DivisiblebyTest::class, 'one_mandatory_argument' => \true, 'always_allowed_in_sandbox' => \true]), new TwigTest('constant', null, ['node_class' => ConstantTest::class]), new TwigTest('empty', [self::class, 'testEmpty'], ['always_allowed_in_sandbox' => \true]), new TwigTest('iterable', 'is_iterable', ['always_allowed_in_sandbox' => \true]), new TwigTest('sequence', [self::class, 'testSequence'], ['always_allowed_in_sandbox' => \true]), new TwigTest('mapping', [self::class, 'testMapping'], ['always_allowed_in_sandbox' => \true]), new TwigTest('true', null, ['node_class' => TrueTest::class, 'always_allowed_in_sandbox' => \true])];
+        return [new TwigTest('even', null, ['node_class' => EvenTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('odd', null, ['node_class' => OddTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('defined', null, ['node_class' => DefinedTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('same as', null, ['node_class' => SameasTest::class, 'one_mandatory_argument' => \true, 'always_allowed_in_sandbox' => \true]), new TwigTest('none', null, ['node_class' => NullTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('null', null, ['node_class' => NullTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('divisible by', null, ['node_class' => DivisiblebyTest::class, 'one_mandatory_argument' => \true, 'always_allowed_in_sandbox' => \true]), new TwigTest('constant', null, ['node_class' => ConstantTest::class]), new TwigTest('empty', [self::class, 'testEmpty'], ['always_allowed_in_sandbox' => \true]), new TwigTest('iterable', 'is_iterable', ['node_class' => NonStringCoercingInputTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('sequence', [self::class, 'testSequence'], ['node_class' => NonStringCoercingInputTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('mapping', [self::class, 'testMapping'], ['node_class' => NonStringCoercingInputTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('true', null, ['node_class' => SameAsTrueTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('false', null, ['node_class' => SameAsFalseTest::class, 'always_allowed_in_sandbox' => \true])];
     }
     public function getNodeVisitors() : array
     {
@@ -256,7 +258,7 @@ final class CoreExtension extends AbstractExtension
         return [
             // unary operators
             new UnaryOperatorExpressionParser(NotUnary::class, 'not', 50, new PrecedenceChange('twig/twig', '3.15', 70)),
-            new UnaryOperatorExpressionParser(SpreadUnary::class, '...', 512, description: 'Spread operator', operandPrecedence: 0),
+            new SpreadExpressionParser(),
             new UnaryOperatorExpressionParser(NegUnary::class, '-', 500),
             new UnaryOperatorExpressionParser(PosUnary::class, '+', 500),
             // binary operators
@@ -392,7 +394,7 @@ final class CoreExtension extends AbstractExtension
         if (!\is_iterable($values)) {
             return $values;
         }
-        $values = self::toArray($values);
+        $values = self::toArray($values, \false);
         if (0 === \count($values)) {
             throw new RuntimeError('The "random" function cannot pick from an empty sequence or mapping.');
         }
@@ -403,9 +405,9 @@ final class CoreExtension extends AbstractExtension
      *
      *   {{ post.published_at|date("m/d/Y") }}
      *
-     * @param \DateTimeInterface|\DateInterval|string|int|null $date     A date, a timestamp or null to use the current time
-     * @param string|null                                      $format   The target format, null to use the default
-     * @param \DateTimeZone|string|false|null                  $timezone The target timezone, null to use the default, false to leave unchanged
+     * @param \DateTimeInterface|\DateInterval|string|int|float|null $date     A date, a timestamp or null to use the current time
+     * @param string|null                                            $format   The target format, null to use the default
+     * @param \DateTimeZone|string|false|null                        $timezone The target timezone, null to use the default, false to leave unchanged
      */
     public function formatDate($date, $format = null, $timezone = null) : string
     {
@@ -423,8 +425,8 @@ final class CoreExtension extends AbstractExtension
      *
      *   {{ post.published_at|date_modify("-1day")|date("m/d/Y") }}
      *
-     * @param \DateTimeInterface|string|int|null $date     A date, a timestamp or null to use the current time
-     * @param string                             $modifier A modifier string
+     * @param \DateTimeInterface|string|int|float|null $date     A date, a timestamp or null to use the current time
+     * @param string                                   $modifier A modifier string
      *
      * @return \DateTime|\DateTimeImmutable
      *
@@ -459,8 +461,8 @@ final class CoreExtension extends AbstractExtension
      *      {# do something #}
      *    {% endif %}
      *
-     * @param \DateTimeInterface|string|int|null $date     A date, a timestamp or null to use the current time
-     * @param \DateTimeZone|string|false|null    $timezone The target timezone, null to use the default, false to leave unchanged
+     * @param \DateTimeInterface|string|int|float|null $date     A date, a timestamp or null to use the current time
+     * @param \DateTimeZone|string|false|null          $timezone The target timezone, null to use the default, false to leave unchanged
      *
      * @return \DateTime|\DateTimeImmutable
      */
@@ -492,7 +494,9 @@ final class CoreExtension extends AbstractExtension
             return new \DateTime($date, \false !== $timezone ? $timezone : $this->getTimezone());
         }
         $asString = (string) $date;
-        if (\ctype_digit($asString) || '' !== $asString && '-' === $asString[0] && \ctype_digit(\substr($asString, 1))) {
+        if (\is_float($date) && \is_finite($date)) {
+            $date = new \DateTime('@' . \number_format($date, 6, '.', ''));
+        } elseif (\ctype_digit($asString) || '' !== $asString && '-' === $asString[0] && \ctype_digit(\substr($asString, 1))) {
             $date = new \DateTime('@' . $date);
         } else {
             $date = new \DateTime($date);
@@ -599,7 +603,35 @@ final class CoreExtension extends AbstractExtension
             if (!\is_iterable($array)) {
                 throw new RuntimeError(\sprintf('The "merge" filter expects a sequence or a mapping, got "%s" for argument %d.', \get_debug_type($array), $argNumber + 1));
             }
-            $result = \array_merge($result, self::toArray($array));
+            $result = \is_array($array) ? \array_merge($result, $array) : self::mergeTraversable($result, $array, 'merge');
+        }
+        return $result;
+    }
+    /**
+     * Appends the items of a traversable like array_merge() without losing the ones yielded under repeated integer keys.
+     */
+    private static function mergeTraversable(array $result, \Traversable $traversable, string $filter) : array
+    {
+        $deprecated = \false;
+        foreach ($traversable as $key => $value) {
+            if (\is_string($key)) {
+                $key = \array_key_first([$key => null]);
+            } elseif (!\is_int($key)) {
+                if (!$deprecated) {
+                    trigger_deprecation('twig/twig', '3.32', 'Passing a traversable that yields a key of type "%s" to the "%s" filter is deprecated; only integer and string keys are supported in Twig 4.0.', \get_debug_type($key), $filter);
+                    $deprecated = \true;
+                }
+                $key = match (\true) {
+                    null === $key => '',
+                    \is_bool($key), \is_float($key) => 0,
+                    default => $key,
+                };
+            }
+            if (\is_int($key)) {
+                $result[] = $value;
+            } else {
+                $result[$key] = $value;
+            }
         }
         return $result;
     }
@@ -623,7 +655,21 @@ final class CoreExtension extends AbstractExtension
             }
             if ($start >= 0 && $length >= 0 && $item instanceof \Iterator) {
                 try {
-                    return \iterator_to_array(new \LimitIterator($item, $start, $length ?? -1), $preserveKeys);
+                    $iterator = new \LimitIterator($item, $start, $length ?? -1);
+                    $limit = (int) ($length ?? -1);
+                    if (0 === $limit) {
+                        return [];
+                    }
+                    $result = [];
+                    $i = 0;
+                    foreach ($iterator as $key => $value) {
+                        $result[$preserveKeys ? $key : $i] = $value;
+                        // Letting the iterator advance would fetch one more item from the source.
+                        if (++$i === $limit) {
+                            break;
+                        }
+                    }
+                    return $result;
                 } catch (\OutOfBoundsException $e) {
                     return [];
                 }
@@ -646,6 +692,12 @@ final class CoreExtension extends AbstractExtension
      */
     public static function first(string $charset, $item)
     {
+        if (\is_array($item)) {
+            if (!$item) {
+                return \false;
+            }
+            return \PHP_VERSION_ID >= 80500 ? array_first($item) : $item[\array_key_first($item)];
+        }
         $elements = self::slice($charset, $item, 0, 1, \false);
         return \is_string($elements) ? $elements : \current($elements);
     }
@@ -660,6 +712,12 @@ final class CoreExtension extends AbstractExtension
      */
     public static function last(string $charset, $item)
     {
+        if (\is_array($item)) {
+            if (!$item) {
+                return \false;
+            }
+            return \PHP_VERSION_ID >= 80500 ? array_last($item) : $item[\array_key_last($item)];
+        }
         $elements = self::slice($charset, $item, -1, 1, \false);
         return \is_string($elements) ? $elements : \current($elements);
     }
@@ -686,7 +744,7 @@ final class CoreExtension extends AbstractExtension
     public static function join($value, $glue = '', $and = null) : string
     {
         if (!\is_iterable($value)) {
-            $value = (array) $value;
+            $value = null === $value ? [] : [$value];
         }
         $value = self::toArray($value, \false);
         if (0 === \count($value)) {
@@ -696,7 +754,7 @@ final class CoreExtension extends AbstractExtension
             return \implode($glue, $value);
         }
         if (1 === \count($value)) {
-            return $value[0];
+            return (string) $value[0];
         }
         return \implode($glue, \array_slice($value, 0, -1)) . $and . $value[\count($value) - 1];
     }
@@ -808,7 +866,7 @@ final class CoreExtension extends AbstractExtension
     public static function reverse(string $charset, $item, $preserveKeys = \false)
     {
         if ($item instanceof \Traversable) {
-            return \array_reverse(\iterator_to_array($item), $preserveKeys);
+            return \array_reverse($preserveKeys ? \iterator_to_array($item) : self::mergeTraversable([], $item, 'reverse'), $preserveKeys);
         }
         if (\is_array($item)) {
             return \array_reverse($item, $preserveKeys);
@@ -1008,8 +1066,8 @@ final class CoreExtension extends AbstractExtension
             'right' => \rtrim($string ?? '', $characterMask),
             default => throw new RuntimeError('Trimming side must be "left", "right" or "both".'),
         };
-        // trimming a safe string with the default character mask always returns a safe string (independently of the context)
-        return $string instanceof Markup && self::DEFAULT_TRIM_CHARS === $characterMask ? new Markup($trimmed, $string->getCharset()) : $trimmed;
+        // trimming a safe string with the default character mask keeps it as safe as it was
+        return $string instanceof Markup && self::DEFAULT_TRIM_CHARS === $characterMask ? $string->withContent($trimmed) : $trimmed;
     }
     /**
      * Inserts HTML line breaks before all newlines in a string.
@@ -1228,7 +1286,8 @@ final class CoreExtension extends AbstractExtension
             return 0 === \count($value);
         }
         if ($value instanceof \Traversable) {
-            return !\iterator_count($value);
+            // Stop at the first valid position so a generator can still be iterated.
+            return 0 === \iterator_apply($value, static fn() => \false);
         }
         if ($value instanceof \Stringable) {
             return '' === (string) $value;
@@ -1298,16 +1357,13 @@ final class CoreExtension extends AbstractExtension
                 trigger_deprecation('twig/twig', '3.29', 'The "sandboxed" argument of the "include" function is deprecated, remove the argument as "false" has no effect.');
             }
         }
-        $alreadySandboxed = \false;
         $sandbox = null;
         if ($withContext) {
             $variables = \array_merge($context, $variables);
         }
-        if ($isSandboxed = $sandboxed && $env->hasExtension(SandboxExtension::class)) {
+        if ($sandboxed && $env->hasExtension(SandboxExtension::class)) {
             $sandbox = $env->getExtension(SandboxExtension::class)->getChecker();
-            if (!($alreadySandboxed = $sandbox->isSandboxed())) {
-                $sandbox->setSandboxed(\true);
-            }
+            $sandbox->enterSandbox();
         }
         try {
             $loaded = null;
@@ -1322,9 +1378,7 @@ final class CoreExtension extends AbstractExtension
             $rendered = $loaded->render($variables);
             return '' === $rendered ? '' : new Markup($rendered, $env->getCharset());
         } finally {
-            if ($isSandboxed && !$alreadySandboxed) {
-                $sandbox->setSandboxed(\false);
-            }
+            $sandbox?->leaveSandbox();
         }
     }
     /**
@@ -1574,7 +1628,8 @@ final class CoreExtension extends AbstractExtension
                 }
             }
             static $propertyCheckers = [];
-            if (isset($object->{$item}) || ($propertyCheckers[$object::class][$item] ??= self::getPropertyChecker($object::class, $item))($object, $item)) {
+            $propertyChecker = $propertyCheckers[$object::class][$item] ??= self::getPropertyChecker($object::class, $item);
+            if (\false !== $propertyChecker && (isset($object->{$item}) || $propertyChecker instanceof \Closure && $propertyChecker($object, $item))) {
                 if ($isDefinedTest) {
                     return \true;
                 }
@@ -1586,7 +1641,8 @@ final class CoreExtension extends AbstractExtension
                 }
                 return ((array) $object)[$item];
             }
-            if (\defined($object::class . '::' . $item)) {
+            static $constants = [];
+            if ($constants[$object::class][$item] ??= \defined($object::class . '::' . $item)) {
                 if ($isDefinedTest) {
                     return \true;
                 }
@@ -1711,7 +1767,7 @@ final class CoreExtension extends AbstractExtension
             throw new RuntimeError(\sprintf('The "column" filter expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
         }
         if ($array instanceof \Traversable) {
-            $array = \iterator_to_array($array);
+            $array = \iterator_to_array($array, \false);
         }
         if ($isSandboxed) {
             // The sandbox might be enabled via a SourcePolicyInterface, in which case the SandboxExtension
@@ -1905,7 +1961,11 @@ final class CoreExtension extends AbstractExtension
         */
         return new GetAttrExpression($args[0], $args[1], $args[2] ?? null, Template::ANY_CALL, $line);
     }
-    private static function getPropertyChecker(string $class, string $property) : \Closure
+    /**
+     * @return \Closure|bool A closure checking that the property is initialized, true to only rely on isset(),
+     *                       or false when the property cannot be read from outside the object
+     */
+    private static function getPropertyChecker(string $class, string $property) : \Closure|bool
     {
         static $classReflectors = [];
         $class = $classReflectors[$class] ??= new \ReflectionClass($class);
@@ -1915,8 +1975,8 @@ final class CoreExtension extends AbstractExtension
         }
         $property = $class->getProperty($property);
         if (!$property->isPublic() || $property->isStatic()) {
-            static $false;
-            return $false ??= static fn() => \false;
+            // isset() on an inaccessible property can only be true through __isset()
+            return $class->hasMethod('__isset');
         }
         return static fn($object) => $property->isInitialized($object);
     }
