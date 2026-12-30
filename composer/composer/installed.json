@@ -2271,17 +2271,17 @@
         },
         {
             "name": "setasign\/fpdi",
-            "version": "v2.6.10",
-            "version_normalized": "2.6.10.0",
+            "version": "v2.6.12",
+            "version_normalized": "2.6.12.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/Setasign\/FPDI.git",
-                "reference": "be29a9d43c64f06569c1075f181e43d829a3d5bb"
+                "reference": "f4d38c174b4b348fdc4bff8dc75a2372dd7b40be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/Setasign\/FPDI\/zipball\/be29a9d43c64f06569c1075f181e43d829a3d5bb",
-                "reference": "be29a9d43c64f06569c1075f181e43d829a3d5bb",
+                "url": "https:\/\/api.github.com\/repos\/Setasign\/FPDI\/zipball\/f4d38c174b4b348fdc4bff8dc75a2372dd7b40be",
+                "reference": "f4d38c174b4b348fdc4bff8dc75a2372dd7b40be",
                 "shasum": ""
             },
             "require": {
@@ -2295,12 +2295,13 @@
                 "phpunit\/phpunit": "^8.5.52",
                 "setasign\/fpdf": "^1.9.0",
                 "setasign\/tfpdf": "~1.33",
-                "tecnickcom\/tcpdf": "^6.8"
+                "tecnickcom\/tcpdf": "^6.11.4"
             },
             "suggest": {
                 "setasign\/fpdf": "FPDI will extend this class but as it is also possible to use TCPDF or tFPDF as an alternative. There's no fixed dependency configured."
             },
-            "time": "2026-11-09T10:58:35+00:00",
+            "time": "2026-12-16T10:06:59+00:00",
+            "published-time": "2026-12-16T10:09:25+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2333,7 +2334,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/Setasign\/FPDI\/issues",
-                "source": "https:\/\/github.com\/Setasign\/FPDI\/tree\/v2.6.10"
+                "source": "https:\/\/github.com\/Setasign\/FPDI\/tree\/v2.6.12"
             },
             "funding": [
                 {
@@ -2408,17 +2409,17 @@
         },
         {
             "name": "smalot\/pdfparser",
-            "version": "v2.13.1",
-            "version_normalized": "2.13.1.0",
+            "version": "v2.15.0",
+            "version_normalized": "2.15.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/smalot\/pdfparser.git",
-                "reference": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc"
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/smalot\/pdfparser\/zipball\/a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
-                "reference": "a71c6dd38e60a995fdb4d36e4433b8b3557c65dc",
+                "url": "https:\/\/api.github.com\/repos\/smalot\/pdfparser\/zipball\/5554d3d8e075332e591b6f16923ebc8bc0823e07",
+                "reference": "5554d3d8e075332e591b6f16923ebc8bc0823e07",
                 "shasum": ""
             },
             "require": {
@@ -2427,7 +2428,8 @@
                 "php": ">=7.1",
                 "symfony\/polyfill-mbstring": "^1.18"
             },
-            "time": "2026-10-13T08:49:45+00:00",
+            "time": "2026-12-07T11:19:25+00:00",
+            "published-time": "2026-12-07T11:25:04+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2456,7 +2458,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/smalot\/pdfparser\/issues",
-                "source": "https:\/\/github.com\/smalot\/pdfparser\/tree\/v2.13.1"
+                "source": "https:\/\/github.com\/smalot\/pdfparser\/tree\/v2.15.0"
             },
             "install-path": "..\/smalot\/pdfparser"
         },
