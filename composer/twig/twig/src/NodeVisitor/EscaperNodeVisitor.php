@@ -20,6 +20,7 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\ConstantExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Filter\EscapeFilter;
 use OCA\Libresign\Vendor\Twig\Node\Expression\FilterExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\OperatorEscapeInterface;
+use OCA\Libresign\Vendor\Twig\Node\MacroNode;
 use OCA\Libresign\Vendor\Twig\Node\ModuleNode;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\Node\Nodes;
@@ -51,12 +52,14 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
             }
             $node->setAttribute('strategy', \is_string($this->defaultStrategy) ? $this->defaultStrategy : \false);
             $this->blocks = [];
-            $this->statusStack = [];
+            $this->statusStack = $node->hasAttribute('autoescape') ? [$node->getAttribute('autoescape')] : [];
             $this->usesEscaper = \false;
         } elseif ($node instanceof AutoEscapeNode) {
             $this->statusStack[] = $node->getAttribute('value');
         } elseif ($node instanceof BlockNode) {
-            $this->statusStack[] = $this->blocks[$node->getAttribute('name')] ?? $this->needEscaping();
+            $this->statusStack[] = $this->blocks[$node->getAttribute('name')] ?? ($node->hasAttribute('autoescape') ? $node->getAttribute('autoescape') : $this->needEscaping());
+        } elseif ($node instanceof MacroNode) {
+            $this->statusStack[] = $node->hasAttribute('autoescape') ? $node->getAttribute('autoescape') : $this->needEscaping();
         }
         return $node;
     }
@@ -80,7 +83,7 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
             }
             return $node;
         }
-        if ($node instanceof AutoEscapeNode || $node instanceof BlockNode) {
+        if ($node instanceof AutoEscapeNode || $node instanceof BlockNode || $node instanceof MacroNode) {
             \array_pop($this->statusStack);
         } elseif ($node instanceof BlockReferenceNode) {
             $this->blocks[$node->getAttribute('name')] = $this->needEscaping();

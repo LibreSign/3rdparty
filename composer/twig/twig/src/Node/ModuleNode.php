@@ -15,6 +15,7 @@ use OCA\Libresign\Vendor\Twig\Attribute\YieldReady;
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\ConstantExpression;
+use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\AssignMacroVariable;
 use OCA\Libresign\Vendor\Twig\Source;
 /**
  * Represents a module node.
@@ -119,6 +120,9 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
             $compiler->write("use OCA\\Libresign\\Vendor\\Twig\\Environment;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Error\\LoaderError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Error\\RuntimeError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Extension\\CoreExtension;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Extension\\SandboxExtension;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\MacroNamespace;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Markup;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedTagError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedFilterError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedFunctionError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedTestError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Source;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Template;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\TemplateWrapper;\n")->write("\n");
         }
         $compiler->write('/* ' . \str_replace('*/', '* /', $this->getSourceContext()->getName()) . " */\n")->write('class ' . $compiler->getEnvironment()->getTemplateClass($this->getSourceContext()->getName(), $this->getAttribute('index')))->raw(" extends Template\n")->write("{\n")->indent()->write("private Source \$source;\n")->write("/**\n")->write(" * @var array<string, MacroNamespace>\n")->write(" */\n")->write("private array \$macros = [];\n");
+        if ($this->importsMacros($this->getNode('body'))) {
+            $compiler->write("private int \$activeRenders = 0;\n");
+        }
         if ($this->getAttribute('escaper')) {
             $compiler->write("private \\OCA\\Libresign\\Vendor\\Twig\\Runtime\\EscaperRuntime \$escaper;\n");
         }
@@ -171,7 +175,12 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
     }
     protected function compileDisplay(Compiler $compiler) : void
     {
-        $compiler->write("protected function doDisplay(array \$context, array \$blocks = []): iterable\n", "{\n")->indent()->write("\$macros = \$this->macros;\n")->subcompile($this->getNode('display_start'))->subcompile($this->getNode('body'));
+        $compiler->write("protected function doDisplay(array \$context, array \$blocks = []): iterable\n", "{\n")->indent()->write("\$macros = \$this->macros;\n");
+        // reset the macros imported in the body when no render of the template is in progress anymore
+        if ($importsMacros = $this->importsMacros($this->getNode('body'))) {
+            $compiler->write("++\$this->activeRenders;\n")->write("try {\n")->indent();
+        }
+        $compiler->subcompile($this->getNode('display_start'))->subcompile($this->getNode('body'));
         if ($this->hasNode('parent')) {
             $parent = $this->getNode('parent');
             $compiler->addDebugInfo($parent);
@@ -187,6 +196,9 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
             $compiler->raw("->unwrap()->yield(\$context, array_merge(\$this->blocks, \$blocks));\n");
         }
         $compiler->subcompile($this->getNode('display_end'));
+        if ($importsMacros) {
+            $compiler->outdent()->write("} finally {\n")->indent()->write("if (!--\$this->activeRenders) {\n")->indent()->write("\$this->macros = [];\n")->outdent()->write("}\n")->outdent()->write("}\n");
+        }
         if (!$this->hasNode('parent')) {
             $compiler->write("return; yield;\n");
         }
@@ -258,5 +270,17 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
             $compiler->string($this->getSourceContext()->getPath());
         }
         $compiler->raw(");\n")->outdent()->write("}\n");
+    }
+    private function importsMacros(Node $node) : bool
+    {
+        if ($node instanceof AssignMacroVariable && $node->getAttribute('global')) {
+            return \true;
+        }
+        foreach ($node as $child) {
+            if ($this->importsMacros($child)) {
+                return \true;
+            }
+        }
+        return \false;
     }
 }

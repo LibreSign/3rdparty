@@ -16,15 +16,20 @@ use OCA\Libresign\Vendor\Twig\Node\CheckSecurityNode;
 use OCA\Libresign\Vendor\Twig\Node\CheckToStringNode;
 use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\Expression\ArrayExpression;
+use OCA\Libresign\Vendor\Twig\Node\Expression\Binary\AbstractBinary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Binary\ObjectDestructuringSetBinary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Binary\RangeBinary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Binary\SequenceDestructuringSetBinary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Binary\SetBinary;
+use OCA\Libresign\Vendor\Twig\Node\Expression\CoalescedValueExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\FilterExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\FunctionExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\GetAttrExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\OperatorEscapeInterface;
+use OCA\Libresign\Vendor\Twig\Node\Expression\ReturnBoolInterface;
+use OCA\Libresign\Vendor\Twig\Node\Expression\ReturnStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
+use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\AbstractUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\SpreadUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\ContextVariable;
 use OCA\Libresign\Vendor\Twig\Node\ModuleNode;
@@ -193,7 +198,7 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
         if ($expr instanceof ContextVariable && '_self' === $expr->getAttribute('name')) {
             return;
         }
-        if (($expr instanceof ContextVariable || $expr instanceof GetAttrExpression) && !$expr->isGenerator()) {
+        if (($expr instanceof ContextVariable || $expr instanceof GetAttrExpression || $expr instanceof CoalescedValueExpression) && !$expr->isGenerator()) {
             $node->setNode($name, new CheckToStringNode($expr));
         } elseif ($expr instanceof SpreadUnary) {
             $expr->setNode('node', new CheckToStringNode($expr->getNode('node'), \true));
@@ -206,6 +211,9 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
                 $this->wrapNode($expr, $operandName);
             }
         } elseif ($expr instanceof FilterExpression || $expr instanceof FunctionExpression || $expr instanceof TestExpression || $expr instanceof SetBinary || $expr instanceof SequenceDestructuringSetBinary || $expr instanceof ObjectDestructuringSetBinary) {
+            $node->setNode($name, new CheckToStringNode($expr));
+        } elseif (($expr instanceof AbstractBinary || $expr instanceof AbstractUnary) && !$expr instanceof ReturnBoolInterface && !$expr instanceof ReturnStringInterface) {
+            // the result of an operator can hold its operands, like the arrays of an array union
             $node->setNode($name, new CheckToStringNode($expr));
         }
     }

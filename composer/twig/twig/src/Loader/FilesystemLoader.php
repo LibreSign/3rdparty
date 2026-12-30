@@ -22,12 +22,17 @@ class FilesystemLoader implements LoaderInterface
 {
     /** Identifier of the main namespace. */
     public const MAIN_NAMESPACE = '__main__';
+    private const MAX_CACHED_KEYS = 10000;
     /**
      * @var array<string, list<string>>
      */
     protected $paths = [];
     protected $cache = [];
     protected $errorCache = [];
+    /**
+     * @var array<string, string>
+     */
+    private $cacheKeyCache = [];
     private $rootPath;
     /**
      * @param string|string[] $paths    A path or an array of paths where to look for templates
@@ -84,7 +89,7 @@ class FilesystemLoader implements LoaderInterface
     public function addPath(string $path, string $namespace = self::MAIN_NAMESPACE) : void
     {
         // invalidate the cache
-        $this->cache = $this->errorCache = [];
+        $this->cache = $this->errorCache = $this->cacheKeyCache = [];
         if (\func_num_args() < 3 || \func_get_arg(2)) {
             $checkPath = $this->isAbsolutePath($path) ? $path : $this->rootPath . $path;
             if (!\is_dir($checkPath)) {
@@ -101,7 +106,7 @@ class FilesystemLoader implements LoaderInterface
     public function prependPath(string $path, string $namespace = self::MAIN_NAMESPACE) : void
     {
         // invalidate the cache
-        $this->cache = $this->errorCache = [];
+        $this->cache = $this->errorCache = $this->cacheKeyCache = [];
         if (\func_num_args() < 3 || \func_get_arg(2)) {
             $checkPath = $this->isAbsolutePath($path) ? $path : $this->rootPath . $path;
             if (!\is_dir($checkPath)) {
@@ -124,12 +129,18 @@ class FilesystemLoader implements LoaderInterface
     }
     public function getCacheKey(string $name) : string
     {
+        if (isset($this->cacheKeyCache[$name])) {
+            return $this->cacheKeyCache[$name];
+        }
         if (null === ($path = $this->findTemplate($name))) {
             return '';
         }
         $len = \strlen($this->rootPath);
         if (0 === \strncmp($this->rootPath, $path, $len)) {
-            return \substr($path, $len);
+            $path = \substr($path, $len);
+        }
+        if (\count($this->cacheKeyCache) < self::MAX_CACHED_KEYS) {
+            $this->cacheKeyCache[$name] = $path;
         }
         return $path;
     }
