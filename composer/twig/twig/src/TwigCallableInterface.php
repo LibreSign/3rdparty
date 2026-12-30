@@ -30,7 +30,15 @@ interface TwigCallableInterface extends \Stringable
     public function needsCharset() : bool;
     public function needsEnvironment() : bool;
     public function needsContext() : bool;
+    /**
+     * @param string       $name        The name used in the template
+     * @param string       $dynamicName The registered name containing the wildcards
+     * @param list<string> $arguments   The wildcard matches in pattern order
+     */
     public function withDynamicArguments(string $name, string $dynamicName, array $arguments) : self;
+    /**
+     * @return list<string> The wildcard matches, or an empty list for an unresolved or fixed name
+     */
     public function getArguments() : array;
     public function isVariadic() : bool;
     public function isDeprecated() : bool;
