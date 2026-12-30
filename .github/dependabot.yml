@@ -7,6 +7,10 @@ updates:
     include: "scope"
   schedule:
     interval: "monthly"
+  groups:
+    github-actions:
+      patterns:
+        - "*"
   cooldown:
     default-days: 7
   # BEGIN workflow catalog managed exclude-paths
@@ -16,7 +20,10 @@ updates:
   # END workflow catalog managed exclude-paths
 
 - package-ecosystem: composer
-  directory: "/"
+  directories:
+    - "/"
+    - "/vendor-bin/composer-patches"
+    - "/vendor-bin/php-scoper"
   schedule:
     interval: "daily"
   open-pull-requests-limit: 20
@@ -31,10 +38,10 @@ updates:
     - "dependencies"
     - "main"
   groups:
-    symfony:
+    composer:
       applies-to: version-updates
       patterns:
-        - "symfony/*"
+        - "*"
 
 - package-ecosystem: composer
   directory: "/"
@@ -56,10 +63,10 @@ updates:
     - "dependencies"
     - "stable33"
   groups:
-    symfony:
+    composer:
       applies-to: version-updates
       patterns:
-        - "symfony/*"
+        - "*"
 
 - package-ecosystem: composer
   directory: "/"
@@ -81,10 +88,10 @@ updates:
     - "dependencies"
     - "stable34"
   groups:
-    symfony:
+    composer:
       applies-to: version-updates
       patterns:
-        - "symfony/*"
+        - "*"
 
 - package-ecosystem: composer
   directory: "/"
@@ -106,7 +113,7 @@ updates:
     - "dependencies"
     - "stable35"
   groups:
-    symfony:
+    composer:
       applies-to: version-updates
       patterns:
-        - "symfony/*"
+        - "*"
