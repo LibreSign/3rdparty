@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "56ff0d447748bd944151f688240384e3",
+    "content-hash": "56ad7c1f52905c8cf8096c6f8773e7c4",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -551,16 +551,16 @@
         },
         {
             "name": "mpdf/mpdf",
-            "version": "v8.3.2",
+            "version": "v8.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/mpdf/mpdf.git",
-                "reference": "d4e195a353fadecac99be69d9458007cc719acc5"
+                "reference": "c99dd624962db95022f7b1a0596b53825a41387a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/mpdf/mpdf/zipball/d4e195a353fadecac99be69d9458007cc719acc5",
-                "reference": "d4e195a353fadecac99be69d9458007cc719acc5",
+                "url": "https://api.github.com/repos/mpdf/mpdf/zipball/c99dd624962db95022f7b1a0596b53825a41387a",
+                "reference": "c99dd624962db95022f7b1a0596b53825a41387a",
                 "shasum": ""
             },
             "require": {
@@ -585,6 +585,7 @@
             "suggest": {
                 "ext-bcmath": "Needed for generation of some types of barcodes",
                 "ext-imagick": "Needed if developing the Mpdf library",
+                "ext-intl": "Needed for locale-aware sorting of index entries",
                 "ext-xml": "Needed mainly for SVG manipulation",
                 "ext-zlib": "Needed for compression of embedded resources, such as fonts"
             },
@@ -629,7 +630,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-01T09:05:37+00:00"
+            "time": "2026-12-30T16:41:13+00:00"
         },
         {
             "name": "mpdf/psr-http-message-shim",
