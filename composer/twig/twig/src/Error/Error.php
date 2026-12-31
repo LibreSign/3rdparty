@@ -172,12 +172,9 @@ class Error extends \Exception
                 if (!isset($trace['file']) || !isset($trace['line']) || $file != $trace['file']) {
                     continue;
                 }
-                foreach ($template->getDebugInfo() as $codeLine => $templateLine) {
-                    if ($codeLine <= $trace['line']) {
-                        // update template line
-                        $this->lineno = $templateLine;
-                        return;
-                    }
+                if (null !== ($templateLine = $template->getTemplateLineForCodeLine($trace['line']))) {
+                    $this->lineno = $templateLine;
+                    return;
                 }
             }
         }

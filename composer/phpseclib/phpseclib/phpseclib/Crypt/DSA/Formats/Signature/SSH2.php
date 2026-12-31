@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * SSH2 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class SSH2

@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Montgomery as Pr
  * PHP Montgomery Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class Montgomery extends Progenitor

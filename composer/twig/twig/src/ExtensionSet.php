@@ -25,6 +25,7 @@ use OCA\Libresign\Vendor\Twig\Extension\StagingExtension;
 use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
 use OCA\Libresign\Vendor\Twig\NodeVisitor\NodeVisitorInterface;
 use OCA\Libresign\Vendor\Twig\TokenParser\TokenParserInterface;
+use OCA\Libresign\Vendor\Twig\Util\ReflectionCallable;
 // Help opcache.preload discover always-needed symbols
 // @see https://github.com/php/php-src/issues/10131
 \class_exists(BinaryOperatorExpressionParser::class);
@@ -65,6 +66,8 @@ final class ExtensionSet
     /** @var array<callable(string): (TokenParserInterface|false)> */
     private $parserCallbacks = [];
     private $lastModified = 0;
+    private ?string $signature = null;
+    private ?string $sandboxSignature = null;
     public function __construct()
     {
         $this->staging = new StagingExtension();
@@ -103,7 +106,108 @@ final class ExtensionSet
     }
     public function getSignature() : string
     {
-        return \json_encode(\array_keys($this->extensions));
+        return $this->signature ??= $this->computeSignature();
+    }
+    private function computeSignature() : string
+    {
+        $signature = [];
+        foreach ($this->extensions as $class => $extension) {
+            $signature[] = $class === $extension::class ? $class : [$class, $extension::class];
+        }
+        $signature = \serialize($signature);
+        // like the classes of extensions, the definitions added to the environment change the compiled code
+        $staging = [];
+        foreach (['filters' => $this->staging->getFilters(), 'functions' => $this->staging->getFunctions(), 'tests' => $this->staging->getTests()] as $type => $callables) {
+            foreach ($callables as $name => $callable) {
+                $staging[$type][$name] = self::getCompiledCallableSignature($callable);
+            }
+        }
+        foreach ($this->staging->getTokenParsers() as $tag => $parser) {
+            $staging['tags'][$tag] = $parser::class;
+        }
+        foreach ($this->staging->getNodeVisitors() as $visitor) {
+            $staging['visitors'][] = $visitor::class;
+        }
+        if (!$staging) {
+            return $signature;
+        }
+        return $signature . ':' . \hash('sha256', \serialize($staging));
+    }
+    private static function getCompiledCallableSignature(AbstractTwigCallable $callable) : array
+    {
+        $signature = [$callable::class, self::normalizeSignatureValue(\Closure::bind(static fn(AbstractTwigCallable $callable): array => $callable->options, null, AbstractTwigCallable::class)($callable))];
+        $target = $callable->getCallable();
+        // Named targets are fixed by the deployed code, so hashing them need not trigger autoloading
+        if (null === $target || \is_string($target) || \is_array($target) && \is_string($target[0])) {
+            return [...$signature, $target];
+        }
+        try {
+            $reflection = new ReflectionCallable($callable);
+        } catch (\LogicException) {
+            return $signature;
+        }
+        $target = $reflection->getCallable();
+        $signature[] = match (\true) {
+            \is_array($target) && \is_object($target[0]) => ['object_method' => [$target[0]::class, $target[1]]],
+            \is_object($target) => ['object' => $target::class],
+            default => $target,
+        };
+        // the sandbox and the named arguments compile differently depending on the parameters
+        $precision = \function_exists('ini_set') ? \ini_set('precision', '-1') : \false;
+        try {
+            $parameters = [];
+            foreach ($reflection->getReflector()->getParameters() as $parameter) {
+                // Get the declaration without evaluating default expressions
+                $parameters[] = [(string) $parameter, $parameter->getDeclaringClass()?->name];
+            }
+        } finally {
+            if (\false !== $precision) {
+                \ini_set('precision', $precision);
+            }
+        }
+        return [...$signature, $parameters];
+    }
+    private static function normalizeSignatureValue(mixed $value) : mixed
+    {
+        return match (\true) {
+            \is_array($value) => \array_map(self::normalizeSignatureValue(...), $value),
+            $value instanceof \UnitEnum => $value::class . '::' . $value->name,
+            \is_object($value) => $value::class,
+            \is_resource($value) => \get_resource_type($value),
+            default => $value,
+        };
+    }
+    public function getSandboxSignature() : string
+    {
+        if (null !== $this->sandboxSignature) {
+            return $this->sandboxSignature;
+        }
+        $signature = ['tags' => [], 'filters' => [], 'functions' => [], 'tests' => []];
+        foreach ($this->getTokenParsers() as $name => $parser) {
+            if (\method_exists($parser, 'isAlwaysAllowedInSandbox') && $parser->isAlwaysAllowedInSandbox()) {
+                $signature['tags'][] = $name;
+            }
+        }
+        foreach ($this->getFilters() as $name => $filter) {
+            if (\method_exists($filter, 'isAlwaysAllowedInSandbox') && $filter->isAlwaysAllowedInSandbox()) {
+                $signature['filters'][] = $name;
+            }
+        }
+        foreach ($this->getFunctions() as $name => $function) {
+            if (\method_exists($function, 'isAlwaysAllowedInSandbox') && $function->isAlwaysAllowedInSandbox()) {
+                $signature['functions'][] = $name;
+            }
+        }
+        foreach ($this->getTests() as $name => $test) {
+            if (\method_exists($test, 'isAlwaysAllowedInSandbox') && $test->isAlwaysAllowedInSandbox()) {
+                $signature['tests'][] = $name;
+            }
+        }
+        \sort($signature['tags'], \SORT_STRING);
+        \sort($signature['filters'], \SORT_STRING);
+        \sort($signature['functions'], \SORT_STRING);
+        \sort($signature['tests'], \SORT_STRING);
+        return $this->sandboxSignature = \hash('sha256', \serialize($signature));
     }
     public function isInitialized() : bool
     {
@@ -141,6 +245,7 @@ final class ExtensionSet
             throw new \LogicException(\sprintf('Unable to register extension "%s" as it is already registered.', $class));
         }
         $this->extensions[$class] = $extension;
+        $this->signature = null;
     }
     public function addFunction(TwigFunction $function) : void
     {
@@ -148,6 +253,7 @@ final class ExtensionSet
             throw new \LogicException(\sprintf('Unable to add function "%s" as extensions have already been initialized.', $function->getName()));
         }
         $this->staging->addFunction($function);
+        $this->signature = null;
     }
     /**
      * @return TwigFunction[]
@@ -193,6 +299,7 @@ final class ExtensionSet
             throw new \LogicException(\sprintf('Unable to add filter "%s" as extensions have already been initialized.', $filter->getName()));
         }
         $this->staging->addFilter($filter);
+        $this->signature = null;
     }
     /**
      * @return TwigFilter[]
@@ -238,6 +345,7 @@ final class ExtensionSet
             throw new \LogicException('Unable to add a node visitor as extensions have already been initialized.');
         }
         $this->staging->addNodeVisitor($visitor);
+        $this->signature = null;
     }
     /**
      * @return NodeVisitorInterface[]
@@ -255,6 +363,7 @@ final class ExtensionSet
             throw new \LogicException('Unable to add a token parser as extensions have already been initialized.');
         }
         $this->staging->addTokenParser($parser);
+        $this->signature = null;
     }
     /**
      * @return TokenParserInterface[]
@@ -301,7 +410,13 @@ final class ExtensionSet
             if (!$extension instanceof GlobalsInterface) {
                 continue;
             }
-            $globals = \array_merge($globals, $extension->getGlobals());
+            $extensionGlobals = $extension->getGlobals();
+            foreach ($extensionGlobals as $name => $value) {
+                if (\is_int($name)) {
+                    trigger_deprecation('twig/twig', '3.32', 'Using the integer name "%s" for a global in extension "%s" is deprecated as Twig might reindex it; Twig 4.0 will preserve it. Use a non-integer name instead.', $name, \get_debug_type($extension));
+                }
+            }
+            $globals = \array_merge($globals, $extensionGlobals);
         }
         if ($this->initialized) {
             $this->globals = $globals;
@@ -318,6 +433,7 @@ final class ExtensionSet
             throw new \LogicException(\sprintf('Unable to add test "%s" as extensions have already been initialized.', $test->getName()));
         }
         $this->staging->addTest($test);
+        $this->signature = null;
     }
     /**
      * @return TwigTest[]

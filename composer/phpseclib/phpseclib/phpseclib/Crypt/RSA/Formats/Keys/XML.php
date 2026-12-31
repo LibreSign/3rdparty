@@ -29,15 +29,12 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * XML Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class XML
 {
     /**
      * Break a public or private key down into its constituent components
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
     {
@@ -47,7 +44,7 @@ abstract class XML
         $components = ['isPublicKey' => \false, 'primes' => [], 'exponents' => [], 'coefficients' => []];
         $use_errors = \libxml_use_internal_errors(\true);
         $dom = new \DOMDocument();
-        if (\substr($key, 0, 5) != '<?xml') {
+        if (!\str_starts_with($key, '<?xml')) {
             $key = '<xml>' . $key . '</xml>';
         }
         if (!$dom->loadXML($key)) {
@@ -107,8 +104,6 @@ abstract class XML
     }
     /**
      * Convert a private key to the appropriate format.
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
     {
@@ -122,8 +117,6 @@ abstract class XML
     }
     /**
      * Convert a public key to the appropriate format
-     *
-     * @psalm-suppress PossiblyUnusedParam
      */
     public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
     {

@@ -205,6 +205,19 @@ class DES extends BlockCipher
         return parent::isValidEngineHelper($engine);
     }
     /**
+     * Sets the key length.
+     *
+     * Keys must be 64-bits long. SymmetricKey::setPassword() relies on this to reject derived key lengths taken
+     * from untrusted files (eg. PBKDF2's keyLength) before doing any work.
+     */
+    public function setKeyLength(int $length) : void
+    {
+        if (!$this instanceof TripleDES && $length != 64) {
+            throw new LengthException('Key size of ' . $length . ' bits is not supported by this algorithm. Only keys of size 64 bits are supported');
+        }
+        parent::setKeyLength($length);
+    }
+    /**
      * Sets the key.
      *
      * Keys must be 64-bits long or 8 bytes long.
@@ -386,7 +399,6 @@ class DES extends BlockCipher
      * Setup the performance-optimized function for de/encrypt()
      *
      * @see Common\SymmetricKey::setupInlineCrypt()
-     * @psalm-api
      */
     protected function setupInlineCrypt() : void
     {

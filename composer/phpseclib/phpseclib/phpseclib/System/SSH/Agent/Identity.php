@@ -21,6 +21,10 @@ use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\PublicKey;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\DSA;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\RSA;
+use OCA\Libresign\Vendor\phpseclib4\Crypt\DSA\Formats\Signature\ASN1 as DSAASN1Signature;
+use OCA\Libresign\Vendor\phpseclib4\Crypt\DSA\Formats\Signature\SSH2 as DSASSH2Signature;
+use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Formats\Signature\ASN1 as ECASN1Signature;
+use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Formats\Signature\SSH2 as ECSSH2Signature;
 use OCA\Libresign\Vendor\phpseclib4\Exception\BadMethodCallException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\ConnectionClosedException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
@@ -103,9 +107,28 @@ class Identity implements PrivateKey
                 throw new UnsupportedAlgorithmException('The only supported curves are nistp256, nistp384, nistp512 and Ed25519');
             }
         }
+        // the hash and padding of $this->key are what Signables use to identify the signature algorithm so they
+        // need to match what ssh-agent will actually do
         $new = clone $this;
-        $new->key = $key;
+        $new->flags = 0;
+        $new->key = match (\true) {
+            $key instanceof RSA => $key->withPadding(RSA::SIGNATURE_PKCS1)->withHash('sha1'),
+            $key instanceof EC => $key->withHash(self::getECHash($key)),
+            $key instanceof DSA => $key->withHash('sha1'),
+            default => $key,
+        };
         return $new;
+    }
+    /**
+     * Returns the hash ssh-agent uses for a given curve
+     */
+    private static function getECHash(EC $key) : string
+    {
+        return match ($key->getCurve()) {
+            'secp256r1' => 'sha256',
+            'secp384r1' => 'sha384',
+            default => 'sha512',
+        };
     }
     /**
      * Set Public Key
@@ -131,7 +154,6 @@ class Identity implements PrivateKey
     /**
      * Sets the hash
      *
-     * @psalm-api
      */
     public function withHash(string $hash) : Identity
     {
@@ -144,13 +166,10 @@ class Identity implements PrivateKey
                 'sha512' => self::SSH_AGENT_RSA2_512,
                 default => throw new UnsupportedAlgorithmException('The only supported hashes for RSA are sha1, sha256 and sha512'),
             };
+            $new->key = $this->key->withHash($hash);
         }
         if ($this->key instanceof EC) {
-            $expectedHash = match ($this->key->getCurve()) {
-                'secp256r1' => 'sha256',
-                'secp384r1' => 'sha384',
-                default => 'sha512',
-            };
+            $expectedHash = self::getECHash($this->key);
             if ($hash != $expectedHash) {
                 throw new UnsupportedAlgorithmException('The only supported hash for ' . self::$curveAliases[$this->key->getCurve()] . ' is ' . $expectedHash);
             }
@@ -167,7 +186,6 @@ class Identity implements PrivateKey
      *
      * Only PKCS1 padding is supported
      *
-     * @psalm-api
      */
     public function withPadding(int $padding) : Identity
     {
@@ -184,7 +202,6 @@ class Identity implements PrivateKey
      *
      * Valid values are: ASN1, SSH2, Raw
      *
-     * @psalm-api
      */
     public function withSignatureFormat(string $format) : Identity
     {
@@ -201,7 +218,6 @@ class Identity implements PrivateKey
      *
      * Returns a string if it's a named curve, an array if not
      *
-     * @psalm-api
      */
     public function getCurve() : string|array
     {
@@ -243,9 +259,28 @@ class Identity implements PrivateKey
             unset($type);
         }
         if ($source instanceof Signable) {
+            // ssh-agent returns SSH2 formatted signatures whereas X.509 / CMS / etc use the same formats that
+            // openssl does
+            $signature_blob = match (\true) {
+                $this->key instanceof RSA => $signature_blob,
+                $this->key instanceof DSA => DSAASN1Signature::save(...DSASSH2Signature::load($signature_blob)),
+                $this->key instanceof EC && $this->key->getCurve() == 'Ed25519' => self::getEd25519Signature($signature_blob),
+                default => ECASN1Signature::save(...ECSSH2Signature::load($signature_blob)),
+            };
             $source->setSignature($signature_blob);
         }
         return $signature_blob;
+    }
+    /**
+     * Extracts an Ed25519 signature from an SSH2 formatted signature
+     */
+    private static function getEd25519Signature(string $sig) : string
+    {
+        [$type, $blob] = Strings::unpackSSH2('ss', $sig);
+        if ($type != 'ssh-ed25519' || \strlen($blob) != 64) {
+            throw new UnexpectedValueException('Expected a 64 byte ssh-ed25519 signature');
+        }
+        return $blob;
     }
     /**
      * Returns the private key
@@ -261,6 +296,10 @@ class Identity implements PrivateKey
     {
         throw new BadMethodCallException('ssh-agent does not provide a mechanism to get the private key');
     }
+    public function withoutPassword() : PrivateKey
+    {
+        throw new BadMethodCallException('ssh-agent does not provide a mechanism to get the private key');
+    }
     /**
      * Sets the comment
      */
@@ -272,8 +311,6 @@ class Identity implements PrivateKey
     }
     /**
      * Returns the comment
-     *
-     * @psalm-api
      */
     public function getComment() : ?string
     {

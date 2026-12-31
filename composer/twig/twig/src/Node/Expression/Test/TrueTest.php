@@ -16,9 +16,7 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigTest;
 /**
- * Checks that an expression is true.
- *
- *  {{ var is true }}
+ * Evaluates an expression the way boolean contexts (`if`, `and`, `or`, `not`, `?:`) see it.
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @internal
