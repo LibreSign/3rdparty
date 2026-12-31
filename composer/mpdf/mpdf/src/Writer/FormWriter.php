@@ -21,13 +21,19 @@ final class FormWriter
         $this->mpdf = $mpdf;
         $this->writer = $writer;
     }
-    public function writeFormObjects()
+    /**
+     * @param int $resources Object number of the resource dictionary for Form XObjects (0: none)
+     */
+    public function writeFormObjects($resources = 0)
     {
         foreach ($this->mpdf->formobjects as $file => $info) {
             $this->writer->object();
             $this->mpdf->formobjects[$file]['n'] = $this->mpdf->n;
             $this->writer->write('<</Type /XObject');
             $this->writer->write('/Subtype /Form');
+            if ($resources) {
+                $this->writer->write('/Resources ' . $resources . ' 0 R');
+            }
             $this->writer->write('/Group ' . ($this->mpdf->n + 1) . ' 0 R');
             $this->writer->write('/BBox [' . $info['x'] . ' ' . $info['y'] . ' ' . ($info['w'] + $info['x']) . ' ' . ($info['h'] + $info['y']) . ']');
             if ($this->mpdf->compress) {
