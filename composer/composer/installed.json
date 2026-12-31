@@ -2452,17 +2452,17 @@
         },
         {
             "name": "signerphp\/pdf-core",
-            "version": "v0.1.2",
-            "version_normalized": "0.1.2.0",
+            "version": "v0.1.3",
+            "version_normalized": "0.1.3.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/SignerPHP\/pdf-core.git",
-                "reference": "9ffc3d17bcba1c368d7e2ea3e17b9dc742ab1be7"
+                "reference": "459de679ba5c6d77716a5db0a990aed85d9def6f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-core\/zipball\/9ffc3d17bcba1c368d7e2ea3e17b9dc742ab1be7",
-                "reference": "9ffc3d17bcba1c368d7e2ea3e17b9dc742ab1be7",
+                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-core\/zipball\/459de679ba5c6d77716a5db0a990aed85d9def6f",
+                "reference": "459de679ba5c6d77716a5db0a990aed85d9def6f",
                 "shasum": ""
             },
             "require": {
@@ -2475,7 +2475,8 @@
                 "laravel\/pint": "^1.20",
                 "pestphp\/pest": "^3.0"
             },
-            "time": "2026-11-21T19:05:41+00:00",
+            "time": "2026-12-31T11:19:23+00:00",
+            "published-time": "2026-12-31T11:20:14+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
