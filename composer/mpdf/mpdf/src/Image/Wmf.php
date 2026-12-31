@@ -19,6 +19,7 @@ class Wmf
      * @var array
      */
     private $gdiObjectArray;
+    private $gdiFirstFree = 0;
     public function __construct(Mpdf $mpdf, ColorConverter $colorConverter)
     {
         $this->mpdf = $mpdf;
@@ -28,6 +29,7 @@ class Wmf
     {
         $k = Mpdf::SCALE;
         $this->gdiObjectArray = [];
+        $this->gdiFirstFree = 0;
         $a = \unpack('stest', "\x01\x00");
         if ($a['test'] != 1) {
             return [0, 'Error parsing WMF image - Big-endian architecture not supported'];
@@ -281,18 +283,12 @@ class Wmf
     }
     function _AddGDIObject($obj)
     {
-        // find next available slot
-        $idx = 0;
-        if (!empty($this->gdiObjectArray)) {
-            $empty = \false;
-            $i = 0;
-            while (!$empty) {
-                $empty = !isset($this->gdiObjectArray[$i]);
-                $i++;
-            }
-            $idx = $i - 1;
+        $idx = $this->gdiFirstFree;
+        while (isset($this->gdiObjectArray[$idx])) {
+            $idx++;
         }
         $this->gdiObjectArray[$idx] = $obj;
+        $this->gdiFirstFree = $idx + 1;
     }
     function _GetGDIObject($idx)
     {
@@ -301,5 +297,6 @@ class Wmf
     function _DeleteGDIObject($idx)
     {
         unset($this->gdiObjectArray[$idx]);
+        $this->gdiFirstFree = \min($this->gdiFirstFree, $idx);
     }
 }

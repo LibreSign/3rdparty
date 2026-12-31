@@ -297,9 +297,9 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         }
         $this->writer->write('/Pages 1 0 R');
         if (\is_string($this->mpdf->currentLang)) {
-            $this->writer->write(\sprintf('/Lang (%s)', $this->mpdf->currentLang));
+            $this->writer->write('/Lang ' . $this->writer->string($this->mpdf->currentLang));
         } elseif (\is_string($this->mpdf->default_lang)) {
-            $this->writer->write(\sprintf('/Lang (%s)', $this->mpdf->default_lang));
+            $this->writer->write('/Lang ' . $this->writer->string($this->mpdf->default_lang));
         }
         if ($this->mpdf->ZoomMode === 'fullpage') {
             $this->writer->write('/OpenAction [3 0 R /Fit]');
@@ -465,8 +465,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                             $p = \substr($pl[4], 1);
                             // $h=isset($this->mpdf->OrientationChanges[$p]) ? $wPt : $hPt;
                             $htarg = $this->mpdf->pageDim[$p]['h'] * Mpdf::SCALE;
-                            $this->writer->write(\sprintf(' /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $p, $htarg));
-                            $this->writer->write(' /Border [0 0 0]', \false);
+                            $this->writer->write(\sprintf(' /Border [0 0 0] /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $p, $htarg));
                         } elseif (\is_string($pl[4])) {
                             /**
                              * This block is from the FPDI library
@@ -502,8 +501,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                 $htarg = $this->mpdf->h * Mpdf::SCALE;
                             }
                             // doesn't really matter
-                            $this->writer->write(\sprintf(' /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $l[0], $htarg - $l[1] * Mpdf::SCALE));
-                            $this->writer->write(' /Border [0 0 0]', \false);
+                            $this->writer->write(\sprintf(' /Border [0 0 0] /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $l[0], $htarg - $l[1] * Mpdf::SCALE));
                         }
                         $this->writer->write('endobj');
                     }
@@ -569,7 +567,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                             $annot .= ' /F 28';
                             $annot .= ' /CA 1';
                         } elseif ($pl['opt']['ca'] > 0) {
-                            $annot .= ' /CA ' . $pl['opt']['ca'];
+                            $annot .= \sprintf(' /CA %.3F', $pl['opt']['ca']);
                         }
                         $annotcolor = ' /C [';
                         if (isset($pl['opt']['c']) && $pl['opt']['c']) {
