@@ -20,7 +20,7 @@ final class PdfSignatureFactory implements SignatureFactoryInterface
     }
     public function create(SigningContextDto $context, PdfDocument $pdfDocument) : SignatureHandler
     {
-        $signature = SignatureHandler::new()->withPdfDocument($pdfDocument)->withCertificate(['cert' => $context->certificate->certificatePem, 'extracerts' => $context->certificate->chainPem])->withMetadata($this->toMetadata($context))->withSubFilter($this->resolveSubFilter($context))->withCertificationLevel($context->options->certificationLevel);
+        $signature = SignatureHandler::new()->withPdfDocument($pdfDocument)->withCertificate(['cert' => $context->certificate->certificatePem, 'extracerts' => $context->certificate->chainPem])->withMetadata($this->toMetadata($context))->withSubFilter($this->resolveSubFilter($context))->withCertificationLevel($context->options->certificationLevel)->withSignatureFieldName($context->options->signatureFieldName);
         $appearance = $this->resolveAppearance($context);
         if ($appearance !== null) {
             $signature->withAppearance(SignatureAppearance::new()->withBackgroundImage($appearance->backgroundImagePath)->withXObject($appearance->xObject)->withSignatureImage($appearance->signatureImagePath)->withSignatureImageFrame($appearance->signatureImageFrame)->withRect($appearance->normalizedRect())->addSignAppearanceInPage($appearance->page));

@@ -28,7 +28,7 @@ final readonly class NativePdfSigningEngine implements PdfSigningEngineInterface
     {
         try {
             $signingContext = $context->signingContext;
-            $encryptedDocument = $this->openEncrypted($signingContext->pdf->content, $signingContext->options->pdfPassword);
+            $encryptedDocument = EncryptedPdfDocument::openIfEncrypted($signingContext->pdf->content, $signingContext->options->pdfPassword);
             if ($encryptedDocument !== null) {
                 if (!$this->signedBufferBuilder instanceof EncryptedSignedBufferBuilderInterface) {
                     throw new \LogicException('Signing an encrypted PDF requires an encryption-aware signed buffer builder.');
@@ -45,16 +45,5 @@ final readonly class NativePdfSigningEngine implements PdfSigningEngineInterface
         } catch (\Throwable $throwable) {
             throw new SignProcessException(\sprintf('Could not sign PDF using native v1 engine. Root cause: %s', $throwable->getMessage()), previous: $throwable);
         }
-    }
-    /**
-     * pdf-core reads PDFs in clear: an encrypted input is signed through its clear mirror, and the
-     * signature revision is appended to it encrypted with the document key.
-     */
-    private function openEncrypted(string $content, #[\SensitiveParameter] ?string $password) : ?EncryptedPdfDocument
-    {
-        if (\preg_match('/\\/Encrypt\\b/', $content) !== 1) {
-            return null;
-        }
-        return EncryptedPdfDocument::open($content, $password ?? '');
     }
 }

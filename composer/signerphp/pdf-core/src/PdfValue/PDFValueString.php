@@ -8,6 +8,6 @@ class PDFValueString extends PDFValue
 {
     public function __toString() : string
     {
-        return '(' . \trim($this->value) . ')';
+        return '(' . $this->value . ')';
     }
 }

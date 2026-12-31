@@ -36,6 +36,14 @@ final class EncryptedPdfDocument
         $handler = OpenedStandardSecurityHandler::open($encryption['encrypt'], $firstId, $password);
         return new self($content, $handler, $encryption['trailer'], $reader);
     }
+    /**
+     * pdf-core reads PDFs in clear: an encrypted input is changed through its clear mirror, and the new
+     * revision is appended to it encrypted with the document key.
+     */
+    public static function openIfEncrypted(string $content, #[\SensitiveParameter] ?string $password) : ?self
+    {
+        return \preg_match('/\\/Encrypt\\b/', $content) === 1 ? self::open($content, $password ?? '') : null;
+    }
     public function content() : string
     {
         return $this->content;
