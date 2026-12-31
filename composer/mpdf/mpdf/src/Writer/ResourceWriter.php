@@ -81,13 +81,45 @@ final class ResourceWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareI
         $this->fontWriter->writeFonts();
         // @log Compiling Images
         $this->imageWriter->writeImages();
-        $this->formWriter->writeFormObjects();
+        // Page resources (2 0 R) list the Form XObjects themselves, a cycle Adobe Acrobat reports as a page error
+        $formResources = 0;
+        if (\count($this->mpdf->formobjects)) {
+            $this->writer->object(\false, \true);
+            $formResources = $this->mpdf->n;
+        }
+        $this->formWriter->writeFormObjects($formResources);
         $this->mpdf->writeImportedPagesAndResolvedObjects();
         $this->backgroundWriter->writeShaders();
         $this->backgroundWriter->writePatterns();
         // Resource dictionary
         $this->mpdf->offsets[2] = $this->mpdf->buffer->getLength();
         $this->writer->write('2 0 obj');
+        $this->writeResourceDictionary(\false);
+        $this->writer->write('endobj');
+        // end resource dictionary
+        if ($formResources) {
+            $this->writer->object($formResources);
+            $this->writeResourceDictionary(\true);
+            $this->writer->write('endobj');
+        }
+        $this->bookmarkWriter->writeBookmarks();
+        if (!empty($this->mpdf->js)) {
+            $this->javaScriptWriter->writeJavascript();
+        }
+        if ($this->mpdf->encrypted) {
+            $this->writer->object();
+            $this->mpdf->enc_obj_id = $this->mpdf->n;
+            $this->writer->write('<<');
+            $this->metadataWriter->writeEncryption();
+            $this->writer->write('>>');
+            $this->writer->write('endobj');
+        }
+    }
+    /**
+     * @param bool $forForms Omit Form XObjects and patterns (resource dictionary for Form XObjects, see writeResources)
+     */
+    private function writeResourceDictionary($forForms)
+    {
         $this->writer->write('<</ProcSet [/PDF /Text /ImageB /ImageC /ImageI]');
         $this->writer->write('/Font <<');
         foreach ($this->mpdf->fonts as $font) {
@@ -139,12 +171,12 @@ final class ResourceWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareI
             */
         }
         /* -- END BACKGROUNDS -- */
-        if (\count($this->mpdf->images) || \count($this->mpdf->formobjects) || \count($this->mpdf->getImportedPages())) {
+        if (\count($this->mpdf->images) || !$forForms && \count($this->mpdf->formobjects) || \count($this->mpdf->getImportedPages())) {
             $this->writer->write('/XObject <<');
             foreach ($this->mpdf->images as $image) {
                 $this->writer->write('/I' . $image['i'] . ' ' . $image['n'] . ' 0 R');
             }
-            foreach ($this->mpdf->formobjects as $formobject) {
+            foreach ($forForms ? [] : $this->mpdf->formobjects as $formobject) {
                 $this->writer->write('/FO' . $formobject['i'] . ' ' . $formobject['n'] . ' 0 R');
             }
             /* -- IMPORTS -- */
@@ -155,7 +187,7 @@ final class ResourceWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareI
             $this->writer->write('>>');
         }
         /* -- BACKGROUNDS -- */
-        if (\count($this->mpdf->patterns)) {
+        if (!$forForms && \count($this->mpdf->patterns)) {
             $this->writer->write('/Pattern <<');
             foreach ($this->mpdf->patterns as $k => $patterns) {
                 $this->writer->write('/P' . $k . ' ' . $patterns['n'] . ' 0 R');
@@ -176,19 +208,5 @@ final class ResourceWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareI
             $this->writer->write('>>');
         }
         $this->writer->write('>>');
-        $this->writer->write('endobj');
-        // end resource dictionary
-        $this->bookmarkWriter->writeBookmarks();
-        if (!empty($this->mpdf->js)) {
-            $this->javaScriptWriter->writeJavascript();
-        }
-        if ($this->mpdf->encrypted) {
-            $this->writer->object();
-            $this->mpdf->enc_obj_id = $this->mpdf->n;
-            $this->writer->write('<<');
-            $this->metadataWriter->writeEncryption();
-            $this->writer->write('>>');
-            $this->writer->write('endobj');
-        }
     }
 }
