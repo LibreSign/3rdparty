@@ -13,14 +13,16 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Math\PrimeField;
 
 use OCA\Libresign\Vendor\phpseclib4\Common\Functions\Strings;
+use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
+use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField;
 use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer as Base;
 /**
  * Prime Finite Fields
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
+ * @phpstan-consistent-constructor
  * @internal
  */
 class Integer extends Base
@@ -34,53 +36,81 @@ class Integer extends Base
      */
     protected int $instanceID;
     /**
+     * Weak references to the live PrimeFields, by instance ID
+     *
+     * Integer's constructor gets its PrimeField from here. They're weak so that this array doesn't keep
+     * the PrimeFields alive; the Integers' own (strong) references in $field do that.
+     *
+     * @var array<int, \WeakReference<PrimeField>>
+     */
+    protected static array $fields = [];
+    /**
+     * The PrimeField this Integer belongs to
+     *
+     * Held so that the PrimeField (and, with it, the static per-instance caches that its destructor
+     * clears) lives at least as long as any of its elements.
+     */
+    protected readonly PrimeField $field;
+    /**
      * Holds the PrimeField's modulo
      *
      * @var array<int, BigInteger>
      */
-    protected static array $modulo;
+    protected static array $modulo = [];
     /**
      * Holds a pre-generated function to perform modulo reductions
      *
      * @var array<int, callable(BigInteger):BigInteger>
      */
-    protected static array $reduce;
+    protected static array $reduce = [];
     /**
      * Zero
      *
      * @var BigInteger[]
      */
-    protected static array $zero;
+    protected static array $zero = [];
     /**
      * One
      *
      * @var BigInteger[]
      */
-    protected static array $one;
+    protected static array $one = [];
     /**
      * Two
      *
      * @var BigInteger[]
      */
-    protected static array $two;
+    protected static array $two = [];
     /**
      * Constant Time Mask
      *
      * @var array<int, list{BigInteger, BigInteger}>
      */
-    protected static $mask;
+    protected static array $mask = [];
     /**
      * Default constructor
      */
     public function __construct(int $instanceID, ?BigInteger $num = null)
     {
         $this->instanceID = $instanceID;
+        $field = (static::$fields[$instanceID] ?? null)?->get();
+        if (!isset($field)) {
+            throw new InvalidArgumentException("There's no PrimeField with an instance ID of {$instanceID}");
+        }
+        $this->field = $field;
         if (!isset($num)) {
             $this->value = clone static::$zero[$instanceID];
         } else {
             $reduce = static::$reduce[$instanceID];
             $this->value = $reduce($num);
         }
+    }
+    /**
+     * Register the PrimeField for a given instance
+     */
+    public static function setField(int $instanceID, PrimeField $field) : void
+    {
+        static::$fields[$instanceID] = \WeakReference::create($field);
     }
     /**
      * Set the modulo for a given instance
@@ -97,16 +127,14 @@ class Integer extends Base
     public static function setRecurringModuloFunction(int $instanceID, callable $function) : void
     {
         static::$reduce[$instanceID] = $function;
-        if (!isset(static::$zero[$instanceID])) {
-            static::$zero[$instanceID] = new BigInteger();
-        }
+        static::$zero[$instanceID] ??= new BigInteger();
     }
     /**
      * Delete the modulo for a given instance
      */
     public static function cleanupCache(int $instanceID) : void
     {
-        unset(static::$modulo[$instanceID], static::$reduce[$instanceID], static::$zero[$instanceID], static::$one[$instanceID], static::$two[$instanceID], static::$mask[$instanceID]);
+        unset(static::$fields[$instanceID], static::$modulo[$instanceID], static::$reduce[$instanceID], static::$zero[$instanceID], static::$one[$instanceID], static::$two[$instanceID], static::$mask[$instanceID]);
     }
     /**
      * Returns the modulo
@@ -206,6 +234,10 @@ class Integer extends Base
      */
     public function squareRoot() : ?self
     {
+        // Tonelli-Shanks only finds the roots of nonzero squares
+        if ($this->value->equals(static::$zero[$this->instanceID])) {
+            return clone $this;
+        }
         if (!isset(static::$one[$this->instanceID])) {
             static::$one[$this->instanceID] = new BigInteger(1);
             static::$two[$this->instanceID] = new BigInteger(2);
@@ -224,21 +256,24 @@ class Integer extends Base
                 break;
             }
         }
-        $m = new BigInteger($s);
+        $m = $s;
         $c = $z->powMod($q, $modulo);
         $t = $this->value->powMod($q, $modulo);
         [$temp] = $q->add($one)->divide($two);
         $r = $this->value->powMod($temp, $modulo);
         while (!$t->equals($one)) {
-            for ($i = clone $one; $i->compare($m) < 0; $i = $i->add($one)) {
-                if ($t->powMod($two->pow($i), $modulo)->equals($one)) {
-                    break;
+            $i = 0;
+            $temp = $t;
+            do {
+                if (++$i == $m) {
+                    return null;
                 }
+                $temp = $reduce($temp->multiply($temp));
+            } while (!$temp->equals($one));
+            $b = $c;
+            for ($j = $m - $i - 1; $j > 0; $j--) {
+                $b = $reduce($b->multiply($b));
             }
-            if ($i->compare($m) == 0) {
-                return null;
-            }
-            $b = $c->powMod($two->pow($m->subtract($i)->subtract($one)), $modulo);
             $m = $i;
             $c = $reduce($b->multiply($b));
             $t = $reduce($t->multiply($c));
@@ -268,11 +303,8 @@ class Integer extends Base
      */
     public function toBytes() : string
     {
-        if (isset(static::$modulo[$this->instanceID])) {
-            $length = static::$modulo[$this->instanceID]->getLengthInBytes();
-            return \str_pad($this->value->toBytes(), $length, "\x00", \STR_PAD_LEFT);
-        }
-        return $this->value->toBytes();
+        $length = static::$modulo[$this->instanceID]->getLengthInBytes();
+        return \str_pad($this->value->toBytes(), $length, "\x00", \STR_PAD_LEFT);
     }
     /**
      * Converts an Integer to a hex string (eg. base-16).
@@ -286,11 +318,7 @@ class Integer extends Base
      */
     public function toBits() : string
     {
-        // return $this->value->toBits();
-        static $length;
-        if (!isset($length)) {
-            $length = static::$modulo[$this->instanceID]->getLength();
-        }
+        $length = static::$modulo[$this->instanceID]->getLength();
         return \str_pad($this->value->toBits(), $length, '0', \STR_PAD_LEFT);
     }
     /**

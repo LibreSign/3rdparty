@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * SSHChannelExitSignalException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-suppress PossiblyUnusedProperty
  * @internal
  */
 class SSHChannelExitSignalException extends UnexpectedValueException

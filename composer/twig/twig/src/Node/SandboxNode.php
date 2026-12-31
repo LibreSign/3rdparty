@@ -27,6 +27,6 @@ class SandboxNode extends Node
     }
     public function compile(Compiler $compiler) : void
     {
-        $compiler->addDebugInfo($this)->write("if (!\$alreadySandboxed = \$this->sandbox->isSandboxed()) {\n")->indent()->write("\$this->sandbox->setSandboxed(true);\n")->outdent()->write("}\n")->write("try {\n")->indent()->subcompile($this->getNode('body'))->outdent()->write("} finally {\n")->indent()->write("if (!\$alreadySandboxed) {\n")->indent()->write("\$this->sandbox->setSandboxed(false);\n")->outdent()->write("}\n")->outdent()->write("}\n");
+        $compiler->addDebugInfo($this)->write("\$this->sandbox->enterSandbox();\n")->write("try {\n")->indent()->subcompile($this->getNode('body'))->outdent()->write("} finally {\n")->indent()->write("\$this->sandbox->leaveSandbox();\n")->outdent()->write("}\n");
     }
 }

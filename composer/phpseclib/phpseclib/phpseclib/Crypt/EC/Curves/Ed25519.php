@@ -19,9 +19,7 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
-/** @psalm-api
- * @internal
- */
+/** @internal */
 class Ed25519 extends TwistedEdwards
 {
     public const HASH = 'sha512';
@@ -52,7 +50,7 @@ class Ed25519 extends TwistedEdwards
         $this->setOrder(new BigInteger('1000000000000000000000000000000014DEF9DEA2F79CD65812631A5CF5D3ED', 16));
         // algorithm 14.47 from http://cacr.uwaterloo.ca/hac/about/chap14.pdf#page=16
         /*
-        $this->setReduction(function(BigInteger $x) use ($modulo) {
+        $this->setReduction(static function(BigInteger $x) use ($modulo) {
             $parts = $x->bitwise_split(255);
         
             if (count($parts) > 2) {
@@ -150,7 +148,7 @@ class Ed25519 extends TwistedEdwards
      *
      * Used by the various key handlers
      */
-    public function extractSecret(string $str) : array
+    public function extractSecret(#[\SensitiveParameter] string $str) : array
     {
         if (\strlen($str) != 32) {
             throw new UnexpectedValueException('Private Key should be 32-bytes long');
@@ -181,7 +179,7 @@ class Ed25519 extends TwistedEdwards
         $y = $y->toBytes();
         $y[0] = $y[0] & \chr(0x7f);
         if ($x->isOdd()) {
-            $y[0] = $y[0] | \chr(0x80);
+            $y[0] = \chr(\ord($y[0]) | 0x80);
         }
         $y = \strrev($y);
         return $y;
@@ -269,9 +267,6 @@ class Ed25519 extends TwistedEdwards
         }
         if (!isset($p[2]) || !isset($q[2])) {
             throw new UnsupportedValueException('Affine coordinates need to be manually converted to "Jacobi" coordinates or vice versa');
-        }
-        if ($p[0]->equals($q[0])) {
-            return !$p[1]->equals($q[1]) ? [] : $this->doublePoint($p);
         }
         // from https://tools.ietf.org/html/rfc8032#page-12
         [$x1, $y1, $z1, $t1] = $p;
