@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * Montgomery Public Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class MontgomeryPublic
 {
@@ -34,15 +33,20 @@ abstract class MontgomeryPublic
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        $curve = match (\strlen($key)) {
+        $curve = match (strlen($key)) {
             32 => new Curve25519(),
             56 => new Curve448(),
             default => throw new UnexpectedValueException('The only supported lengths are 32 and 56'),
         };
         $components = ['curve' => $curve];
-        $components['QA'] = [$components['curve']->convertInteger(new BigInteger(\strrev($key), 256))];
+        $components['QA'] = [$components['curve']->convertInteger(new BigInteger(strrev($key), 256))];
         return $components;
     }
     /**
@@ -50,8 +54,8 @@ abstract class MontgomeryPublic
      *
      * @param Integer[] $publicKey
      */
-    public static function savePublicKey(MontgomeryCurve $curve, array $publicKey, array $options = []) : string
+    public static function savePublicKey(MontgomeryCurve $curve, array $publicKey, array $options = []): string
     {
-        return \strrev($publicKey[0]->toBytes());
+        return strrev($publicKey[0]->toBytes());
     }
 }

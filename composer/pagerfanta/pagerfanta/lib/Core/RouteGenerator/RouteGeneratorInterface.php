@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\RouteGenerator;
 
 /**
  * @deprecated since Pagerfanta 4.10, implement {@see PositionRouteGeneratorInterface} instead
- * @internal
  */
 interface RouteGeneratorInterface
 {
@@ -14,5 +13,5 @@ interface RouteGeneratorInterface
      *
      * @return string The page URL
      */
-    public function __invoke(int $page) : string;
+    public function __invoke(int $page): string;
 }

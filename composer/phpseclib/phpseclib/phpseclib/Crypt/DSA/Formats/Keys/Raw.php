@@ -21,14 +21,18 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Raw DSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Raw
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] array $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         switch (\true) {
             case !isset($key['p']) || !isset($key['q']) || !isset($key['g']):
@@ -41,6 +45,6 @@ abstract class Raw
                 throw new UnexpectedValueException('Key appears to be malformed');
         }
         $options = ['p' => 1, 'q' => 1, 'g' => 1, 'x' => 1, 'y' => 1];
-        return \array_intersect_key($key, $options);
+        return array_intersect_key($key, $options);
     }
 }

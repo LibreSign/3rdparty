@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression\Unary;
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
 use OCA\Libresign\Vendor\Twig\Node\Node;
-/** @internal */
 abstract class AbstractUnary extends AbstractExpression implements UnaryInterface
 {
     /**
@@ -27,7 +26,7 @@ abstract class AbstractUnary extends AbstractExpression implements UnaryInterfac
         }
         parent::__construct(['node' => $node], ['with_parentheses' => \false], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if ($this->hasExplicitParentheses()) {
             $compiler->raw('(');
@@ -40,5 +39,5 @@ abstract class AbstractUnary extends AbstractExpression implements UnaryInterfac
             $compiler->raw(')');
         }
     }
-    public abstract function operator(Compiler $compiler) : Compiler;
+    abstract public function operator(Compiler $compiler): Compiler;
 }

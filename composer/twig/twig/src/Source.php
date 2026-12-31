@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig;
  * Holds information about a non-compiled Twig template.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class Source
 {
@@ -37,28 +36,28 @@ final class Source
      *
      * @internal
      */
-    public static function createWithLazyPath(string $code, string $name, \Closure $path) : self
+    public static function createWithLazyPath(string $code, string $name, \Closure $path): self
     {
         $source = new self($code, $name);
         $source->path = $path;
         return $source;
     }
-    public function getCode() : string
+    public function getCode(): string
     {
         return $this->code;
     }
-    public function getName() : string
+    public function getName(): string
     {
         return $this->name;
     }
-    public function getPath() : string
+    public function getPath(): string
     {
         if ($this->path instanceof \Closure) {
             $this->path = ($this->path)();
         }
         return $this->path;
     }
-    public function __serialize() : array
+    public function __serialize(): array
     {
         $this->getPath();
         return (array) $this;
@@ -70,13 +69,13 @@ final class Source
      *
      * @return positive-int|null
      */
-    public function getColumn(int $offset) : ?int
+    public function getColumn(int $offset): ?int
     {
         if ($offset < 0) {
             return null;
         }
-        $before = \str_replace(["\r\n", "\r"], "\n", \substr($this->code, 0, $offset));
-        $lineStart = \strrpos($before, "\n");
+        $before = str_replace(["\r\n", "\r"], "\n", substr($this->code, 0, $offset));
+        $lineStart = strrpos($before, "\n");
         return \false === $lineStart ? \strlen($before) + 1 : \strlen($before) - $lineStart;
     }
 }

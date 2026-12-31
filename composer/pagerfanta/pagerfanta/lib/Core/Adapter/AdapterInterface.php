@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Adapter;
  * @template-covariant T
  *
  * @extends OffsetAdapterInterface<T>
- * @internal
  */
 interface AdapterInterface extends OffsetAdapterInterface, CountableAdapterInterface
 {

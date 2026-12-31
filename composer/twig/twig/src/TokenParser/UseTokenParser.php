@@ -32,7 +32,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class UseTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $template = $this->parser->parseExpression();
         $stream = $this->parser->getStream();
@@ -57,7 +57,7 @@ final class UseTokenParser extends AbstractTokenParser
         $this->parser->addTrait(new Nodes(['template' => $template, 'targets' => new Nodes($targets)]));
         return new ConfigNode($token->getLine());
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'use';
     }

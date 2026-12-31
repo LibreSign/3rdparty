@@ -6,13 +6,12 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore\Parsing;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Exception\PdfCoreParsingException;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\ObjectParser;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\StreamReader;
-/** @internal */
 final class ObjectLexer
 {
     private ?StreamReader $buffer = null;
     private string|false $currentChar = \false;
     private string|false $nextChar = \false;
-    public function start(StreamReader $buffer) : void
+    public function start(StreamReader $buffer): void
     {
         $this->buffer = $buffer;
         $this->currentChar = \false;
@@ -26,7 +25,7 @@ final class ObjectLexer
     /**
      * @return array{0:string|false,1:int|false}
      */
-    public function nextToken() : array
+    public function nextToken(): array
     {
         if ($this->currentChar === \false) {
             return [\false, \false];
@@ -41,13 +40,13 @@ final class ObjectLexer
         }
         return $this->readSimpleToken();
     }
-    public function debugSuffix() : string
+    public function debugSuffix(): string
     {
         $position = $this->buffer?->getPosition() ?? 0;
         $preview = $this->buffer?->subStrAtPos(50) ?? '';
-        return \sprintf('pos: %d, c: %s, n: %s, b: %s', $position, (string) $this->currentChar, (string) $this->nextChar, $preview);
+        return sprintf('pos: %d, c: %s, n: %s, b: %s', $position, (string) $this->currentChar, (string) $this->nextChar, $preview);
     }
-    private function advanceChar() : string|false
+    private function advanceChar(): string|false
     {
         if ($this->buffer === null) {
             return \false;
@@ -56,25 +55,25 @@ final class ObjectLexer
         $this->nextChar = $this->buffer->nextChar();
         return $this->currentChar;
     }
-    private function isSeparator() : bool
+    private function isSeparator(): bool
     {
         $doubleSeparators = ['<<', '>>'];
-        return $this->currentChar === \false || \str_contains("%<>()[]{}/ \n\r\t", (string) $this->currentChar) || \in_array($this->currentChar . $this->nextChar, $doubleSeparators, \true);
+        return $this->currentChar === \false || str_contains("%<>()[]{}/ \n\r\t", (string) $this->currentChar) || in_array($this->currentChar . $this->nextChar, $doubleSeparators, \true);
     }
-    private function parseHexString() : string
+    private function parseHexString(): string
     {
         $token = '';
         if ($this->currentChar !== '<') {
             throw new PdfCoreParsingException('Invalid hex string');
         }
         $this->advanceChar();
-        while ($this->currentChar !== '>' && \str_contains('0123456789abcdefABCDEF \\t\\r\\n\\f', (string) $this->currentChar)) {
+        while ($this->currentChar !== '>' && str_contains('0123456789abcdefABCDEF \t\r\n\f', (string) $this->currentChar)) {
             $token .= $this->currentChar;
             if ($this->advanceChar() === \false) {
                 break;
             }
         }
-        if ($this->currentChar !== \false && !\str_contains('>0123456789abcdefABCDEF \\t\\r\\n\\f', (string) $this->currentChar)) {
+        if ($this->currentChar !== \false && !str_contains('>0123456789abcdefABCDEF \t\r\n\f', (string) $this->currentChar)) {
             throw new PdfCoreParsingException('Invalid hex string');
         }
         if ($this->currentChar !== '>') {
@@ -83,7 +82,7 @@ final class ObjectLexer
         $this->advanceChar();
         return $token;
     }
-    private function parseString() : string
+    private function parseString(): string
     {
         $token = '';
         if ($this->currentChar !== '(') {
@@ -115,7 +114,7 @@ final class ObjectLexer
     /**
      * @return array{0:string,1:int}|null
      */
-    private function readStructuralToken() : ?array
+    private function readStructuralToken(): ?array
     {
         return match ($this->currentChar) {
             '%' => [$this->readComment(), ObjectParser::T_COMMENT],
@@ -131,7 +130,7 @@ final class ObjectLexer
     /**
      * @return array{0:string,1:int}
      */
-    private function readSimpleToken() : array
+    private function readSimpleToken(): array
     {
         $token = '';
         while (!$this->isSeparator()) {
@@ -152,17 +151,17 @@ final class ObjectLexer
         };
         return [$token, $type];
     }
-    private function readComment() : string
+    private function readComment(): string
     {
         $this->advanceChar();
         $token = '';
-        while ($this->currentChar !== \false && !\str_contains("\n\r", (string) $this->currentChar)) {
+        while ($this->currentChar !== \false && !str_contains("\n\r", (string) $this->currentChar)) {
             $token .= $this->currentChar;
             $this->advanceChar();
         }
         return $token;
     }
-    private function readFieldName() : string
+    private function readFieldName(): string
     {
         $this->advanceChar();
         $field = '';
@@ -174,21 +173,21 @@ final class ObjectLexer
         }
         return $field;
     }
-    private function readSingleCharDelimiter() : string
+    private function readSingleCharDelimiter(): string
     {
         $token = (string) $this->currentChar;
         $this->advanceChar();
         return $token;
     }
-    private function readDoubleCharDelimiter(string $delimiter) : string
+    private function readDoubleCharDelimiter(string $delimiter): string
     {
         $this->advanceChar();
         $this->advanceChar();
         return $delimiter;
     }
-    private function skipWhitespace() : void
+    private function skipWhitespace(): void
     {
-        while (\str_contains("\t\n\r ", (string) $this->currentChar) && $this->advanceChar() !== \false) {
+        while (str_contains("\t\n\r ", (string) $this->currentChar) && $this->advanceChar() !== \false) {
         }
     }
 }

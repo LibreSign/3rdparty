@@ -19,25 +19,27 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
  * JSON Web Key Formatted Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class JWK
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    protected static function loadHelper(#[\SensitiveParameter] string $key) : \stdClass
+    protected static function loadHelper(
+        #[\SensitiveParameter]
+        string $key
+    ): \stdClass
     {
-        $key = \preg_replace('#\\s#', '', $key);
+        $key = preg_replace('#\\s#', '', $key);
         // remove whitespace
-        $key = \json_decode($key, null, 512, \JSON_THROW_ON_ERROR);
+        $key = json_decode($key, null, 512, \JSON_THROW_ON_ERROR);
         if (isset($key->kty)) {
             return $key;
         }
         if (!isset($key->keys)) {
             throw new UnexpectedValueException('Invalid JWK: object has no property "keys"');
         }
-        if (\count($key->keys) != 1) {
+        if (count($key->keys) != 1) {
             throw new UnsupportedValueException('Although the JWK key format supports multiple keys phpseclib does not');
         }
         return $key->keys[0];
@@ -45,8 +47,12 @@ abstract class JWK
     /**
      * Wrap a key appropriately
      */
-    protected static function wrapKey(#[\SensitiveParameter] array $key, array $options) : string
+    protected static function wrapKey(
+        #[\SensitiveParameter]
+        array $key,
+        array $options
+    ): string
     {
-        return \json_encode(['keys' => [$key + $options]]);
+        return json_encode(['keys' => [$key + $options]]);
     }
 }

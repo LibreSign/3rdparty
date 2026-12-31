@@ -6,16 +6,14 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision;
 
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfReferencePaths;
-/** Reverse reference index for the live objects of a PDF revision.
- * @internal
- */
+/** Reverse reference index for the live objects of a PDF revision. */
 final class PdfRevisionReferenceIndex
 {
     public function __construct(private readonly PdfReferencePaths $reader = new PdfReferencePaths())
     {
     }
     /** @return array<int,list<array{owner:int,path:string}>>|null */
-    public function read(PdfRevisionObjects $document) : ?array
+    public function read(PdfRevisionObjects $document): ?array
     {
         $incoming = [];
         foreach ($document->objects as $owner => $object) {

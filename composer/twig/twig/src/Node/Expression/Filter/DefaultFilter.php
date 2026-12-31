@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\Twig\TwigTest;
  *  {{ var.foo|default('foo item on var is not defined') }}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class DefaultFilter extends FilterExpression
 {
@@ -59,7 +58,7 @@ class DefaultFilter extends FilterExpression
         }
         parent::__construct($node, $filter, $arguments, $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('node'));
     }

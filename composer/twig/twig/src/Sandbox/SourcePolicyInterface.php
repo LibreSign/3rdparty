@@ -17,9 +17,8 @@ use OCA\Libresign\Vendor\Twig\Source;
  * @author Yaakov Saxon
  *
  * @deprecated since Twig 3.27.0 with no replacement
- * @internal
  */
 interface SourcePolicyInterface
 {
-    public function enableSandbox(Source $source) : bool;
+    public function enableSandbox(Source $source): bool;
 }

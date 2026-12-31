@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  **/
 class Metadata
 {
@@ -12,51 +11,51 @@ class Metadata
     private ?string $location = null;
     private ?string $contactInfo = null;
     private ?string $reason = null;
-    public static function new() : self
+    public static function new(): self
     {
         return new self();
     }
-    public function withName(?string $name) : self
+    public function withName(?string $name): self
     {
         if ($name) {
             $this->name = $name;
         }
         return $this;
     }
-    public function withReason(?string $reason) : self
+    public function withReason(?string $reason): self
     {
         if ($reason) {
             $this->reason = $reason;
         }
         return $this;
     }
-    public function withLocation(?string $location) : self
+    public function withLocation(?string $location): self
     {
         if ($location) {
             $this->location = $location;
         }
         return $this;
     }
-    public function withContactInfo(?string $contact) : self
+    public function withContactInfo(?string $contact): self
     {
         if ($contact) {
             $this->contactInfo = $contact;
         }
         return $this;
     }
-    public function getName() : ?string
+    public function getName(): ?string
     {
         return $this->name;
     }
-    public function getLocation() : ?string
+    public function getLocation(): ?string
     {
         return $this->location;
     }
-    public function getContactInfo() : ?string
+    public function getContactInfo(): ?string
     {
         return $this->contactInfo;
     }
-    public function getReason() : ?string
+    public function getReason(): ?string
     {
         return $this->reason;
     }

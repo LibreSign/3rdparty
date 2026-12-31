@@ -7,10 +7,9 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract\SignatureProvi
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract\SignatureProviderInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignProcessException;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\ValueObject\VerifiedCertificate;
-/** @internal */
 final class LocalPrivateKeySignatureProviderFactory implements SignatureProviderFactoryInterface
 {
-    public function create(VerifiedCertificate $certificate) : SignatureProviderInterface
+    public function create(VerifiedCertificate $certificate): SignatureProviderInterface
     {
         $cert = (string) ($certificate->bundle['cert'] ?? '');
         $privateKey = (string) ($certificate->bundle['pkey'] ?? '');

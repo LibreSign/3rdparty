@@ -11,12 +11,11 @@ use OCA\Libresign\Vendor\Pagerfanta\Position\Position;
  * @template-covariant TPosition of Position
  *
  * @extends PagerInterface<T, TPosition>
- * @internal
  */
 interface CountablePagerInterface extends PagerInterface
 {
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int;
+    public function getNbResults(): int;
 }

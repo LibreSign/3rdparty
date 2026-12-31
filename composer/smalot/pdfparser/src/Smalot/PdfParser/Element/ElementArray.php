@@ -37,7 +37,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Header;
 use OCA\Libresign\Vendor\Smalot\PdfParser\PDFObject;
 /**
  * Class ElementArray
- * @internal
  */
 class ElementArray extends Element
 {
@@ -52,11 +51,11 @@ class ElementArray extends Element
         }
         return parent::getContent();
     }
-    public function getRawContent() : array
+    public function getRawContent(): array
     {
         return $this->value;
     }
-    public function getDetails(bool $deep = \true) : array
+    public function getDetails(bool $deep = \true): array
     {
         $values = [];
         $elements = $this->getContent();
@@ -75,9 +74,9 @@ class ElementArray extends Element
         }
         return $values;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
-        return \implode(',', $this->value);
+        return implode(',', $this->value);
     }
     /**
      * @return Element|PDFObject
@@ -98,22 +97,22 @@ class ElementArray extends Element
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*\\[(?P<array>.*)/is', $content, $match)) {
-            \preg_match_all('/(.*?)(\\[|\\])/s', \trim($content), $matches);
+        if (preg_match('/^\\s*\\[(?P<array>.*)/is', $content, $match)) {
+            preg_match_all('/(.*?)(\\[|\\])/s', trim($content), $matches);
             $level = 0;
             $sub = '';
             foreach ($matches[0] as $part) {
                 $sub .= $part;
-                $level += \false !== \strpos($part, '[') ? 1 : -1;
+                $level += \false !== strpos($part, '[') ? 1 : -1;
                 if ($level <= 0) {
                     break;
                 }
             }
             // Removes 1 level [ and ].
-            $sub = \substr(\trim($sub), 1, -1);
+            $sub = substr(trim($sub), 1, -1);
             $sub_offset = 0;
             $values = Element::parse($sub, $document, $sub_offset, \true);
-            $offset += \strpos($content, '[') + 1;
+            $offset += strpos($content, '[') + 1;
             // Find next ']' position
             $offset += \strlen($sub) + 1;
             return new self($values, $document);

@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\MaxMind\Exception;
 
 /**
  * Thrown when a MaxMind web service returns an error relating to the request.
- * @internal
  */
 class InvalidRequestException extends HttpException
 {
@@ -25,7 +24,7 @@ class InvalidRequestException extends HttpException
         $this->error = $error;
         parent::__construct($message, $httpStatus, $uri, $previous);
     }
-    public function getErrorCode() : string
+    public function getErrorCode(): string
     {
         return $this->error;
     }

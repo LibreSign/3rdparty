@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Doctrine\DBAL;
 use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidArgumentException;
 /**
  * A column used to sort, and paginate, a query with the {@see CursorQueryAdapter}.
- * @internal
  */
 final class SortColumn
 {
@@ -30,13 +29,13 @@ final class SortColumn
         if ('' === $expression) {
             throw new InvalidArgumentException('The expression of a sort column must not be empty.');
         }
-        $order = \strtoupper($order);
+        $order = strtoupper($order);
         if ('ASC' !== $order && 'DESC' !== $order) {
             throw new InvalidArgumentException(\sprintf('The order of the "%s" sort column must be "ASC" or "DESC", "%s" given.', $expression, $order));
         }
         if (null === $resultKey) {
-            $dot = \strrpos($expression, '.');
-            $resultKey = \false === $dot ? $expression : \substr($expression, $dot + 1);
+            $dot = strrpos($expression, '.');
+            $resultKey = \false === $dot ? $expression : substr($expression, $dot + 1);
         }
         if ('' === $resultKey) {
             throw new InvalidArgumentException(\sprintf('The result key of the "%s" sort column must not be empty.', $expression));

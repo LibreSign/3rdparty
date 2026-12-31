@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidCursorException;
  * An adapter supporting cursor (keyset) based pagination.
  *
  * @template-covariant T
- * @internal
  */
 interface CursorAdapterInterface
 {
@@ -27,9 +26,9 @@ interface CursorAdapterInterface
      *
      * @throws InvalidCursorException if the cursor is not valid for this adapter
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice;
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice;
     /**
      * Whether this adapter can paginate backwards (i.e. generate a cursor for the previous page).
      */
-    public function supportsBackwardNavigation() : bool;
+    public function supportsBackwardNavigation(): bool;
 }

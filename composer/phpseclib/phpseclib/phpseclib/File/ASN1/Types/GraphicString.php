@@ -19,7 +19,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Graphic String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class GraphicString extends BaseString
 {

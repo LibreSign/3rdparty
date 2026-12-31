@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData\SearchableKey;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
- * @internal
  */
 class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Countable, \Iterator, \Stringable
 {
@@ -45,14 +44,14 @@ class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Counta
     {
         $this->encryptedKey = $key;
     }
-    public static function load(string|array|Constructed $encoded) : static
+    public static function load(string|array|Constructed $encoded): static
     {
         $r = new \ReflectionClass(static::class);
         $cms = $r->newInstanceWithoutConstructor();
-        $cms->encryptedKey = \is_string($encoded) ? static::loadString($encoded) : $encoded;
+        $cms->encryptedKey = is_string($encoded) ? static::loadString($encoded) : $encoded;
         return $cms;
     }
-    protected static function loadString(string $encoded) : Constructed
+    protected static function loadString(string $encoded): Constructed
     {
         //ASN1::disableCacheInvalidation();
         $decoded = ASN1::decodeBER($encoded);
@@ -60,7 +59,10 @@ class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Counta
         //ASN1::enableCacheInvalidation();
         return $temp;
     }
-    public function withKey(#[\SensitiveParameter] EC\PrivateKey $key) : self
+    public function withKey(
+        #[\SensitiveParameter]
+        EC\PrivateKey $key
+    ): self
     {
         $private =& $key;
         $originatorKey = $this->recipient['originator']['originatorKey'];
@@ -86,10 +88,10 @@ class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Counta
         // in cofactor DH you multiply the above result by the cofactor as well
         // prime curves always have a cofactor of 1 so standard and cofactor DH yield the same results
         // binary curves have a cofactor of 2 or 4 so standard and cofactor DH yield different results
-        if (\str_starts_with($dhAlgo, 'dhSinglePass-cofactorDH-') && $private->isBinaryCurve()) {
+        if (str_starts_with($dhAlgo, 'dhSinglePass-cofactorDH-') && $private->isBinaryCurve()) {
             throw new UnsupportedAlgorithmException('Cofactor DH on binary curves is not supported');
         }
-        if (\str_starts_with($dhAlgo, 'mqvSinglePass-')) {
+        if (str_starts_with($dhAlgo, 'mqvSinglePass-')) {
             throw new UnsupportedAlgorithmException('MQV DH is not supported');
         }
         $cekAlgo = (string) $this->recipient['keyEncryptionAlgorithm']['parameters']['algorithm'];
@@ -103,13 +105,13 @@ class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Counta
         if (!isset($length)) {
             throw new UnsupportedAlgorithmException($this->recipient['keyEncryptionAlgorithm']['parameters']['algorithm'] . ' is not a supported algorithm');
         }
-        $sharedInfo = ['keyInfo' => new ASN1\Element($this->recipient['keyEncryptionAlgorithm']['parameters']->getEncoded()), 'suppPubInfo' => \pack('N', $length << 3)];
+        $sharedInfo = ['keyInfo' => new ASN1\Element($this->recipient['keyEncryptionAlgorithm']['parameters']->getEncoded()), 'suppPubInfo' => pack('N', $length << 3)];
         // this can't be set via OpenSSL CLI
         if (isset($this->recipient['ukm'])) {
             $sharedInfo['entityUInfo'] = $this->recipient['ukm'];
         }
         $sharedInfo = ASN1::encodeDER($sharedInfo, Maps\ECCCMSSharedInfo::MAP);
-        if (!\preg_match('#DH-(sha\\d+)kdf-scheme$#', (string) $this->recipient['keyEncryptionAlgorithm']['algorithm'], $matches)) {
+        if (!preg_match('#DH-(sha\\d+)kdf-scheme$#', (string) $this->recipient['keyEncryptionAlgorithm']['algorithm'], $matches)) {
             throw new UnsupportedAlgorithmException($this->recipient['keyEncryptionAlgorithm']['algorithm'] . ' is not a supported algorithm');
         }
         $hash = new \OCA\Libresign\Vendor\phpseclib4\Crypt\Hash($matches[1]);
@@ -126,11 +128,11 @@ class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Counta
         //}
         return $this;
     }
-    public function matchesX509(X509 $x509) : bool
+    public function matchesX509(X509 $x509): bool
     {
         return $x509->isIssuerOf($this->encryptedKey['rid'], ['keyAgreement']);
     }
-    public function compile() : void
+    public function compile(): void
     {
         if (!$this->encryptedKey instanceof Constructed) {
             $temp = self::load("{$this}");
@@ -145,75 +147,75 @@ class EncryptedKey implements DerivableKey, SearchableKey, \ArrayAccess, \Counta
         $this->encryptedKey = $temp->encryptedKey;
         $this->encryptedKey->parent = $oldParent;
     }
-    public function getEncoded() : string
+    public function getEncoded(): string
     {
         $this->compile();
         return $this->encryptedKey->getEncoded();
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         $this->compile();
         return $this->encryptedKey[$offset];
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->encryptedKey[$offset]);
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->encryptedKey[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->encryptedKey[$offset]);
     }
-    public function count() : int
+    public function count(): int
     {
-        return \is_array($this->encryptedKey) ? \count($this->encryptedKey) : $this->encryptedKey->count();
+        return is_array($this->encryptedKey) ? count($this->encryptedKey) : $this->encryptedKey->count();
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->compile();
         $this->encryptedKey->rewind();
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->compile();
         return $this->encryptedKey->current();
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->compile();
         return $this->encryptedKey->key();
     }
-    public function next() : void
+    public function next(): void
     {
         $this->compile();
         $this->encryptedKey->next();
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->compile();
         return $this->encryptedKey->valid();
     }
-    public function keys() : array
+    public function keys(): array
     {
-        return $this->encryptedKey instanceof Constructed ? $this->encryptedKey->keys() : \array_keys($this->encryptedKey);
+        return $this->encryptedKey instanceof Constructed ? $this->encryptedKey->keys() : array_keys($this->encryptedKey);
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString();
     }
-    public function toString() : string
+    public function toString(): string
     {
         return ASN1::encodeDER($this->encryptedKey, Maps\RecipientEncryptedKey::MAP);
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         $this->compile();
         return $this->encryptedKey->__debugInfo();
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         $this->compile();
         return $this->encryptedKey instanceof Constructed ? $this->encryptedKey->toArray($convertPrimitives) : $this->encryptedKey;

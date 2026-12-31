@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\BaconQrCode\Exception\WriterException;
 use SplFixedArray;
 /**
  * Encoder.
- * @internal
  */
 final class Encoder
 {
@@ -149,7 +148,7 @@ final class Encoder
         ?Version $forcedVersion = null,
         // Barcode scanner might not be able to read the encoded message of the QR code with the prefix ECI of UTF-8
         bool $prefixEci = \true
-    ) : QrCode
+    ): QrCode
     {
         // Pick an encoding mode appropriate for the content. Note that this
         // will not attempt to use multiple modes / segments even if that were
@@ -194,8 +193,8 @@ final class Encoder
         // Find "length" of main segment and write it.
         $numLetters = match ($mode) {
             Mode::BYTE() => $dataBits->getSizeInBytes(),
-            Mode::NUMERIC(), Mode::ALPHANUMERIC() => \strlen($content),
-            Mode::KANJI() => \iconv_strlen($content, 'utf-8'),
+            Mode::NUMERIC(), Mode::ALPHANUMERIC() => strlen($content),
+            Mode::KANJI() => iconv_strlen($content, 'utf-8'),
         };
         self::appendLengthInfo($numLetters, $version, $mode, $headerAndDataBits);
         // Put data together into the overall payload.
@@ -217,22 +216,22 @@ final class Encoder
     /**
      * Gets the alphanumeric code for a byte.
      */
-    private static function getAlphanumericCode(int $byte) : int
+    private static function getAlphanumericCode(int $byte): int
     {
         return self::ALPHANUMERIC_TABLE[$byte] ?? -1;
     }
     /**
      * Chooses the best mode for a given content.
      */
-    private static function chooseMode(string $content, ?string $encoding = null) : Mode
+    private static function chooseMode(string $content, ?string $encoding = null): Mode
     {
         if ('' === $content) {
             return Mode::BYTE();
         }
-        if (null !== $encoding && 0 === \strcasecmp($encoding, 'SHIFT-JIS')) {
+        if (null !== $encoding && 0 === strcasecmp($encoding, 'SHIFT-JIS')) {
             return self::isOnlyDoubleByteKanji($content) ? Mode::KANJI() : Mode::BYTE();
         }
-        if (\ctype_digit($content)) {
+        if (ctype_digit($content)) {
             return Mode::NUMERIC();
         }
         if (self::isOnlyAlphanumeric($content)) {
@@ -243,25 +242,25 @@ final class Encoder
     /**
      * Calculates the mask penalty for a matrix.
      */
-    private static function calculateMaskPenalty(ByteMatrix $matrix) : int
+    private static function calculateMaskPenalty(ByteMatrix $matrix): int
     {
         return MaskUtil::applyMaskPenaltyRule1($matrix) + MaskUtil::applyMaskPenaltyRule2($matrix) + MaskUtil::applyMaskPenaltyRule3($matrix) + MaskUtil::applyMaskPenaltyRule4($matrix);
     }
     /**
      * Checks if content only consists of double-byte kanji characters (or is empty).
      */
-    private static function isOnlyDoubleByteKanji(string $content) : bool
+    private static function isOnlyDoubleByteKanji(string $content): bool
     {
-        $bytes = @\iconv('utf-8', 'SHIFT-JIS', $content);
+        $bytes = @iconv('utf-8', 'SHIFT-JIS', $content);
         if (\false === $bytes) {
             return \false;
         }
-        $length = \strlen($bytes);
+        $length = strlen($bytes);
         if (0 !== $length % 2) {
             return \false;
         }
         for ($i = 0; $i < $length; $i += 2) {
-            $byte = \ord($bytes[$i]);
+            $byte = ord($bytes[$i]);
             if (($byte < 0x81 || $byte > 0x9f) && $byte < 0xe0 || $byte > 0xeb) {
                 return \false;
             }
@@ -271,14 +270,14 @@ final class Encoder
     /**
      * Checks if content only consists of alphanumeric characters (or is empty).
      */
-    private static function isOnlyAlphanumeric(string $content) : bool
+    private static function isOnlyAlphanumeric(string $content): bool
     {
-        return \strlen($content) === \strspn($content, self::ALPHANUMERIC_CHARS);
+        return strlen($content) === strspn($content, self::ALPHANUMERIC_CHARS);
     }
     /**
      * Chooses the best mask pattern for a matrix.
      */
-    private static function chooseMaskPattern(BitArray $bits, ErrorCorrectionLevel $ecLevel, Version $version, ByteMatrix $matrix) : int
+    private static function chooseMaskPattern(BitArray $bits, ErrorCorrectionLevel $ecLevel, Version $version, ByteMatrix $matrix): int
     {
         $minPenalty = \PHP_INT_MAX;
         $bestMaskPattern = -1;
@@ -297,7 +296,7 @@ final class Encoder
      *
      * @throws WriterException if data is too big
      */
-    private static function chooseVersion(int $numInputBits, ErrorCorrectionLevel $ecLevel) : Version
+    private static function chooseVersion(int $numInputBits, ErrorCorrectionLevel $ecLevel): Version
     {
         for ($versionNum = 1; $versionNum <= 40; ++$versionNum) {
             $version = Version::getVersionForNumber($versionNum);
@@ -305,7 +304,7 @@ final class Encoder
             $ecBlocks = $version->getEcBlocksForLevel($ecLevel);
             $numEcBytes = $ecBlocks->getTotalEcCodewords();
             $numDataBytes = $numBytes - $numEcBytes;
-            $totalInputBytes = \intdiv($numInputBits + 8, 8);
+            $totalInputBytes = intdiv($numInputBits + 8, 8);
             if ($numDataBytes >= $totalInputBytes) {
                 return $version;
             }
@@ -318,7 +317,7 @@ final class Encoder
      * @throws WriterException if data bits cannot fit in the QR code
      * @throws WriterException if bits size does not equal the capacity
      */
-    private static function terminateBits(int $numDataBytes, BitArray $bits) : void
+    private static function terminateBits(int $numDataBytes, BitArray $bits): void
     {
         $capacity = $numDataBytes << 3;
         if ($bits->getSize() > $capacity) {
@@ -350,16 +349,16 @@ final class Encoder
      * @throws WriterException if RS blocks mismatch
      * @throws WriterException if total bytes mismatch
      */
-    private static function getNumDataBytesAndNumEcBytesForBlockId(int $numTotalBytes, int $numDataBytes, int $numRsBlocks, int $blockId) : array
+    private static function getNumDataBytesAndNumEcBytesForBlockId(int $numTotalBytes, int $numDataBytes, int $numRsBlocks, int $blockId): array
     {
         if ($blockId >= $numRsBlocks) {
             throw new WriterException('Block ID too large');
         }
         $numRsBlocksInGroup2 = $numTotalBytes % $numRsBlocks;
         $numRsBlocksInGroup1 = $numRsBlocks - $numRsBlocksInGroup2;
-        $numTotalBytesInGroup1 = \intdiv($numTotalBytes, $numRsBlocks);
+        $numTotalBytesInGroup1 = intdiv($numTotalBytes, $numRsBlocks);
         $numTotalBytesInGroup2 = $numTotalBytesInGroup1 + 1;
-        $numDataBytesInGroup1 = \intdiv($numDataBytes, $numRsBlocks);
+        $numDataBytesInGroup1 = intdiv($numDataBytes, $numRsBlocks);
         $numDataBytesInGroup2 = $numDataBytesInGroup1 + 1;
         $numEcBytesInGroup1 = $numTotalBytesInGroup1 - $numDataBytesInGroup1;
         $numEcBytesInGroup2 = $numTotalBytesInGroup2 - $numDataBytesInGroup2;
@@ -385,7 +384,7 @@ final class Encoder
      * @throws WriterException if data bytes does not match offset
      * @throws WriterException if an interleaving error occurs
      */
-    private static function interleaveWithEcBytes(BitArray $bits, int $numTotalBytes, int $numDataBytes, int $numRsBlocks) : BitArray
+    private static function interleaveWithEcBytes(BitArray $bits, int $numTotalBytes, int $numDataBytes, int $numRsBlocks): BitArray
     {
         if ($bits->getSizeInBytes() !== $numDataBytes) {
             throw new WriterException('Number of bits and data bytes does not match');
@@ -400,8 +399,8 @@ final class Encoder
             $dataBytes = $bits->toBytes(8 * $dataBytesOffset, $size);
             $ecBytes = self::generateEcBytes($dataBytes, $numEcBytesInBlock);
             $blocks[$i] = new BlockPair($dataBytes, $ecBytes);
-            $maxNumDataBytes = \max($maxNumDataBytes, $size);
-            $maxNumEcBytes = \max($maxNumEcBytes, \count($ecBytes));
+            $maxNumDataBytes = max($maxNumDataBytes, $size);
+            $maxNumEcBytes = max($maxNumEcBytes, count($ecBytes));
             $dataBytesOffset += $numDataBytesInBlock;
         }
         if ($numDataBytes !== $dataBytesOffset) {
@@ -411,7 +410,7 @@ final class Encoder
         for ($i = 0; $i < $maxNumDataBytes; ++$i) {
             foreach ($blocks as $block) {
                 $dataBytes = $block->getDataBytes();
-                if ($i < \count($dataBytes)) {
+                if ($i < count($dataBytes)) {
                     $result->appendBits($dataBytes[$i], 8);
                 }
             }
@@ -419,7 +418,7 @@ final class Encoder
         for ($i = 0; $i < $maxNumEcBytes; ++$i) {
             foreach ($blocks as $block) {
                 $ecBytes = $block->getErrorCorrectionBytes();
-                if ($i < \count($ecBytes)) {
+                if ($i < count($ecBytes)) {
                     $result->appendBits($ecBytes[$i], 8);
                 }
             }
@@ -435,9 +434,9 @@ final class Encoder
      * @param  SplFixedArray<int> $dataBytes
      * @return SplFixedArray<int>
      */
-    private static function generateEcBytes(SplFixedArray $dataBytes, int $numEcBytesInBlock) : SplFixedArray
+    private static function generateEcBytes(SplFixedArray $dataBytes, int $numEcBytesInBlock): SplFixedArray
     {
-        $numDataBytes = \count($dataBytes);
+        $numDataBytes = count($dataBytes);
         $toEncode = new SplFixedArray($numDataBytes + $numEcBytesInBlock);
         for ($i = 0; $i < $numDataBytes; $i++) {
             $toEncode[$i] = $dataBytes[$i];
@@ -450,7 +449,7 @@ final class Encoder
     /**
      * Gets an RS codec and caches it.
      */
-    private static function getCodec(int $numDataBytes, int $numEcBytesInBlock) : ReedSolomonCodec
+    private static function getCodec(int $numDataBytes, int $numEcBytesInBlock): ReedSolomonCodec
     {
         $cacheId = $numDataBytes . '-' . $numEcBytesInBlock;
         if (isset(self::$codecs[$cacheId])) {
@@ -461,7 +460,7 @@ final class Encoder
     /**
      * Appends mode information to a bit array.
      */
-    private static function appendModeInfo(Mode $mode, BitArray $bits) : void
+    private static function appendModeInfo(Mode $mode, BitArray $bits): void
     {
         $bits->appendBits($mode->getBits(), 4);
     }
@@ -470,7 +469,7 @@ final class Encoder
      *
      * @throws WriterException if num letters is bigger than expected
      */
-    private static function appendLengthInfo(int $numLetters, Version $version, Mode $mode, BitArray $bits) : void
+    private static function appendLengthInfo(int $numLetters, Version $version, Mode $mode, BitArray $bits): void
     {
         $numBits = $mode->getCharacterCountBits($version);
         if ($numLetters >= 1 << $numBits) {
@@ -481,7 +480,7 @@ final class Encoder
     /**
      * Appends bytes to a bit array in a specific mode.
      */
-    private static function appendBytes(string $content, Mode $mode, BitArray $bits, string $encoding) : void
+    private static function appendBytes(string $content, Mode $mode, BitArray $bits, string $encoding): void
     {
         match ($mode) {
             Mode::NUMERIC() => self::appendNumericBytes($content, $bits),
@@ -493,9 +492,9 @@ final class Encoder
     /**
      * Appends numeric bytes to a bit array.
      */
-    private static function appendNumericBytes(string $content, BitArray $bits) : void
+    private static function appendNumericBytes(string $content, BitArray $bits): void
     {
-        $length = \strlen($content);
+        $length = strlen($content);
         $i = 0;
         while ($i < $length) {
             $num1 = (int) $content[$i];
@@ -522,17 +521,17 @@ final class Encoder
      *
      * @throws WriterException if an invalid alphanumeric code was found
      */
-    private static function appendAlphanumericBytes(string $content, BitArray $bits) : void
+    private static function appendAlphanumericBytes(string $content, BitArray $bits): void
     {
-        $length = \strlen($content);
+        $length = strlen($content);
         $i = 0;
         while ($i < $length) {
-            $code1 = self::getAlphanumericCode(\ord($content[$i]));
+            $code1 = self::getAlphanumericCode(ord($content[$i]));
             if (-1 === $code1) {
                 throw new WriterException('Invalid alphanumeric code');
             }
             if ($i + 1 < $length) {
-                $code2 = self::getAlphanumericCode(\ord($content[$i + 1]));
+                $code2 = self::getAlphanumericCode(ord($content[$i + 1]));
                 if (-1 === $code2) {
                     throw new WriterException('Invalid alphanumeric code');
                 }
@@ -551,15 +550,15 @@ final class Encoder
      *
      * @throws WriterException if content cannot be encoded to target encoding
      */
-    private static function append8BitBytes(string $content, BitArray $bits, string $encoding) : void
+    private static function append8BitBytes(string $content, BitArray $bits, string $encoding): void
     {
-        $bytes = @\iconv('utf-8', $encoding, $content);
+        $bytes = @iconv('utf-8', $encoding, $content);
         if (\false === $bytes) {
             throw new WriterException('Could not encode content to ' . $encoding);
         }
-        $length = \strlen($bytes);
+        $length = strlen($bytes);
         for ($i = 0; $i < $length; $i++) {
-            $bits->appendBits(\ord($bytes[$i]), 8);
+            $bits->appendBits(ord($bytes[$i]), 8);
         }
     }
     /**
@@ -568,21 +567,21 @@ final class Encoder
      * @throws WriterException if content does not seem to be encoded in SHIFT-JIS
      * @throws WriterException if an invalid byte sequence occurs
      */
-    private static function appendKanjiBytes(string $content, BitArray $bits) : void
+    private static function appendKanjiBytes(string $content, BitArray $bits): void
     {
-        $bytes = @\iconv('utf-8', 'SHIFT-JIS', $content);
+        $bytes = @iconv('utf-8', 'SHIFT-JIS', $content);
         if (\false === $bytes) {
             throw new WriterException('Content could not be converted to SHIFT-JIS');
         }
-        if (\strlen($bytes) % 2 > 0) {
+        if (strlen($bytes) % 2 > 0) {
             // We just do a simple length check here. The for loop will check
             // individual characters.
             throw new WriterException('Content does not seem to be encoded in SHIFT-JIS');
         }
-        $length = \strlen($bytes);
+        $length = strlen($bytes);
         for ($i = 0; $i < $length; $i += 2) {
-            $byte1 = \ord($bytes[$i]);
-            $byte2 = \ord($bytes[$i + 1]);
+            $byte1 = ord($bytes[$i]);
+            $byte2 = ord($bytes[$i + 1]);
             $code = $byte1 << 8 | $byte2;
             if ($code >= 0x8140 && $code <= 0x9ffc) {
                 $subtracted = $code - 0x8140;
@@ -598,7 +597,7 @@ final class Encoder
     /**
      * Appends ECI information to a bit array.
      */
-    private static function appendEci(CharacterSetEci $eci, BitArray $bits) : void
+    private static function appendEci(CharacterSetEci $eci, BitArray $bits): void
     {
         $mode = Mode::ECI();
         $bits->appendBits($mode->getBits(), 4);

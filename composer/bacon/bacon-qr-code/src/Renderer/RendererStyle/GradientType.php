@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\DASPRiD\Enum\AbstractEnum;
  * @method static self DIAGONAL()
  * @method static self INVERSE_DIAGONAL()
  * @method static self RADIAL()
- * @internal
  */
 final class GradientType extends AbstractEnum
 {

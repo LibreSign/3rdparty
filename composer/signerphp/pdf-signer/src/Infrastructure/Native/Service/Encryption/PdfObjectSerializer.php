@@ -9,11 +9,10 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
  *
  * Never encrypted: the /Contents of signature and document timestamp dictionaries and, when
  * /EncryptMetadata is false, metadata streams.
- * @internal
  */
 final class PdfObjectSerializer
 {
-    public static function writeObject(PdfIndirectObject $object, ?StandardSecurityHandlerInterface $handler, bool $encryptMetadata) : string
+    public static function writeObject(PdfIndirectObject $object, ?StandardSecurityHandlerInterface $handler, bool $encryptMetadata): string
     {
         $encryptor = $handler === null ? null : static fn(string $bytes): string => $handler->encrypt($bytes, $object->objectNumber, $object->generation);
         $header = $object->objectNumber . ' ' . $object->generation . " obj\n";
@@ -23,41 +22,41 @@ final class PdfObjectSerializer
         }
         $isClearMetadata = !$encryptMetadata && $value->rawToken('Type') === '/Metadata';
         $stream = $isClearMetadata || $encryptor === null ? $object->stream : $encryptor($object->stream);
-        $dictionary = (clone $value)->set('Length', new PdfRawNode((string) \strlen($stream)));
+        $dictionary = (clone $value)->set('Length', new PdfRawNode((string) strlen($stream)));
         return $header . self::serializeObjectValue($dictionary, $encryptor) . "\nstream\n" . $stream . "\nendstream\nendobj\n";
     }
     /**
      * A signature or document timestamp dictionary: typed as such, or (as /Type is optional) carrying both
      * the /Filter and the /ByteRange of a signature. Other dictionaries with a /Contents are encrypted as usual.
      */
-    public static function isSignatureDictionary(PdfDictionaryNode $dictionary) : bool
+    public static function isSignatureDictionary(PdfDictionaryNode $dictionary): bool
     {
-        return \in_array($dictionary->rawToken('Type'), ['/Sig', '/DocTimeStamp'], \true) || $dictionary->has('ByteRange') && $dictionary->has('Filter');
+        return in_array($dictionary->rawToken('Type'), ['/Sig', '/DocTimeStamp'], \true) || $dictionary->has('ByteRange') && $dictionary->has('Filter');
     }
     /**
      * @param  (callable(string): string)|null  $encryptor
      */
-    public static function serialize(PdfNode $node, ?callable $encryptor) : string
+    public static function serialize(PdfNode $node, ?callable $encryptor): string
     {
         if ($node instanceof PdfStringNode) {
-            return '<' . \bin2hex($encryptor === null ? $node->bytes : $encryptor($node->bytes)) . '>';
+            return '<' . bin2hex($encryptor === null ? $node->bytes : $encryptor($node->bytes)) . '>';
         }
         if ($node instanceof PdfArrayNode) {
-            return '[' . \implode(' ', \array_map(static fn(PdfNode $item): string => self::serialize($item, $encryptor), $node->items)) . ']';
+            return '[' . implode(' ', array_map(static fn(PdfNode $item): string => self::serialize($item, $encryptor), $node->items)) . ']';
         }
         if ($node instanceof PdfDictionaryNode) {
             $parts = [];
             foreach ($node->entries() as [$key, $value]) {
                 $parts[] = '/' . $key . ' ' . self::serialize($value, $encryptor);
             }
-            return '<<' . \implode(' ', $parts) . '>>';
+            return '<<' . implode(' ', $parts) . '>>';
         }
         return $node instanceof PdfRawNode ? $node->token : '';
     }
     /**
      * @param  (callable(string): string)|null  $encryptor
      */
-    private static function serializeObjectValue(PdfNode $value, ?callable $encryptor) : string
+    private static function serializeObjectValue(PdfNode $value, ?callable $encryptor): string
     {
         if (!$value instanceof PdfDictionaryNode || !self::isSignatureDictionary($value)) {
             return self::serialize($value, $encryptor);
@@ -67,6 +66,6 @@ final class PdfObjectSerializer
         foreach ($value->entries() as [$key, $entry]) {
             $parts[] = '/' . $key . ' ' . self::serialize($entry, $key === 'Contents' ? null : $encryptor);
         }
-        return '<<' . \implode(' ', $parts) . '>>';
+        return '<<' . implode(' ', $parts) . '>>';
     }
 }

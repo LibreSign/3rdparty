@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
-/** @internal */
 class Ed448 extends TwistedEdwards
 {
     public const HASH = 'shake256-912';
@@ -45,7 +44,7 @@ class Ed448 extends TwistedEdwards
      *
      * @return PrimeInteger[]
      */
-    public function recoverX(BigInteger $y, bool $sign) : array
+    public function recoverX(BigInteger $y, bool $sign): array
     {
         $y = $this->factory->newInteger($y);
         $y2 = $y->multiply($y);
@@ -77,9 +76,12 @@ class Ed448 extends TwistedEdwards
      *
      * Used by the various key handlers
      */
-    public function extractSecret(#[\SensitiveParameter] string $str) : array
+    public function extractSecret(
+        #[\SensitiveParameter]
+        string $str
+    ): array
     {
-        if (\strlen($str) != 57) {
+        if (strlen($str) != 57) {
             throw new UnexpectedValueException('Private Key should be 57-bytes long');
         }
         // 1.  Hash the 57-byte private key using SHAKE256(x, 114), storing the
@@ -87,14 +89,14 @@ class Ed448 extends TwistedEdwards
         //     bytes are used for generating the public key.
         $hash = new Hash('shake256-912');
         $h = $hash->hash($str);
-        $h = \substr($h, 0, 57);
+        $h = substr($h, 0, 57);
         // 2.  Prune the buffer: The two least significant bits of the first
         //     octet are cleared, all eight bits the last octet are cleared, and
         //     the highest bit of the second to last octet is set.
-        $h[0] = $h[0] & \chr(0xfc);
-        $h = \strrev($h);
+        $h[0] = $h[0] & chr(0xfc);
+        $h = strrev($h);
         $h[0] = "\x00";
-        $h[1] = $h[1] | \chr(0x80);
+        $h[1] = $h[1] | chr(0x80);
         // 3.  Interpret the buffer as the little-endian integer, forming a
         //     secret scalar s.
         $dA = new BigInteger($h, 256);
@@ -103,22 +105,22 @@ class Ed448 extends TwistedEdwards
     /**
      * Encode a point as a string
      */
-    public function encodePoint(array $point) : string
+    public function encodePoint(array $point): string
     {
         [$x, $y] = $point;
         $y = "\x00" . $y->toBytes();
         if ($x->isOdd()) {
-            $y[0] = $y[0] | \chr(0x80);
+            $y[0] = $y[0] | chr(0x80);
         }
-        $y = \strrev($y);
+        $y = strrev($y);
         return $y;
     }
     /**
      * Creates a random scalar multiplier
      */
-    public function createRandomMultiplier() : BigInteger
+    public function createRandomMultiplier(): BigInteger
     {
-        return $this->extractSecret(\random_bytes(57))['dA'];
+        return $this->extractSecret(random_bytes(57))['dA'];
     }
     /**
      * Converts an affine point to an extended homogeneous coordinate
@@ -130,7 +132,7 @@ class Ed448 extends TwistedEdwards
      *
      * @return PrimeInteger[]
      */
-    public function convertToInternal(array $p) : array
+    public function convertToInternal(array $p): array
     {
         if (empty($p)) {
             return [clone $this->zero, clone $this->one, clone $this->one];
@@ -146,12 +148,12 @@ class Ed448 extends TwistedEdwards
      *
      * @return PrimeInteger[]
      */
-    public function doublePoint(array $p) : array
+    public function doublePoint(array $p): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p)) {
+        if (!count($p)) {
             return [];
         }
         if (!isset($p[2])) {
@@ -176,16 +178,16 @@ class Ed448 extends TwistedEdwards
      *
      * @return PrimeInteger[]
      */
-    public function addPoint(array $p, array $q) : array
+    public function addPoint(array $p, array $q): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p) || !\count($q)) {
-            if (\count($q)) {
+        if (!count($p) || !count($q)) {
+            if (count($q)) {
                 return $q;
             }
-            if (\count($p)) {
+            if (count($p)) {
                 return $p;
             }
             return [];

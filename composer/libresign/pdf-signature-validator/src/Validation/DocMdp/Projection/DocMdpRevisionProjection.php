@@ -15,7 +15,6 @@ use UnexpectedValueException;
  *
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpRevisionProjection
 {
@@ -29,9 +28,9 @@ final class DocMdpRevisionProjection
      * @param array<int,true> $timestamps
      * @return array<int,PdfObject>|null
      */
-    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array $updates, array $accepted, array $approvals, array $timestamps, bool $allowAnnotations, ?string $previousInfo, ?string $currentInfo) : ?array
+    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array $updates, array $accepted, array $approvals, array $timestamps, bool $allowAnnotations, ?string $previousInfo, ?string $currentInfo): ?array
     {
-        $remaining = \array_diff_key($updates, $accepted);
+        $remaining = array_diff_key($updates, $accepted);
         try {
             $this->form->project($before, $after, $shadow, $remaining, $approvals, $timestamps);
             $this->pages->project($before, $after, $shadow, $remaining, $approvals, $timestamps, $allowAnnotations);

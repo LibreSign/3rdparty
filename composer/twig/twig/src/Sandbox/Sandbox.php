@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\Twig\TemplateWrapper;
  * rendering untrusted templates.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class Sandbox implements SandboxInterface
 {
@@ -39,31 +38,31 @@ final class Sandbox implements SandboxInterface
             throw new \LogicException(\sprintf('The environment passed to "%s" must be dedicated to it: pass a freshly built environment that has no "%s" registered and has not been used yet.', self::class, SandboxExtension::class), 0, $e);
         }
     }
-    public function render(string $name, array $context = []) : string
+    public function render(string $name, array $context = []): string
     {
         return $this->env->render($name, $context);
     }
-    public function display(string $name, array $context = []) : void
+    public function display(string $name, array $context = []): void
     {
         $this->env->display($name, $context);
     }
-    public function stream(string $name, array $context = []) : iterable
+    public function stream(string $name, array $context = []): iterable
     {
         yield from $this->env->load($name)->stream($context);
     }
-    public function renderBlock(string $name, string $block, array $context = []) : string
+    public function renderBlock(string $name, string $block, array $context = []): string
     {
         return $this->env->load($name)->renderBlock($block, $context);
     }
-    public function displayBlock(string $name, string $block, array $context = []) : void
+    public function displayBlock(string $name, string $block, array $context = []): void
     {
         $this->env->load($name)->displayBlock($block, $context);
     }
-    public function streamBlock(string $name, string $block, array $context = []) : iterable
+    public function streamBlock(string $name, string $block, array $context = []): iterable
     {
         yield from $this->env->load($name)->streamBlock($block, $context);
     }
-    public function createTemplate(string $template, ?string $name = null) : TemplateWrapper
+    public function createTemplate(string $template, ?string $name = null): TemplateWrapper
     {
         return $this->env->createTemplate($template, $name);
     }

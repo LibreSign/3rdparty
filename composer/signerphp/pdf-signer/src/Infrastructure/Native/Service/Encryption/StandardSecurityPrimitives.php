@@ -7,7 +7,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\ProtectionProcessE
 /**
  * Building blocks of the standard security handler (ISO 32000-2 §7.6.4), shared by the handlers
  * that create encryption and the one that opens an encrypted document.
- * @internal
  */
 final class StandardSecurityPrimitives
 {
@@ -21,9 +20,12 @@ final class StandardSecurityPrimitives
      * when every character has a PDFDocEncoding byte (Latin-1 characters keep their code; the others follow
      * table D.2); anything else, including invalid UTF-8, is used as raw bytes.
      */
-    public static function padPassword(#[\SensitiveParameter] string $password) : string
+    public static function padPassword(
+        #[\SensitiveParameter]
+        string $password
+    ): string
     {
-        return \substr(self::toPdfDocEncoding($password) . self::PADDING, 0, 32);
+        return substr(self::toPdfDocEncoding($password) . self::PADDING, 0, 32);
     }
     /**
      * Revision 6 (§7.6.4.3.3): the UTF-8 password, prepared with a subset of SASLprep (RFC 4013) and truncated
@@ -31,40 +33,43 @@ final class StandardSecurityPrimitives
      * spaces (table C.1.2) become U+0020 and, when ext-intl is available, the result is normalized to NFKC.
      * Prohibited-output and bidirectional checks are not performed; invalid UTF-8 is used as is.
      */
-    public static function prepareUtf8Password(#[\SensitiveParameter] string $password) : string
+    public static function prepareUtf8Password(
+        #[\SensitiveParameter]
+        string $password
+    ): string
     {
-        $mapped = \preg_replace(['/[\\x{00AD}\\x{034F}\\x{1806}\\x{180B}-\\x{180D}\\x{200B}-\\x{200D}\\x{2060}\\x{FE00}-\\x{FE0F}\\x{FEFF}]/u', '/[\\x{00A0}\\x{1680}\\x{2000}-\\x{200A}\\x{202F}\\x{205F}\\x{3000}]/u'], ['', ' '], $password);
+        $mapped = preg_replace(['/[\x{00AD}\x{034F}\x{1806}\x{180B}-\x{180D}\x{200B}-\x{200D}\x{2060}\x{FE00}-\x{FE0F}\x{FEFF}]/u', '/[\x{00A0}\x{1680}\x{2000}-\x{200A}\x{202F}\x{205F}\x{3000}]/u'], ['', ' '], $password);
         if ($mapped !== null) {
             $password = $mapped;
-            if (\class_exists(\Normalizer::class)) {
+            if (class_exists(\Normalizer::class)) {
                 $normalized = \Normalizer::normalize($password, \Normalizer::FORM_KC);
-                $password = \is_string($normalized) ? $normalized : $password;
+                $password = is_string($normalized) ? $normalized : $password;
             }
         }
-        return \substr($password, 0, 127);
+        return substr($password, 0, 127);
     }
     /**
      * Revision 3+: MD5 applied 50 more times to the first $length bytes (or, with $fullDigest, to the whole
      * 16-byte digest); returns a $length-byte key. Both are the same for 16-byte keys.
      */
-    public static function iterateMd5(string $digest, int $length, bool $fullDigest = \false) : string
+    public static function iterateMd5(string $digest, int $length, bool $fullDigest = \false): string
     {
         for ($i = 0; $i < 50; $i++) {
-            $digest = \md5($fullDigest ? $digest : \substr($digest, 0, $length), \true);
+            $digest = md5($fullDigest ? $digest : substr($digest, 0, $length), \true);
         }
-        return \substr($digest, 0, $length);
+        return substr($digest, 0, $length);
     }
     /**
      * RC4 with the key, then 19 more passes with the key XOR-ed with the pass number (revision 3+).
      * Applying the passes in reverse order (19 down to 0) undoes them.
      */
-    public static function rc4Rounds(string $key, string $data, bool $reverse = \false) : string
+    public static function rc4Rounds(string $key, string $data, bool $reverse = \false): string
     {
-        $rounds = $reverse ? \range(19, 0) : \range(0, 19);
+        $rounds = $reverse ? range(19, 0) : range(0, 19);
         foreach ($rounds as $round) {
             $roundKey = '';
-            for ($i = 0, $length = \strlen($key); $i < $length; $i++) {
-                $roundKey .= \chr(\ord($key[$i]) ^ $round);
+            for ($i = 0, $length = strlen($key); $i < $length; $i++) {
+                $roundKey .= chr(ord($key[$i]) ^ $round);
             }
             $data = self::rc4($roundKey, $data);
         }
@@ -73,62 +78,70 @@ final class StandardSecurityPrimitives
     /**
      * RC4 is implemented in PHP because OpenSSL 3 only provides it through the legacy provider.
      */
-    public static function rc4(string $key, string $data) : string
+    public static function rc4(string $key, string $data): string
     {
-        $state = \range(0, 255);
-        $keyLength = \strlen($key);
+        $state = range(0, 255);
+        $keyLength = strlen($key);
         for ($i = 0, $j = 0; $i < 256; $i++) {
-            $j = $j + $state[$i] + \ord($key[$i % $keyLength]) & 0xff;
+            $j = $j + $state[$i] + ord($key[$i % $keyLength]) & 0xff;
             [$state[$i], $state[$j]] = [$state[$j], $state[$i]];
         }
         $output = '';
-        for ($n = 0, $i = 0, $j = 0, $length = \strlen($data); $n < $length; $n++) {
+        for ($n = 0, $i = 0, $j = 0, $length = strlen($data); $n < $length; $n++) {
             $i = $i + 1 & 0xff;
             $j = $j + $state[$i] & 0xff;
             [$state[$i], $state[$j]] = [$state[$j], $state[$i]];
-            $output .= \chr(\ord($data[$n]) ^ $state[$state[$i] + $state[$j] & 0xff]);
+            $output .= chr(ord($data[$n]) ^ $state[$state[$i] + $state[$j] & 0xff]);
         }
         return $output;
     }
     /**
      * Algorithm 2.B: hardened hash for revision 6.
      */
-    public static function hashR6(#[\SensitiveParameter] string $password, string $salt, string $userEntry) : string
+    public static function hashR6(
+        #[\SensitiveParameter]
+        string $password,
+        string $salt,
+        string $userEntry
+    ): string
     {
-        $key = \hash('sha256', $password . $salt . $userEntry, \true);
+        $key = hash('sha256', $password . $salt . $userEntry, \true);
         $round = 0;
         while (\true) {
-            $block = \str_repeat($password . $key . $userEntry, 64);
-            $encrypted = self::openssl($block, 'aes-128-cbc', \substr($key, 0, 16), \OPENSSL_ZERO_PADDING, \substr($key, 16, 16));
+            $block = str_repeat($password . $key . $userEntry, 64);
+            $encrypted = self::openssl($block, 'aes-128-cbc', substr($key, 0, 16), \OPENSSL_ZERO_PADDING, substr($key, 16, 16));
             // The first 16 bytes taken as a big-endian number, modulo 3, equals the sum of those bytes modulo 3 (256 ≡ 1 mod 3).
-            $algorithm = match (\array_sum(\array_map('ord', \str_split(\substr($encrypted, 0, 16)))) % 3) {
+            $algorithm = match (array_sum(array_map('ord', str_split(substr($encrypted, 0, 16)))) % 3) {
                 0 => 'sha256',
                 1 => 'sha384',
                 default => 'sha512',
             };
-            $key = \hash($algorithm, $encrypted, \true);
+            $key = hash($algorithm, $encrypted, \true);
             $round++;
-            if ($round >= 64 && \ord($encrypted[\strlen($encrypted) - 1]) <= $round - 32) {
-                return \substr($key, 0, 32);
+            if ($round >= 64 && ord($encrypted[strlen($encrypted) - 1]) <= $round - 32) {
+                return substr($key, 0, 32);
             }
         }
     }
-    public static function openssl(string $data, string $cipher, string $key, int $options, string $iv) : string
+    public static function openssl(string $data, string $cipher, string $key, int $options, string $iv): string
     {
-        $result = \openssl_encrypt($data, $cipher, $key, \OPENSSL_RAW_DATA | $options, $iv);
+        $result = openssl_encrypt($data, $cipher, $key, \OPENSSL_RAW_DATA | $options, $iv);
         if ($result === \false) {
-            throw new ProtectionProcessException(\sprintf('OpenSSL could not encrypt data with %s.', $cipher));
+            throw new ProtectionProcessException(sprintf('OpenSSL could not encrypt data with %s.', $cipher));
         }
         return $result;
     }
-    public static function opensslDecrypt(string $data, string $cipher, string $key, int $options, string $iv) : ?string
+    public static function opensslDecrypt(string $data, string $cipher, string $key, int $options, string $iv): ?string
     {
-        $result = \openssl_decrypt($data, $cipher, $key, \OPENSSL_RAW_DATA | $options, $iv);
+        $result = openssl_decrypt($data, $cipher, $key, \OPENSSL_RAW_DATA | $options, $iv);
         return $result === \false ? null : $result;
     }
-    private static function toPdfDocEncoding(#[\SensitiveParameter] string $password) : string
+    private static function toPdfDocEncoding(
+        #[\SensitiveParameter]
+        string $password
+    ): string
     {
-        if (\preg_match('/^[\\x00-\\x7F]*$/', $password) === 1 || \preg_match_all('/./su', $password, $chars) === \false) {
+        if (preg_match('/^[\x00-\x7F]*$/', $password) === 1 || preg_match_all('/./su', $password, $chars) === \false) {
             return $password;
         }
         $encoded = '';
@@ -138,17 +151,17 @@ final class StandardSecurityPrimitives
             if ($byte === null) {
                 return $password;
             }
-            $encoded .= \chr($byte);
+            $encoded .= chr($byte);
         }
         return $encoded;
     }
     /**
      * Code point of one valid UTF-8 character (1 to 4 bytes).
      */
-    private static function codePoint(string $char) : int
+    private static function codePoint(string $char): int
     {
-        $bytes = \array_map('ord', \str_split($char));
-        return match (\count($bytes)) {
+        $bytes = array_map('ord', str_split($char));
+        return match (count($bytes)) {
             1 => $bytes[0],
             2 => ($bytes[0] & 0x1f) << 6 | $bytes[1] & 0x3f,
             3 => ($bytes[0] & 0xf) << 12 | ($bytes[1] & 0x3f) << 6 | $bytes[2] & 0x3f,

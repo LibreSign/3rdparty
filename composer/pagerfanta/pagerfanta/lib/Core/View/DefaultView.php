@@ -5,14 +5,13 @@ namespace OCA\Libresign\Vendor\Pagerfanta\View;
 
 use OCA\Libresign\Vendor\Pagerfanta\View\Template\DefaultTemplate;
 use OCA\Libresign\Vendor\Pagerfanta\View\Template\TemplateInterface;
-/** @internal */
 class DefaultView extends TemplateView
 {
-    protected function createDefaultTemplate() : TemplateInterface
+    protected function createDefaultTemplate(): TemplateInterface
     {
         return new DefaultTemplate();
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'default';
     }

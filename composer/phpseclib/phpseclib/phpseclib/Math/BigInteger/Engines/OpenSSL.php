@@ -21,21 +21,20 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * OpenSSL Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class OpenSSL
 {
     /**
      * Test for engine validity
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
-        return \extension_loaded('openssl') && static::class != self::class;
+        return extension_loaded('openssl') && static::class != self::class;
     }
     /**
      * Performs modular exponentiation.
      */
-    public static function powModHelper(Engine $x, Engine $e, Engine $n) : Engine
+    public static function powModHelper(Engine $x, Engine $e, Engine $n): Engine
     {
         // OpenSSL doesn't support moduli larger than 16384 bits and below about 31 bits the overhead of calling OpenSSL makes it
         // slower than the pure-PHP engines. outside of those bounds the pure-PHP engines are used instead
@@ -45,13 +44,13 @@ abstract class OpenSSL
             throw new ResourceLimitException('Only modulo between 31 and 16384 bits are accepted');
         }
         $key = PKCS8::savePublicKey(new BigInteger($n), new BigInteger($e));
-        $plaintext = \str_pad($x->toBytes(), $n->getLengthInBytes(), "\x00", \STR_PAD_LEFT);
+        $plaintext = str_pad($x->toBytes(), $n->getLengthInBytes(), "\x00", \STR_PAD_LEFT);
         // this is easily prone to failure. if the modulo is a multiple of 2 or 3 or whatever it
         // won't work and you'll get a "failure: error:0906D06C:PEM routines:PEM_read_bio:no start line"
         // error. i suppose, for even numbers, we could do what PHP\Montgomery.php does, but then what
         // about odd numbers divisible by 3, by 5, etc?
-        if (!\openssl_public_encrypt($plaintext, $result, $key, \OPENSSL_NO_PADDING)) {
-            throw new UnexpectedValueException(\openssl_error_string());
+        if (!openssl_public_encrypt($plaintext, $result, $key, \OPENSSL_NO_PADDING)) {
+            throw new UnexpectedValueException(openssl_error_string());
         }
         $class = $x::class;
         return new $class($result, 256);

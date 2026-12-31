@@ -18,26 +18,25 @@ namespace OCA\Libresign\Vendor\Twig\Cache;
  * need to implement a custom strategy for storing templates on the filesystem.
  *
  * @author Andrew Tch <andrew@noop.lv>
- * @internal
  */
 interface CacheInterface
 {
     /**
      * Generates a cache key for the given template class name.
      */
-    public function generateKey(string $name, string $className) : string;
+    public function generateKey(string $name, string $className): string;
     /**
      * Writes the compiled template to cache.
      *
      * @param string $content The template representation as a PHP class
      */
-    public function write(string $key, string $content) : void;
+    public function write(string $key, string $content): void;
     /**
      * Loads a template from the cache.
      */
-    public function load(string $key) : void;
+    public function load(string $key): void;
     /**
      * Returns the modification timestamp of a key.
      */
-    public function getTimestamp(string $key) : int;
+    public function getTimestamp(string $key): int;
 }

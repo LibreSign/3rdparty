@@ -16,20 +16,22 @@ use OCA\Libresign\Vendor\phpseclib4\File\Common\Signable;
  * PrivateKey interface
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 interface PrivateKey
 {
-    public function sign(string|Signable $source) : string|array;
+    public function sign(string|Signable $source): string|array;
     //public function decrypt($ciphertext);
-    public function getPublicKey() : PublicKey;
-    public function toString(string $type, array $options = []) : string;
+    public function getPublicKey(): PublicKey;
+    public function toString(string $type, array $options = []): string;
     /**
      * @return static
      */
-    public function withPassword(#[\SensitiveParameter] ?string $password = null) : PrivateKey;
+    public function withPassword(
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): PrivateKey;
     /**
      * @return static
      */
-    public function withoutPassword() : PrivateKey;
+    public function withoutPassword(): PrivateKey;
 }

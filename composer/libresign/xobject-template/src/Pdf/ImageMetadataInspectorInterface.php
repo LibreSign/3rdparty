@@ -11,9 +11,9 @@ interface ImageMetadataInspectorInterface
     /**
      * @return array<int|string, mixed>
      */
-    public function detect(string $contents, string $source) : array;
+    public function detect(string $contents, string $source): array;
     /**
      * @param array<int|string, mixed> $imageInfo
      */
-    public function resolveMimeType(array $imageInfo, string $source) : string;
+    public function resolveMimeType(array $imageInfo, string $source): string;
 }

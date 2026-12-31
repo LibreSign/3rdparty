@@ -29,7 +29,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * EC Public Key
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 final class PublicKey extends EC implements Common\PublicKey
 {
@@ -39,7 +38,7 @@ final class PublicKey extends EC implements Common\PublicKey
      *
      * @see self::verify()
      */
-    public function verify(string $message, string|array $signature) : bool
+    public function verify(string $message, string|array $signature): bool
     {
         if ($this->curve instanceof MontgomeryCurve) {
             throw new BadMethodCallException('Montgomery Curves cannot be used to create signatures');
@@ -47,10 +46,10 @@ final class PublicKey extends EC implements Common\PublicKey
         $shortFormat = $this->shortFormat;
         $format = $this->sigFormat;
         if ($shortFormat == 'Raw') {
-            if (\is_string($signature)) {
+            if (is_string($signature)) {
                 throw new UnexpectedValueException('Raw signatures must be arrays');
             }
-        } elseif (\is_array($signature)) {
+        } elseif (is_array($signature)) {
             throw new UnexpectedValueException('The only signature format that takes in arrays is the Raw format');
         }
         if (self::$forcedEngine === 'libsodium' && !$this->curve instanceof Ed25519) {
@@ -59,24 +58,24 @@ final class PublicKey extends EC implements Common\PublicKey
         // at this point either self::$forcedEngine is NOT libsodium or the curve is Ed25519
         if ($this->curve instanceof Ed25519 && self::$forcedEngine !== 'PHP' && self::$forcedEngine !== 'OpenSSL') {
             if (self::$forcedEngine === 'libsodium') {
-                if (!\function_exists('sodium_crypto_sign_verify_detached')) {
+                if (!function_exists('sodium_crypto_sign_verify_detached')) {
                     throw new BadConfigurationException('Engine libsodium is forced but unsupported for Ed25519 / Ed448');
                 }
                 if (isset($this->context)) {
                     throw new BadConfigurationException('Engine libsodium is forced but unsupported for Ed25519ctx (context)');
                 }
             }
-            if (\function_exists('sodium_crypto_sign_verify_detached') && !isset($this->context)) {
+            if (function_exists('sodium_crypto_sign_verify_detached') && !isset($this->context)) {
                 if ($shortFormat == 'SSH2') {
                     [$type, $signature] = Strings::unpackSSH2('ss', $signature);
                     if ($type != 'ssh-ed25519') {
                         return \false;
                     }
                 }
-                if (\strlen($signature) != 64) {
+                if (strlen($signature) != 64) {
                     return \false;
                 }
-                return \sodium_crypto_sign_verify_detached($signature, $message, $this->toString('libsodium'));
+                return sodium_crypto_sign_verify_detached($signature, $message, $this->toString('libsodium'));
             }
         }
         // at this point self::$forcedEngine CAN'T be libsodium so we won't check for it henceforth
@@ -90,13 +89,13 @@ final class PublicKey extends EC implements Common\PublicKey
                     return \false;
                 }
             }
-            if (\strlen($signature) != 2 * $this->curve::SIZE) {
+            if (strlen($signature) != 2 * $this->curve::SIZE) {
                 return \false;
             }
             if (self::$forcedEngine !== 'PHP') {
                 $keyTypeConstant = $this->curve instanceof Ed25519 ? 'OPENSSL_KEYTYPE_ED25519' : 'OPENSSL_KEYTYPE_ED448';
                 if (self::$forcedEngine === 'OpenSSL') {
-                    if (!\defined($keyTypeConstant)) {
+                    if (!defined($keyTypeConstant)) {
                         throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for Ed25519 / Ed448');
                     }
                     // OpenSSL supports Ed25519/Ed448 but not Ed25519ctx (context), so skip if context is set
@@ -104,31 +103,31 @@ final class PublicKey extends EC implements Common\PublicKey
                         throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for Ed25519 / Ed448 curves with context\'s');
                     }
                 }
-                if (\defined($keyTypeConstant) && !isset($this->context)) {
+                if (defined($keyTypeConstant) && !isset($this->context)) {
                     // algorithm 0 is used because EdDSA has a built-in hash
-                    $result = \openssl_verify($message, $signature, $this->toString('PKCS8'), 0);
+                    $result = openssl_verify($message, $signature, $this->toString('PKCS8'), 0);
                     if ($result !== -1 && $result !== \false) {
                         return (bool) $result;
                     }
                     if (self::$forcedEngine === 'OpenSSL') {
-                        throw new BadConfigurationException('Engine OpenSSL is forced but was unable to create signature because of ' . \openssl_error_string());
+                        throw new BadConfigurationException('Engine OpenSSL is forced but was unable to create signature because of ' . openssl_error_string());
                     }
                 }
             }
             $order = $this->curve->getOrder();
             $curve = $this->curve;
-            if (\strlen($signature) != 2 * $curve::SIZE) {
+            if (strlen($signature) != 2 * $curve::SIZE) {
                 return \false;
             }
-            $R = \substr($signature, 0, $curve::SIZE);
-            $S = \substr($signature, $curve::SIZE);
+            $R = substr($signature, 0, $curve::SIZE);
+            $S = substr($signature, $curve::SIZE);
             try {
                 $R = PKCS1::extractPoint($R, $curve);
                 $R = $this->curve->convertToInternal($R);
             } catch (\Exception) {
                 return \false;
             }
-            $S = \strrev($S);
+            $S = strrev($S);
             $S = new BigInteger($S, 256);
             if ($S->compare($order) >= 0) {
                 return \false;
@@ -136,14 +135,14 @@ final class PublicKey extends EC implements Common\PublicKey
             $A = $curve->encodePoint($this->QA);
             // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide encodePoint().)
             if ($curve instanceof Ed25519) {
-                $dom2 = !isset($this->context) ? '' : 'SigEd25519 no Ed25519 collisions' . "\x00" . \chr(\strlen($this->context)) . $this->context;
+                $dom2 = !isset($this->context) ? '' : 'SigEd25519 no Ed25519 collisions' . "\x00" . chr(strlen($this->context)) . $this->context;
             } else {
                 $context = $this->context ?? '';
-                $dom2 = 'SigEd448' . "\x00" . \chr(\strlen($context)) . $context;
+                $dom2 = 'SigEd448' . "\x00" . chr(strlen($context)) . $context;
             }
             $hash = new Hash($curve::HASH);
-            $k = $hash->hash($dom2 . \substr($signature, 0, $curve::SIZE) . $A . $message);
-            $k = \strrev($k);
+            $k = $hash->hash($dom2 . substr($signature, 0, $curve::SIZE) . $A . $message);
+            $k = strrev($k);
             $k = new BigInteger($k, 256);
             [, $k] = $k->divide($order);
             $qa = $curve->convertToInternal($this->QA);
@@ -159,19 +158,19 @@ final class PublicKey extends EC implements Common\PublicKey
         } catch (\Exception) {
             return \false;
         }
-        if (self::$forcedEngine === 'OpenSSL' && !\function_exists('openssl_get_md_methods')) {
+        if (self::$forcedEngine === 'OpenSSL' && !function_exists('openssl_get_md_methods')) {
             throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for ECDSA');
         }
         // at this point $forcedEngine is either PHP or null. either that OR openssl_get_md_methods() exists
         if (self::$forcedEngine !== 'PHP') {
-            if (\in_array($this->hash->getHash(), \openssl_get_md_methods())) {
+            if (in_array($this->hash->getHash(), openssl_get_md_methods())) {
                 $sig = $format != 'ASN1' ? ASN1Signature::save($r, $s) : $signature;
-                $result = \openssl_verify($message, $sig, $this->toString('PKCS8', ['namedCurve' => \false]), $this->hash->getHash());
+                $result = openssl_verify($message, $sig, $this->toString('PKCS8', ['namedCurve' => \false]), $this->hash->getHash());
                 if ($result !== -1 && $result !== \false) {
                     return (bool) $result;
                 }
                 if (self::$forcedEngine === 'OpenSSL') {
-                    throw new BadConfigurationException('Engine OpenSSL is forced but was unable to verify signature because of ' . \openssl_error_string());
+                    throw new BadConfigurationException('Engine OpenSSL is forced but was unable to verify signature because of ' . openssl_error_string());
                 }
             } elseif (self::$forcedEngine === 'OpenSSL') {
                 throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for ECDSA / ' . $this->hash->getHash());
@@ -200,7 +199,7 @@ final class PublicKey extends EC implements Common\PublicKey
     /**
      * Returns the public key
      */
-    public function toString(string $type, array $options = []) : string
+    public function toString(string $type, array $options = []): string
     {
         $type = self::validatePlugin('Keys', $type, 'savePublicKey');
         return $type::savePublicKey($this->curve, $this->QA, $options);

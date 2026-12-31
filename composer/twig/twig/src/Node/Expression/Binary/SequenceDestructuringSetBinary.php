@@ -40,7 +40,7 @@ class SequenceDestructuringSetBinary extends AbstractBinary
         }
         parent::__construct($left, $right, $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         $var = '$' . $compiler->getVarName();
@@ -55,7 +55,7 @@ class SequenceDestructuringSetBinary extends AbstractBinary
         }
         $compiler->raw('] = array_pad(' . $var . ', ')->repr(\count($this->variables))->raw(', null))), ' . $var . ' = null][0]');
     }
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('=');
     }

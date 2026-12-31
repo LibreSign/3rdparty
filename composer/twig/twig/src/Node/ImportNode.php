@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\MacroVariable;
  * Represents an import node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class ImportNode extends Node implements CoercesChildrenToStringInterface
@@ -36,7 +35,7 @@ class ImportNode extends Node implements CoercesChildrenToStringInterface
         }
         parent::__construct(['expr' => $expr, 'var' => $var], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('var'));
         if ($this->getNode('expr') instanceof ContextVariable && '_self' === $this->getNode('expr')->getAttribute('name')) {
@@ -46,7 +45,7 @@ class ImportNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->raw(";\n");
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // the loader resolves the template-name expression by coercing it to a string
         return ['expr'];

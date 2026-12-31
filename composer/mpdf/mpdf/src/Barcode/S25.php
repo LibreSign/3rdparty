@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Barcode;
  * Standard 2 of 5 barcodes.
  * Used in airline ticket marking, photofinishing
  * Contains digits (0 to 9) and encodes the data only in the width of bars.
- * @internal
  */
 class S25 extends \OCA\Libresign\Vendor\Mpdf\Barcode\AbstractBarcode implements \OCA\Libresign\Vendor\Mpdf\Barcode\BarcodeInterface
 {
@@ -41,17 +40,17 @@ class S25 extends \OCA\Libresign\Vendor\Mpdf\Barcode\AbstractBarcode implements 
             $checkdigit = $this->checksum($code);
             $code .= $checkdigit;
         }
-        if (\strlen($code) % 2 != 0) {
+        if (strlen($code) % 2 != 0) {
             // add leading zero if code-length is odd
             $code = '0' . $code;
         }
         $seq = '11011010';
-        $clen = \strlen($code);
+        $clen = strlen($code);
         for ($i = 0; $i < $clen; ++$i) {
             $digit = $code[$i];
             if (!isset($chr[$digit])) {
                 // invalid character
-                throw new \OCA\Libresign\Vendor\Mpdf\Barcode\BarcodeException(\sprintf('Invalid character "%s" in S25 barcode value "%s"', $digit, $code));
+                throw new \OCA\Libresign\Vendor\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in S25 barcode value "%s"', $digit, $code));
             }
             $seq .= $chr[$digit];
         }
@@ -69,7 +68,7 @@ class S25 extends \OCA\Libresign\Vendor\Mpdf\Barcode\AbstractBarcode implements 
      */
     private function checksum($code)
     {
-        $len = \strlen($code);
+        $len = strlen($code);
         $sum = 0;
         for ($i = 0; $i < $len; $i += 2) {
             $sum += $code[$i];

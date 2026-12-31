@@ -27,7 +27,6 @@ use OCA\Libresign\Vendor\Twig\TwigTest;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Karma Dordrak <drak@zikula.org>
- * @internal
  */
 abstract class IntegrationTestCase extends TestCase
 {
@@ -40,7 +39,7 @@ abstract class IntegrationTestCase extends TestCase
     {
         throw new \BadMethodCallException('Not implemented.');
     }
-    protected static function getFixturesDirectory() : string
+    protected static function getFixturesDirectory(): string
     {
         throw new \BadMethodCallException('Not implemented.');
     }
@@ -82,28 +81,28 @@ abstract class IntegrationTestCase extends TestCase
     /**
      * @return array<callable(string): (TwigFilter|false)>
      */
-    protected function getUndefinedFilterCallbacks() : array
+    protected function getUndefinedFilterCallbacks(): array
     {
         return [];
     }
     /**
      * @return array<callable(string): (TwigFunction|false)>
      */
-    protected function getUndefinedFunctionCallbacks() : array
+    protected function getUndefinedFunctionCallbacks(): array
     {
         return [];
     }
     /**
      * @return array<callable(string): (TwigTest|false)>
      */
-    protected function getUndefinedTestCallbacks() : array
+    protected function getUndefinedTestCallbacks(): array
     {
         return [];
     }
     /**
      * @return array<callable(string): (TokenParserInterface|false)>
      */
-    protected function getUndefinedTokenParserCallbacks() : array
+    protected function getUndefinedTokenParserCallbacks(): array
     {
         return [];
     }
@@ -131,11 +130,11 @@ abstract class IntegrationTestCase extends TestCase
     {
         $this->doIntegrationTest($file, $message, $condition, $templates, $exception, $outputs, $deprecation);
     }
-    public static final function provideTests() : iterable
+    final public static function provideTests(): iterable
     {
         return self::assembleTests(\false, static::getFixturesDirectory());
     }
-    public static final function provideLegacyTests() : iterable
+    final public static function provideLegacyTests(): iterable
     {
         return self::assembleTests(\true, static::getFixturesDirectory());
     }
@@ -154,36 +153,36 @@ abstract class IntegrationTestCase extends TestCase
         }
         return self::assembleTests($legacyTests, $fixturesDir);
     }
-    private static function assembleTests(bool $legacyTests, string $fixturesDir) : array
+    private static function assembleTests(bool $legacyTests, string $fixturesDir): array
     {
-        $fixturesDir = \realpath($fixturesDir);
+        $fixturesDir = realpath($fixturesDir);
         $tests = [];
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($fixturesDir), \RecursiveIteratorIterator::LEAVES_ONLY) as $file) {
-            if (!\preg_match('/\\.test$/', $file)) {
+            if (!preg_match('/\\.test$/', $file)) {
                 continue;
             }
-            if ($legacyTests xor \str_contains($file->getRealpath(), '.legacy.test')) {
+            if ($legacyTests xor str_contains($file->getRealpath(), '.legacy.test')) {
                 continue;
             }
-            $test = \file_get_contents($file->getRealpath());
-            if (\preg_match('/--TEST--\\s*(.*?)\\s*(?:--CONDITION--\\s*(.*))?\\s*(?:--DEPRECATION--\\s*(.*?))?\\s*((?:--TEMPLATE(?:\\(.*?\\))?--(?:.*?))+)\\s*(?:--DATA--\\s*(.*))?\\s*--EXCEPTION--\\s*(.*)/sx', $test, $match)) {
+            $test = file_get_contents($file->getRealpath());
+            if (preg_match('/--TEST--\\s*(.*?)\\s*(?:--CONDITION--\\s*(.*))?\\s*(?:--DEPRECATION--\\s*(.*?))?\\s*((?:--TEMPLATE(?:\\(.*?\\))?--(?:.*?))+)\\s*(?:--DATA--\\s*(.*))?\\s*--EXCEPTION--\\s*(.*)/sx', $test, $match)) {
                 $message = $match[1];
                 $condition = $match[2];
                 $deprecation = $match[3];
                 $templates = self::parseTemplates($match[4]);
                 $exception = $match[6];
                 $outputs = [[null, $match[5], null, '']];
-            } elseif (\preg_match('/--TEST--\\s*(.*?)\\s*(?:--CONDITION--\\s*(.*))?\\s*(?:--DEPRECATION--\\s*(.*?))?\\s*((?:--TEMPLATE(?:\\(.*?\\))?--(?:.*?))+)--DATA--.*?--EXPECT--.*/s', $test, $match)) {
+            } elseif (preg_match('/--TEST--\\s*(.*?)\\s*(?:--CONDITION--\\s*(.*))?\\s*(?:--DEPRECATION--\\s*(.*?))?\\s*((?:--TEMPLATE(?:\\(.*?\\))?--(?:.*?))+)--DATA--.*?--EXPECT--.*/s', $test, $match)) {
                 $message = $match[1];
                 $condition = $match[2];
                 $deprecation = $match[3];
                 $templates = self::parseTemplates($match[4]);
                 $exception = \false;
-                \preg_match_all('/--DATA--(.*?)(?:--CONFIG--(.*?))?--EXPECT--(.*?)(?=\\-\\-DATA\\-\\-|$)/s', $test, $outputs, \PREG_SET_ORDER);
+                preg_match_all('/--DATA--(.*?)(?:--CONFIG--(.*?))?--EXPECT--(.*?)(?=\\-\\-DATA\\-\\-|$)/s', $test, $outputs, \PREG_SET_ORDER);
             } else {
-                throw new \InvalidArgumentException(\sprintf('Test "%s" is not valid.', \str_replace($fixturesDir . '/', '', $file)));
+                throw new \InvalidArgumentException(\sprintf('Test "%s" is not valid.', str_replace($fixturesDir . '/', '', $file)));
             }
-            $tests[\str_replace($fixturesDir . '/', '', $file)] = [\str_replace($fixturesDir . '/', '', $file), $message, $condition, $templates, $exception, $outputs, $deprecation];
+            $tests[str_replace($fixturesDir . '/', '', $file)] = [str_replace($fixturesDir . '/', '', $file), $message, $condition, $templates, $exception, $outputs, $deprecation];
         }
         if ($legacyTests && !$tests) {
             // add a dummy test to avoid a PHPUnit message
@@ -218,10 +217,10 @@ abstract class IntegrationTestCase extends TestCase
             }
         }
         foreach ($outputs as $i => $match) {
-            $config = \array_merge(['cache' => \false, 'strict_variables' => \true], $match[2] ? eval($match[2] . ';') : []);
+            $config = array_merge(['cache' => \false, 'strict_variables' => \true], $match[2] ? eval($match[2] . ';') : []);
             // make sure that template are always compiled even if they are the same (useful when testing with more than one data/expect sections)
             foreach ($templateSources as $name => $template) {
-                $templateSources[$name] = $template . \str_repeat(' ', $i);
+                $templateSources[$name] = $template . str_repeat(' ', $i);
             }
             $loader = new ArrayLoader($templateSources);
             $twig = new Environment($loader, $config);
@@ -256,33 +255,33 @@ abstract class IntegrationTestCase extends TestCase
             $deprecations = [];
             $templates = [];
             try {
-                $prevHandler = \set_error_handler(static function ($type, $msg, $file, $line, $context = []) use(&$deprecations, &$prevHandler) {
+                $prevHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$deprecations, &$prevHandler) {
                     if (\E_USER_DEPRECATED === $type) {
                         $deprecations[] = $msg;
                         return \true;
                     }
                     return $prevHandler ? $prevHandler($type, $msg, $file, $line, $context) : \false;
                 });
-                foreach (\array_keys($templateSources) as $templateName) {
+                foreach (array_keys($templateSources) as $templateName) {
                     $templates[$templateName] = $twig->load($templateName);
                 }
             } catch (\Exception $e) {
                 if (\false !== $exception) {
                     $message = $e->getMessage();
-                    $this->assertSame(\trim($exception), \trim(\sprintf('%s: %s', $e::class, $message)));
-                    $last = \substr($message, \strlen($message) - 1);
+                    $this->assertSame(trim($exception), trim(\sprintf('%s: %s', $e::class, $message)));
+                    $last = substr($message, \strlen($message) - 1);
                     $this->assertTrue('.' === $last || '?' === $last, 'Exception message must end with a dot or a question mark.');
                     return;
                 }
                 throw new Error(\sprintf('%s: %s', $e::class, $e->getMessage()), -1, null, $e);
             } finally {
-                \restore_error_handler();
+                restore_error_handler();
             }
             $template = $templates['index.twig'];
             $captureRenderDeprecations = '' !== $deprecation;
             try {
                 if ($captureRenderDeprecations) {
-                    $prevHandler = \set_error_handler(static function ($type, $msg, $file, $line, $context = []) use(&$deprecations, &$prevHandler) {
+                    $prevHandler = set_error_handler(static function ($type, $msg, $file, $line, $context = []) use (&$deprecations, &$prevHandler) {
                         if (\E_USER_DEPRECATED === $type) {
                             $deprecations[] = $msg;
                             return \true;
@@ -290,34 +289,34 @@ abstract class IntegrationTestCase extends TestCase
                         return $prevHandler ? $prevHandler($type, $msg, $file, $line, $context) : \false;
                     });
                 }
-                $output = \trim($template->render(eval($match[1] . ';')), "\n ");
+                $output = trim($template->render(eval($match[1] . ';')), "\n ");
             } catch (\Exception $e) {
                 if (\false !== $exception) {
-                    $this->assertStringMatchesFormat(\trim($exception), \trim(\sprintf('%s: %s', $e::class, $e->getMessage())));
+                    $this->assertStringMatchesFormat(trim($exception), trim(\sprintf('%s: %s', $e::class, $e->getMessage())));
                     return;
                 }
                 $e = new Error(\sprintf('%s: %s', $e::class, $e->getMessage()), -1, null, $e);
-                $output = \trim(\sprintf('%s: %s', $e::class, $e->getMessage()));
+                $output = trim(\sprintf('%s: %s', $e::class, $e->getMessage()));
             } finally {
                 if ($captureRenderDeprecations) {
-                    \restore_error_handler();
+                    restore_error_handler();
                 }
             }
             if (\false !== $exception) {
-                [$class] = \explode(':', $exception);
-                $constraintClass = \class_exists('OCA\\Libresign\\Vendor\\PHPUnit\\Framework\\Constraint\\Exception') ? 'PHPUnit\\Framework\\Constraint\\Exception' : 'PHPUnit_Framework_Constraint_Exception';
+                [$class] = explode(':', $exception);
+                $constraintClass = class_exists('OCA\\Libresign\\Vendor\\PHPUnit\\Framework\\Constraint\\Exception') ? 'PHPUnit\\Framework\\Constraint\\Exception' : 'PHPUnit_Framework_Constraint_Exception';
                 $this->assertThat(null, new $constraintClass($class));
             }
-            $expected = \trim($match[3], "\n ");
+            $expected = trim($match[3], "\n ");
             if ($expected !== $output) {
-                \printf("Compiled templates that failed on case %d:\n", $i + 1);
-                foreach (\array_keys($templateSources) as $name) {
+                printf("Compiled templates that failed on case %d:\n", $i + 1);
+                foreach (array_keys($templateSources) as $name) {
                     echo "Template: {$name}\n";
                     echo $twig->compile($twig->parse($twig->tokenize($twig->getLoader()->getSourceContext($name))));
                 }
             }
             $this->assertEquals($expected, $output, $message . ' (in ' . $file . ')');
-            $this->assertSame($deprecation, \implode("\n", $deprecations));
+            $this->assertSame($deprecation, implode("\n", $deprecations));
         }
     }
     /**
@@ -326,7 +325,7 @@ abstract class IntegrationTestCase extends TestCase
     protected static function parseTemplates($test)
     {
         $templates = [];
-        \preg_match_all('/--TEMPLATE(?:\\((.*?)\\))?--(.*?)(?=\\-\\-TEMPLATE|$)/s', $test, $matches, \PREG_SET_ORDER);
+        preg_match_all('/--TEMPLATE(?:\\((.*?)\\))?--(.*?)(?=\\-\\-TEMPLATE|$)/s', $test, $matches, \PREG_SET_ORDER);
         foreach ($matches as $match) {
             $templates[$match[1] ?: 'index.twig'] = $match[2];
         }

@@ -5,15 +5,14 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils;
 
 use Exception;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\StreamReader;
-/** @internal */
 final class BinaryStreamReader
 {
-    public function read(StreamReader $stream, int $length) : string
+    public function read(StreamReader $stream, int $length): string
     {
         $result = '';
         while ($length > 0 && !$stream->eos()) {
             $chunk = $stream->nextChars($length);
-            $length -= \strlen($chunk);
+            $length -= strlen($chunk);
             $result .= $chunk;
         }
         if ($length > 0) {
@@ -21,9 +20,9 @@ final class BinaryStreamReader
         }
         return $result;
     }
-    public function readInt(StreamReader $stream) : int
+    public function readInt(StreamReader $stream): int
     {
-        $parts = \unpack('Ni', $this->read($stream, 4));
+        $parts = unpack('Ni', $this->read($stream, 4));
         return (int) $parts['i'];
     }
 }

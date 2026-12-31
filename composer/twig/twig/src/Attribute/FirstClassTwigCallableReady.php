@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig\Attribute;
 
 /**
  * Marks nodes that are ready to accept a TwigCallable instead of its name.
- * @internal
  */
 #[\Attribute(\Attribute::TARGET_METHOD)]
 final class FirstClassTwigCallableReady

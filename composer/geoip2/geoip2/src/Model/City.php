@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\GeoIp2\Record\Subdivision;
  *
  * See https://dev.maxmind.com/geoip/docs/web-services/?lang=en for more
  * details.
- * @internal
  */
 class City extends Country
 {
@@ -80,7 +79,7 @@ class City extends Country
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = parent::jsonSerialize();
         $city = $this->city->jsonSerialize();

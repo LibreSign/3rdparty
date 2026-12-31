@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * ContentEncryptionAlgorithmIdentifier
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class ContentEncryptionAlgorithmIdentifier extends AlgorithmIdentifier
 {

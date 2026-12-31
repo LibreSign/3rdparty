@@ -5,14 +5,13 @@ namespace OCA\Libresign\Vendor\Pagerfanta\View;
 
 use OCA\Libresign\Vendor\Pagerfanta\View\Template\TemplateInterface;
 use OCA\Libresign\Vendor\Pagerfanta\View\Template\TwitterBootstrap3Template;
-/** @internal */
 class TwitterBootstrap3View extends TwitterBootstrapView
 {
-    protected function createDefaultTemplate() : TemplateInterface
+    protected function createDefaultTemplate(): TemplateInterface
     {
         return new TwitterBootstrap3Template();
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'twitter_bootstrap3';
     }

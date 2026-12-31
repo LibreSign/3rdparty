@@ -13,16 +13,15 @@ use OCA\Libresign\Vendor\PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
 /**
  * Tests for complete PDF signature validation.
- * @internal
  */
 final class PdfSignatureValidatorTest extends TestCase
 {
     private PdfSignatureValidator $validator;
-    protected function setUp() : void
+    protected function setUp(): void
     {
         $this->validator = new PdfSignatureValidator();
     }
-    public function testValidateUnsignedPdf() : void
+    public function testValidateUnsignedPdf(): void
     {
         $unsignedPdf = '%PDF-1.4
 1 0 obj
@@ -48,7 +47,7 @@ startxref
         $this->expectException(UnsignedPdfException::class);
         $this->validator->validateFromString($unsignedPdf);
     }
-    public function testValidateFromResourceWithValidResource() : void
+    public function testValidateFromResourceWithValidResource(): void
     {
         $pdf = '%PDF-1.4
 1 0 obj
@@ -71,15 +70,15 @@ trailer
 startxref
 190
 %%EOF';
-        $resource = \fopen('php://memory', 'r+');
-        \fwrite($resource, $pdf);
-        \rewind($resource);
+        $resource = fopen('php://memory', 'r+');
+        fwrite($resource, $pdf);
+        rewind($resource);
         $this->expectException(UnsignedPdfException::class);
         $this->validator->validateFromResource($resource);
-        \fclose($resource);
+        fclose($resource);
     }
     #[DataProvider('signedPdfIntegrityProvider')]
-    public function testClassifiesSignedPdfIntegrity(string $fixture, string $change, ValidationState $expectedSignatureState, bool $coversEntireDocument, bool $expectsTimestamp) : void
+    public function testClassifiesSignedPdfIntegrity(string $fixture, string $change, ValidationState $expectedSignatureState, bool $coversEntireDocument, bool $expectsTimestamp): void
     {
         $content = $this->signedPdfContent($fixture);
         if ($change === 'signed-byte-modified') {
@@ -101,7 +100,7 @@ startxref
         }
         $this->assertNull($result[0]['timestamp']);
     }
-    public function testConstructorWithTrustedRoots() : void
+    public function testConstructorWithTrustedRoots(): void
     {
         $cert1 = 'CERT1';
         $cert2 = 'CERT2';
@@ -111,7 +110,7 @@ startxref
         $this->assertContains($cert1, $roots);
         $this->assertContains($cert2, $roots);
     }
-    public function testSetTrustedRoots() : void
+    public function testSetTrustedRoots(): void
     {
         $cert1 = 'CA_LIBRESIGN_ROOT';
         $cert2 = 'CA_THIRD_PARTY';
@@ -120,7 +119,7 @@ startxref
         $this->assertCount(2, $roots);
         $this->assertSame([$cert1, $cert2], $roots);
     }
-    public function testAddTrustedRoot() : void
+    public function testAddTrustedRoot(): void
     {
         $libresignCa = 'CA_LIBRESIGN_CERTIFICATE';
         $this->validator->addTrustedRoot($libresignCa);
@@ -135,7 +134,7 @@ startxref
         $this->assertContains($libresignCa, $roots);
         $this->assertContains($thirdPartyCa, $roots);
     }
-    public function testAddDuplicateTrustedRootIsNotAdded() : void
+    public function testAddDuplicateTrustedRootIsNotAdded(): void
     {
         $cert = 'CERTIFICATE_X';
         $this->validator->addTrustedRoot($cert);
@@ -148,19 +147,19 @@ startxref
     /**
      * @return iterable<string, array{0: string, 1: string, 2: ValidationState, 3: bool, 4: bool}>
      */
-    public static function signedPdfIntegrityProvider() : iterable
+    public static function signedPdfIntegrityProvider(): iterable
     {
-        (yield 'ECDSA id-ecPublicKey with corrupted signature value' => ['ecdsa-id-ec-public-key-invalid-signature.pdf', 'intact', ValidationState::SIGNATURE_INVALID, \true, \false]);
+        yield 'ECDSA id-ecPublicKey with corrupted signature value' => ['ecdsa-id-ec-public-key-invalid-signature.pdf', 'intact', ValidationState::SIGNATURE_INVALID, \true, \false];
         foreach (['small_valid-signed.pdf', 'real_jsignpdf_level1.pdf', 'ecdsa-sha256.pdf', 'ecdsa-id-ec-public-key.pdf'] as $fixture) {
             $expectsTimestamp = $fixture === 'real_jsignpdf_level1.pdf';
-            (yield $fixture . ' is intact' => [$fixture, 'intact', ValidationState::SIGNATURE_VALID, \true, $expectsTimestamp]);
-            (yield $fixture . ' has a modified signed byte' => [$fixture, 'signed-byte-modified', ValidationState::SIGNATURE_INVALID, \true, $expectsTimestamp]);
-            (yield $fixture . ' has trailing bytes' => [$fixture, 'trailing-bytes', ValidationState::SIGNATURE_VALID, \false, $expectsTimestamp]);
+            yield $fixture . ' is intact' => [$fixture, 'intact', ValidationState::SIGNATURE_VALID, \true, $expectsTimestamp];
+            yield $fixture . ' has a modified signed byte' => [$fixture, 'signed-byte-modified', ValidationState::SIGNATURE_INVALID, \true, $expectsTimestamp];
+            yield $fixture . ' has trailing bytes' => [$fixture, 'trailing-bytes', ValidationState::SIGNATURE_VALID, \false, $expectsTimestamp];
         }
     }
-    private function signedPdfContent(string $fixture) : string
+    private function signedPdfContent(string $fixture): string
     {
-        $content = \file_get_contents(__DIR__ . '/../../Fixtures/pdfs/' . $fixture);
+        $content = file_get_contents(__DIR__ . '/../../Fixtures/pdfs/' . $fixture);
         $this->assertIsString($content);
         return $content;
     }

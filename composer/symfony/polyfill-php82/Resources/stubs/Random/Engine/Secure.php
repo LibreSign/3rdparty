@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Random\Engine;
 
 use OCA\Libresign\Vendor\Symfony\Polyfill\Php82 as p;
 if (\PHP_VERSION_ID < 80200) {
-    /** @internal */
     final class Secure extends p\Random\Engine\Secure implements \Random\CryptoSafeEngine
     {
     }

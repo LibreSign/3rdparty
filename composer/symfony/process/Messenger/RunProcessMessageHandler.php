@@ -15,11 +15,10 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Exception\RunProcessFailedExc
 use OCA\Libresign\Vendor\Symfony\Component\Process\Process;
 /**
  * @author Kevin Bond <kevinbond@gmail.com>
- * @internal
  */
 final class RunProcessMessageHandler
 {
-    public function __invoke(RunProcessMessage $message) : RunProcessContext
+    public function __invoke(RunProcessMessage $message): RunProcessContext
     {
         $process = match ($message->commandLine) {
             null => new Process($message->command, $message->cwd, $message->env, $message->input, $message->timeout),

@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\DeepCopy\Filter;
 use OCA\Libresign\Vendor\DeepCopy\Reflection\ReflectionHelper;
 /**
  * @final
- * @internal
  */
 class ReplaceFilter implements Filter
 {
@@ -31,7 +30,7 @@ class ReplaceFilter implements Filter
         if (\PHP_VERSION_ID < 80100) {
             $reflectionProperty->setAccessible(\true);
         }
-        $value = \call_user_func($this->callback, $reflectionProperty->getValue($object));
+        $value = call_user_func($this->callback, $reflectionProperty->getValue($object));
         $reflectionProperty->setValue($object, $value);
     }
 }

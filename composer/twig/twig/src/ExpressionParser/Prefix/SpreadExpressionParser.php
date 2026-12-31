@@ -24,19 +24,19 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class SpreadExpressionParser extends AbstractExpressionParser implements PrefixExpressionParserInterface, ExpressionParserDescriptionInterface
 {
-    public function parse(Parser $parser, Token $token) : AbstractExpression
+    public function parse(Parser $parser, Token $token): AbstractExpression
     {
         throw new SyntaxError('The spread operator can only be used on sequence elements, mapping elements, and call arguments.', $token->getLine(), $parser->getStream()->getSourceContext());
     }
-    public function getName() : string
+    public function getName(): string
     {
         return '...';
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Spread operator';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 512;
     }

@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\File;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 final class StreamWrapperChecker
 {
     private $mpdf;
@@ -18,15 +17,15 @@ final class StreamWrapperChecker
      */
     public function hasBlacklistedStreamWrapper($filename)
     {
-        $filename = \str_replace('\\', '/', (string) $filename);
-        if (!\preg_match('@^\\s*(data(?=:)|[a-z][a-z0-9+.\\-]+(?=://))@i', $filename, $m)) {
+        $filename = str_replace('\\', '/', (string) $filename);
+        if (!preg_match('@^\\s*(data(?=:)|[a-z][a-z0-9+.\\-]+(?=://))@i', $filename, $m)) {
             return \false;
         }
-        return !\in_array(\strtolower($m[1]), \array_map('strtolower', $this->getWhitelistedStreamWrappers()), \true);
+        return !in_array(strtolower($m[1]), array_map('strtolower', $this->getWhitelistedStreamWrappers()), \true);
     }
     public function getWhitelistedStreamWrappers()
     {
-        return \array_diff($this->mpdf->whitelistStreamWrappers, ['phar']);
+        return array_diff($this->mpdf->whitelistStreamWrappers, ['phar']);
         // remove 'phar' (security issue)
     }
 }

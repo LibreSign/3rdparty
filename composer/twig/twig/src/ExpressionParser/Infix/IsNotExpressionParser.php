@@ -19,11 +19,11 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class IsNotExpressionParser extends IsExpressionParser
 {
-    public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
     {
         return new NotUnary(parent::parse($parser, $expr, $token), $token->getLine());
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'is not';
     }

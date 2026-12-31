@@ -33,7 +33,7 @@ final class EscapeFilter extends FilterExpression
         parent::__construct($node, $filter, $arguments, $lineno);
         $this->setAttribute('template_escaper', \false);
     }
-    protected function compileCallable(Compiler $compiler) : void
+    protected function compileCallable(Compiler $compiler): void
     {
         if (!$this->getAttribute('template_escaper')) {
             parent::compileCallable($compiler);

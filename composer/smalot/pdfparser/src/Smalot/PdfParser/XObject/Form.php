@@ -36,11 +36,10 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Page;
 use OCA\Libresign\Vendor\Smalot\PdfParser\PDFObject;
 /**
  * Class Form
- * @internal
  */
 class Form extends Page
 {
-    public function getText(?Page $page = null) : string
+    public function getText(?Page $page = null): string
     {
         $header = new Header([], $this->document);
         $contents = new PDFObject($this->document, $header, $this->content, $this->config);

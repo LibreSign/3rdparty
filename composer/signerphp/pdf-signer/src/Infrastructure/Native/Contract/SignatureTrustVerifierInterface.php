@@ -5,8 +5,7 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contrac
 
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignatureValidationOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\SignatureTrustVerification;
-/** @internal */
 interface SignatureTrustVerifierInterface
 {
-    public function verify(string $signatureHex, SignatureValidationOptionsDto $options) : SignatureTrustVerification;
+    public function verify(string $signatureHex, SignatureValidationOptionsDto $options): SignatureTrustVerification;
 }

@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a flush node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class FlushNode extends Node
@@ -25,7 +24,7 @@ class FlushNode extends Node
     {
         parent::__construct([], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         if ($compiler->getEnvironment()->useYield()) {

@@ -12,5 +12,5 @@ interface JpegPdfImageFactoryInterface
     /**
      * @param array<int|string, mixed> $imageInfo
      */
-    public function create(string $contents, array $imageInfo) : EmbeddedPdfImage;
+    public function create(string $contents, array $imageInfo): EmbeddedPdfImage;
 }

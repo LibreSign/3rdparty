@@ -120,7 +120,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
  *
  * @author  Jim Wigginton <terrafrost@php.net>
  * @author  Hans-Juergen Petrich <petrich@tronic-media.com>
- * @internal
  */
 class Blowfish extends BlockCipher
 {
@@ -173,7 +172,7 @@ class Blowfish extends BlockCipher
      *
      * Key lengths can be between 32 and 448 bits.
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         if ($length < 32 || $length > 448) {
             throw new LengthException('Key size of ' . $length . ' bits is not supported by this algorithm. Only keys of sizes between 32 and 448 bits are supported');
@@ -188,7 +187,7 @@ class Blowfish extends BlockCipher
      *
      * @see Common\SymmetricKey::isValidEngine()
      */
-    protected function isValidEngineHelper(int $engine) : bool
+    protected function isValidEngineHelper(int $engine): bool
     {
         if ($engine == self::ENGINE_OPENSSL) {
             if ($this->key_length < 16) {
@@ -197,7 +196,7 @@ class Blowfish extends BlockCipher
             // quoting https://www.openssl.org/news/openssl-3.0-notes.html, OpenSSL 3.0.1
             // "Moved all variations of the EVP ciphers CAST5, BF, IDEA, SEED, RC2, RC4, RC5, and DES to the legacy provider"
             // in theory openssl_get_cipher_methods() should catch this but, on GitHub Actions, at least, it does not
-            if (\defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
+            if (defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
                 return \false;
             }
             $this->cipher_name_openssl_ecb = 'bf-ecb';
@@ -210,7 +209,7 @@ class Blowfish extends BlockCipher
      *
      * @see Common\SymmetricKey::_setupKey()
      */
-    protected function setupKey() : void
+    protected function setupKey(): void
     {
         if (isset($this->kl['key']) && $this->key === $this->kl['key']) {
             // already expanded
@@ -220,8 +219,8 @@ class Blowfish extends BlockCipher
         /* key-expanding p[] and S-Box building sb[] */
         $this->bctx = ['p' => [], 'sb' => self::$sbox];
         // unpack binary string in unsigned chars
-        $key = \array_values(\unpack('C*', $this->key));
-        $keyl = \count($key);
+        $key = array_values(unpack('C*', $this->key));
+        $keyl = count($key);
         // with bcrypt $keyl will always be 16 (because the key is the sha512 of the key you provide)
         for ($j = 0, $i = 0; $i < 18; ++$i) {
             // xor P1 with the first 32-bits of the key, xor P2 with the second 32-bits ...
@@ -229,19 +228,19 @@ class Blowfish extends BlockCipher
                 $data = $data << 8 | $key[$j];
                 $j = ($j + 1) % $keyl;
             }
-            $this->bctx['p'][] = self::$parray[$i] ^ \intval($data);
+            $this->bctx['p'][] = self::$parray[$i] ^ intval($data);
         }
         // encrypt the zero-string, replace P1 and P2 with the encrypted data,
         // encrypt P3 and P4 with the new P1 and P2, do it with all P-array and subkeys
         $data = "\x00\x00\x00\x00\x00\x00\x00\x00";
         for ($i = 0; $i < 18; $i += 2) {
-            [$l, $r] = \array_values(\unpack('N*', $data = $this->encryptBlock($data)));
+            [$l, $r] = array_values(unpack('N*', $data = $this->encryptBlock($data)));
             $this->bctx['p'][$i] = $l;
             $this->bctx['p'][$i + 1] = $r;
         }
         for ($i = 0; $i < 0x400; $i += 0x100) {
             for ($j = 0; $j < 256; $j += 2) {
-                [$l, $r] = \array_values(\unpack('N*', $data = $this->encryptBlock($data)));
+                [$l, $r] = array_values(unpack('N*', $data = $this->encryptBlock($data)));
                 $this->bctx['sb'][$i | $j] = $l;
                 $this->bctx['sb'][$i | $j + 1] = $r;
             }
@@ -250,24 +249,28 @@ class Blowfish extends BlockCipher
     /**
      * Initialize Static Variables
      */
-    protected static function initialize_static_variables() : void
+    protected static function initialize_static_variables(): void
     {
-        if (\is_float(self::$sbox[0x200])) {
-            self::$sbox = \array_map(self::safe_intval(...), self::$sbox);
-            self::$parray = \array_map(self::safe_intval(...), self::$parray);
+        if (is_float(self::$sbox[0x200])) {
+            self::$sbox = array_map(self::safe_intval(...), self::$sbox);
+            self::$parray = array_map(self::safe_intval(...), self::$parray);
         }
         parent::initialize_static_variables();
     }
     /**
      * bcrypt
      */
-    private static function bcrypt_hash(#[\SensitiveParameter] string $sha2pass, string $sha2salt) : string
+    private static function bcrypt_hash(
+        #[\SensitiveParameter]
+        string $sha2pass,
+        string $sha2salt
+    ): string
     {
         $p = self::$parray;
         $sbox = self::$sbox;
-        $cdata = \array_values(\unpack('N*', 'OxychromaticBlowfishSwatDynamite'));
-        $sha2pass = \array_values(\unpack('N*', $sha2pass));
-        $sha2salt = \array_values(\unpack('N*', $sha2salt));
+        $cdata = array_values(unpack('N*', 'OxychromaticBlowfishSwatDynamite'));
+        $sha2pass = array_values(unpack('N*', $sha2pass));
+        $sha2salt = array_values(unpack('N*', $sha2salt));
         self::expandstate($sha2salt, $sha2pass, $sbox, $p);
         for ($i = 0; $i < 64; $i++) {
             self::expand0state($sha2salt, $sbox, $p);
@@ -279,26 +282,32 @@ class Blowfish extends BlockCipher
                 [$cdata[$j], $cdata[$j + 1]] = self::encryptBlockHelperFast($cdata[$j], $cdata[$j + 1], $sbox, $p);
             }
         }
-        return \pack('V*', ...$cdata);
+        return pack('V*', ...$cdata);
     }
     /**
      * Performs OpenSSH-style bcrypt
      */
-    public static function bcrypt_pbkdf(#[\SensitiveParameter] string $pass, string $salt, int $keylen, int $rounds) : string
+    public static function bcrypt_pbkdf(
+        #[\SensitiveParameter]
+        string $pass,
+        string $salt,
+        int $keylen,
+        int $rounds
+    ): string
     {
         self::initialize_static_variables();
         if (\PHP_INT_SIZE == 4) {
             throw new BadConfigurationException('bcrypt is far too slow to be practical on 32-bit versions of PHP');
         }
-        $sha2pass = \hash('sha512', $pass, \true);
+        $sha2pass = hash('sha512', $pass, \true);
         $results = [];
         $count = 1;
-        while (32 * \count($results) < $keylen) {
-            $countsalt = $salt . \pack('N', $count++);
-            $sha2salt = \hash('sha512', $countsalt, \true);
+        while (32 * count($results) < $keylen) {
+            $countsalt = $salt . pack('N', $count++);
+            $sha2salt = hash('sha512', $countsalt, \true);
             $out = $tmpout = self::bcrypt_hash($sha2pass, $sha2salt);
             for ($i = 1; $i < $rounds; $i++) {
-                $sha2salt = \hash('sha512', $tmpout, \true);
+                $sha2salt = hash('sha512', $tmpout, \true);
                 $tmpout = self::bcrypt_hash($sha2pass, $sha2salt);
                 $out ^= $tmpout;
             }
@@ -310,7 +319,7 @@ class Blowfish extends BlockCipher
                 $output .= $result[$i];
             }
         }
-        return \substr($output, 0, $keylen);
+        return substr($output, 0, $keylen);
     }
     /**
      * Key expansion without salt
@@ -320,7 +329,7 @@ class Blowfish extends BlockCipher
      * @param int[] $p
      * @see self::_bcrypt_hash()
      */
-    private static function expand0state(array $key, array &$sbox, array &$p) : void
+    private static function expand0state(array $key, array &$sbox, array &$p): void
     {
         // expand0state is basically the same thing as this:
         //return self::expandstate(array_fill(0, 16, 0), $key);
@@ -349,7 +358,7 @@ class Blowfish extends BlockCipher
      * @param int[] $p
      * @see self::_bcrypt_hash()
      */
-    private static function expandstate(array $data, array $key, array &$sbox, array &$p) : void
+    private static function expandstate(array $data, array $key, array &$sbox, array &$p): void
     {
         $p = [$p[0] ^ $key[0], $p[1] ^ $key[1], $p[2] ^ $key[2], $p[3] ^ $key[3], $p[4] ^ $key[4], $p[5] ^ $key[5], $p[6] ^ $key[6], $p[7] ^ $key[7], $p[8] ^ $key[8], $p[9] ^ $key[9], $p[10] ^ $key[10], $p[11] ^ $key[11], $p[12] ^ $key[12], $p[13] ^ $key[13], $p[14] ^ $key[14], $p[15] ^ $key[15], $p[16] ^ $key[0], $p[17] ^ $key[1]];
         [$p[0], $p[1]] = self::encryptBlockHelperFast($data[0], $data[1], $sbox, $p);
@@ -370,16 +379,16 @@ class Blowfish extends BlockCipher
     /**
      * Encrypts a block
      */
-    protected function encryptBlock(string $in) : string
+    protected function encryptBlock(string $in): string
     {
         $p = $this->bctx['p'];
         // extract($this->bctx['sb'], EXTR_PREFIX_ALL, 'sb'); // slower
         $sb = $this->bctx['sb'];
-        $in = \unpack('N*', $in);
+        $in = unpack('N*', $in);
         $l = $in[1];
         $r = $in[2];
         [$r, $l] = \PHP_INT_SIZE == 4 ? self::encryptBlockHelperSlow($l, $r, $sb, $p) : self::encryptBlockHelperFast($l, $r, $sb, $p);
-        return \pack("N*", $r, $l);
+        return pack("N*", $r, $l);
     }
     /**
      * Fast helper function for block encryption
@@ -389,7 +398,7 @@ class Blowfish extends BlockCipher
      * @param int[] $p
      * @return int[]
      */
-    private static function encryptBlockHelperFast(int $x0, int $x1, array $sbox, array $p) : array
+    private static function encryptBlockHelperFast(int $x0, int $x1, array $sbox, array $p): array
     {
         $x0 ^= $p[0];
         $x1 ^= ($sbox[($x0 & 0xff000000) >> 24] + $sbox[0x100 | ($x0 & 0xff0000) >> 16] ^ $sbox[0x200 | ($x0 & 0xff00) >> 8]) + $sbox[0x300 | $x0 & 0xff] ^ $p[1];
@@ -417,7 +426,7 @@ class Blowfish extends BlockCipher
      * @param int[] $p
      * @return int[]
      */
-    private static function encryptBlockHelperSlow(int $x0, int $x1, array $sbox, array $p) : array
+    private static function encryptBlockHelperSlow(int $x0, int $x1, array $sbox, array $p): array
     {
         // -16777216 == intval(0xFF000000) on 32-bit PHP installs
         $x0 ^= $p[0];
@@ -442,11 +451,11 @@ class Blowfish extends BlockCipher
     /**
      * Decrypts a block
      */
-    protected function decryptBlock(string $in) : string
+    protected function decryptBlock(string $in): string
     {
         $p = $this->bctx['p'];
         $sb = $this->bctx['sb'];
-        $in = \unpack('N*', $in);
+        $in = unpack('N*', $in);
         $l = $in[1];
         $r = $in[2];
         for ($i = 17; $i > 2; $i -= 2) {
@@ -455,14 +464,14 @@ class Blowfish extends BlockCipher
             $r ^= $p[$i - 1];
             $l ^= self::safe_intval((self::safe_intval($sb[$r >> 24 & 0xff] + $sb[0x100 + ($r >> 16 & 0xff)]) ^ $sb[0x200 + ($r >> 8 & 0xff)]) + $sb[0x300 + ($r & 0xff)]);
         }
-        return \pack('N*', $r ^ $p[0], $l ^ $p[1]);
+        return pack('N*', $r ^ $p[0], $l ^ $p[1]);
     }
     /**
      * Setup the performance-optimized function for de/encrypt()
      *
      * @see Common\SymmetricKey::setup()
      */
-    protected function setupInlineCrypt() : void
+    protected function setupInlineCrypt(): void
     {
         $p = $this->bctx['p'];
         $init_crypt = '
@@ -481,12 +490,12 @@ class Blowfish extends BlockCipher
         for ($i = 0; $i < 16; $i += 2) {
             $encrypt_block .= '
                 $l^= ' . $p[$i] . ';
-                $r^= ' . \sprintf($safeint, '(' . \sprintf($safeint, '$sb[$l >> 24 & 0xff] + $sb[0x100 + ($l >> 16 & 0xff)]') . ' ^
+                $r^= ' . sprintf($safeint, '(' . sprintf($safeint, '$sb[$l >> 24 & 0xff] + $sb[0x100 + ($l >> 16 & 0xff)]') . ' ^
                       $sb[0x200 + ($l >>  8 & 0xff)]) +
                       $sb[0x300 + ($l       & 0xff)]') . ';
 
                 $r^= ' . $p[$i + 1] . ';
-                $l^= ' . \sprintf($safeint, '(' . \sprintf($safeint, '$sb[$r >> 24 & 0xff] + $sb[0x100 + ($r >> 16 & 0xff)]') . '  ^
+                $l^= ' . sprintf($safeint, '(' . sprintf($safeint, '$sb[$r >> 24 & 0xff] + $sb[0x100 + ($r >> 16 & 0xff)]') . '  ^
                       $sb[0x200 + ($r >>  8 & 0xff)]) +
                       $sb[0x300 + ($r       & 0xff)]') . ';
             ';
@@ -506,12 +515,12 @@ class Blowfish extends BlockCipher
         for ($i = 17; $i > 2; $i -= 2) {
             $decrypt_block .= '
                 $l^= ' . $p[$i] . ';
-                $r^= ' . \sprintf($safeint, '(' . \sprintf($safeint, '$sb[$l >> 24 & 0xff] + $sb[0x100 + ($l >> 16 & 0xff)]') . ' ^
+                $r^= ' . sprintf($safeint, '(' . sprintf($safeint, '$sb[$l >> 24 & 0xff] + $sb[0x100 + ($l >> 16 & 0xff)]') . ' ^
                       $sb[0x200 + ($l >>  8 & 0xff)]) +
                       $sb[0x300 + ($l       & 0xff)]') . ';
 
                 $r^= ' . $p[$i - 1] . ';
-                $l^= ' . \sprintf($safeint, '(' . \sprintf($safeint, '$sb[$r >> 24 & 0xff] + $sb[0x100 + ($r >> 16 & 0xff)]') . ' ^
+                $l^= ' . sprintf($safeint, '(' . sprintf($safeint, '$sb[$r >> 24 & 0xff] + $sb[0x100 + ($r >> 16 & 0xff)]') . ' ^
                       $sb[0x200 + ($r >>  8 & 0xff)]) +
                       $sb[0x300 + ($r       & 0xff)]') . ';
             ';

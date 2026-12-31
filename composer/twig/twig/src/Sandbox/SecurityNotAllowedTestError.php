@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Sandbox;
  * Exception thrown when a not allowed test is used in a template.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class SecurityNotAllowedTestError extends SecurityError
 {
@@ -24,7 +23,7 @@ final class SecurityNotAllowedTestError extends SecurityError
         parent::__construct($message);
         $this->testName = $testName;
     }
-    public function getTestName() : string
+    public function getTestName(): string
     {
         return $this->testName;
     }

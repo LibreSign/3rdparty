@@ -50,21 +50,21 @@ abstract class Template
     /**
      * Returns the template name.
      */
-    public abstract function getTemplateName() : string;
+    abstract public function getTemplateName(): string;
     /**
      * Returns debug information about the template.
      *
      * @return array<int, int> Debug information
      */
-    public abstract function getDebugInfo() : array;
+    abstract public function getDebugInfo(): array;
     /**
      * Returns information about the original template source code.
      */
-    public abstract function getSourceContext() : Source;
+    abstract public function getSourceContext(): Source;
     /**
      * Returns the path of the template source as resolved by the loader the template was instantiated with.
      */
-    protected function getSourcePath() : string
+    protected function getSourcePath(): string
     {
         try {
             return $this->sourcePath ??= $this->loader?->getSourceContext($this->getTemplateName())->getPath() ?? '';
@@ -82,7 +82,7 @@ abstract class Template
      *
      * @return string|false The strategy name or false when the template is not autoescaped
      */
-    public function getDefaultEscapeStrategy() : string|false
+    public function getDefaultEscapeStrategy(): string|false
     {
         return \false;
     }
@@ -94,7 +94,7 @@ abstract class Template
      *
      * @return self|false The parent template or false if there is no parent
      */
-    public function getParent(array $context) : self|false
+    public function getParent(array $context): self|false
     {
         if (null !== $this->parent) {
             return $this->parent;
@@ -125,11 +125,11 @@ abstract class Template
         }
         return $this->parents[$parent];
     }
-    protected function doGetParent(array $context) : bool|string|self|TemplateWrapper
+    protected function doGetParent(array $context): bool|string|self|TemplateWrapper
     {
         return \false;
     }
-    public function isTraitable() : bool
+    public function isTraitable(): bool
     {
         return \true;
     }
@@ -143,7 +143,7 @@ abstract class Template
      * @param array  $context The context
      * @param array  $blocks  The current set of blocks
      */
-    public function displayParentBlock($name, array $context, array $blocks = []) : void
+    public function displayParentBlock($name, array $context, array $blocks = []): void
     {
         foreach ($this->yieldParentBlock($name, $context, $blocks) as $data) {
             echo $data;
@@ -160,7 +160,7 @@ abstract class Template
      * @param array  $blocks    The current set of blocks
      * @param bool   $useBlocks Whether to use the current set of blocks
      */
-    public function displayBlock($name, array $context, array $blocks = [], $useBlocks = \true, ?self $templateContext = null) : void
+    public function displayBlock($name, array $context, array $blocks = [], $useBlocks = \true, ?self $templateContext = null): void
     {
         foreach ($this->yieldBlock($name, $context, $blocks, $useBlocks, $templateContext) as $data) {
             echo $data;
@@ -178,26 +178,26 @@ abstract class Template
      *
      * @return string The rendered block
      */
-    public function renderParentBlock($name, array $context, array $blocks = []) : string
+    public function renderParentBlock($name, array $context, array $blocks = []): string
     {
         if (!$this->useYield) {
-            $level = \ob_get_level();
+            $level = ob_get_level();
             if ($this->env->isDebug()) {
-                \ob_start();
+                ob_start();
             } else {
-                \ob_start(static function () {
+                ob_start(static function () {
                     return '';
                 });
             }
             try {
                 $this->displayParentBlock($name, $context, $blocks);
             } catch (\Throwable $e) {
-                while (\ob_get_level() > $level) {
-                    \ob_end_clean();
+                while (ob_get_level() > $level) {
+                    ob_end_clean();
                 }
                 throw $e;
             }
-            return \ob_get_clean();
+            return ob_get_clean();
         }
         $content = '';
         foreach ($this->yieldParentBlock($name, $context, $blocks) as $data) {
@@ -218,26 +218,26 @@ abstract class Template
      *
      * @return string The rendered block
      */
-    public function renderBlock($name, array $context, array $blocks = [], $useBlocks = \true) : string
+    public function renderBlock($name, array $context, array $blocks = [], $useBlocks = \true): string
     {
         if (!$this->useYield) {
-            $level = \ob_get_level();
+            $level = ob_get_level();
             if ($this->env->isDebug()) {
-                \ob_start();
+                ob_start();
             } else {
-                \ob_start(static function () {
+                ob_start(static function () {
                     return '';
                 });
             }
             try {
                 $this->displayBlock($name, $context, $blocks, $useBlocks);
             } catch (\Throwable $e) {
-                while (\ob_get_level() > $level) {
-                    \ob_end_clean();
+                while (ob_get_level() > $level) {
+                    ob_end_clean();
                 }
                 throw $e;
             }
-            return \ob_get_clean();
+            return ob_get_clean();
         }
         $content = '';
         foreach ($this->yieldBlock($name, $context, $blocks, $useBlocks) as $data) {
@@ -257,7 +257,7 @@ abstract class Template
      *
      * @return bool true if the block exists, false otherwise
      */
-    public function hasBlock($name, array $context, array $blocks = []) : bool
+    public function hasBlock($name, array $context, array $blocks = []): bool
     {
         if (isset($blocks[$name])) {
             return $blocks[$name][0] instanceof self;
@@ -281,18 +281,18 @@ abstract class Template
      *
      * @return array<string> An array of block names
      */
-    public function getBlockNames(array $context, array $blocks = []) : array
+    public function getBlockNames(array $context, array $blocks = []): array
     {
-        $names = \array_merge(\array_keys($blocks), \array_keys($this->blocks));
+        $names = array_merge(array_keys($blocks), array_keys($this->blocks));
         if ($parent = $this->getParent($context)) {
-            $names = \array_merge($names, $parent->getBlockNames($context));
+            $names = array_merge($names, $parent->getBlockNames($context));
         }
-        return \array_unique($names);
+        return array_unique($names);
     }
     /**
      * @param string|TemplateWrapper|array<string|TemplateWrapper> $template
      */
-    protected function load(string|TemplateWrapper|array $template, int $line, ?int $index = null) : self
+    protected function load(string|TemplateWrapper|array $template, int $line, ?int $index = null): self
     {
         try {
             if (\is_array($template)) {
@@ -303,8 +303,8 @@ abstract class Template
             }
             if ($template === $this->getTemplateName()) {
                 $class = static::class;
-                if (\false !== ($pos = \strrpos($class, '___', -1))) {
-                    $class = \substr($class, 0, $pos);
+                if (\false !== $pos = strrpos($class, '___', -1)) {
+                    $class = substr($class, 0, $pos);
                 }
             } else {
                 $class = $this->env->getTemplateClass($template);
@@ -330,7 +330,7 @@ abstract class Template
      *
      * @deprecated since Twig 3.21 and will be removed in 4.0. Use Template::load() instead.
      */
-    protected function loadTemplate($template, $templateName = null, ?int $line = null, ?int $index = null) : self|TemplateWrapper
+    protected function loadTemplate($template, $templateName = null, ?int $line = null, ?int $index = null): self|TemplateWrapper
     {
         trigger_deprecation('twig/twig', '3.21', 'The "%s" method is deprecated.', __METHOD__);
         if (null === $line) {
@@ -346,14 +346,14 @@ abstract class Template
      *
      * @return $this
      */
-    public function unwrap() : self
+    public function unwrap(): self
     {
         return $this;
     }
     /**
      * @internal
      */
-    public function isOwnedBy(Environment $env) : bool
+    public function isOwnedBy(Environment $env): bool
     {
         return $this->env === $env;
     }
@@ -362,7 +362,7 @@ abstract class Template
      *
      * @internal
      */
-    public function getTemplateLineForCodeLine(int $codeLine) : ?int
+    public function getTemplateLineForCodeLine(int $codeLine): ?int
     {
         foreach ($this->getDebugInfo() as $debugLine => $templateLine) {
             if ($debugLine <= $codeLine) {
@@ -375,7 +375,7 @@ abstract class Template
      * Returns whether getParent() has stopped depending on the context, which
      * only ever happens for a template with no parent or with a constant one.
      */
-    public function hasFixedParent() : bool
+    public function hasFixedParent(): bool
     {
         return null !== $this->parent;
     }
@@ -387,36 +387,36 @@ abstract class Template
      *
      * @return array An array of blocks
      */
-    public function getBlocks() : array
+    public function getBlocks(): array
     {
         return $this->blocks;
     }
-    public function display(array $context, array $blocks = []) : void
+    public function display(array $context, array $blocks = []): void
     {
         foreach ($this->yield($context, $blocks) as $data) {
             echo $data;
         }
     }
-    public function render(array $context) : string
+    public function render(array $context): string
     {
         if (!$this->useYield) {
-            $level = \ob_get_level();
+            $level = ob_get_level();
             if ($this->env->isDebug()) {
-                \ob_start();
+                ob_start();
             } else {
-                \ob_start(static function () {
+                ob_start(static function () {
                     return '';
                 });
             }
             try {
                 $this->display($context);
             } catch (\Throwable $e) {
-                while (\ob_get_level() > $level) {
-                    \ob_end_clean();
+                while (ob_get_level() > $level) {
+                    ob_end_clean();
                 }
                 throw $e;
             }
-            return \ob_get_clean();
+            return ob_get_clean();
         }
         $content = '';
         foreach ($this->yield($context) as $data) {
@@ -427,10 +427,10 @@ abstract class Template
     /**
      * @return iterable<scalar|\Stringable|null>
      */
-    public function yield(array $context, array $blocks = []) : iterable
+    public function yield(array $context, array $blocks = []): iterable
     {
         $context += $this->env->getGlobals();
-        $blocks = \array_merge($this->blocks, $blocks);
+        $blocks = array_merge($this->blocks, $blocks);
         try {
             $this->ensureSecurityChecked();
             yield from $this->doDisplay($context, $blocks);
@@ -441,7 +441,7 @@ abstract class Template
     /**
      * @return iterable<scalar|\Stringable|null>
      */
-    public function yieldBlock($name, array $context, array $blocks = [], $useBlocks = \true, ?self $templateContext = null) : iterable
+    public function yieldBlock($name, array $context, array $blocks = [], $useBlocks = \true, ?self $templateContext = null): iterable
     {
         if ($useBlocks && isset($blocks[$name])) {
             $template = $blocks[$name][0];
@@ -450,7 +450,7 @@ abstract class Template
             $template = $this->blocks[$name][0];
             $block = $this->blocks[$name][1];
             // expose this template's own blocks so nested block() calls resolve against them when the block is rendered directly (e.g. block(name, template))
-            $blocks = \array_merge($this->blocks, $blocks);
+            $blocks = array_merge($this->blocks, $blocks);
         } else {
             $template = null;
             $block = null;
@@ -467,7 +467,7 @@ abstract class Template
                 $template->handleException($e);
             }
         } elseif ($parent = $this->getParent($context)) {
-            yield from $parent->unwrap()->yieldBlock($name, $context, \array_merge($this->blocks, $blocks), \false, $templateContext ?? $this);
+            yield from $parent->unwrap()->yieldBlock($name, $context, array_merge($this->blocks, $blocks), \false, $templateContext ?? $this);
         } elseif (isset($blocks[$name])) {
             throw new RuntimeError(\sprintf('Block "%s" should not call parent() in "%s" as the block does not exist in the parent template "%s".', $name, $blocks[$name][0]->getTemplateName(), $this->getTemplateName()), -1, $blocks[$name][0]->getSourceContext());
         } else {
@@ -486,7 +486,7 @@ abstract class Template
      *
      * @return iterable<scalar|\Stringable|null>
      */
-    public function yieldParentBlock($name, array $context, array $blocks = []) : iterable
+    public function yieldParentBlock($name, array $context, array $blocks = []): iterable
     {
         if (isset($this->traits[$name])) {
             yield from $this->traits[$name][0]->yieldBlock($this->traitAliases[$name] ?? $name, $context, $blocks, \false);
@@ -499,14 +499,14 @@ abstract class Template
     /**
      * @internal
      */
-    public function getMacroNamespace() : MacroNamespace
+    public function getMacroNamespace(): MacroNamespace
     {
         return $this->macroNamespace ??= new MacroNamespace($this, $this->loadDeclaredMacros());
     }
     /**
      * @return array<string, TwigMacro>
      */
-    protected function loadDeclaredMacros() : array
+    protected function loadDeclaredMacros(): array
     {
         return [];
     }
@@ -515,7 +515,7 @@ abstract class Template
      *
      * @internal
      */
-    public function ensureSecurityChecked() : void
+    public function ensureSecurityChecked(): void
     {
     }
     /**
@@ -527,7 +527,7 @@ abstract class Template
      *
      * @internal
      */
-    public function ensureTraitsAllowed() : void
+    public function ensureTraitsAllowed(): void
     {
         try {
             $this->checkTraitsAllowed();
@@ -538,13 +538,13 @@ abstract class Template
     /**
      * @internal
      */
-    protected function checkTraitsAllowed() : void
+    protected function checkTraitsAllowed(): void
     {
     }
     /**
      * @internal
      */
-    protected function throwUninitializedMacroNamespace(int $line) : never
+    protected function throwUninitializedMacroNamespace(int $line): never
     {
         throw new RuntimeError(\sprintf('Macros imported in the body of template "%s" are not available because the body was not rendered; move the "import" or "from" tag inside the block or the macro that uses it.', $this->getTemplateName()), $line, $this->getSourceContext());
     }
@@ -556,8 +556,8 @@ abstract class Template
      *
      * @return iterable<scalar|\Stringable|null>
      */
-    protected abstract function doDisplay(array $context, array $blocks = []) : iterable;
-    private function handleException(\Throwable $error) : never
+    abstract protected function doDisplay(array $context, array $blocks = []): iterable;
+    private function handleException(\Throwable $error): never
     {
         if ($error instanceof Error) {
             if (!$error->getSourceContext()) {

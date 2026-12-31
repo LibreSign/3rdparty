@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Utils;
 
-/** @internal */
 class Path
 {
     /**
@@ -15,29 +14,29 @@ class Path
     public static function relativeToAbsolutePath($relPath, $basePath, $checkFile = \true)
     {
         // Fix Windows paths
-        $relPath = \str_replace("\\", '/', $relPath);
+        $relPath = str_replace("\\", '/', $relPath);
         // mPDF 5.7.2
-        if (\strpos($relPath, '//') === 0) {
-            $scheme = \parse_url($basePath, \PHP_URL_SCHEME);
+        if (strpos($relPath, '//') === 0) {
+            $scheme = parse_url($basePath, \PHP_URL_SCHEME);
             $scheme = $scheme ?: 'http';
             $relPath = $scheme . ':' . $relPath;
         }
         // Inadvertently corrects "./path/etc" and "//www.domain.com/etc"
-        $relPath = \preg_replace('|^\\./|', '', $relPath);
-        if (\strpos($relPath, '#') === 0) {
+        $relPath = preg_replace('|^\\./|', '', $relPath);
+        if (strpos($relPath, '#') === 0) {
             return $relPath;
         }
         // Skip schemes not supported by installed stream wrappers
-        $wrappers = \stream_get_wrappers();
-        $pattern = \sprintf('@^(?!%s)[a-z0-9\\.\\-+]+:.*@i', \implode('|', $wrappers));
-        if (\preg_match($pattern, $relPath)) {
+        $wrappers = stream_get_wrappers();
+        $pattern = sprintf('@^(?!%s)[a-z0-9\\.\\-+]+:.*@i', implode('|', $wrappers));
+        if (preg_match($pattern, $relPath)) {
             return $relPath;
         }
         // It is a relative link
-        if (\strpos($relPath, '../') === 0) {
-            $backtrackamount = \substr_count($relPath, '../');
-            $maxbacktrack = \substr_count($basePath, '/') - 3;
-            $filepath = \str_replace('../', '', $relPath);
+        if (strpos($relPath, '../') === 0) {
+            $backtrackamount = substr_count($relPath, '../');
+            $maxbacktrack = substr_count($basePath, '/') - 3;
+            $filepath = str_replace('../', '', $relPath);
             $relPath = $basePath;
             // If it is an invalid relative link, then make it go to directory root
             if ($backtrackamount > $maxbacktrack) {
@@ -45,18 +44,18 @@ class Path
             }
             // Backtrack some directories
             for ($i = 0; $i < $backtrackamount + 1; $i++) {
-                $relPath = \substr($relPath, 0, \strrpos($relPath, "/"));
+                $relPath = substr($relPath, 0, strrpos($relPath, "/"));
             }
             // Make it an absolute path
             $relPath .= '/' . $filepath;
             return $relPath;
         }
         // It is a local link. Ignore potential file errors
-        if ((\strpos($relPath, ":/") === \false || \strpos($relPath, ":/") > 10) && !($checkFile && @\is_file($relPath))) {
-            if (\strpos($relPath, '/') !== 0) {
+        if ((strpos($relPath, ":/") === \false || strpos($relPath, ":/") > 10) && !($checkFile && @is_file($relPath))) {
+            if (strpos($relPath, '/') !== 0) {
                 return $basePath . $relPath;
             }
-            $tr = \parse_url($basePath);
+            $tr = parse_url($basePath);
             // mPDF 5.7.2
             $root = '';
             if (!empty($tr['scheme'])) {
@@ -80,14 +79,14 @@ class Path
      */
     public static function normalizeLocalFilePath($path)
     {
-        $tr = \parse_url($path);
-        if (empty($tr['path']) || \strpos(\str_replace('\\', '/', \rawurldecode($tr['path'])), '../') !== \false) {
+        $tr = parse_url($path);
+        if (empty($tr['path']) || strpos(str_replace('\\', '/', rawurldecode($tr['path'])), '../') !== \false) {
             return $path;
         }
         $lp = __FILE__;
-        $ap = \realpath($lp);
-        $ap = \str_replace("\\", '/', $ap);
-        $docroot = \substr($ap, 0, \strpos($ap, $lp));
+        $ap = realpath($lp);
+        $ap = str_replace("\\", '/', $ap);
+        $docroot = substr($ap, 0, strpos($ap, $lp));
         // WriteHTML parses all paths to full URLs; may be local file name
         // DOCUMENT_ROOT is not returned on IIS
         if (!empty($tr['scheme']) && !empty($tr['host']) && !empty($_SERVER['DOCUMENT_ROOT'])) {

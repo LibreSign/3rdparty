@@ -34,7 +34,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser\Font;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Font;
 /**
  * Class FontType1
- * @internal
  */
 class FontType1 extends Font
 {

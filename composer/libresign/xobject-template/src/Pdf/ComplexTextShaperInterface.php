@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 
-/** @internal */
 interface ComplexTextShaperInterface
 {
     /**
@@ -16,7 +15,7 @@ interface ComplexTextShaperInterface
      *   advance: int, dx: int, dy: int, cluster: int, logical: int
      * }>
      */
-    public function shape(string $text, TrueTypeFont $font) : array;
+    public function shape(string $text, TrueTypeFont $font): array;
     /**
      * Resolve bidirectional order before splitting shaping runs among configured fonts.
      * @param list<TrueTypeFont> $fonts
@@ -25,5 +24,5 @@ interface ComplexTextShaperInterface
      *   advance: int, dx: int, dy: int, cluster: int, logical: int
      * }>
      */
-    public function shapeWithFonts(string $text, array $fonts) : array;
+    public function shapeWithFonts(string $text, array $fonts): array;
 }

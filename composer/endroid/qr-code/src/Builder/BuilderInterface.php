@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\Endroid\QrCode\Label\Margin\MarginInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\RoundBlockSizeMode;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result\ResultInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\WriterInterface;
-/** @internal */
 interface BuilderInterface
 {
     /** @param array<mixed>|null $writerOptions */
@@ -40,5 +39,5 @@ interface BuilderInterface
         ?int $logoResizeToWidth = null,
         ?int $logoResizeToHeight = null,
         ?bool $logoPunchoutBackground = null
-    ) : ResultInterface;
+    ): ResultInterface;
 }

@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Mpdf\Log\Context as LogContext;
 use OCA\Libresign\Vendor\Mpdf\PsrHttpMessageShim\Request;
 use OCA\Libresign\Vendor\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
 use OCA\Libresign\Vendor\Psr\Log\LoggerInterface;
-/** @internal */
 class AssetFetcher implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface, \OCA\Libresign\Vendor\Mpdf\AssetFetcherInterface
 {
     use PsrLogAwareTrait;
@@ -32,36 +31,36 @@ class AssetFetcher implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
          */
         $wrapperChecker = new StreamWrapperChecker($this->mpdf);
         if ($wrapperChecker->hasBlacklistedStreamWrapper($path)) {
-            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . \implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
         }
         if ($originalSrc && $wrapperChecker->hasBlacklistedStreamWrapper($originalSrc)) {
-            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . \implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
         }
         $this->mpdf->GetFullPath($path);
         if ($wrapperChecker->hasBlacklistedStreamWrapper($path)) {
-            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . \implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
         }
-        $local = $this->isPathLocal($path) || $originalSrc && $this->mpdf->basepathIsLocal && $this->isPathLocal($originalSrc) && @\is_file($originalSrc);
+        $local = $this->isPathLocal($path) || $originalSrc && $this->mpdf->basepathIsLocal && $this->isPathLocal($originalSrc) && @is_file($originalSrc);
         if (!$local) {
             return $this->fetchRemoteContent($path);
         }
-        if (!\in_array('file', $wrapperChecker->getWhitelistedStreamWrappers(), \true)) {
-            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . \implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
+        if (!in_array('file', $wrapperChecker->getWhitelistedStreamWrappers(), \true)) {
+            throw new \OCA\Libresign\Vendor\Mpdf\Exception\AssetFetchingException('File contains an invalid stream. Only ' . implode(', ', $wrapperChecker->getWhitelistedStreamWrappers()) . ' streams are allowed.');
         }
         return $this->fetchLocalContent($path, $originalSrc);
     }
     public function fetchLocalContent($path, $originalSrc)
     {
         $data = '';
-        if ($originalSrc && $this->mpdf->basepathIsLocal && $this->isPathLocal($originalSrc) && ($check = @\fopen($originalSrc, 'rb'))) {
-            \fclose($check);
+        if ($originalSrc && $this->mpdf->basepathIsLocal && $this->isPathLocal($originalSrc) && $check = @fopen($originalSrc, 'rb')) {
+            fclose($check);
             $path = $originalSrc;
-            $this->logger->debug(\sprintf('Fetching content of file "%s" with local basepath', $path), ['context' => LogContext::REMOTE_CONTENT]);
+            $this->logger->debug(sprintf('Fetching content of file "%s" with local basepath', $path), ['context' => LogContext::REMOTE_CONTENT]);
             return $this->contentLoader->load($path);
         }
-        if ($path && $this->isPathLocal($path) && ($check = @\fopen($path, 'rb'))) {
-            \fclose($check);
-            $this->logger->debug(\sprintf('Fetching content of file "%s" with non-local basepath', $path), ['context' => LogContext::REMOTE_CONTENT]);
+        if ($path && $this->isPathLocal($path) && $check = @fopen($path, 'rb')) {
+            fclose($check);
+            $this->logger->debug(sprintf('Fetching content of file "%s" with non-local basepath', $path), ['context' => LogContext::REMOTE_CONTENT]);
             return $this->contentLoader->load($path);
         }
         return $data;
@@ -70,11 +69,11 @@ class AssetFetcher implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
     {
         $data = '';
         try {
-            $this->logger->debug(\sprintf('Fetching remote content of file "%s"', $path), ['context' => LogContext::REMOTE_CONTENT]);
+            $this->logger->debug(sprintf('Fetching remote content of file "%s"', $path), ['context' => LogContext::REMOTE_CONTENT]);
             /** @var \Mpdf\PsrHttpMessageShim\Response $response */
             $response = $this->http->sendRequest(new Request('GET', $path));
-            if (!\str_starts_with((string) $response->getStatusCode(), '2')) {
-                $message = \sprintf('Non-OK HTTP response "%s" on fetching remote content "%s" because of an error', $response->getStatusCode(), $path);
+            if (!str_starts_with((string) $response->getStatusCode(), '2')) {
+                $message = sprintf('Non-OK HTTP response "%s" on fetching remote content "%s" because of an error', $response->getStatusCode(), $path);
                 if ($this->mpdf->debug) {
                     throw new \OCA\Libresign\Vendor\Mpdf\MpdfException($message);
                 }
@@ -83,7 +82,7 @@ class AssetFetcher implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
             }
             $data = $response->getBody()->getContents();
         } catch (\InvalidArgumentException $e) {
-            $message = \sprintf('Unable to fetch remote content "%s" because of an error "%s"', $path, $e->getMessage());
+            $message = sprintf('Unable to fetch remote content "%s" because of an error "%s"', $path, $e->getMessage());
             if ($this->mpdf->debug) {
                 throw new \OCA\Libresign\Vendor\Mpdf\MpdfException($message, 0, \E_ERROR, null, null, $e);
             }
@@ -93,7 +92,7 @@ class AssetFetcher implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
     }
     public function isPathLocal($path)
     {
-        return \str_starts_with($path, 'file://') || \strpos($path, '://') === \false;
+        return str_starts_with($path, 'file://') || strpos($path, '://') === \false;
         // @todo More robust implementation
     }
 }

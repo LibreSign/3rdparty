@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 
 /**
  * A token copied verbatim on output: number, name, boolean, null, keyword or indirect reference ("12 0 R").
- * @internal
  */
 final readonly class PdfRawNode implements PdfNode
 {

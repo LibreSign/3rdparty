@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 
 use Closure;
-/** @internal */
 readonly class AppearanceXObject
 {
     /**

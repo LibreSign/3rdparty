@@ -34,7 +34,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser\Font;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Font;
 /**
  * Class FontCIDFontType2
- * @internal
  */
 class FontCIDFontType2 extends Font
 {

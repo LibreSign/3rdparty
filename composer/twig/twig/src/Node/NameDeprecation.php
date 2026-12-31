@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Node;
  * Represents a deprecation for a named node or attribute on a Node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class NameDeprecation
 {
@@ -27,15 +26,15 @@ class NameDeprecation
         $this->version = $version;
         $this->newName = $newName;
     }
-    public function getPackage() : string
+    public function getPackage(): string
     {
         return $this->package;
     }
-    public function getVersion() : string
+    public function getVersion(): string
     {
         return $this->version;
     }
-    public function getNewName() : string
+    public function getNewName(): string
     {
         return $this->newName;
     }

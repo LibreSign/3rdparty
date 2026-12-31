@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Adapter;
  * @template-covariant Transformed
  *
  * @implements AdapterInterface<Transformed>
- * @internal
  */
 class TransformingAdapter implements AdapterInterface
 {
@@ -30,7 +29,7 @@ class TransformingAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->adapter->getNbResults();
     }
@@ -40,11 +39,11 @@ class TransformingAdapter implements AdapterInterface
      *
      * @return iterable<array-key, Transformed>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         $transformer = $this->transformer;
         foreach ($this->adapter->getSlice($offset, $length) as $key => $item) {
-            (yield $transformer($item, $key));
+            yield $transformer($item, $key);
         }
     }
 }

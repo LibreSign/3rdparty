@@ -2,14 +2,13 @@
 
 namespace OCA\Libresign\Vendor\Mpdf;
 
-/** @internal */
 class TTFontFileAnalysis extends TTFontFile
 {
     // Used to get font information from files in directory
     function extractCoreInfo($file, $TTCfontID = 0)
     {
         $this->filename = $file;
-        $this->fh = \fopen($file, 'rb');
+        $this->fh = fopen($file, 'rb');
         if (!$this->fh) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('ERROR - Can\'t open file ' . $file);
         }
@@ -27,13 +26,13 @@ class TTFontFileAnalysis extends TTFontFile
         $this->panose = [];
         // mPDF 5.0
         if ($version == 0x4f54544f) {
-            throw new \OCA\Libresign\Vendor\Mpdf\Exception\FontException(\sprintf('Fonts with postscript outlines are not supported (%s)', $file));
+            throw new \OCA\Libresign\Vendor\Mpdf\Exception\FontException(sprintf('Fonts with postscript outlines are not supported (%s)', $file));
         }
         if ($version == 0x74746366) {
             if ($TTCfontID > 0) {
                 $this->version = $version = $this->read_ulong();
                 // TTC Header version now
-                if (!\in_array($version, [0x10000, 0x20000])) {
+                if (!in_array($version, [0x10000, 0x20000])) {
                     throw new \OCA\Libresign\Vendor\Mpdf\MpdfException("ERROR - NOT ADDED as Error parsing TrueType Collection: version=" . $version . " - " . $file);
                 }
             } else {
@@ -48,7 +47,7 @@ class TTFontFileAnalysis extends TTFontFile
             // TTFont version again now
             $this->readTableDirectory(\false);
         } else {
-            if (!\in_array($version, [0x10000, 0x74727565])) {
+            if (!in_array($version, [0x10000, 0x74727565])) {
                 throw new \OCA\Libresign\Vendor\Mpdf\MpdfException("ERROR - NOT ADDED as Not a TrueType font: version=" . $version . " - " . $file);
             }
             $this->readTableDirectory(\false);
@@ -123,8 +122,8 @@ class TTFontFileAnalysis extends TTFontFile
         $numRecords = $this->read_ushort();
         $string_data_offset = $name_offset + $this->read_ushort();
         $names = [1 => '', 2 => '', 3 => '', 4 => '', 6 => ''];
-        $K = \array_keys($names);
-        $nameCount = \count($names);
+        $K = array_keys($names);
+        $nameCount = count($names);
         for ($i = 0; $i < $numRecords; $i++) {
             $platformId = $this->read_ushort();
             $encodingId = $this->read_ushort();
@@ -132,7 +131,7 @@ class TTFontFileAnalysis extends TTFontFile
             $nameId = $this->read_ushort();
             $length = $this->read_ushort();
             $offset = $this->read_ushort();
-            if (!\in_array($nameId, $K)) {
+            if (!in_array($nameId, $K)) {
                 continue;
             }
             $N = '';
@@ -147,7 +146,7 @@ class TTFontFileAnalysis extends TTFontFile
                 $N = '';
                 while ($length > 0) {
                     $char = $this->read_ushort();
-                    $N .= \chr($char);
+                    $N .= chr($char);
                     $length -= 1;
                 }
                 $this->_pos = $opos;
@@ -168,11 +167,11 @@ class TTFontFileAnalysis extends TTFontFile
             }
         }
         if ($names[6]) {
-            $psName = \preg_replace('/ /', '-', $names[6]);
+            $psName = preg_replace('/ /', '-', $names[6]);
         } elseif ($names[4]) {
-            $psName = \preg_replace('/ /', '-', $names[4]);
+            $psName = preg_replace('/ /', '-', $names[4]);
         } elseif ($names[1]) {
-            $psName = \preg_replace('/ /', '-', $names[1]);
+            $psName = preg_replace('/ /', '-', $names[1]);
         } else {
             $psName = '';
         }
@@ -225,10 +224,10 @@ class TTFontFileAnalysis extends TTFontFile
             $sFamily = $sF >> 8;
             $this->_pos += 10;
             //PANOSE = 10 byte length
-            $panose = \fread($this->fh, 10);
+            $panose = fread($this->fh, 10);
             $this->panose = [];
-            for ($p = 0; $p < \strlen($panose); $p++) {
-                $this->panose[] = \ord($panose[$p]);
+            for ($p = 0; $p < strlen($panose); $p++) {
+                $this->panose[] = ord($panose[$p]);
             }
             $this->skip(20);
             $fsSelection = $this->read_short();
@@ -417,9 +416,9 @@ class TTFontFileAnalysis extends TTFontFile
         }
         // Use PANOSE
         if ($panose) {
-            $bFamilyType = \ord($panose[0]);
+            $bFamilyType = ord($panose[0]);
             if ($bFamilyType == 2) {
-                $bSerifStyle = \ord($panose[1]);
+                $bSerifStyle = ord($panose[1]);
                 if (!$ftype) {
                     if ($bSerifStyle > 1 && $bSerifStyle < 11) {
                         $ftype = 'serif';
@@ -427,7 +426,7 @@ class TTFontFileAnalysis extends TTFontFile
                         $ftype = 'sans';
                     }
                 }
-                $bProportion = \ord($panose[3]);
+                $bProportion = ord($panose[3]);
                 if ($bProportion == 9 || $bProportion == 1) {
                     $ftype = 'mono';
                 }
@@ -436,7 +435,7 @@ class TTFontFileAnalysis extends TTFontFile
                 $ftype = 'cursive';
             }
         }
-        \fclose($this->fh);
+        fclose($this->fh);
         return [$this->familyName, $bold, $italic, $ftype, $TTCfontID, $rtl, $indic, $cjk, $sip, $smp, $puaag, $pua, $unAGlyphs];
     }
 }

@@ -14,12 +14,11 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression;
  * Interface implemented by n-ary operators for n > 1.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 interface OperatorEscapeInterface
 {
     /**
      * @return string[]
      */
-    public function getOperandNamesToEscape() : array;
+    public function getOperandNamesToEscape(): array;
 }

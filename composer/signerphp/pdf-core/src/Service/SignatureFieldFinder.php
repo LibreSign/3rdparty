@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueString;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\SignatureField;
 /**
  * Lists the signature fields of the AcroForm, signed or not, in document order.
- * @internal
  */
 final class SignatureFieldFinder
 {
@@ -26,10 +25,10 @@ final class SignatureFieldFinder
     /**
      * @return list<SignatureField>
      */
-    public function find(PdfDocument $pdfDocument) : array
+    public function find(PdfDocument $pdfDocument): array
     {
         $rootOid = ($pdfDocument->getTrailerObject()['Root'] ?? null)?->asObjectReferenceOrNull();
-        $root = \is_int($rootOid) ? $pdfDocument->getObject($rootOid) : null;
+        $root = is_int($rootOid) ? $pdfDocument->getObject($rootOid) : null;
         if ($root === null) {
             throw new PdfCoreStructureException('Could not resolve root object to list the signature fields.');
         }
@@ -51,7 +50,7 @@ final class SignatureFieldFinder
      * @param  array<int, true>  $visited
      * @param  list<SignatureField>  $fields
      */
-    private function collect(PdfDocument $pdfDocument, int $oid, string $parentName, ?string $inheritedType, ?PDFValue $inheritedValue, array &$visited, array &$fields) : void
+    private function collect(PdfDocument $pdfDocument, int $oid, string $parentName, ?string $inheritedType, ?PDFValue $inheritedValue, array &$visited, array &$fields): void
     {
         $object = isset($visited[$oid]) ? null : $pdfDocument->getObject($oid);
         $visited[$oid] = \true;
@@ -81,7 +80,7 @@ final class SignatureFieldFinder
         $flags = $this->direct($pdfDocument, $widget['F'] ?? null)?->asIntOrNull() ?? 0;
         $fields[] = new SignatureField($name, $this->pageOf($pdfDocument, $widget), $this->rect($pdfDocument, $widget['Rect'] ?? null), $value !== null && (string) $value !== '()', ($flags & (self::FLAG_HIDDEN | self::FLAG_NO_VIEW)) !== 0, $object->getOid(), $widget->getOid());
     }
-    private function qualifiedName(string $parentName, ?PDFValue $partialName) : string
+    private function qualifiedName(string $parentName, ?PDFValue $partialName): string
     {
         if (!$partialName instanceof PDFValueString) {
             return $parentName;
@@ -89,33 +88,33 @@ final class SignatureFieldFinder
         $name = $this->decodeText($partialName);
         return $parentName === '' ? $name : $parentName . '.' . $name;
     }
-    private function decodeText(PDFValueString $text) : string
+    private function decodeText(PDFValueString $text): string
     {
         $bytes = (string) $text->val();
         if ($text instanceof PDFValueHexString) {
-            $hex = (string) \preg_replace('/[^0-9A-Fa-f]/', '', $bytes);
-            $bytes = (string) \hex2bin(\strlen($hex) % 2 === 0 ? $hex : $hex . '0');
+            $hex = (string) preg_replace('/[^0-9A-Fa-f]/', '', $bytes);
+            $bytes = (string) hex2bin(strlen($hex) % 2 === 0 ? $hex : $hex . '0');
         } else {
-            $bytes = (string) \preg_replace_callback('/\\\\(?:([0-7]{1,3})|(\\r\\n|\\r|\\n)|(.))/s', static fn(array $match): string => match (\true) {
-                ($match[1] ?? '') !== '' => \chr((int) \octdec($match[1]) & 0xff),
+            $bytes = (string) preg_replace_callback('/\\\\(?:([0-7]{1,3})|(\r\n|\r|\n)|(.))/s', static fn(array $match): string => match (\true) {
+                ($match[1] ?? '') !== '' => chr((int) octdec($match[1]) & 0xff),
                 ($match[2] ?? '') !== '' => '',
                 default => self::ESCAPES[$match[3]] ?? $match[3],
-            }, (string) \preg_replace('/\\r\\n?/', "\n", $bytes));
+            }, (string) preg_replace('/\r\n?/', "\n", $bytes));
         }
-        if (\str_starts_with($bytes, "\xfe\xff")) {
-            return $this->utf16BeToUtf8(\substr($bytes, 2));
+        if (str_starts_with($bytes, "\xfe\xff")) {
+            return $this->utf16BeToUtf8(substr($bytes, 2));
         }
-        if (\str_starts_with($bytes, "﻿")) {
-            return \substr($bytes, 3);
+        if (str_starts_with($bytes, "﻿")) {
+            return substr($bytes, 3);
         }
         // Many writers store UTF-8 without the marker. Otherwise it is PDFDocEncoding.
-        return (string) \preg_replace_callback(\preg_match('//u', $bytes) === 1 ? '/[\\x18-\\x1F]/' : '/[\\x18-\\x1F\\x80-\\xFF]/', static fn(array $match): string => self::codePointToUtf8(self::PDF_DOC_ENCODING[\ord($match[0])] ?? \ord($match[0])), $bytes);
+        return (string) preg_replace_callback(preg_match('//u', $bytes) === 1 ? '/[\x18-\x1F]/' : '/[\x18-\x1F\x80-\xFF]/', static fn(array $match): string => self::codePointToUtf8(self::PDF_DOC_ENCODING[ord($match[0])] ?? ord($match[0])), $bytes);
     }
-    private function utf16BeToUtf8(string $bytes) : string
+    private function utf16BeToUtf8(string $bytes): string
     {
         $text = '';
-        $units = \array_values(\unpack('n*', $bytes) ?: []);
-        for ($i = 0, $count = \count($units); $i < $count; $i++) {
+        $units = array_values(unpack('n*', $bytes) ?: []);
+        for ($i = 0, $count = count($units); $i < $count; $i++) {
             $code = $units[$i];
             $low = $units[$i + 1] ?? 0;
             if ($code >= 0xd800 && $code <= 0xdbff && $low >= 0xdc00 && $low <= 0xdfff) {
@@ -126,16 +125,16 @@ final class SignatureFieldFinder
         }
         return $text;
     }
-    private static function codePointToUtf8(int $code) : string
+    private static function codePointToUtf8(int $code): string
     {
         return match (\true) {
-            $code < 0x80 => \chr($code),
-            $code < 0x800 => \chr(0xc0 | $code >> 6) . \chr(0x80 | $code & 0x3f),
-            $code < 0x10000 => \chr(0xe0 | $code >> 12) . \chr(0x80 | $code >> 6 & 0x3f) . \chr(0x80 | $code & 0x3f),
-            default => \chr(0xf0 | $code >> 18) . \chr(0x80 | $code >> 12 & 0x3f) . \chr(0x80 | $code >> 6 & 0x3f) . \chr(0x80 | $code & 0x3f),
+            $code < 0x80 => chr($code),
+            $code < 0x800 => chr(0xc0 | $code >> 6) . chr(0x80 | $code & 0x3f),
+            $code < 0x10000 => chr(0xe0 | $code >> 12) . chr(0x80 | $code >> 6 & 0x3f) . chr(0x80 | $code & 0x3f),
+            default => chr(0xf0 | $code >> 18) . chr(0x80 | $code >> 12 & 0x3f) . chr(0x80 | $code >> 6 & 0x3f) . chr(0x80 | $code & 0x3f),
         };
     }
-    private function pageOf(PdfDocument $pdfDocument, PDFObject $widget) : ?int
+    private function pageOf(PdfDocument $pdfDocument, PDFObject $widget): ?int
     {
         $pageInfo = $pdfDocument->getPageInfo();
         $pageOid = ($widget['P'] ?? null)?->asObjectReferenceOrNull();
@@ -145,7 +144,7 @@ final class SignatureFieldFinder
                 return $index;
             }
             // /P is optional.
-            if ($fallback === null && \in_array($widget->getOid(), $this->references($pdfDocument, $page['Annots'] ?? null), \true)) {
+            if ($fallback === null && in_array($widget->getOid(), $this->references($pdfDocument, $page['Annots'] ?? null), \true)) {
                 $fallback = $index;
             }
         }
@@ -154,42 +153,42 @@ final class SignatureFieldFinder
     /**
      * @return array{0: float, 1: float, 2: float, 3: float}
      */
-    private function rect(PdfDocument $pdfDocument, ?PDFValue $value) : array
+    private function rect(PdfDocument $pdfDocument, ?PDFValue $value): array
     {
         $list = $this->listOf($pdfDocument, $value);
-        $coordinates = \preg_replace_callback('/\\b(\\d+)\\s+\\d+\\s+R\\b/', static fn(array $match): string => (string) $pdfDocument->getObject((int) $match[1])?->getScalarValue(), $list === null ? '' : \implode(' ', $list->val()));
-        $numbers = \preg_split('/\\s+/', (string) $coordinates, -1, \PREG_SPLIT_NO_EMPTY);
-        if (!\is_array($numbers) || \count($numbers) !== 4) {
+        $coordinates = preg_replace_callback('/\b(\d+)\s+\d+\s+R\b/', static fn(array $match): string => (string) $pdfDocument->getObject((int) $match[1])?->getScalarValue(), $list === null ? '' : implode(' ', $list->val()));
+        $numbers = preg_split('/\s+/', (string) $coordinates, -1, \PREG_SPLIT_NO_EMPTY);
+        if (!is_array($numbers) || count($numbers) !== 4) {
             return [0.0, 0.0, 0.0, 0.0];
         }
-        [$x1, $y1, $x2, $y2] = \array_map(\floatval(...), $numbers);
+        [$x1, $y1, $x2, $y2] = array_map(floatval(...), $numbers);
         // Any two opposite corners are valid (ISO 32000-1, 7.9.5).
-        return [\min($x1, $x2), \min($y1, $y2), \max($x1, $x2), \max($y1, $y2)];
+        return [min($x1, $x2), min($y1, $y2), max($x1, $x2), max($y1, $y2)];
     }
     /**
      * @return list<int>
      */
-    private function references(PdfDocument $pdfDocument, ?PDFValue $value) : array
+    private function references(PdfDocument $pdfDocument, ?PDFValue $value): array
     {
         $references = $this->listOf($pdfDocument, $value)?->asObjectReferenceOrNull();
-        return \is_array($references) ? \array_values($references) : [];
+        return is_array($references) ? array_values($references) : [];
     }
-    private function listOf(PdfDocument $pdfDocument, ?PDFValue $value) : ?PDFValueList
+    private function listOf(PdfDocument $pdfDocument, ?PDFValue $value): ?PDFValueList
     {
         return $value instanceof PDFValueList ? $value : $this->resolve($pdfDocument, $value)?->getListValue();
     }
     /** Any value of a dictionary can be a reference to an object that holds it, and null is the same as absent. */
-    private function direct(PdfDocument $pdfDocument, ?PDFValue $value) : ?PDFValue
+    private function direct(PdfDocument $pdfDocument, ?PDFValue $value): ?PDFValue
     {
-        if (\is_int($value?->asObjectReferenceOrNull())) {
+        if (is_int($value?->asObjectReferenceOrNull())) {
             $object = $this->resolve($pdfDocument, $value);
             $value = $object === null ? null : $object->getScalarValue() ?? $value;
         }
         return (string) $value === 'null' ? null : $value;
     }
-    private function resolve(PdfDocument $pdfDocument, ?PDFValue $value) : ?PDFObject
+    private function resolve(PdfDocument $pdfDocument, ?PDFValue $value): ?PDFObject
     {
         $reference = $value?->asObjectReferenceOrNull();
-        return \is_int($reference) ? $pdfDocument->getObject($reference) : null;
+        return is_int($reference) ? $pdfDocument->getObject($reference) : null;
     }
 }

@@ -27,7 +27,6 @@ use OCA\Libresign\Vendor\Twig\TwigTest;
  *    {% endif %}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class DefinedTest extends TestExpression
 {
@@ -49,11 +48,11 @@ class DefinedTest extends TestExpression
         }
         parent::__construct($node, $name, $arguments, $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('node'));
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // the `defined` test does not coerce its node to string (it only inspects existence)
         return [];

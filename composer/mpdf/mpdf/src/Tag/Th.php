@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
-/** @internal */
 class Th extends Td
 {
     public function close(&$ahtml, &$ihtml)

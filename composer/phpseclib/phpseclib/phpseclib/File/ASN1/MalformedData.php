@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * ASN.1 Malformed Data Element
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class MalformedData extends Element
 {

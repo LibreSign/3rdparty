@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception;
 /**
  * Why a certificate or PKCS#12 archive was rejected, so callers do not have to parse
  * OpenSSL messages, which change between versions.
- * @internal
  */
 enum InvalidCertificateReason : string
 {

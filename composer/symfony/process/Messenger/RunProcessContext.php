@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\Symfony\Component\Process\Messenger;
 use OCA\Libresign\Vendor\Symfony\Component\Process\Process;
 /**
  * @author Kevin Bond <kevinbond@gmail.com>
- * @internal
  */
 final class RunProcessContext
 {

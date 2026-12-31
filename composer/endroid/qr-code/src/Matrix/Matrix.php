@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\Endroid\QrCode\Matrix;
 
 use OCA\Libresign\Vendor\Endroid\QrCode\Exception\BlockSizeTooSmallException;
 use OCA\Libresign\Vendor\Endroid\QrCode\RoundBlockSizeMode;
-/** @internal */
 final readonly class Matrix implements MatrixInterface
 {
     private float $blockSize;
@@ -21,18 +20,18 @@ final readonly class Matrix implements MatrixInterface
         $outerSize = $size + 2 * $margin;
         switch ($roundBlockSizeMode) {
             case RoundBlockSizeMode::Enlarge:
-                $blockSize = \intval(\ceil($blockSize));
-                $innerSize = \intval($blockSize * $this->getBlockCount());
+                $blockSize = intval(ceil($blockSize));
+                $innerSize = intval($blockSize * $this->getBlockCount());
                 $outerSize = $innerSize + 2 * $margin;
                 break;
             case RoundBlockSizeMode::Shrink:
-                $blockSize = \intval(\floor($blockSize));
-                $innerSize = \intval($blockSize * $this->getBlockCount());
+                $blockSize = intval(floor($blockSize));
+                $innerSize = intval($blockSize * $this->getBlockCount());
                 $outerSize = $innerSize + 2 * $margin;
                 break;
             case RoundBlockSizeMode::Margin:
-                $blockSize = \intval(\floor($blockSize));
-                $innerSize = \intval($blockSize * $this->getBlockCount());
+                $blockSize = intval(floor($blockSize));
+                $innerSize = intval($blockSize * $this->getBlockCount());
                 break;
         }
         if ($blockSize < 1) {
@@ -41,34 +40,34 @@ final readonly class Matrix implements MatrixInterface
         $this->blockSize = $blockSize;
         $this->innerSize = $innerSize;
         $this->outerSize = $outerSize;
-        $this->marginLeft = \intval(($this->outerSize - $this->innerSize) / 2);
+        $this->marginLeft = intval(($this->outerSize - $this->innerSize) / 2);
         $this->marginRight = $this->outerSize - $this->innerSize - $this->marginLeft;
     }
-    public function getBlockValue(int $rowIndex, int $columnIndex) : int
+    public function getBlockValue(int $rowIndex, int $columnIndex): int
     {
         return $this->blockValues[$rowIndex][$columnIndex];
     }
-    public function getBlockCount() : int
+    public function getBlockCount(): int
     {
-        return \count($this->blockValues[0]);
+        return count($this->blockValues[0]);
     }
-    public function getBlockSize() : float
+    public function getBlockSize(): float
     {
         return $this->blockSize;
     }
-    public function getInnerSize() : int
+    public function getInnerSize(): int
     {
         return $this->innerSize;
     }
-    public function getOuterSize() : int
+    public function getOuterSize(): int
     {
         return $this->outerSize;
     }
-    public function getMarginLeft() : int
+    public function getMarginLeft(): int
     {
         return $this->marginLeft;
     }
-    public function getMarginRight() : int
+    public function getMarginRight(): int
     {
         return $this->marginRight;
     }

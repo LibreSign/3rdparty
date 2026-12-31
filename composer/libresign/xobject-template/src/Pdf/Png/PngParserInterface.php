@@ -9,5 +9,5 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Png\ParsedPngImage;
 /** @internal */
 interface PngParserInterface
 {
-    public function parse(string $contents) : ParsedPngImage;
+    public function parse(string $contents): ParsedPngImage;
 }

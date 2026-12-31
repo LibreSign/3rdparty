@@ -43,7 +43,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField;
 /**
  * @author  Jim Wigginton <terrafrost@php.net>
  * @author  Andreas Fischer <bantu@phpbb.com>
- * @internal
  */
 class Hash implements \Stringable
 {
@@ -171,7 +170,10 @@ class Hash implements \Stringable
      *
      * Keys can be of any length.
      */
-    public function setKey(#[\SensitiveParameter] ?string $key = null) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        ?string $key = null
+    ): void
     {
         $this->key = $key;
         $this->computeKey();
@@ -182,12 +184,12 @@ class Hash implements \Stringable
      *
      * Keys can be of any length.
      */
-    public function setNonce(?string $nonce = null) : void
+    public function setNonce(?string $nonce = null): void
     {
         switch (\true) {
             case !isset($this->key):
             case !isset($nonce):
-            case \strlen($nonce) > 0 && \strlen($nonce) <= 16:
+            case strlen($nonce) > 0 && strlen($nonce) <= 16:
                 $this->recomputeAESKey = \true;
                 $this->nonce = $nonce;
                 return;
@@ -204,34 +206,34 @@ class Hash implements \Stringable
      * when doing an HMAC multiple times it's faster to compute the hash once instead of computing it during
      * every call
      */
-    private function computeKey() : void
+    private function computeKey(): void
     {
         if (!isset($this->key)) {
             $this->computedKey = null;
             return;
         }
-        if (\strlen($this->key) <= $this->getBlockLengthInBytes()) {
+        if (strlen($this->key) <= $this->getBlockLengthInBytes()) {
             $this->computedKey = $this->key;
             return;
         }
-        $this->computedKey = \is_array($this->algo) ? ($this->algo)($this->key) : \hash($this->algo, $this->key, \true);
+        $this->computedKey = is_array($this->algo) ? ($this->algo)($this->key) : hash($this->algo, $this->key, \true);
     }
     /**
      * Gets the hash function.
      *
      * As set by the constructor or by the setHash() method.
      */
-    public function getHash() : string
+    public function getHash(): string
     {
         return $this->hashParam;
     }
     /**
      * Sets the hash function.
      */
-    public function setHash(string $hash) : void
+    public function setHash(string $hash): void
     {
         $oldHash = $this->hashParam ?? null;
-        $this->hashParam = $hash = \strtolower(\str_replace('/', '-', $hash));
+        $this->hashParam = $hash = strtolower(str_replace('/', '-', $hash));
         switch ($hash) {
             case 'umac-32':
             case 'umac-64':
@@ -241,7 +243,7 @@ class Hash implements \Stringable
                     $this->recomputeAESKey = \true;
                 }
                 $this->blockSize = 128;
-                $this->length = \abs((int) \substr($hash, -3)) >> 3;
+                $this->length = abs((int) substr($hash, -3)) >> 3;
                 $this->algo = 'umac';
                 return;
             case 'aes_cmac':
@@ -261,7 +263,7 @@ class Hash implements \Stringable
             case 'sha512-96':
             case 'sha512-224-96':
             case 'sha512-256-96':
-                $hash = \substr($hash, 0, -3);
+                $hash = substr($hash, 0, -3);
                 $this->length = 12;
                 // 96 / 8 = 12
                 break;
@@ -294,7 +296,7 @@ class Hash implements \Stringable
                 $this->length = 64;
                 break;
             default:
-                if (\preg_match('#^(shake(?:128|256))-(\\d+)$#', $hash, $matches)) {
+                if (preg_match('#^(shake(?:128|256))-(\\d+)$#', $hash, $matches)) {
                     $this->paddingType = self::PADDING_SHAKE;
                     $hash = $matches[1];
                     $this->length = $matches[2] >> 3;
@@ -317,7 +319,7 @@ class Hash implements \Stringable
             // 1600 - 2*128
             default => 1024,
         };
-        if (\in_array(\substr($hash, 0, 5), ['shake', 'kecca'])) {
+        if (in_array(substr($hash, 0, 5), ['shake', 'kecca'])) {
             //preg_match('#(\d+)$#', $hash, $matches);
             //$this->parameters['capacity'] = 2 * $matches[1]; // 1600 - $this->blockSize
             //$this->parameters['rate'] = 1600 - $this->parameters['capacity']; // == $this->blockSize
@@ -327,10 +329,10 @@ class Hash implements \Stringable
             $this->parameters = ['capacity' => 1600 - $this->blockSize, 'rate' => $this->blockSize, 'length' => $this->length, 'padding' => $this->paddingType];
             $hash = [self::class, \PHP_INT_SIZE == 8 ? 'sha3_64' : 'sha3_32'];
         }
-        if (\is_array($hash)) {
+        if (is_array($hash)) {
             $b = $this->blockSize >> 3;
-            $this->ipad = \str_repeat(\chr(0x36), $b);
-            $this->opad = \str_repeat(\chr(0x5c), $b);
+            $this->ipad = str_repeat(chr(0x36), $b);
+            $this->opad = str_repeat(chr(0x5c), $b);
         }
         // PHP's built in hash function does sha3-256 but sha512/256 so we'll update those accordingly
         $this->algo = match ($hash) {
@@ -349,17 +351,17 @@ class Hash implements \Stringable
      * @param int $numbytes a non-negative integer less than 2^64
      * @return string string of length numbytes bytes
      */
-    private function kdf(int $index, int $numbytes) : string
+    private function kdf(int $index, int $numbytes): string
     {
-        $this->c->setIV(\pack('N4', 0, $index, 0, 1));
-        return $this->c->encrypt(\str_repeat("\x00", $numbytes));
+        $this->c->setIV(pack('N4', 0, $index, 0, 1));
+        return $this->c->encrypt(str_repeat("\x00", $numbytes));
     }
     /**
      * PDF Algorithm
      *
      * @return string string of length taglen bytes.
      */
-    private function pdf() : string
+    private function pdf(): string
     {
         $nonce = $this->nonce;
         $taglen = $this->length;
@@ -367,7 +369,7 @@ class Hash implements \Stringable
         // Extract and zero low bit(s) of Nonce if needed
         //
         if ($taglen <= 8) {
-            $last = \strlen($nonce) - 1;
+            $last = strlen($nonce) - 1;
             $mask = $taglen == 4 ? "\x03" : "\x01";
             $index = $nonce[$last] & $mask;
             $nonce[$last] = $nonce[$last] ^ $index;
@@ -375,7 +377,7 @@ class Hash implements \Stringable
         //
         // Make Nonce BLOCKLEN bytes by appending zeroes if needed
         //
-        $nonce = \str_pad($nonce, 16, "\x00");
+        $nonce = str_pad($nonce, 16, "\x00");
         //
         // Generate subkey, encipher and extract indexed substring
         //
@@ -387,7 +389,7 @@ class Hash implements \Stringable
         $t = $c->encrypt("\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00");
         // we could use ord() but per https://paragonie.com/blog/2016/06/constant-time-encoding-boring-cryptography-rfc-4648-and-you
         // unpack() doesn't leak timing info
-        return $taglen <= 8 ? \substr($t, \unpack('C', $index)[1] * $taglen, $taglen) : \substr($t, 0, $taglen);
+        return $taglen <= 8 ? substr($t, unpack('C', $index)[1] * $taglen, $taglen) : substr($t, 0, $taglen);
     }
     /**
      * UHASH Algorithm
@@ -396,7 +398,7 @@ class Hash implements \Stringable
      * @param int $taglen the integer 4, 8, 12 or 16.
      * @return string string of length taglen bytes.
      */
-    private function uhash(string $m, int $taglen) : string
+    private function uhash(string $m, int $taglen): string
     {
         //
         // One internal iteration per 4 bytes of output
@@ -417,12 +419,12 @@ class Hash implements \Stringable
         //
         $y = '';
         for ($i = 0; $i < $iters; $i++) {
-            $L1Key_i = \substr($L1Key, $i * 16, 1024);
-            $L2Key_i = \substr($L2Key, $i * 24, 24);
-            $L3Key1_i = \substr($L3Key1, $i * 64, 64);
-            $L3Key2_i = \substr($L3Key2, $i * 4, 4);
+            $L1Key_i = substr($L1Key, $i * 16, 1024);
+            $L2Key_i = substr($L2Key, $i * 24, 24);
+            $L3Key1_i = substr($L3Key1, $i * 64, 64);
+            $L3Key2_i = substr($L3Key2, $i * 4, 4);
             $a = self::L1Hash($L1Key_i, $m);
-            $b = \strlen($m) <= 1024 ? "\x00\x00\x00\x00\x00\x00\x00\x00{$a}" : self::L2Hash($L2Key_i, $a);
+            $b = strlen($m) <= 1024 ? "\x00\x00\x00\x00\x00\x00\x00\x00{$a}" : self::L2Hash($L2Key_i, $a);
             $c = self::L3Hash($L3Key1_i, $L3Key2_i, $b);
             $y .= $c;
         }
@@ -439,20 +441,20 @@ class Hash implements \Stringable
      * @param string $m string of length less than 2^67 bits.
      * @return string string of length (8 * ceil(bitlength(M)/8192)) bytes.
      */
-    private static function L1Hash(string $k, string $m) : string
+    private static function L1Hash(string $k, string $m): string
     {
         //
         // Break M into 1024 byte chunks (final chunk may be shorter)
         //
-        $m = \str_split($m, 1024);
+        $m = str_split($m, 1024);
         //
         // For each chunk, except the last: endian-adjust, NH hash
         // and add bit-length.  Use results to build Y.
         //
         $length = 1024 * 8;
         $y = '';
-        for ($i = 0; $i < \count($m) - 1; $i++) {
-            $m[$i] = \pack('N*', ...\unpack('V*', $m[$i]));
+        for ($i = 0; $i < count($m) - 1; $i++) {
+            $m[$i] = pack('N*', ...unpack('V*', $m[$i]));
             // ENDIAN-SWAP
             $y .= \PHP_INT_SIZE == 8 ? self::nh64($k, $m[$i], $length) : self::nh32($k, $m[$i], $length);
         }
@@ -460,12 +462,12 @@ class Hash implements \Stringable
         // For the last chunk: pad to 32-byte boundary, endian-adjust,
         // NH hash and add bit-length.  Concatenate the result to Y.
         //
-        $length = \strlen($m[$i] ?? '');
+        $length = strlen($m[$i] ?? '');
         $pad = 32 - $length % 32;
-        $pad = \max(32, $length + $pad % 32);
-        $m[$i] = \str_pad($m[$i] ?? '', $pad, "\x00");
+        $pad = max(32, $length + $pad % 32);
+        $m[$i] = str_pad($m[$i] ?? '', $pad, "\x00");
         // zeropad
-        $m[$i] = \pack('N*', ...\unpack('V*', $m[$i]));
+        $m[$i] = pack('N*', ...unpack('V*', $m[$i]));
         // ENDIAN-SWAP
         $y .= \PHP_INT_SIZE == 8 ? self::nh64($k, $m[$i], $length * 8) : self::nh32($k, $m[$i], $length * 8);
         return $y;
@@ -475,7 +477,7 @@ class Hash implements \Stringable
      *
      * @return string $x * $y
      */
-    private static function mul32_64(int $x, int $y) : string
+    private static function mul32_64(int $x, int $y): string
     {
         // see mul64() for a more detailed explanation of how this works
         $x1 = $x >> 16 & 0xffff;
@@ -486,36 +488,36 @@ class Hash implements \Stringable
         $z2 = $x1 * $y1;
         $z0 = $x0 * $y0;
         $z1 = $x1 * $y0 + $x0 * $y1;
-        $a = \intval(\fmod($z0, 65536));
-        $b = \intval($z0 / 65536) + \intval(\fmod($z1, 65536));
-        $c = \intval($z1 / 65536) + \intval(\fmod($z2, 65536)) + \intval($b / 65536);
-        $b = \intval(\fmod($b, 65536));
-        $d = \intval($z2 / 65536) + \intval($c / 65536);
-        $c = \intval(\fmod($c, 65536));
-        $d = \intval(\fmod($d, 65536));
-        return \pack('n4', $d, $c, $b, $a);
+        $a = intval(fmod($z0, 65536));
+        $b = intval($z0 / 65536) + intval(fmod($z1, 65536));
+        $c = intval($z1 / 65536) + intval(fmod($z2, 65536)) + intval($b / 65536);
+        $b = intval(fmod($b, 65536));
+        $d = intval($z2 / 65536) + intval($c / 65536);
+        $c = intval(fmod($c, 65536));
+        $d = intval(fmod($d, 65536));
+        return pack('n4', $d, $c, $b, $a);
     }
     /**
      * 32-bit safe 64-bit Addition with 2x 64-bit strings
      *
      * @return string $x + $y
      */
-    private static function add32_64(string $x, string $y) : string
+    private static function add32_64(string $x, string $y): string
     {
-        [, $x1, $x2, $x3, $x4] = \unpack('n4', $x);
-        [, $y1, $y2, $y3, $y4] = \unpack('n4', $y);
+        [, $x1, $x2, $x3, $x4] = unpack('n4', $x);
+        [, $y1, $y2, $y3, $y4] = unpack('n4', $y);
         $a = $x4 + $y4;
         $b = $x3 + $y3 + ($a >> 16);
         $c = $x2 + $y2 + ($b >> 16);
         $d = $x1 + $y1 + ($c >> 16);
-        return \pack('n4', $d, $c, $b, $a);
+        return pack('n4', $d, $c, $b, $a);
     }
     /**
      * 32-bit safe 32-bit Addition with 2x 32-bit strings
      *
      * @return int $x + $y
      */
-    private static function add32(int $x, int $y) : int
+    private static function add32(int $x, int $y): int
     {
         // see add64() for a more detailed explanation of how this works
         $x1 = $x & 0xffff;
@@ -534,14 +536,14 @@ class Hash implements \Stringable
      * @param string $m string with length divisible by 32 bytes.
      * @return string string of length 8 bytes.
      */
-    private static function nh32(string $k, string $m, int $length) : string
+    private static function nh32(string $k, string $m, int $length): string
     {
         //
         // Break M and K into 4-byte chunks
         //
-        $k = \unpack('N*', $k);
-        $m = \unpack('N*', $m);
-        $t = \count($m);
+        $k = unpack('N*', $k);
+        $m = unpack('N*', $m);
+        $t = count($m);
         //
         // Perform NH hash on the chunks, pairing words for multiplication
         // which are 4 apart to accommodate vector-parallelism.
@@ -563,12 +565,12 @@ class Hash implements \Stringable
             $y = self::add32_64($y, self::mul32_64($temp, $temp2));
             $i += 8;
         }
-        return self::add32_64($y, \pack('N2', 0, $length));
+        return self::add32_64($y, pack('N2', 0, $length));
     }
     /**
      * 64-bit Multiply with 2x 32-bit ints
      */
-    private static function mul64(int $x, int $y) : int
+    private static function mul64(int $x, int $y): int
     {
         // since PHP doesn't implement unsigned integers we'll implement them with signed integers
         // to do this we'll use karatsuba multiplication
@@ -611,7 +613,7 @@ class Hash implements \Stringable
     /**
      * 64-bit Addition with 2x 64-bit ints
      */
-    private static function add64(int $x, int $y) : int
+    private static function add64(int $x, int $y): int
     {
         // doing $x + $y risks returning a result that's out of range for signed 64-bit ints
         // in that event PHP would convert the result to a float and precision would be lost
@@ -638,14 +640,14 @@ class Hash implements \Stringable
      * @param string $m string with length divisible by 32 bytes.
      * @return string string of length 8 bytes.
      */
-    private static function nh64(string $k, string $m, int $length) : string
+    private static function nh64(string $k, string $m, int $length): string
     {
         //
         // Break M and K into 4-byte chunks
         //
-        $k = \unpack('N*', $k);
-        $m = \unpack('N*', $m);
-        $t = \count($m);
+        $k = unpack('N*', $k);
+        $m = unpack('N*', $m);
+        $t = count($m);
         //
         // Perform NH hash on the chunks, pairing words for multiplication
         // which are 4 apart to accommodate vector-parallelism.
@@ -667,7 +669,7 @@ class Hash implements \Stringable
             $y = self::add64($y, self::mul64($temp, $temp2));
             $i += 8;
         }
-        return \pack('J', self::add64($y, $length));
+        return pack('J', self::add64($y, $length));
     }
     /**
      * L2-HASH: Second-Layer Hash
@@ -684,37 +686,37 @@ class Hash implements \Stringable
      * @param string $m string of length less than 2^64 bytes.
      * @return string string of length 16 bytes.
      */
-    private static function L2Hash(string $k, string $m) : string
+    private static function L2Hash(string $k, string $m): string
     {
         //
         //  Extract keys and restrict to special key-sets
         //
         $k64 = $k & "\x01\xff\xff\xff\x01\xff\xff\xff";
         $k64 = new BigInteger($k64, 256);
-        $k128 = \substr($k, 8) & "\x01\xff\xff\xff\x01\xff\xff\xff\x01\xff\xff\xff\x01\xff\xff\xff";
+        $k128 = substr($k, 8) & "\x01\xff\xff\xff\x01\xff\xff\xff\x01\xff\xff\xff\x01\xff\xff\xff";
         $k128 = new BigInteger($k128, 256);
         //
         // If M is no more than 2^17 bytes, hash under 64-bit prime,
         // otherwise, hash first 2^17 bytes under 64-bit prime and
         // remainder under 128-bit prime.
         //
-        if (\strlen($m) <= 0x20000) {
+        if (strlen($m) <= 0x20000) {
             // 2^14 64-bit words
             $y = self::poly(64, self::$maxwordrange64, $k64, $m);
         } else {
-            $m_1 = \substr($m, 0, 0x20000);
+            $m_1 = substr($m, 0, 0x20000);
             // 1 << 17
-            $m_2 = \substr($m, 0x20000) . "\x80";
-            $length = \strlen($m_2);
+            $m_2 = substr($m, 0x20000) . "\x80";
+            $length = strlen($m_2);
             $pad = 16 - $length % 16;
             $pad %= 16;
-            $m_2 = \str_pad($m_2, $length + $pad, "\x00");
+            $m_2 = str_pad($m_2, $length + $pad, "\x00");
             // zeropad
             $y = self::poly(64, self::$maxwordrange64, $k64, $m_1);
-            $y = \str_pad($y, 16, "\x00", \STR_PAD_LEFT);
+            $y = str_pad($y, 16, "\x00", \STR_PAD_LEFT);
             $y = self::poly(128, self::$maxwordrange128, $k128, $y . $m_2);
         }
-        return \str_pad($y, 16, "\x00", \STR_PAD_LEFT);
+        return str_pad($y, 16, "\x00", \STR_PAD_LEFT);
     }
     /**
      * POLY Algorithm
@@ -725,7 +727,7 @@ class Hash implements \Stringable
      * @param string $m string with length divisible by (wordbits / 8) bytes.
      * @return string in the range 0 ... prime(wordbits) - 1.
      */
-    private static function poly(int $wordbits, PrimeField\Integer $maxwordrange, BigInteger $k, string $m) : string
+    private static function poly(int $wordbits, PrimeField\Integer $maxwordrange, BigInteger $k, string $m): string
     {
         //
         // Define constants used for fixing out-of-range words
@@ -744,7 +746,7 @@ class Hash implements \Stringable
         //
         // Break M into chunks of length wordbytes bytes
         //
-        $m_i = \str_split($m, $wordbytes);
+        $m_i = str_split($m, $wordbytes);
         //
         // Each input word m is compared with maxwordrange.  If not smaller
         // then 'marker' and (m - offset), both in range, are hashed.
@@ -772,16 +774,16 @@ class Hash implements \Stringable
      * @param string $m string of length 16 bytes.
      * @return string string of length 4 bytes.
      */
-    private static function L3Hash(string $k1, string $k2, string $m) : string
+    private static function L3Hash(string $k1, string $k2, string $m): string
     {
         $factory = self::$factory36;
         $y = $factory->newInteger(new BigInteger());
         for ($i = 0; $i < 8; $i++) {
-            $m_i = $factory->newInteger(new BigInteger(\substr($m, 2 * $i, 2), 256));
-            $k_i = $factory->newInteger(new BigInteger(\substr($k1, 8 * $i, 8), 256));
+            $m_i = $factory->newInteger(new BigInteger(substr($m, 2 * $i, 2), 256));
+            $k_i = $factory->newInteger(new BigInteger(substr($k1, 8 * $i, 8), 256));
             $y = $y->add($m_i->multiply($k_i));
         }
-        $y = \str_pad(\substr($y->toBytes(), -4), 4, "\x00", \STR_PAD_LEFT);
+        $y = str_pad(substr($y->toBytes(), -4), 4, "\x00", \STR_PAD_LEFT);
         $y = $y ^ $k2;
         return $y;
     }
@@ -790,16 +792,16 @@ class Hash implements \Stringable
      *
      * @param string|resource $text
      */
-    public function hash(mixed $text) : string
+    public function hash(mixed $text): string
     {
-        if (!\is_string($text) && !\is_resource($text)) {
+        if (!is_string($text) && !is_resource($text)) {
             throw new UnexpectedValueException('$text must be either a string or a resource');
         }
         $algo = $this->algo;
         // https://www.rfc-editor.org/rfc/rfc4493.html
         // https://en.wikipedia.org/wiki/One-key_MAC
         if ($algo == 'aes_cmac') {
-            if (\is_resource($text)) {
+            if (is_resource($text)) {
                 throw new UnexpectedValueException('aes_cmac only works with strings');
             }
             $constZero = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00";
@@ -807,7 +809,7 @@ class Hash implements \Stringable
                 if (!isset($this->key)) {
                     throw new InvalidStateException('No key has been set');
                 }
-                if (\strlen($this->key) != 16) {
+                if (strlen($this->key) != 16) {
                     throw new LengthException('Key must be 16 bytes long');
                 }
                 // Algorithm Generate_Subkey
@@ -829,11 +831,11 @@ class Hash implements \Stringable
                 // make it constant time
                 $k2 = $msb ? $k2 ^ $constRb : $k2 | $constZero;
             }
-            $len = \strlen($text);
+            $len = strlen($text);
             $const_Bsize = 16;
-            $M = \strlen($text) ? \str_split($text, $const_Bsize) : [''];
+            $M = strlen($text) ? str_split($text, $const_Bsize) : [''];
             // Step 2
-            $n = (int) \ceil($len / $const_Bsize);
+            $n = (int) ceil($len / $const_Bsize);
             // Step 3
             if ($n == 0) {
                 $n = 1;
@@ -855,7 +857,7 @@ class Hash implements \Stringable
             return $c->encrypt($y);
         }
         if ($algo == 'umac') {
-            if (\is_resource($text)) {
+            if (is_resource($text)) {
                 throw new UnexpectedValueException('umac only works with strings');
             }
             if ($this->recomputeAESKey) {
@@ -865,7 +867,7 @@ class Hash implements \Stringable
                 if (!isset($this->key)) {
                     throw new InvalidStateException('No key has been set');
                 }
-                if (\strlen($this->key) != 16) {
+                if (strlen($this->key) != 16) {
                     throw new LengthException('Key must be 16 bytes long');
                 }
                 if (!isset(self::$maxwordrange64)) {
@@ -896,81 +898,81 @@ class Hash implements \Stringable
             $hashedmessage = $this->uhash($text, $this->length);
             return $hashedmessage ^ $this->pad;
         }
-        if (\is_array($algo)) {
-            if (\is_resource($text)) {
+        if (is_array($algo)) {
+            if (is_resource($text)) {
                 throw new UnsupportedValueException($this->hashParam . ' only works with strings');
             }
             if (!isset($this->key)) {
-                return \substr($algo($text, ...\array_values($this->parameters)), 0, $this->length);
+                return substr($algo($text, ...array_values($this->parameters)), 0, $this->length);
             }
             // SHA3 HMACs are discussed at https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf#page=30
-            $key = \str_pad($this->computedKey, $this->blockSize >> 3, \chr(0));
+            $key = str_pad($this->computedKey, $this->blockSize >> 3, chr(0));
             $temp = $this->ipad ^ $key;
             $temp .= $text;
-            $temp = \substr($algo($temp, ...\array_values($this->parameters)), 0, $this->length);
+            $temp = substr($algo($temp, ...array_values($this->parameters)), 0, $this->length);
             $output = $this->opad ^ $key;
             $output .= $temp;
-            $output = $algo($output, ...\array_values($this->parameters));
-            return \substr($output, 0, $this->length);
+            $output = $algo($output, ...array_values($this->parameters));
+            return substr($output, 0, $this->length);
         }
-        if (\is_resource($text)) {
-            $pos = \ftell($text);
-            \rewind($text);
-            $ctx = isset($this->key) ? \hash_init($algo, \HASH_HMAC, $this->computedKey) : \hash_init($algo);
-            \hash_update_stream($ctx, $text);
-            \fseek($text, $pos);
-            $output = \hash_final($ctx, \true);
+        if (is_resource($text)) {
+            $pos = ftell($text);
+            rewind($text);
+            $ctx = isset($this->key) ? hash_init($algo, \HASH_HMAC, $this->computedKey) : hash_init($algo);
+            hash_update_stream($ctx, $text);
+            fseek($text, $pos);
+            $output = hash_final($ctx, \true);
         } else {
-            $output = isset($this->key) ? \hash_hmac($algo, $text, $this->computedKey, \true) : \hash($algo, $text, \true);
+            $output = isset($this->key) ? hash_hmac($algo, $text, $this->computedKey, \true) : hash($algo, $text, \true);
         }
-        return \strlen($output) > $this->length ? \substr($output, 0, $this->length) : $output;
+        return strlen($output) > $this->length ? substr($output, 0, $this->length) : $output;
     }
     /**
      * Returns the hash length (in bits)
      */
-    public function getLength() : int
+    public function getLength(): int
     {
         return $this->length << 3;
     }
     /**
      * Returns the hash length (in bytes)
      */
-    public function getLengthInBytes() : int
+    public function getLengthInBytes(): int
     {
         return $this->length;
     }
     /**
      * Returns the block length (in bits)
      */
-    public function getBlockLength() : int
+    public function getBlockLength(): int
     {
         return $this->blockSize;
     }
     /**
      * Returns the block length (in bytes)
      */
-    public function getBlockLengthInBytes() : int
+    public function getBlockLengthInBytes(): int
     {
         return $this->blockSize >> 3;
     }
     /**
      * Pads SHA3 based on the mode
      */
-    private static function sha3_pad(int $padLength, int $padType) : string
+    private static function sha3_pad(int $padLength, int $padType): string
     {
         switch ($padType) {
             case self::PADDING_KECCAK:
-                $temp = \chr(0x1) . \str_repeat("\x00", $padLength - 1);
-                $temp[$padLength - 1] = $temp[$padLength - 1] | \chr(0x80);
+                $temp = chr(0x1) . str_repeat("\x00", $padLength - 1);
+                $temp[$padLength - 1] = $temp[$padLength - 1] | chr(0x80);
                 return $temp;
             case self::PADDING_SHAKE:
-                $temp = \chr(0x1f) . \str_repeat("\x00", $padLength - 1);
-                $temp[$padLength - 1] = $temp[$padLength - 1] | \chr(0x80);
+                $temp = chr(0x1f) . str_repeat("\x00", $padLength - 1);
+                $temp[$padLength - 1] = $temp[$padLength - 1] | chr(0x80);
                 return $temp;
             //case self::PADDING_SHA3:
             default:
                 // from https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.202.pdf#page=36
-                return $padLength == 1 ? \chr(0x86) : \chr(0x6) . \str_repeat("\x00", $padLength - 2) . \chr(0x80);
+                return $padLength == 1 ? chr(0x86) : chr(0x6) . str_repeat("\x00", $padLength - 2) . chr(0x80);
         }
     }
     /**
@@ -993,16 +995,16 @@ class Hash implements \Stringable
      * capacity c". This is relevant because, altho the KECCAK standard defines a mode
      * (KECCAK-f[800]) designed for 32-bit machines that mode is incompatible with SHA3
      */
-    private static function sha3_32(string $p, int $c, int $r, int $d, int $padType) : string
+    private static function sha3_32(string $p, int $c, int $r, int $d, int $padType): string
     {
         $block_size = $r >> 3;
-        $padLength = $block_size - \strlen($p) % $block_size;
+        $padLength = $block_size - strlen($p) % $block_size;
         $num_ints = $block_size >> 2;
         $p .= self::sha3_pad($padLength, $padType);
         $s = [[[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]], [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]];
-        $p = \str_split($p, $block_size);
+        $p = str_split($p, $block_size);
         foreach ($p as $pi) {
-            $pi = \unpack('V*', $pi);
+            $pi = unpack('V*', $pi);
             $x = $y = 0;
             for ($i = 1; $i <= $num_ints; $i += 2) {
                 $s[$x][$y][0] ^= $pi[$i + 1];
@@ -1016,8 +1018,8 @@ class Hash implements \Stringable
         }
         $z = '';
         $i = $j = 0;
-        while (\strlen($z) < $d) {
-            $z .= \pack('V2', $s[$i][$j][1], $s[$i][$j++][0]);
+        while (strlen($z) < $d) {
+            $z .= pack('V2', $s[$i][$j][1], $s[$i][$j++][0]);
             if ($j == 5) {
                 $j = 0;
                 $i++;
@@ -1032,7 +1034,7 @@ class Hash implements \Stringable
     /**
      * 32-bit block processing method for SHA3
      */
-    private static function processSHA3Block32(array &$s) : void
+    private static function processSHA3Block32(array &$s): void
     {
         static $rotationOffsets = [[0, 1, 62, 28, 27], [36, 44, 6, 55, 20], [3, 10, 43, 25, 39], [41, 45, 15, 21, 8], [18, 2, 61, 56, 14]];
         // the standards give these constants in hexadecimal notation. it's tempting to want to use
@@ -1076,7 +1078,7 @@ class Hash implements \Stringable
     /**
      * Rotate 32-bit int
      */
-    private static function rotateLeft32(array $x, int $shift) : array
+    private static function rotateLeft32(array $x, int $shift): array
     {
         if ($shift < 32) {
             [$hi, $lo] = $x;
@@ -1090,15 +1092,15 @@ class Hash implements \Stringable
     /**
      * Pure-PHP 64-bit implementation of SHA3
      */
-    private static function sha3_64(string $p, int $c, int $r, int $d, int $padType) : string
+    private static function sha3_64(string $p, int $c, int $r, int $d, int $padType): string
     {
         $block_size = $r >> 3;
-        $padLength = $block_size - \strlen($p) % $block_size;
+        $padLength = $block_size - strlen($p) % $block_size;
         $p .= self::sha3_pad($padLength, $padType);
         $s = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]];
-        $p = \str_split($p, $block_size);
+        $p = str_split($p, $block_size);
         foreach ($p as $pi) {
-            $pi = \unpack('P*', $pi);
+            $pi = unpack('P*', $pi);
             $x = $y = 0;
             foreach ($pi as $subpi) {
                 $s[$x][$y++] ^= $subpi;
@@ -1111,8 +1113,8 @@ class Hash implements \Stringable
         }
         $z = '';
         $i = $j = 0;
-        while (\strlen($z) < $d) {
-            $z .= \pack('P', $s[$i][$j++]);
+        while (strlen($z) < $d) {
+            $z .= pack('P', $s[$i][$j++]);
             if ($j == 5) {
                 $j = 0;
                 $i++;
@@ -1127,7 +1129,7 @@ class Hash implements \Stringable
     /**
      * 64-bit block processing method for SHA3
      */
-    private static function processSHA3Block64(array &$s) : void
+    private static function processSHA3Block64(array &$s): void
     {
         static $rotationOffsets = [[0, 1, 62, 28, 27], [36, 44, 6, 55, 20], [3, 10, 43, 25, 39], [41, 45, 15, 21, 8], [18, 2, 61, 56, 14]];
         static $roundConstants = [1, 32898, -9223372036854742902, -9223372034707259392, 32907, 2147483649, -9223372034707259263, -9223372036854743031, 138, 136, 2147516425, 2147483658, 2147516555, -9223372036854775669, -9223372036854742903, -9223372036854743037, -9223372036854743038, -9223372036854775680, 32778, -9223372034707292150, -9223372034707259263, -9223372036854742912, 2147483649, -9223372034707259384];
@@ -1161,7 +1163,7 @@ class Hash implements \Stringable
     /**
      * Rotate 64-bit int
      */
-    private static function rotateLeft64(int $x, int $shift) : int
+    private static function rotateLeft64(int $x, int $shift): int
     {
         $mask = -1 ^ -1 << $shift;
         return $x << $shift | $x >> 64 - $shift & $mask;
@@ -1171,21 +1173,26 @@ class Hash implements \Stringable
      *
      * @link https://www.rfc-editor.org/rfc/rfc4493.html#section-2.4
      */
-    private static function OMAC_padding(string $m, int $length) : string
+    private static function OMAC_padding(string $m, int $length): string
     {
-        $count = $length - \strlen($m) - 1;
-        return "{$m}\x80" . \str_repeat("\x00", $count);
+        $count = $length - strlen($m) - 1;
+        return "{$m}\x80" . str_repeat("\x00", $count);
     }
     /**
      *  __toString() magic method
      */
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->getHash();
     }
     // from https://www.rfc-editor.org/rfc/rfc7292#appendix-B.2
     // this is mostly the same as SymmetricKey::setPassword()'s implementation of pkcs12
-    public function setPassword(#[\SensitiveParameter] string $password, string $salt, int $iterationCount) : void
+    public function setPassword(
+        #[\SensitiveParameter]
+        string $password,
+        string $salt,
+        int $iterationCount
+    ): void
     {
         if ($this->algo === 'umac' || $this->algo === 'aes_cmac') {
             throw new BadMethodCallException($this->hashParam . ' cannot be used with the PKCS#12 KDF');
@@ -1195,18 +1202,18 @@ class Hash implements \Stringable
         if ($iterationCount > 5000000) {
             throw new ResourceLimitException('Iteration count too high');
         }
-        $password = "\x00" . \chunk_split($password, 1, "\x00") . "\x00";
+        $password = "\x00" . chunk_split($password, 1, "\x00") . "\x00";
         $v = $this->blockSize >> 3;
-        $saltLength = \strlen($salt);
-        $passLength = \strlen($password);
-        $d = \str_repeat("\x03", $v);
+        $saltLength = strlen($salt);
+        $passLength = strlen($password);
+        $d = str_repeat("\x03", $v);
         // S and P are v * ceil(length / v) bytes long - not just v bytes - so long salts and passwords aren't truncated
-        $sLength = $v * (int) \ceil($saltLength / $v);
-        $s = $saltLength ? \str_repeat($salt, (int) \ceil($sLength / $saltLength)) : '';
-        $s = \substr($s, 0, $sLength);
-        $pLength = $v * (int) \ceil($passLength / $v);
-        $p = \str_repeat($password, (int) \ceil($pLength / $passLength));
-        $p = \substr($p, 0, $pLength);
+        $sLength = $v * (int) ceil($saltLength / $v);
+        $s = $saltLength ? str_repeat($salt, (int) ceil($sLength / $saltLength)) : '';
+        $s = substr($s, 0, $sLength);
+        $pLength = $v * (int) ceil($passLength / $v);
+        $p = str_repeat($password, (int) ceil($pLength / $passLength));
+        $p = substr($p, 0, $pLength);
         $i = $s . $p;
         $key = self::pkcs12helper($this->length, $this, $i, $d, $iterationCount);
         $this->setKey($key);

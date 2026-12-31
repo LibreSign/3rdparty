@@ -35,11 +35,10 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types\UTF8String;
  * Used by X509 and CRL
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait DN
 {
-    public static function mapInDNs(array|Constructed &$dn) : void
+    public static function mapInDNs(array|Constructed &$dn): void
     {
         ASN1::disableCacheInvalidation();
         try {
@@ -60,17 +59,17 @@ trait DN
             ASN1::enableCacheInvalidation();
         }
     }
-    private static function mapOutDNsInner(array|Constructed|Element &$dns) : void
+    private static function mapOutDNsInner(array|Constructed|Element &$dns): void
     {
         if ($dns instanceof Element) {
             return;
         }
-        $size = \count($dns);
+        $size = count($dns);
         for ($i = 0; $i < $size; $i++) {
-            if (!isset($dns[$i]) || !\is_countable($dns[$i])) {
+            if (!isset($dns[$i]) || !is_countable($dns[$i])) {
                 continue;
             }
-            for ($j = 0; $j < \count($dns[$i]); $j++) {
+            for ($j = 0; $j < count($dns[$i]); $j++) {
                 if ($dns[$i][$j] instanceof Element) {
                     continue;
                 }
@@ -80,7 +79,7 @@ trait DN
                     continue;
                 }
                 self::encodeDNS($type, $value);
-                if (\is_array($value)) {
+                if (is_array($value)) {
                     // maybe we should create an UnableToMapException ?
                     throw new UnsupportedValueException("An unmappable array was encountered for {$type}");
                 }
@@ -92,7 +91,7 @@ trait DN
      * @param TValue $value
      * @param-out TValue|BaseType|Element $value
      */
-    private static function encodeDNS(OID|string $type, BaseType|array|string &$value) : void
+    private static function encodeDNS(OID|string $type, BaseType|array|string &$value): void
     {
         if ($type == 'id-at-postalAddress') {
             if ($value instanceof BaseType) {
@@ -114,11 +113,11 @@ trait DN
                             throw new UnsupportedValueException("{$class} is not a supported value for id-at-postalAddress");
                         }
                         $val = [$key => $val];
-                    } elseif (\is_string($val)) {
+                    } elseif (is_string($val)) {
                         $val = ['utf8String' => new UTF8String($val)];
                     } elseif ($val instanceof Element) {
                         $val = ['utf8String' => $val];
-                    } elseif (!\is_array($val)) {
+                    } elseif (!is_array($val)) {
                         throw new UnexpectedValueException('Invalid value for id-at-postalAddress encountered');
                     }
                 }
@@ -133,13 +132,13 @@ trait DN
     /**
      * "Normalizes" a Distinguished Name property
      */
-    private static function translateDNProp(string $propName) : string
+    private static function translateDNProp(string $propName): string
     {
         // allow raw OIDs through
-        if (\preg_match('#^\\d+(?:\\.\\d+)+$#', $propName)) {
+        if (preg_match('#^\\d+(?:\\.\\d+)+$#', $propName)) {
             return $propName;
         }
-        switch (\strtolower($propName)) {
+        switch (strtolower($propName)) {
             case 'jurisdictionofincorporationcountryname':
             case 'jurisdictioncountryname':
             case 'jurisdictionc':
@@ -247,22 +246,22 @@ trait DN
     // if you want to replace a DN prop you should do removeDNProp and then addDNProp
     // i think adding addDNProps (plural) would be good too.
     // so removeDNProps(), addDNProps(), addDNProp()
-    private static function addDNPropsInternal(array|Choice &$dn, string $propName, string|BaseString|array|Element|Constructed $value) : void
+    private static function addDNPropsInternal(array|Choice &$dn, string $propName, string|BaseString|array|Element|Constructed $value): void
     {
         $propName = self::translateDNProp($propName);
-        if ($propName == 'id-at-postalAddress' && \is_string($value) && \preg_match('/^#(?:[0-9A-Fa-f][0-9A-Fa-f])+$/', $value)) {
-            $temp = ['type' => $propName, 'value' => new Element(\pack('H*', \substr($value, 1)))];
+        if ($propName == 'id-at-postalAddress' && is_string($value) && preg_match('/^#(?:[0-9A-Fa-f][0-9A-Fa-f])+$/', $value)) {
+            $temp = ['type' => $propName, 'value' => new Element(pack('H*', substr($value, 1)))];
             self::mapInDNs($temp);
             $dn['rdnSequence'][] = [$temp];
             return;
         }
         $dn['rdnSequence'][] = [['type' => $propName, 'value' => $value]];
     }
-    private static function hasDNPropsInternal(array|Choice $dn, string $propName) : bool
+    private static function hasDNPropsInternal(array|Choice $dn, string $propName): bool
     {
         $propName = self::translateDNProp($propName);
         $rdn =& $dn['rdnSequence'];
-        $size = \count($rdn);
+        $size = count($rdn);
         for ($i = 0; $i < $size; $i++) {
             // an RDN should hold at least one attribute (SET SIZE (1..MAX)); skip one that doesn't
             if (isset($rdn[$i][0]['type']) && $rdn[$i][0]['type'] == $propName) {
@@ -271,11 +270,11 @@ trait DN
         }
         return \false;
     }
-    private static function removeDNPropsInternal(array|Choice &$dn, string $propName) : void
+    private static function removeDNPropsInternal(array|Choice &$dn, string $propName): void
     {
         $propName = self::translateDNProp($propName);
         $rdn =& $dn['rdnSequence'];
-        $size = \count($rdn);
+        $size = count($rdn);
         for ($i = 0; $i < $size; $i++) {
             if (isset($rdn[$i][0]['type']) && $rdn[$i][0]['type'] == $propName) {
                 unset($rdn[$i]);
@@ -283,7 +282,7 @@ trait DN
         }
     }
     /** @param-out ($props is Element ? Element : array|Choice) $dn */
-    private static function setDNInternal(array|Choice|Element &$dn, array|string|Element $props) : void
+    private static function setDNInternal(array|Choice|Element &$dn, array|string|Element $props): void
     {
         // a DN that was set to a raw Element can only be replaced as a whole
         if ($dn instanceof Element) {
@@ -297,14 +296,14 @@ trait DN
         if (empty($props)) {
             $props = ['rdnSequence' => []];
         }
-        if (\is_array($props)) {
+        if (is_array($props)) {
             if (isset($props['rdnSequence'])) {
                 $dn = $props;
                 return;
             }
             // handles stuff generated by openssl_x509_parse()
             foreach ($props as $prop => $value) {
-                if (!\is_array($value)) {
+                if (!is_array($value)) {
                     self::addDNPropsInternal($dn, $prop, $value);
                 } else {
                     foreach ($value as $val) {
@@ -314,22 +313,22 @@ trait DN
             }
             return;
         }
-        if (\preg_match('#[^\\x20-\\x7E]#', $props)) {
+        if (preg_match('#[^\\x20-\\x7E]#', $props)) {
             throw new UnexpectedValueException('Non-printable ASCII characters should not be present');
         }
         // openssl_x509_parse() with OpenSSL 3.0+ returns this format
         // this is the default format of OpenSSL's X509_get_subject_name() method
         //    per https://zakird.com/2013/10/13/certificate-parsing-with-openssl
         if ($props[0] == '/') {
-            $props = \preg_split('#(?<!\\\\)(?:\\\\\\\\)*/#', $props);
-            \array_shift($props);
+            $props = preg_split('#(?<!\\\\)(?:\\\\\\\\)*/#', $props);
+            array_shift($props);
             foreach ($props as $prop) {
-                \preg_match('#(^[a-zA-Z0-9\\.]+)=(.*)#', $prop, $match);
+                preg_match('#(^[a-zA-Z0-9\\.]+)=(.*)#', $prop, $match);
                 $propName = $match[1];
                 $propValue = $match[2];
-                $propValue = \str_replace('\\/', '/', $propValue);
-                $callback = fn($x): string => \chr(\hexdec($x[1]));
-                $propValue = \preg_replace_callback('#\\\\x([0-9A-Fa-f]{2})#', $callback, $propValue);
+                $propValue = str_replace('\\/', '/', $propValue);
+                $callback = fn($x): string => chr(hexdec($x[1]));
+                $propValue = preg_replace_callback('#\\\\x([0-9A-Fa-f]{2})#', $callback, $propValue);
                 $temp = ['type' => self::translateDNProp($propName), 'value' => new Element($propValue)];
                 self::mapInDNs($temp);
                 if (!$temp['value'] instanceof Element) {
@@ -341,43 +340,43 @@ trait DN
         }
         // the following is the format that OpenSSL's CLI implementation (3.0+) outputs
         $doubleQuoteStringPattern = '#"(?:(?:[^"\\\\]|\\\\.)*)"#';
-        \preg_match_all($doubleQuoteStringPattern, $props, $matches);
-        $props = \preg_replace($doubleQuoteStringPattern, "\n", $props);
-        $props = \explode(',', $props);
+        preg_match_all($doubleQuoteStringPattern, $props, $matches);
+        $props = preg_replace($doubleQuoteStringPattern, "\n", $props);
+        $props = explode(',', $props);
         foreach ($props as &$prop) {
-            $prop = \ltrim($prop);
-            if (\str_contains($prop, "\n")) {
-                $match = \array_shift($matches[0]);
-                $prop = \str_replace("\n", $match, $prop);
+            $prop = ltrim($prop);
+            if (str_contains($prop, "\n")) {
+                $match = array_shift($matches[0]);
+                $prop = str_replace("\n", $match, $prop);
             }
         }
         unset($prop);
         foreach ($props as $prop) {
-            if (!\preg_match('#(^[a-zA-Z0-9\\.]+)[ ]?=[ ]?(.*)#', $prop, $match)) {
+            if (!preg_match('#(^[a-zA-Z0-9\\.]+)[ ]?=[ ]?(.*)#', $prop, $match)) {
                 throw new UnexpectedValueException('DNs should be in either a /C=whatever/O=whatever format or a "C = whatever, O = whatever" format (without the double quotes)');
             }
             $propName = $match[1];
             $propValue = $match[2];
-            if (\preg_match('/^#(?:[0-9A-Fa-f][0-9A-Fa-f])+$/', $propValue)) {
-                $temp = ['type' => self::translateDNProp($propName), 'value' => new Element(\pack('H*', \substr($propValue, 1)))];
+            if (preg_match('/^#(?:[0-9A-Fa-f][0-9A-Fa-f])+$/', $propValue)) {
+                $temp = ['type' => self::translateDNProp($propName), 'value' => new Element(pack('H*', substr($propValue, 1)))];
                 self::mapInDNs($temp);
                 self::addDNPropsInternal($dn, $propName, $temp['value']);
                 continue;
             }
             // remove double quotes if present
             if ($propValue[0] == '"') {
-                $propValue = \substr($propValue, 1, -1);
+                $propValue = substr($propValue, 1, -1);
             }
             // restore non-printable ascii
-            $callback = fn($x): string => \chr(\hexdec($x[1]));
-            $propValue = \preg_replace_callback('#\\\\([0-9A-Fa-f]{2})#', $callback, $propValue);
+            $callback = fn($x): string => chr(hexdec($x[1]));
+            $propValue = preg_replace_callback('#\\\\([0-9A-Fa-f]{2})#', $callback, $propValue);
             // replace \" with " and \\ with \
-            $propValue = \str_replace(['\\"', '\\\\'], ['"', '\\'], $propValue);
+            $propValue = str_replace(['\\"', '\\\\'], ['"', '\\'], $propValue);
             self::addDNPropsInternal($dn, $propName, $propValue);
         }
     }
     // this should prob be moved to an interface
-    private static function formatDN(array|Choice $dn, int $format) : array|string
+    private static function formatDN(array|Choice $dn, int $format): array|string
     {
         switch ($format) {
             case self::DN_ARRAY:
@@ -407,10 +406,10 @@ trait DN
                         if ($attr['value'] instanceof BaseString && $attr['value']->isConvertable()) {
                             try {
                                 $attr['value'] = $attr['value']->toUTF8String();
-                                $attr['value']->value = \strtolower(\preg_replace('/\\s+/', ' ', $attr['value']->value));
+                                $attr['value']->value = strtolower(preg_replace('/\\s+/', ' ', $attr['value']->value));
                             } catch (CharacterConversionException) {
                             }
-                        } elseif (\is_array($attr['value']) || $attr['value'] instanceof Constructed) {
+                        } elseif (is_array($attr['value']) || $attr['value'] instanceof Constructed) {
                             if ($attr['type'] == 'id-at-postalAddress') {
                                 foreach ($attr['value'] as $key => $val) {
                                     $val =& $attr['value'][$key];
@@ -434,8 +433,8 @@ trait DN
                 $dn = self::formatDN($dn, self::DN_CANON);
                 $hash = new Hash('sha1');
                 $hash = $hash->hash($dn);
-                $hash = \unpack('Vhash', $hash)['hash'];
-                return \strtolower(Strings::bin2hex(\pack('N', $hash)));
+                $hash = unpack('Vhash', $hash)['hash'];
+                return strtolower(Strings::bin2hex(pack('N', $hash)));
         }
         // Default is to return a string.
         $start = \true;
@@ -466,14 +465,14 @@ trait DN
                 'jurisdictionOfIncorporationStateOrProvinceName' => 'jurisdictionST',
                 'jurisdictionOfIncorporationCountryName' => 'jurisdictionC',
                 'id-domainComponent' => 'DC',
-                default => \preg_replace('#.+-([^-]+)$#', '$1', $prop),
+                default => preg_replace('#.+-([^-]+)$#', '$1', $prop),
             };
             if (!$start) {
                 $output .= ', ';
             }
-            if (\is_array($value)) {
+            if (is_array($value)) {
                 self::encodeDNS($prop, $value);
-                if (\is_array($value)) {
+                if (is_array($value)) {
                     // maybe we should create an UnableToMapException ?
                     throw new UnexpectedValueException("An unmappable array was encountered for {$prop}");
                 }
@@ -481,7 +480,7 @@ trait DN
             $isConstructed = \false;
             if ($value instanceof Constructed || $value instanceof Element) {
                 $isConstructed = \true;
-                $value = '#' . \strtoupper(\bin2hex("{$value}"));
+                $value = '#' . strtoupper(bin2hex("{$value}"));
             }
             if ($value instanceof BaseString && $value->isConvertable()) {
                 try {
@@ -489,16 +488,16 @@ trait DN
                 } catch (CharacterConversionException) {
                 }
             }
-            $result[$desc] = isset($result[$desc]) ? \array_merge((array) $result[$desc], [$value]) : $value;
+            $result[$desc] = isset($result[$desc]) ? array_merge((array) $result[$desc], [$value]) : $value;
             // replace \ with \\ and " with \"
-            $value = \str_replace(['\\', '"'], ['\\\\', '\\"'], "{$value}");
+            $value = str_replace(['\\', '"'], ['\\\\', '\\"'], "{$value}");
             // replace non printable ascii
-            $callback = fn($x): string => '\\' . \strtoupper(\bin2hex($x[0]));
-            $value = \preg_replace_callback('#[^\\x20-\\x7E]#', $callback, $value);
+            $callback = fn($x): string => '\\' . strtoupper(bin2hex($x[0]));
+            $value = preg_replace_callback('#[^\\x20-\\x7E]#', $callback, $value);
             switch (\true) {
                 // if there are spaces on either end or a comma in the middle then encapsulate with double quotes
-                case \preg_match('#^ +| +$|,#', $value):
-                case \preg_match('/^#./', $value) && !$isConstructed:
+                case preg_match('#^ +| +$|,#', $value):
+                case preg_match('/^#./', $value) && !$isConstructed:
                     $value = '"' . $value . '"';
             }
             $output .= $desc . ' = ' . $value;
@@ -509,17 +508,17 @@ trait DN
     /**
      * @return array<BaseType|Element|array>
      */
-    private static function retrieveDNProps(array|Choice $dn, string $propName) : array
+    private static function retrieveDNProps(array|Choice $dn, string $propName): array
     {
         $propName = self::translateDNProp($propName);
         $dn = $dn['rdnSequence'];
         $result = [];
-        for ($i = 0; $i < \count($dn); $i++) {
+        for ($i = 0; $i < count($dn); $i++) {
             if (isset($dn[$i][0]['type']) && $dn[$i][0]['type'] == $propName) {
                 $v = $dn[$i][0]['value'];
-                if (\is_string($v)) {
+                if (is_string($v)) {
                     $v = new UTF8String($v);
-                } elseif (\is_array($v)) {
+                } elseif (is_array($v)) {
                     self::encodeDNS($propName, $v);
                 }
                 $result[] = $v;

@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * @author  Jim Wigginton <terrafrost@php.net>
  *
  * @method array getBasePoint()
- * @internal
  */
 abstract class Base
 {
@@ -34,7 +33,7 @@ abstract class Base
     /**
      * Returns a random integer
      */
-    public function randomInteger() : Integer
+    public function randomInteger(): Integer
     {
         // @phpstan-ignore property.notFound ($factory belongs to the concrete curve subclass)
         return $this->factory->randomInteger();
@@ -42,7 +41,7 @@ abstract class Base
     /**
      * Converts a BigInteger to a \phpseclib4\Math\FiniteField\Integer integer
      */
-    public function convertInteger(BigInteger $x) : Integer
+    public function convertInteger(BigInteger $x): Integer
     {
         // @phpstan-ignore property.notFound ($factory belongs to the concrete curve subclass)
         return $this->factory->newInteger($x);
@@ -50,7 +49,7 @@ abstract class Base
     /**
      * Returns the length, in bytes, of the modulo
      */
-    public function getLengthInBytes() : int
+    public function getLengthInBytes(): int
     {
         // @phpstan-ignore property.notFound ($factory belongs to the concrete curve subclass)
         return $this->factory->getLengthInBytes();
@@ -58,7 +57,7 @@ abstract class Base
     /**
      * Returns the length, in bits, of the modulo
      */
-    public function getLength() : int
+    public function getLength(): int
     {
         // @phpstan-ignore property.notFound ($factory belongs to the concrete curve subclass)
         return $this->factory->getLength();
@@ -71,12 +70,16 @@ abstract class Base
      * https://en.wikipedia.org/wiki/Elliptic_curve_point_multiplication#Montgomery_ladder
      * https://github.com/phpecc/phpecc/issues/16#issuecomment-59176772
      */
-    public function multiplyPoint(array $p, #[\SensitiveParameter] BigInteger $d) : array
+    public function multiplyPoint(
+        array $p,
+        #[\SensitiveParameter]
+        BigInteger $d
+    ): array
     {
         $alreadyInternal = isset($p[2]);
         $r = $alreadyInternal ? [[], $p] : [[], $this->convertToInternal($p)];
         $d = $d->toBits();
-        for ($i = 0; $i < \strlen($d); $i++) {
+        for ($i = 0; $i < strlen($d); $i++) {
             $d_i = (int) $d[$i];
             // @phpstan-ignore method.notFound (Prime/Binary and named Edwards curves supply addPoint(); Montgomery curves override this scalar-multiplication path.)
             $r[1 - $d_i] = $this->addPoint($r[0], $r[1]);
@@ -88,7 +91,7 @@ abstract class Base
     /**
      * Creates a random scalar multiplier
      */
-    public function createRandomMultiplier() : BigInteger
+    public function createRandomMultiplier(): BigInteger
     {
         static $one;
         $one ??= new BigInteger(1);
@@ -97,7 +100,7 @@ abstract class Base
     /**
      * Performs range check
      */
-    public function rangeCheck(BigInteger $x) : void
+    public function rangeCheck(BigInteger $x): void
     {
         static $zero;
         $zero ??= new BigInteger();
@@ -112,14 +115,14 @@ abstract class Base
     /**
      * Sets the Order
      */
-    public function setOrder(BigInteger $order) : void
+    public function setOrder(BigInteger $order): void
     {
         $this->order = $order;
     }
     /**
      * Returns the Order
      */
-    public function getOrder() : BigInteger
+    public function getOrder(): BigInteger
     {
         return $this->order;
     }
@@ -128,7 +131,7 @@ abstract class Base
      *
      * Only curves over prime fields support custom reductions
      */
-    public function setReduction(\Closure $func) : void
+    public function setReduction(\Closure $func): void
     {
         // @phpstan-ignore property.notFound ($factory belongs to the concrete curve subclass)
         $this->factory->setReduction($func);
@@ -136,21 +139,21 @@ abstract class Base
     /**
      * Returns the affine point
      */
-    public function convertToAffine(array $p) : array
+    public function convertToAffine(array $p): array
     {
         return $p;
     }
     /**
      * Converts an affine point to a jacobian coordinate
      */
-    public function convertToInternal(array $p) : array
+    public function convertToInternal(array $p): array
     {
         return $p;
     }
     /**
      * Negates a point
      */
-    public function negatePoint(array $p) : array
+    public function negatePoint(array $p): array
     {
         $temp = [$p[0], $p[1]->negate()];
         if (isset($p[2])) {
@@ -161,7 +164,7 @@ abstract class Base
     /**
      * Multiply and Add Points
      */
-    public function multiplyAddPoints(array $points, array $scalars) : array
+    public function multiplyAddPoints(array $points, array $scalars): array
     {
         $p1 = $this->convertToInternal($points[0]);
         $p2 = $this->convertToInternal($points[1]);

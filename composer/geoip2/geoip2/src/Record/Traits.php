@@ -8,7 +8,6 @@ use OCA\Libresign\Vendor\GeoIp2\Util;
  * Contains data for the traits record associated with an IP address.
  *
  * This record is returned by all location services and databases.
- * @internal
  */
 class Traits implements \JsonSerializable
 {
@@ -238,7 +237,7 @@ class Traits implements \JsonSerializable
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = [];
         if ($this->autonomousSystemNumber !== null) {

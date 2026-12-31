@@ -5,8 +5,7 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\CertificateCredentialsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\ValueObject\VerifiedCertificate;
-/** @internal */
 interface CertificateValidatorInterface
 {
-    public function validate(CertificateCredentialsDto $credentials) : VerifiedCertificate;
+    public function validate(CertificateCredentialsDto $credentials): VerifiedCertificate;
 }

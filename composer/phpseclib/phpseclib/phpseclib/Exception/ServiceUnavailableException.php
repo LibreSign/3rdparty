@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * ServiceUnavailableException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class ServiceUnavailableException extends UnsupportedValueException
 {

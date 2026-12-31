@@ -11,7 +11,6 @@ use UnexpectedValueException;
 /**
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpFormProjection
 {
@@ -23,7 +22,7 @@ final class DocMdpFormProjection
      * @param array<int,true> $approvals
      * @param array<int,true> $timestamps
      */
-    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array &$remaining, array $approvals, array $timestamps) : void
+    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array &$remaining, array $approvals, array $timestamps): void
     {
         $timestampRefs = $this->timestampFields($before, $after, $approvals, $timestamps);
         $this->checkFormEntries($before->form, $after->form, $approvals !== [] || $timestamps !== []);
@@ -48,13 +47,13 @@ final class DocMdpFormProjection
      * @param array<int,true> $timestamps
      * @return list<string>
      */
-    private function timestampFields(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array $approvals, array $timestamps) : array
+    private function timestampFields(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array $approvals, array $timestamps): array
     {
-        if (\array_slice($after->topFields, 0, \count($before->topFields)) !== $before->topFields) {
+        if (array_slice($after->topFields, 0, count($before->topFields)) !== $before->topFields) {
             throw new UnexpectedValueException('Existing fields must be retained');
         }
         $timestampRefs = [];
-        foreach (\array_slice($after->topFields, \count($before->topFields)) as $ref) {
+        foreach (array_slice($after->topFields, count($before->topFields)) as $ref) {
             $number = (int) $ref;
             if (isset($timestamps[$number])) {
                 $timestampRefs[] = $ref;
@@ -69,7 +68,7 @@ final class DocMdpFormProjection
      * @param array<string,string> $projected
      * @param list<string> $timestampRefs
      */
-    private function projectRepresentation(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, array $projected, ?string $oldFormValue, ?string $newFormValue, ?string $shadowFormValue, array $timestampRefs) : void
+    private function projectRepresentation(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, array $projected, ?string $oldFormValue, ?string $newFormValue, ?string $shadowFormValue, array $timestampRefs): void
     {
         // A new indirect form may be created for approval fields only.
         if ($before->formObject !== $after->formObject) {
@@ -98,7 +97,7 @@ final class DocMdpFormProjection
      * @param array<string,string> $projected
      * @param list<string> $timestampRefs
      */
-    private function projectIndirectForm(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, array $projected, ?string $shadowFormValue, array $timestampRefs, int $number) : void
+    private function projectIndirectForm(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, array $projected, ?string $shadowFormValue, array $timestampRefs, int $number): void
     {
         if (!isset($remaining[$number])) {
             return;
@@ -119,27 +118,27 @@ final class DocMdpFormProjection
      * @param array<string,string> $old
      * @param array<string,string> $new
      */
-    private function checkFormEntries(array $old, array $new, bool $newSignatures) : void
+    private function checkFormEntries(array $old, array $new, bool $newSignatures): void
     {
-        foreach (\array_keys($old + $new) as $key) {
-            if (($old[$key] ?? null) !== ($new[$key] ?? null) && !\in_array($key, ['/Fields', '/SigFlags'], \true)) {
+        foreach (array_keys($old + $new) as $key) {
+            if (($old[$key] ?? null) !== ($new[$key] ?? null) && !in_array($key, ['/Fields', '/SigFlags'], \true)) {
                 throw new UnexpectedValueException('Unexpected AcroForm property change');
             }
         }
         if (($old['/SigFlags'] ?? null) !== ($new['/SigFlags'] ?? null)) {
             $previous = $old['/SigFlags'] ?? '0';
             $current = $new['/SigFlags'] ?? '';
-            if (!$newSignatures || !\ctype_digit($previous) || !\ctype_digit($current) || (int) $current > 3 || ((int) $current & (int) $previous) !== (int) $previous) {
+            if (!$newSignatures || !ctype_digit($previous) || !ctype_digit($current) || (int) $current > 3 || ((int) $current & (int) $previous) !== (int) $previous) {
                 throw new UnexpectedValueException('Unexpected signature flag change');
             }
         }
     }
-    private function onlyFormOwner(DocMdpDocumentGraph $graph, int $number) : bool
+    private function onlyFormOwner(DocMdpDocumentGraph $graph, int $number): bool
     {
         return ($graph->incoming[$number] ?? []) === [['owner' => $graph->root, 'path' => '/AcroForm']];
     }
     /** @param array<int,PdfObject> $remaining */
-    private function rewriteCatalogForm(array &$remaining, DocMdpDocumentGraph $after, ?string $form) : void
+    private function rewriteCatalogForm(array &$remaining, DocMdpDocumentGraph $after, ?string $form): void
     {
         if (!isset($remaining[$after->root])) {
             return;

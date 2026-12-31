@@ -20,11 +20,11 @@ interface Request
      *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
-    public function post(string $body) : array;
+    public function post(string $body): array;
     /**
      * @throws HttpException when the request fails
      *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
-    public function get() : array;
+    public function get(): array;
 }

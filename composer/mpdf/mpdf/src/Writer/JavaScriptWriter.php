@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Writer;
 
 use OCA\Libresign\Vendor\Mpdf\Strict;
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 final class JavaScriptWriter
 {
     use Strict;

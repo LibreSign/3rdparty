@@ -16,7 +16,6 @@ namespace OCA\Libresign\Vendor\Psr\Log;
  *
  * See https://github.com/php-fig/fig-standards/blob/master/accepted/PSR-3-logger-interface.md
  * for the full interface specification.
- * @internal
  */
 interface LoggerInterface
 {
@@ -25,7 +24,7 @@ interface LoggerInterface
      *
      * @param mixed[] $context
      */
-    public function emergency(string|\Stringable $message, array $context = []) : void;
+    public function emergency(string|\Stringable $message, array $context = []): void;
     /**
      * Action must be taken immediately.
      *
@@ -34,7 +33,7 @@ interface LoggerInterface
      *
      * @param mixed[] $context
      */
-    public function alert(string|\Stringable $message, array $context = []) : void;
+    public function alert(string|\Stringable $message, array $context = []): void;
     /**
      * Critical conditions.
      *
@@ -42,14 +41,14 @@ interface LoggerInterface
      *
      * @param mixed[] $context
      */
-    public function critical(string|\Stringable $message, array $context = []) : void;
+    public function critical(string|\Stringable $message, array $context = []): void;
     /**
      * Runtime errors that do not require immediate action but should typically
      * be logged and monitored.
      *
      * @param mixed[] $context
      */
-    public function error(string|\Stringable $message, array $context = []) : void;
+    public function error(string|\Stringable $message, array $context = []): void;
     /**
      * Exceptional occurrences that are not errors.
      *
@@ -58,13 +57,13 @@ interface LoggerInterface
      *
      * @param mixed[] $context
      */
-    public function warning(string|\Stringable $message, array $context = []) : void;
+    public function warning(string|\Stringable $message, array $context = []): void;
     /**
      * Normal but significant events.
      *
      * @param mixed[] $context
      */
-    public function notice(string|\Stringable $message, array $context = []) : void;
+    public function notice(string|\Stringable $message, array $context = []): void;
     /**
      * Interesting events.
      *
@@ -72,13 +71,13 @@ interface LoggerInterface
      *
      * @param mixed[] $context
      */
-    public function info(string|\Stringable $message, array $context = []) : void;
+    public function info(string|\Stringable $message, array $context = []): void;
     /**
      * Detailed debug information.
      *
      * @param mixed[] $context
      */
-    public function debug(string|\Stringable $message, array $context = []) : void;
+    public function debug(string|\Stringable $message, array $context = []): void;
     /**
      * Logs with an arbitrary level.
      *
@@ -87,5 +86,5 @@ interface LoggerInterface
      *
      * @throws \Psr\Log\InvalidArgumentException
      */
-    public function log($level, string|\Stringable $message, array $context = []) : void;
+    public function log($level, string|\Stringable $message, array $context = []): void;
 }

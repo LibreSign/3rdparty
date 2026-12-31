@@ -26,7 +26,6 @@ use OCA\Libresign\Vendor\Twig\TwigMacro;
  * @final since Twig 3.29
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class MacroNode extends Node
@@ -69,7 +68,7 @@ class MacroNode extends Node
         }
         parent::__construct(['body' => $body, 'arguments' => $arguments], ['name' => $name, 'variadic_name' => $variadicName], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         // 4.0 cleanup: only an explicitly declared variadic ("...name") gets a trailing
         // "...$bucket" parameter and a context entry; a non-variadic macro must NOT emit
@@ -104,8 +103,8 @@ class MacroNode extends Node
         }
         $compiler->repr($signature)->raw(', ' . (null !== $variadicName ? 'true' : 'false') . ')');
     }
-    private function stripReservedPrefix(string $name) : string
+    private function stripReservedPrefix(string $name): string
     {
-        return \str_starts_with($name, TempNameExpression::RESERVED_NAME_PREFIX) ? \substr($name, \strlen(TempNameExpression::RESERVED_NAME_PREFIX)) : $name;
+        return str_starts_with($name, TempNameExpression::RESERVED_NAME_PREFIX) ? substr($name, \strlen(TempNameExpression::RESERVED_NAME_PREFIX)) : $name;
     }
 }

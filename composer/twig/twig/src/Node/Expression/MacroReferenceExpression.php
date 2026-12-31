@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\MacroVariable;
  * Represents a macro call node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class MacroReferenceExpression extends AbstractExpression implements SupportDefinedTestInterface, CoercesChildrenToStringInterface
 {
@@ -42,14 +41,14 @@ class MacroReferenceExpression extends AbstractExpression implements SupportDefi
     /**
      * @internal
      */
-    public function setHasCallParentheses(bool $hasCallParentheses) : void
+    public function setHasCallParentheses(bool $hasCallParentheses): void
     {
         $this->hasCallParentheses = $hasCallParentheses;
     }
     /**
      * @internal
      */
-    public function hasCallParentheses() : bool
+    public function hasCallParentheses(): bool
     {
         return $this->hasCallParentheses;
     }
@@ -62,7 +61,7 @@ class MacroReferenceExpression extends AbstractExpression implements SupportDefi
         parent::__clone();
         $this->nodes['template'] = $template;
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('template'));
         if ($this->definedTest) {
@@ -75,12 +74,12 @@ class MacroReferenceExpression extends AbstractExpression implements SupportDefi
         $this->compileName($compiler);
         $compiler->raw(', ')->subcompile($this->getNode('arguments'))->raw(', $context, ')->repr($this->getTemplateLine())->raw(', $this->source)');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // Dynamic macro names are string-coerced at runtime.
         return $this->hasNode('name') ? ['name'] : [];
     }
-    private function compileName(Compiler $compiler) : void
+    private function compileName(Compiler $compiler): void
     {
         // A dynamic macro name is resolved at runtime from a context value and
         // string-coerced before the registry lookup.

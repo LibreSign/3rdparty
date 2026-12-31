@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
 /**
  * Appearance streams may be updated only in a proven form/annotation scope.
  * Shared resources and their descendants remain immutable.
- * @internal
  */
 final class DocMdpAppearancePolicy
 {
@@ -18,7 +17,7 @@ final class DocMdpAppearancePolicy
      * @param array<int,true> $roots
      * @return array{reachable:array<int,true>,exclusive:array<int,true>}|null
      */
-    public function inspect(DocMdpDocumentGraph $graph, array $roots) : ?array
+    public function inspect(DocMdpDocumentGraph $graph, array $roots): ?array
     {
         $pending = $this->appearanceRoots($graph, $roots);
         if ($pending === null) {
@@ -34,11 +33,11 @@ final class DocMdpAppearancePolicy
      * @param array<int,true> $roots
      * @return list<string>|null
      */
-    private function appearanceRoots(DocMdpDocumentGraph $graph, array $roots) : ?array
+    private function appearanceRoots(DocMdpDocumentGraph $graph, array $roots): ?array
     {
         $pending = [];
         $reader = new PdfReferencePaths();
-        foreach (\array_keys($roots) as $number) {
+        foreach (array_keys($roots) as $number) {
             $appearance = $graph->document->objects[$number]['entries']['/AP'] ?? null;
             if ($appearance === null) {
                 continue;
@@ -50,7 +49,7 @@ final class DocMdpAppearancePolicy
             if ($references === null) {
                 return null;
             }
-            \array_push($pending, ...\array_column($references, 'reference'));
+            array_push($pending, ...array_column($references, 'reference'));
         }
         return $pending;
     }
@@ -58,12 +57,12 @@ final class DocMdpAppearancePolicy
      * @param list<string> $pending
      * @return array<int,true>|null
      */
-    private function reachableResources(DocMdpDocumentGraph $graph, array $pending) : ?array
+    private function reachableResources(DocMdpDocumentGraph $graph, array $pending): ?array
     {
         $reader = new PdfReferencePaths();
         $reachable = [];
         while ($pending !== []) {
-            $reference = \array_pop($pending);
+            $reference = array_pop($pending);
             $object = $graph->document->resolve($reference);
             if ($object === null) {
                 return null;
@@ -80,7 +79,7 @@ final class DocMdpAppearancePolicy
             if ($references === null) {
                 return null;
             }
-            \array_push($pending, ...\array_column($references, 'reference'));
+            array_push($pending, ...array_column($references, 'reference'));
         }
         return $reachable;
     }
@@ -92,14 +91,14 @@ final class DocMdpAppearancePolicy
      * @param array<int,true> $exclusive
      * @return array<int,true>
      */
-    private function exclusiveResources(DocMdpDocumentGraph $graph, array $roots, array $exclusive) : array
+    private function exclusiveResources(DocMdpDocumentGraph $graph, array $roots, array $exclusive): array
     {
         do {
             $removed = \false;
-            foreach (\array_keys($exclusive) as $number) {
+            foreach (array_keys($exclusive) as $number) {
                 foreach ($graph->incoming[$number] ?? [] as $edge) {
                     $owner = $edge['owner'];
-                    $isRootEdge = isset($roots[$owner]) && ($edge['path'] === '/AP' || \str_starts_with($edge['path'], '/AP/'));
+                    $isRootEdge = isset($roots[$owner]) && ($edge['path'] === '/AP' || str_starts_with($edge['path'], '/AP/'));
                     if (!$isRootEdge && !isset($exclusive[$owner])) {
                         unset($exclusive[$number]);
                         $removed = \true;
@@ -110,10 +109,10 @@ final class DocMdpAppearancePolicy
         } while ($removed);
         return $exclusive;
     }
-    private function isAppearanceDictionary(DocMdpDocumentGraph $graph, string $value) : bool
+    private function isAppearanceDictionary(DocMdpDocumentGraph $graph, string $value): bool
     {
         $appearance = $graph->document->dictionary($value);
-        if ($appearance === null || !isset($appearance['/N']) || \array_diff(\array_keys($appearance), ['/N', '/R', '/D']) !== []) {
+        if ($appearance === null || !isset($appearance['/N']) || array_diff(array_keys($appearance), ['/N', '/R', '/D']) !== []) {
             return \false;
         }
         foreach ($appearance as $entry) {
@@ -132,20 +131,20 @@ final class DocMdpAppearancePolicy
         }
         return \true;
     }
-    private function isFormStream(DocMdpDocumentGraph $graph, string $value) : bool
+    private function isFormStream(DocMdpDocumentGraph $graph, string $value): bool
     {
         $object = $graph->document->resolve($value);
         return $object !== null && $object['stream'] !== null && ($object['entries']['/Subtype'] ?? null) === '/Form' && ($object['entries']['/Type'] ?? '/XObject') === '/XObject';
     }
-    private function isAppearanceResource(DocMdpDocumentGraph $graph, int $number) : bool
+    private function isAppearanceResource(DocMdpDocumentGraph $graph, int $number): bool
     {
         if ($number === $graph->root || $number === $graph->formObject || isset($graph->pages[$number]) || isset($graph->fields[$number]) || isset($graph->annotations[$number])) {
             return \false;
         }
         $entries = $graph->document->objects[$number]['entries'] ?? [];
-        if (\in_array($entries['/Type'] ?? '', ['/Catalog', '/Pages', '/Page', '/Annot', '/Sig', '/DocTimeStamp', '/DSS', '/Action', '/Filespec', '/EmbeddedFile', '/ObjStm', '/XRef'], \true) || isset($entries['/FT']) || isset($entries['/ByteRange'])) {
+        if (in_array($entries['/Type'] ?? '', ['/Catalog', '/Pages', '/Page', '/Annot', '/Sig', '/DocTimeStamp', '/DSS', '/Action', '/Filespec', '/EmbeddedFile', '/ObjStm', '/XRef'], \true) || isset($entries['/FT']) || isset($entries['/ByteRange'])) {
             return \false;
         }
-        return \array_intersect(\array_keys($entries), ['/A', '/AA', '/JS', '/JavaScript', '/OpenAction', '/Launch', '/RichMediaContent', '/EF', '/EmbeddedFiles']) === [];
+        return array_intersect(array_keys($entries), ['/A', '/AA', '/JS', '/JavaScript', '/OpenAction', '/Launch', '/RichMediaContent', '/EF', '/EmbeddedFiles']) === [];
     }
 }

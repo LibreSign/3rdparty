@@ -7,26 +7,24 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp
 
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpDocumentGraph;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Syntax\DocMdpFieldSyntax;
-/** Authorization of value and appearance changes to an existing form field.
- * @internal
- */
+/** Authorization of value and appearance changes to an existing form field. */
 final class DocMdpFormValuePolicy
 {
     public function __construct(private readonly DocMdpFieldSyntax $syntax = new DocMdpFieldSyntax())
     {
     }
-    public function isMutable(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number) : bool
+    public function isMutable(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number): bool
     {
         $field = $after->fields[$number];
-        return \in_array($field['type'], ['/Tx', '/Ch', '/Btn'], \true) && $this->isWritable($before, $number) && $before->hasOnlyRoleReferences($number) && $after->hasOnlyRoleReferences($number) && ($field['entries']['/Subtype'] ?? '/Widget') === '/Widget';
+        return in_array($field['type'], ['/Tx', '/Ch', '/Btn'], \true) && $this->isWritable($before, $number) && $before->hasOnlyRoleReferences($number) && $after->hasOnlyRoleReferences($number) && ($field['entries']['/Subtype'] ?? '/Widget') === '/Widget';
     }
-    private function isWritable(DocMdpDocumentGraph $graph, int $number) : bool
+    private function isWritable(DocMdpDocumentGraph $graph, int $number): bool
     {
         while (\true) {
             $field = $graph->fields[$number];
             if (isset($field['entries']['/Ff'])) {
                 $flags = $field['entries']['/Ff'];
-                return \ctype_digit($flags) && ((int) $flags & 1) === 0;
+                return ctype_digit($flags) && ((int) $flags & 1) === 0;
             }
             if ($field['parent'] === null) {
                 return \true;
@@ -38,7 +36,7 @@ final class DocMdpFormValuePolicy
      * @param array<string,string> $old
      * @param array<string,string> $new
      */
-    public function allowsValueChange(array $old, array $new, string $type, ?int $parent) : bool
+    public function allowsValueChange(array $old, array $new, string $type, ?int $parent): bool
     {
         $keys = ['/AP', '/AS', '/M'];
         if ($parent === null || isset($old['/T']) || isset($old['/FT'])) {
@@ -54,7 +52,7 @@ final class DocMdpFormValuePolicy
         if ($value !== 'null') {
             $valid = match ($type) {
                 '/Tx' => $this->syntax->isText($value),
-                '/Ch' => $this->syntax->isText($value) || \preg_match('/^\\[(?:<[0-9a-f]*>(?: |(?=\\])))*\\]$/D', $value) === 1,
+                '/Ch' => $this->syntax->isText($value) || preg_match('/^\[(?:<[0-9a-f]*>(?: |(?=\])))*\]$/D', $value) === 1,
                 '/Btn' => $this->syntax->isName($value),
                 default => \false,
             };
@@ -62,6 +60,6 @@ final class DocMdpFormValuePolicy
                 return \false;
             }
         }
-        return !isset($new['/I']) || \preg_match('/^\\[(?:\\d+(?: |(?=\\])))*\\]$/D', $new['/I']) === 1;
+        return !isset($new['/I']) || preg_match('/^\[(?:\d+(?: |(?=\])))*\]$/D', $new['/I']) === 1;
     }
 }

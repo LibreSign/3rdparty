@@ -36,7 +36,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\XObject\Form;
 use OCA\Libresign\Vendor\Smalot\PdfParser\XObject\Image;
 /**
  * Class PDFObject
- * @internal
  */
 class PDFObject
 {
@@ -96,15 +95,15 @@ class PDFObject
     public function init()
     {
     }
-    public function getDocument() : Document
+    public function getDocument(): Document
     {
         return $this->document;
     }
-    public function getHeader() : ?Header
+    public function getHeader(): ?Header
     {
         return $this->header;
     }
-    public function getConfig() : ?Config
+    public function getConfig(): ?Config
     {
         return $this->config;
     }
@@ -115,15 +114,15 @@ class PDFObject
     {
         return $this->header->get($name);
     }
-    public function has(string $name) : bool
+    public function has(string $name): bool
     {
         return $this->header->has($name);
     }
-    public function getDetails(bool $deep = \true) : array
+    public function getDetails(bool $deep = \true): array
     {
         return $this->header->getDetails($deep);
     }
-    public function getContent() : ?string
+    public function getContent(): ?string
     {
         return $this->content;
     }
@@ -140,44 +139,44 @@ class PDFObject
     public function cleanContent(string $content, string $char = 'X')
     {
         $char = $char[0];
-        $content = \str_replace(['\\\\', '\\)', '\\('], $char . $char, $content);
+        $content = str_replace(['\\\\', '\\)', '\\('], $char . $char, $content);
         // Remove image bloc with binary content
-        \preg_match_all('/\\s(BI\\s.*?(\\sID\\s).*?(\\sEI))\\s/s', $content, $matches, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/\\s(BI\\s.*?(\\sID\\s).*?(\\sEI))\\s/s', $content, $matches, \PREG_OFFSET_CAPTURE);
         foreach ($matches[0] as $part) {
-            $content = \substr_replace($content, \str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
+            $content = substr_replace($content, str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
         }
         // Clean content in square brackets [.....]
-        \preg_match_all('/\\[((\\(.*?\\)|[0-9\\.\\-\\s]*)*)\\]/s', $content, $matches, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/\\[((\\(.*?\\)|[0-9\\.\\-\\s]*)*)\\]/s', $content, $matches, \PREG_OFFSET_CAPTURE);
         foreach ($matches[1] as $part) {
-            $content = \substr_replace($content, \str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
+            $content = substr_replace($content, str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
         }
         // Clean content in round brackets (.....)
-        \preg_match_all('/\\((.*?)\\)/s', $content, $matches, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/\\((.*?)\\)/s', $content, $matches, \PREG_OFFSET_CAPTURE);
         foreach ($matches[1] as $part) {
-            $content = \substr_replace($content, \str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
+            $content = substr_replace($content, str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
         }
         // Clean structure
-        if ($parts = \preg_split('/(<|>)/s', $content, -1, \PREG_SPLIT_NO_EMPTY | \PREG_SPLIT_DELIM_CAPTURE)) {
+        if ($parts = preg_split('/(<|>)/s', $content, -1, \PREG_SPLIT_NO_EMPTY | \PREG_SPLIT_DELIM_CAPTURE)) {
             $content = '';
             $level = 0;
             foreach ($parts as $part) {
                 if ('<' == $part) {
                     ++$level;
                 }
-                $content .= 0 == $level ? $part : \str_repeat($char, \strlen($part));
+                $content .= 0 == $level ? $part : str_repeat($char, \strlen($part));
                 if ('>' == $part) {
                     --$level;
                 }
             }
         }
         // Clean BDC and EMC markup
-        \preg_match_all('/(\\/[A-Za-z0-9\\_]*\\s*' . \preg_quote($char) . '*BDC)/s', $content, $matches, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/(\\/[A-Za-z0-9\\_]*\\s*' . preg_quote($char) . '*BDC)/s', $content, $matches, \PREG_OFFSET_CAPTURE);
         foreach ($matches[1] as $part) {
-            $content = \substr_replace($content, \str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
+            $content = substr_replace($content, str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
         }
-        \preg_match_all('/\\s(EMC)\\s/s', $content, $matches, \PREG_OFFSET_CAPTURE);
+        preg_match_all('/\\s(EMC)\\s/s', $content, $matches, \PREG_OFFSET_CAPTURE);
         foreach ($matches[1] as $part) {
-            $content = \substr_replace($content, \str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
+            $content = substr_replace($content, str_repeat($char, \strlen($part[0])), $part[1], \strlen($part[0]));
         }
         return $content;
     }
@@ -192,7 +191,7 @@ class PDFObject
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=258 ISO 32000-1:2008, 9.4.3, Table 109 (Tj, TJ)
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=561 ISO 32000-1:2008, 14.6.1, Table 320 (BDC, BMC, DP, MP)
      */
-    private function formatContent(?string $content) : string
+    private function formatContent(?string $content): string
     {
         if (null === $content) {
             return '';
@@ -210,7 +209,7 @@ class PDFObject
         // https://www.w3.org/International/questions/qa-forms-utf-8.en
         // We use preg_replace() instead of preg_match() to avoid "JIT
         // stack limit exhausted" errors on larger files.
-        $utf8Filter = \preg_replace('/(
+        $utf8Filter = preg_replace('/(
             [\\x09\\x0A\\x0D\\x20-\\x7E] |            # ASCII
             [\\xC2-\\xDF][\\x80-\\xBF] |             # non-overlong 2-byte
             \\xE0[\\xA0-\\xBF][\\x80-\\xBF] |         # excluding overlongs
@@ -219,7 +218,7 @@ class PDFObject
             \\xF0[\\x90-\\xBF][\\x80-\\xBF]{2} |      # planes 1-3
             [\\xF1-\\xF3][\\x80-\\xBF]{3} |          # planes 4-15
             \\xF4[\\x80-\\x8F][\\x80-\\xBF]{2}        # plane 16
-        )/xs', '', \preg_replace('/(\\(|ID\\s).*$/s', '', $content));
+        )/xs', '', preg_replace('/(\\(|ID\\s).*$/s', '', $content));
         if ('' !== $utf8Filter) {
             return '';
         }
@@ -233,18 +232,18 @@ class PDFObject
         $offsetBI = 0;
         $offset = 0;
         $processed = '';
-        while (\preg_match('/\\sBI\\s(\\/.+?)\\sID\\s(.+?)\\sEI(?=\\s|$)/s', $content, $text, \PREG_OFFSET_CAPTURE, $offsetBI)) {
+        while (preg_match('/\\sBI\\s(\\/.+?)\\sID\\s(.+?)\\sEI(?=\\s|$)/s', $content, $text, \PREG_OFFSET_CAPTURE, $offsetBI)) {
             // Attempt to detemine if this instance of the 'BI' command
             // actually occured within a (string) using the following
             // steps:
             // Step 1: Remove any escaped slashes and parentheses from
             // the alleged image characteristics data
-            $para = \str_replace(['\\\\', '\\(', '\\)'], '', $text[1][0]);
+            $para = str_replace(['\\\\', '\\(', '\\)'], '', $text[1][0]);
             // Step 2: Remove all correctly ordered and balanced
             // parentheses from (strings)
             $para = $this->removeBalancedParentheses($para);
-            $paraOpen = \strpos($para, '(');
-            $paraClose = \strpos($para, ')');
+            $paraOpen = strpos($para, '(');
+            $paraClose = strpos($para, ')');
             // Check: If the remaining text contains a close parenthesis
             // ')' AND it occurs before any open parenthesis, then we
             // are almost certain to be inside a (string)
@@ -259,9 +258,9 @@ class PDFObject
             $dict = $this->parseDictionary('<<' . $text[1][0] . '>>');
             // Check if an image Width and Height are set in the dict
             if ((isset($dict['W']) || isset($dict['Width'])) && (isset($dict['H']) || isset($dict['Height']))) {
-                $id = \uniqid('IMAGE_', \true);
-                $pdfInlineImages[$id] = [\preg_replace(['/\\r\\n/', '/\\r/', '/\\n/'], ' ', $text[1][0]), \preg_replace(['/\\r\\n/', '/\\r/', '/\\n/'], '', $text[2][0])];
-                $processed .= \substr($content, $offset, $text[0][1] - $offset) . '^^^' . $id . '^^^';
+                $id = uniqid('IMAGE_', \true);
+                $pdfInlineImages[$id] = [preg_replace(['/\\r\\n/', '/\\r/', '/\\n/'], ' ', $text[1][0]), preg_replace(['/\\r\\n/', '/\\r/', '/\\n/'], '', $text[2][0])];
+                $processed .= substr($content, $offset, $text[0][1] - $offset) . '^^^' . $id . '^^^';
                 $offset = $offsetBI = $text[0][1] + \strlen($text[0][0]);
             } else {
                 // If there was no valid dictionary, or a height and width
@@ -271,7 +270,7 @@ class PDFObject
                 $offsetBI = (int) $text[1][1];
             }
         }
-        $content = $processed . \substr($content, $offset);
+        $content = $processed . substr($content, $offset);
         // Find all strings () and replace them so they aren't affected
         // by the next steps
         $pdfstrings = [];
@@ -282,7 +281,7 @@ class PDFObject
         // parentheses they contain.
         $offset = 0;
         $processed = '';
-        while (\false !== ($stringPos = \strpos($content, '(', $offset))) {
+        while (\false !== $stringPos = strpos($content, '(', $offset)) {
             $stringEnd = $this->findStringEnd($content, $stringPos);
             // The string is not terminated, leave the rest of the content
             // as it is
@@ -290,14 +289,14 @@ class PDFObject
                 break;
             }
             // Replace the string with a unique placeholder
-            $id = \uniqid('STRING_', \true);
-            $pdfstrings[$id] = \substr($content, $stringPos, $stringEnd + 1 - $stringPos);
-            $processed .= \substr($content, $offset, $stringPos - $offset) . '@@@' . $id . '@@@';
+            $id = uniqid('STRING_', \true);
+            $pdfstrings[$id] = substr($content, $stringPos, $stringEnd + 1 - $stringPos);
+            $processed .= substr($content, $offset, $stringPos - $offset) . '@@@' . $id . '@@@';
             $offset = $stringEnd + 1;
         }
-        $content = $processed . \substr($content, $offset);
+        $content = $processed . substr($content, $offset);
         // Remove all carriage returns and line-feeds from the document stream
-        $content = \str_replace(["\r", "\n"], ' ', \trim($content));
+        $content = str_replace(["\r", "\n"], ' ', trim($content));
         // Find all dictionary << >> commands and replace them so they
         // aren't affected by the next steps
         // The search starts at $offset, the content in front of it is
@@ -305,15 +304,15 @@ class PDFObject
         $dictstore = [];
         $offset = 0;
         $processed = '';
-        while (\preg_match('/(<<.*?>> *)(BDC|BMC|DP|MP)/s', $content, $dicttext, \PREG_OFFSET_CAPTURE, $offset)) {
-            $dictid = \uniqid('DICT_', \true);
+        while (preg_match('/(<<.*?>> *)(BDC|BMC|DP|MP)/s', $content, $dicttext, \PREG_OFFSET_CAPTURE, $offset)) {
+            $dictid = uniqid('DICT_', \true);
             $dictstore[$dictid] = $dicttext[1][0];
-            $processed .= \substr($content, $offset, $dicttext[0][1] - $offset) . ' ###' . $dictid . '###' . $dicttext[2][0];
+            $processed .= substr($content, $offset, $dicttext[0][1] - $offset) . ' ###' . $dictid . '###' . $dicttext[2][0];
             $offset = $dicttext[0][1] + \strlen($dicttext[0][0]);
         }
-        $content = $processed . \substr($content, $offset);
+        $content = $processed . substr($content, $offset);
         // Normalize white-space in the document stream
-        $content = \preg_replace('/\\s{2,}/', ' ', $content);
+        $content = preg_replace('/\\s{2,}/', ' ', $content);
         // Find all valid PDF operators and add \r\n after each; this
         // ensures there is just one command on every line
         // Source: https://ia801001.us.archive.org/1/items/pdf1.7/pdf_reference_1-7.pdf - Appendix A
@@ -323,7 +322,7 @@ class PDFObject
         //       appear here in the list for completeness.
         $operators = ['b*', 'b', 'BDC', 'BMC', 'B*', 'BI', 'BT', 'BX', 'B', 'cm', 'cs', 'c', 'CS', 'd0', 'd1', 'd', 'Do', 'DP', 'EMC', 'EI', 'ET', 'EX', 'f*', 'f', 'F', 'gs', 'g', 'G', 'h', 'i', 'ID', 'I', 'j', 'J', 'k', 'K', 'l', 'm', 'MP', 'M', 'n', 'q', 'Q', 're', 'rg', 'ri', 'rI', 'RG', 'scn', 'sc', 'sh', 's', 'SCN', 'SC', 'S', 'T*', 'Tc', 'Td', 'TD', 'Tf', 'TJ', 'Tj', 'TL', 'Tm', 'Tr', 'Ts', 'Tw', 'Tz', 'v', 'w', 'W*', 'W', 'y', '\'', '"'];
         foreach ($operators as $operator) {
-            $content = \preg_replace('/(?<!\\w|\\/)' . \preg_quote($operator, '/') . '(?![\\w10\\*])/', $operator . "\r\n", $content);
+            $content = preg_replace('/(?<!\\w|\\/)' . preg_quote($operator, '/') . '(?![\\w10\\*])/', $operator . "\r\n", $content);
         }
         // Restore the original content of the dictionary << >> commands, all
         // placeholders in one pass over the content
@@ -332,7 +331,7 @@ class PDFObject
             foreach ($dictstore as $id => $dict) {
                 $dictMap['###' . $id . '###'] = $dict;
             }
-            $content = \strtr($content, $dictMap);
+            $content = strtr($content, $dictMap);
         }
         // Restore the original string content, all placeholders in one pass
         // over the content
@@ -342,10 +341,10 @@ class PDFObject
             // and we should clean these up before replacing the string
             // back into the content stream; this ensures no strings are
             // split between two lines (every command must be on one line)
-            $stringMap['@@@' . $id . '@@@'] = \str_replace(["\\\r\n", "\\\r", "\\\n", "\r", "\n"], ['', '', '', '\\r', '\\n'], $text);
+            $stringMap['@@@' . $id . '@@@'] = str_replace(["\\\r\n", "\\\r", "\\\n", "\r", "\n"], ['', '', '', '\\r', '\\n'], $text);
         }
         if ([] !== $stringMap) {
-            $content = \strtr($content, $stringMap);
+            $content = strtr($content, $stringMap);
         }
         // Restore the original content of any inline images, all
         // placeholders in one pass over the content
@@ -354,9 +353,9 @@ class PDFObject
             $imageMap['^^^' . $id . '^^^'] = "\r\nBI\r\n" . $image[0] . " ID\r\n" . $image[1] . " EI\r\n";
         }
         if ([] !== $imageMap) {
-            $content = \strtr($content, $imageMap);
+            $content = strtr($content, $imageMap);
         }
-        $content = \trim(\preg_replace(['/(\\r\\n){2,}/', '/\\r\\n +/'], "\r\n", $content));
+        $content = trim(preg_replace(['/(\\r\\n){2,}/', '/\\r\\n +/'], "\r\n", $content));
         return $content;
     }
     /**
@@ -371,7 +370,7 @@ class PDFObject
      *
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=23 ISO 32000-1:2008, 7.3.4.2 (literal strings)
      */
-    private function findStringEnd(string $content, int $start) : ?int
+    private function findStringEnd(string $content, int $start): ?int
     {
         $length = \strlen($content);
         $depth = 0;
@@ -391,7 +390,7 @@ class PDFObject
             }
             // Jump to the next character of interest
             if ($pos < $length) {
-                $pos += \strcspn($content, '()\\', $pos);
+                $pos += strcspn($content, '()\\', $pos);
             }
         }
         return null;
@@ -405,34 +404,34 @@ class PDFObject
      * The text is scanned once, so the effort grows linearly with its length,
      * no matter how deeply the parentheses are nested.
      */
-    private function removeBalancedParentheses(string $text) : string
+    private function removeBalancedParentheses(string $text): string
     {
         $length = \strlen($text);
         $openPositions = [];
         $removedPositions = [];
-        for ($pos = \strcspn($text, '()'); $pos < $length; ++$pos) {
+        for ($pos = strcspn($text, '()'); $pos < $length; ++$pos) {
             if ('(' === $text[$pos]) {
                 $openPositions[] = $pos;
             } elseif ([] !== $openPositions) {
-                $removedPositions[\array_pop($openPositions)] = \true;
+                $removedPositions[array_pop($openPositions)] = \true;
                 $removedPositions[$pos] = \true;
             }
             // Jump to the next parenthesis
             if ($pos + 1 < $length) {
-                $pos += \strcspn($text, '()', $pos + 1);
+                $pos += strcspn($text, '()', $pos + 1);
             }
         }
         if ([] === $removedPositions) {
             return $text;
         }
-        \ksort($removedPositions);
+        ksort($removedPositions);
         $result = '';
         $copyFrom = 0;
         foreach ($removedPositions as $pos => $removed) {
-            $result .= \substr($text, $copyFrom, $pos - $copyFrom);
+            $result .= substr($text, $copyFrom, $pos - $copyFrom);
             $copyFrom = $pos + 1;
         }
-        return $result . \substr($text, $copyFrom);
+        return $result . substr($text, $copyFrom);
     }
     /**
      * Takes an entire, unformatted document stream as a string, formats
@@ -452,7 +451,7 @@ class PDFObject
      *
      * @internal
      */
-    public function getSectionsText(?string $content) : array
+    public function getSectionsText(?string $content): array
     {
         $sections = [];
         // A formatted stream has one command on every line. A graphics-heavy
@@ -467,16 +466,16 @@ class PDFObject
             // A chunk ends at the first line boundary at or after $chunkSize
             // bytes, so a command is never split across chunks; the
             // $inTextBlock flag carries across them.
-            $end = \min($offset + $chunkSize, $length);
+            $end = min($offset + $chunkSize, $length);
             if ($end < $length) {
-                $end += \strcspn($cleaned, "\r\n", $end);
+                $end += strcspn($cleaned, "\r\n", $end);
             }
             // Split the chunk into lines. A stream which fits in one chunk (the
             // common case) is used as is, which avoids copying it via substr().
-            $chunk = 0 === $offset && $length === $end ? $cleaned : \substr($cleaned, $offset, $end - $offset);
-            $textCleaned = \preg_split('/(\\r\\n|\\n|\\r)/', $chunk, -1, \PREG_SPLIT_NO_EMPTY);
+            $chunk = 0 === $offset && $length === $end ? $cleaned : substr($cleaned, $offset, $end - $offset);
+            $textCleaned = preg_split('/(\\r\\n|\\n|\\r)/', $chunk, -1, \PREG_SPLIT_NO_EMPTY);
             // Advance past the chunk and the run of delimiters following it.
-            $offset = $end + \strspn($cleaned, "\r\n", $end);
+            $offset = $end + strspn($cleaned, "\r\n", $end);
             // Once the final chunk is split into lines, the formatted stream is
             // no longer needed. It gets released before the lines are filtered
             // to keep peak memory usage low.
@@ -485,13 +484,13 @@ class PDFObject
             }
             // Filter lines
             foreach ($textCleaned as $line) {
-                $line = \trim($line);
+                $line = trim($line);
                 // Skip empty lines
                 if ('' === $line) {
                     continue;
                 }
                 // If a 'BT' is encountered, set the $inTextBlock flag
-                if (\preg_match('/BT$/', $line)) {
+                if (preg_match('/BT$/', $line)) {
                     $inTextBlock = \true;
                     $sections[] = $line;
                     // If an 'ET' is encountered, unset the $inTextBlock flag
@@ -521,12 +520,12 @@ class PDFObject
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=251 ISO 32000-1:2008, 9.3.1, Table 105 (Tf)
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=210 ISO 32000-1:2008, 8.8.1, Table 87 (Do)
      */
-    private function isKeptOutsideTextBlock(string $line) : bool
+    private function isKeptOutsideTextBlock(string $line): bool
     {
-        return 'q' == $line[-1] || 'Q' == $line[-1] || \preg_match('/(?<!\\w)B[DM]C$/', $line) || \preg_match('/(?<!\\w)[DM]P$/', $line) || \preg_match('/(?<!\\w)EMC$/', $line) || \preg_match('/(?<!\\w)cm$/', $line) || \preg_match('/(?<!\\w)Tf$/', $line) || \preg_match('/(?<!\\w)Do$/', $line);
+        return 'q' == $line[-1] || 'Q' == $line[-1] || preg_match('/(?<!\\w)B[DM]C$/', $line) || preg_match('/(?<!\\w)[DM]P$/', $line) || preg_match('/(?<!\\w)EMC$/', $line) || preg_match('/(?<!\\w)cm$/', $line) || preg_match('/(?<!\\w)Tf$/', $line) || preg_match('/(?<!\\w)Do$/', $line);
         // invoke named XObject
     }
-    private function getDefaultFont(?Page $page = null) : Font
+    private function getDefaultFont(?Page $page = null): Font
     {
         $fonts = [];
         if (null !== $page) {
@@ -537,7 +536,7 @@ class PDFObject
             $fonts[] = $firstFont;
         }
         if (\count($fonts) > 0) {
-            return \reset($fonts);
+            return reset($fonts);
         }
         return new Font($this->document, null, null, $this->config);
     }
@@ -550,26 +549,26 @@ class PDFObject
      *
      * @param array<int,array<string,string|bool>> $command
      */
-    private function getTJUsingFontFallback(Font $font, array $command, ?Page $page = null, float $fontFactor = 4) : string
+    private function getTJUsingFontFallback(Font $font, array $command, ?Page $page = null, float $fontFactor = 4): string
     {
         $orig_text = $font->decodeText($command, $fontFactor);
         $text = $orig_text;
         // If we make this a Config option, we can add a check if it's
         // enabled here.
         if (null !== $page) {
-            $font_ids = \array_keys($page->getFonts());
+            $font_ids = array_keys($page->getFonts());
             // If the decoded text contains UTF-8 control characters
             // then the font page being used is probably the wrong one.
             // Loop through the rest of the fonts to see if we can get
             // a good decode. Allow x09 to x0d which are whitespace.
-            while (\preg_match('/[\\x00-\\x08\\x0e-\\x1f\\x7f]/u', $text) || \false !== \strpos(\bin2hex($text), '00')) {
+            while (preg_match('/[\\x00-\\x08\\x0e-\\x1f\\x7f]/u', $text) || \false !== strpos(bin2hex($text), '00')) {
                 // If we're out of font IDs, then give up and use the
                 // original string
                 if (0 == \count($font_ids)) {
                     return $orig_text;
                 }
                 // Try the next font ID
-                $font = $page->getFont(\array_shift($font_ids));
+                $font = $page->getFont(array_shift($font_ids));
                 $text = $font->decodeText($command, $fontFactor);
             }
         }
@@ -583,11 +582,11 @@ class PDFObject
      *
      * @throws InvalidDictionaryObjectException
      */
-    public function parseDictionary(string $dictionary) : array
+    public function parseDictionary(string $dictionary): array
     {
         // Normalize whitespace
-        $dictionary = \preg_replace(['/\\r/', '/\\n/', '/\\s{2,}/'], ' ', \trim($dictionary));
-        if ('<<' != \substr($dictionary, 0, 2)) {
+        $dictionary = preg_replace(['/\\r/', '/\\n/', '/\\s{2,}/'], ' ', trim($dictionary));
+        if ('<<' != substr($dictionary, 0, 2)) {
             throw new InvalidDictionaryObjectException('Not a valid dictionary object.');
         }
         $parsed = [];
@@ -595,9 +594,9 @@ class PDFObject
         $currentName = '';
         $arrayTypeNumeric = \false;
         // Remove outer layer of dictionary, and split on tokens
-        $split = \preg_split('/(<<|>>|\\[|\\]|\\/[^\\s\\/\\[\\]\\(\\)<>]*)/', \trim(\preg_replace('/^<<|>>$/', '', $dictionary)), -1, \PREG_SPLIT_NO_EMPTY | \PREG_SPLIT_DELIM_CAPTURE);
+        $split = preg_split('/(<<|>>|\\[|\\]|\\/[^\\s\\/\\[\\]\\(\\)<>]*)/', trim(preg_replace('/^<<|>>$/', '', $dictionary)), -1, \PREG_SPLIT_NO_EMPTY | \PREG_SPLIT_DELIM_CAPTURE);
         foreach ($split as $token) {
-            $token = \trim($token);
+            $token = trim($token);
             switch ($token) {
                 case '':
                     break;
@@ -646,8 +645,8 @@ class PDFObject
                 default:
                     // If value begins with a slash, then this is a name
                     // Add it to the appropriate array
-                    if ('/' == \substr($token, 0, 1)) {
-                        $currentName = \substr($token, 1);
+                    if ('/' == substr($token, 0, 1)) {
+                        $currentName = substr($token, 1);
                         if (\true == $arrayTypeNumeric) {
                             $parsed[] = $currentName;
                             $currentName = '';
@@ -673,12 +672,12 @@ class PDFObject
      * so whitespace is inserted in a logical way for reading by
      * humans.
      */
-    public function getText(?Page $page = null) : string
+    public function getText(?Page $page = null): string
     {
         $this->addPositionWhitespace = \true;
         $result = $this->getTextArray($page);
         $this->addPositionWhitespace = \false;
-        return \implode('', $result) . ' ';
+        return implode('', $result) . ' ';
     }
     /**
      * Returns the text content of a PDF as an array of strings. No
@@ -687,7 +686,7 @@ class PDFObject
      *
      * @throws \Exception
      */
-    public function getTextArray(?Page $page = null) : array
+    public function getTextArray(?Page $page = null): array
     {
         $result = [];
         $text = [];
@@ -722,7 +721,7 @@ class PDFObject
                         break;
                     // Begin marked content sequence with property list
                     case 'BDC':
-                        if (\preg_match('/(<<.*>>)$/', $command[self::COMMAND], $match)) {
+                        if (preg_match('/(<<.*>>)$/', $command[self::COMMAND], $match)) {
                             $dict = $this->parseDictionary($match[1]);
                             // Check for ActualText block
                             if (isset($dict['ActualText']) && \is_string($dict['ActualText']) && '' !== $dict['ActualText']) {
@@ -742,7 +741,7 @@ class PDFObject
                             // Upon encountering a ReversedChars command,
                             // add the characters we've built up so far to
                             // the result array
-                            $result = \array_merge($result, $text);
+                            $result = array_merge($result, $text);
                             // Start a fresh $text array that will contain
                             // reversed characters
                             $text = [];
@@ -752,15 +751,15 @@ class PDFObject
                         break;
                     // set graphics position matrix
                     case 'cm':
-                        $args = \preg_split('/\\s+/s', $command[self::COMMAND]);
+                        $args = preg_split('/\\s+/s', $command[self::COMMAND]);
                         $current_position_cm = ['a' => (float) $args[0], 'b' => (float) $args[1], 'c' => 0, 'i' => (float) $args[2], 'j' => (float) $args[3], 'k' => 0, 'x' => (float) $args[4], 'y' => (float) $args[5], 'z' => 1];
                         break;
                     case 'Do':
-                        if (\is_null($page)) {
+                        if (is_null($page)) {
                             break;
                         }
-                        $args = \preg_split('/\\s/s', $command[self::COMMAND]);
-                        $id = \trim(\array_pop($args), '/ ');
+                        $args = preg_split('/\\s/s', $command[self::COMMAND]);
+                        $id = trim(array_pop($args), '/ ');
                         $xobject = $page->getXObject($id);
                         // Check we got a PDFObject back.
                         if (!$xobject instanceof self) {
@@ -813,25 +812,25 @@ class PDFObject
                         if ([] === $clipped_font) {
                             break;
                         }
-                        list($current_font, $current_font_size) = \array_pop($clipped_font);
-                        $current_position_cm = \array_pop($clipped_position_cm);
+                        list($current_font, $current_font_size) = array_pop($clipped_font);
+                        $current_position_cm = array_pop($clipped_position_cm);
                         break;
                     // End marked content sequence
                     case 'EMC':
                         $data = \false;
                         if (\count($marked_stack)) {
-                            $marked = \array_pop($marked_stack);
-                            $action = \key($marked);
+                            $marked = array_pop($marked_stack);
+                            $action = key($marked);
                             $data = $marked[$action];
                             switch ($action) {
                                 // If we are in ReversedChars mode...
                                 case 'ReversedChars':
                                     // Reverse the characters we've built up so far
                                     foreach ($text as $key => $t) {
-                                        $text[$key] = \implode('', \array_reverse(\mb_str_split($t, 1, \mb_internal_encoding())));
+                                        $text[$key] = implode('', array_reverse(mb_str_split($t, 1, mb_internal_encoding())));
                                     }
                                     // Add these characters to the result array
-                                    $result = \array_merge($result, $text);
+                                    $result = array_merge($result, $text);
                                     // Start a fresh $text array that will contain
                                     // non-reversed characters
                                     $text = [];
@@ -890,7 +889,7 @@ class PDFObject
                         $factorY = $current_font_size * $current_position_tm['b'] + $current_font_size * $current_position_tm['j'];
                         if (\true === $this->addPositionWhitespace && \false !== $current_position['x']) {
                             $curY = $currentY - $current_position['y'];
-                            if (\abs($curY) >= \abs($factorY) / 4) {
+                            if (abs($curY) >= abs($factorY) / 4) {
                                 $whiteSpace = "\n";
                             } else {
                                 if (\true === $reverse_text) {
@@ -903,9 +902,9 @@ class PDFObject
                                 // would need before considering them a "tab". In the
                                 // future, we might offer this value to users as a config
                                 // option.
-                                if ($curX >= \abs($factorX * 7)) {
+                                if ($curX >= abs($factorX * 7)) {
                                     $whiteSpace = "\t";
-                                } elseif ($curX >= \abs($factorX * 2)) {
+                                } elseif ($curX >= abs($factorX * 2)) {
                                     $whiteSpace = ' ';
                                 }
                             }
@@ -913,16 +912,16 @@ class PDFObject
                         $newtext = $this->getTJUsingFontFallback($current_font, $command[self::COMMAND], $page, $factorX);
                         // If there is no ActualText pending then write
                         if (\false === $actual_text) {
-                            $newtext = \str_replace(["\r", "\n"], '', $newtext);
+                            $newtext = str_replace(["\r", "\n"], '', $newtext);
                             if (\false !== $reverse_text) {
                                 // If we are in ReversedChars mode, add the whitespace last
-                                $text[] = \preg_replace('/  $/', ' ', $newtext . $whiteSpace);
+                                $text[] = preg_replace('/  $/', ' ', $newtext . $whiteSpace);
                             } else {
                                 // Otherwise add the whitespace first
                                 if (' ' === $whiteSpace && isset($text[\count($text) - 1])) {
-                                    $text[\count($text) - 1] = \preg_replace('/ $/', '', $text[\count($text) - 1]);
+                                    $text[\count($text) - 1] = preg_replace('/ $/', '', $text[\count($text) - 1]);
                                 }
-                                $text[] = \preg_replace('/^[ \\t]{2}/', ' ', $whiteSpace . $newtext);
+                                $text[] = preg_replace('/^[ \\t]{2}/', ' ', $whiteSpace . $newtext);
                             }
                             // Record the position of this inserted text for comparison
                             // with the next text block.
@@ -930,7 +929,7 @@ class PDFObject
                             // is based on the number of characters. This helps limit the
                             // number of tabs inserted, but isn't perfect.
                             $factor = $factorX / 2;
-                            $current_position = ['x' => $currentX - \mb_strlen($newtext) * $factor, 'y' => $currentY];
+                            $current_position = ['x' => $currentX - mb_strlen($newtext) * $factor, 'y' => $currentY];
                         } elseif (\false === $last_written_position) {
                             // If there is an ActualText in the pipeline
                             // store the position this undisplayed text
@@ -953,18 +952,18 @@ class PDFObject
                     case 'Td':
                     case 'TD':
                         // move text current point
-                        $args = \preg_split('/\\s+/s', $command[self::COMMAND]);
-                        $y = (float) \array_pop($args);
-                        $x = (float) \array_pop($args);
+                        $args = preg_split('/\\s+/s', $command[self::COMMAND]);
+                        $y = (float) array_pop($args);
+                        $x = (float) array_pop($args);
                         if ('TD' == $command[self::OPERATOR]) {
                             $current_text_leading = -$y * $current_position_tm['b'] - $y * $current_position_tm['j'];
                         }
                         $current_position_td = ['x' => $current_position_td['x'] + $x * $current_position_tm['a'] + $x * $current_position_tm['i'], 'y' => $current_position_td['y'] + $y * $current_position_tm['b'] + $y * $current_position_tm['j']];
                         break;
                     case 'Tf':
-                        $args = \preg_split('/\\s/s', $command[self::COMMAND]);
-                        $size = (float) \array_pop($args);
-                        $id = \trim(\array_pop($args), '/');
+                        $args = preg_split('/\\s/s', $command[self::COMMAND]);
+                        $size = (float) array_pop($args);
+                        $id = trim(array_pop($args), '/');
                         if (null !== $page) {
                             $new_font = $page->getFont($id);
                             // If an invalid font ID is given, do not update the font.
@@ -985,7 +984,7 @@ class PDFObject
                         break;
                     // set text position matrix
                     case 'Tm':
-                        $args = \preg_split('/\\s+/s', $command[self::COMMAND]);
+                        $args = preg_split('/\\s+/s', $command[self::COMMAND]);
                         $current_position_tm = ['a' => (float) $args[0], 'b' => (float) $args[1], 'c' => 0, 'i' => (float) $args[2], 'j' => (float) $args[3], 'k' => 0, 'x' => (float) $args[4], 'y' => (float) $args[5], 'z' => 1];
                         break;
                     // set text rendering mode
@@ -1004,7 +1003,7 @@ class PDFObject
                 }
             }
         }
-        $result = \array_merge($result, $text);
+        $result = array_merge($result, $text);
         return $result;
     }
     /**
@@ -1018,38 +1017,38 @@ class PDFObject
      * A better name for this function would be getCommandText()
      * since it now always works on just one command.
      */
-    public function getCommandsText(string $text_part, int &$offset = 0) : array
+    public function getCommandsText(string $text_part, int &$offset = 0): array
     {
         $commands = $matches = [];
-        \preg_match('/^(([\\/\\[\\(<])?.*)(?<!\\w)([a-z01\'\\"*]+)$/i', $text_part, $matches);
+        preg_match('/^(([\\/\\[\\(<])?.*)(?<!\\w)([a-z01\'\\"*]+)$/i', $text_part, $matches);
         // If no valid command is detected, return an empty array
         if (!isset($matches[1]) || !isset($matches[2]) || !isset($matches[3])) {
             return [];
         }
         $type = $matches[2];
         $operator = $matches[3];
-        $command = \trim($matches[1]);
+        $command = trim($matches[1]);
         if ('TJ' == $operator) {
             $subcommand = [];
-            $command = \trim($command, '[]');
+            $command = trim($command, '[]');
             do {
                 $oldCommand = $command;
                 // Search for parentheses string () format
-                if (\preg_match('/^ *\\((.*?)(?<![^\\\\]\\\\)\\) *(-?[\\d.]+)?/', $command, $tjmatch)) {
+                if (preg_match('/^ *\\((.*?)(?<![^\\\\]\\\\)\\) *(-?[\\d.]+)?/', $command, $tjmatch)) {
                     $subcommand[] = [self::TYPE => '(', self::OPERATOR => 'TJ', self::COMMAND => $tjmatch[1]];
-                    if (isset($tjmatch[2]) && \trim($tjmatch[2])) {
+                    if (isset($tjmatch[2]) && trim($tjmatch[2])) {
                         $subcommand[] = [self::TYPE => 'n', self::OPERATOR => '', self::COMMAND => $tjmatch[2]];
                     }
-                    $command = \substr($command, \strlen($tjmatch[0]));
+                    $command = substr($command, \strlen($tjmatch[0]));
                 }
                 // Search for hexadecimal <> format
-                if (\preg_match('/^ *<([0-9a-f\\s]*)> *(-?[\\d.]+)?/i', $command, $tjmatch)) {
-                    $tjmatch[1] = \preg_replace('/\\s/', '', $tjmatch[1]);
+                if (preg_match('/^ *<([0-9a-f\\s]*)> *(-?[\\d.]+)?/i', $command, $tjmatch)) {
+                    $tjmatch[1] = preg_replace('/\\s/', '', $tjmatch[1]);
                     $subcommand[] = [self::TYPE => '<', self::OPERATOR => 'TJ', self::COMMAND => $tjmatch[1]];
-                    if (isset($tjmatch[2]) && \trim($tjmatch[2])) {
+                    if (isset($tjmatch[2]) && trim($tjmatch[2])) {
                         $subcommand[] = [self::TYPE => 'n', self::OPERATOR => '', self::COMMAND => $tjmatch[2]];
                     }
-                    $command = \substr($command, \strlen($tjmatch[0]));
+                    $command = substr($command, \strlen($tjmatch[0]));
                 }
             } while ($command != $oldCommand);
             $command = $subcommand;
@@ -1062,17 +1061,17 @@ class PDFObject
                 // will delete both. Both strings below are valid:
                 //   eg. (String())
                 //   eg. (String\))
-                $command = \preg_replace('/^\\(|\\)$/', '', $command);
+                $command = preg_replace('/^\\(|\\)$/', '', $command);
             } elseif ('<' == $type) {
-                $command = \trim($command, '<>');
+                $command = trim($command, '<>');
             }
         } elseif ('/' == $type) {
-            $command = \substr($command, 1);
+            $command = substr($command, 1);
         }
         $commands[] = [self::TYPE => $type, self::OPERATOR => $operator, self::COMMAND => $command];
         return $commands;
     }
-    public static function factory(Document $document, Header $header, ?string $content, ?Config $config = null) : self
+    public static function factory(Document $document, Header $header, ?string $content, ?Config $config = null): self
     {
         switch ($header->get('Type')->getContent()) {
             case 'XObject':
@@ -1092,7 +1091,7 @@ class PDFObject
             case 'Font':
                 $subtype = $header->get('Subtype')->getContent();
                 $classname = '\\OCA\\Libresign\\Vendor\\Smalot\\PdfParser\\Font\\Font' . $subtype;
-                if (\class_exists($classname)) {
+                if (class_exists($classname)) {
                     return new $classname($document, $header, $content, $config);
                 }
                 return new Font($document, $header, $content, $config);
@@ -1103,8 +1102,8 @@ class PDFObject
     /**
      * Returns unique id identifying the object.
      */
-    protected function getUniqueId() : string
+    protected function getUniqueId(): string
     {
-        return \spl_object_hash($this);
+        return spl_object_hash($this);
     }
 }

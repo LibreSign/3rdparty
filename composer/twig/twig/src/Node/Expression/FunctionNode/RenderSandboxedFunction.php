@@ -20,7 +20,7 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
  */
 final class RenderSandboxedFunction extends FunctionExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $arguments = $this->getNode('arguments');
         $outputStrategyName = self::getOutputStrategyName($arguments);
@@ -49,7 +49,7 @@ final class RenderSandboxedFunction extends FunctionExpression
      *
      * @return string[]
      */
-    public static function getSafe(Node $arguments) : array
+    public static function getSafe(Node $arguments): array
     {
         $name = self::getOutputStrategyName($arguments);
         if (null === $name) {
@@ -62,10 +62,10 @@ final class RenderSandboxedFunction extends FunctionExpression
         $outputStrategy = $outputStrategy->getAttribute('value');
         return \is_string($outputStrategy) && '' !== $outputStrategy && 'all' !== $outputStrategy ? [$outputStrategy] : [];
     }
-    private static function getOutputStrategyName(Node $arguments) : string|int|null
+    private static function getOutputStrategyName(Node $arguments): string|int|null
     {
         foreach ($arguments as $name => $argument) {
-            if (2 === $name || \is_string($name) && 'outputstrategy' === \strtolower(\str_replace('_', '', $name))) {
+            if (2 === $name || \is_string($name) && 'outputstrategy' === strtolower(str_replace('_', '', $name))) {
                 return $name;
             }
         }

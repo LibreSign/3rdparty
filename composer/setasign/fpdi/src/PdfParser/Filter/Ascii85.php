@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Filter;
 
 /**
  * Class for handling ASCII base-85 encoded data
- * @internal
  */
 class Ascii85 implements FilterInterface
 {
@@ -27,7 +26,7 @@ class Ascii85 implements FilterInterface
         $out = '';
         $state = 0;
         $chn = null;
-        $data = \preg_replace('/\\s/', '', $data);
+        $data = \preg_replace('/\s/', '', $data);
         $l = \strlen($data);
         /** @noinspection ForeachInvariantsInspection */
         for ($k = 0; $k < $l; ++$k) {

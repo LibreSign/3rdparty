@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser;
 
 /**
  * A tokenizer class.
- * @internal
  */
 class Tokenizer
 {

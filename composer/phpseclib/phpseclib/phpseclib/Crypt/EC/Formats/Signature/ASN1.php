@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * ASN1 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class ASN1
 {
@@ -36,7 +35,7 @@ abstract class ASN1
      *     s?: \phpseclib4\File\ASN1\Types\Integer|\phpseclib4\File\ASN1\MalformedData,
      * }
      */
-    public static function load(string $sig, ?BaseCurve $curve = null) : array
+    public static function load(string $sig, ?BaseCurve $curve = null): array
     {
         $decoded = Encoder::decodeBER($sig);
         $components = Encoder::map($decoded, EcdsaSigValue::MAP);
@@ -46,7 +45,7 @@ abstract class ASN1
     /**
      * Returns a signature in the appropriate format
      */
-    public static function save(BigInteger $r, BigInteger $s) : string
+    public static function save(BigInteger $r, BigInteger $s): string
     {
         return Encoder::encodeDER(['r' => $r, 's' => $s], EcdsaSigValue::MAP);
     }

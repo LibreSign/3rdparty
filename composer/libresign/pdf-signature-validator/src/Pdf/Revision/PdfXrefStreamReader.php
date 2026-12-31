@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfSyntaxRea
 /**
  * Strict cross-reference stream container reader. The entry decoder handles
  * limits, reference provenance and unsupported compressed objects separately.
- * @internal
  */
 final class PdfXrefStreamReader
 {
@@ -20,7 +19,7 @@ final class PdfXrefStreamReader
         $this->decoder = new PdfXrefStreamEntryDecoder();
     }
     /** @return array{entries:array<int,array{int,int,bool}>,compressed:array<int,array{int,int}>,trailer:array<string,string>,end:int}|null */
-    public function readSection(string $pdf, int $pos) : ?array
+    public function readSection(string $pdf, int $pos): ?array
     {
         $container = $this->readContainer($pdf, $pos);
         if ($container === null) {
@@ -34,38 +33,38 @@ final class PdfXrefStreamReader
         return $decoded + ['trailer' => $trailer, 'end' => $end];
     }
     /** @param array<string,string> $trailer */
-    private function validTrailer(array $trailer) : bool
+    private function validTrailer(array $trailer): bool
     {
-        return ($trailer['/Type'] ?? null) === '/XRef' && \ctype_digit($trailer['/Size'] ?? '') && \ctype_digit($trailer['/Length'] ?? '') && \in_array($trailer['/Filter'] ?? null, [null, '/FlateDecode'], \true) && !isset($trailer['/DecodeParms']);
+        return ($trailer['/Type'] ?? null) === '/XRef' && ctype_digit($trailer['/Size'] ?? '') && ctype_digit($trailer['/Length'] ?? '') && in_array($trailer['/Filter'] ?? null, [null, '/FlateDecode'], \true) && !isset($trailer['/DecodeParms']);
     }
     /** @return array{array<string,string>,string,int}|null */
-    private function readContainer(string $pdf, int $pos) : ?array
+    private function readContainer(string $pdf, int $pos): ?array
     {
-        if (!\preg_match('/\\G\\d+ 0 obj\\b/', $pdf, $header, 0, $pos)) {
+        if (!preg_match('/\G\d+ 0 obj\b/', $pdf, $header, 0, $pos)) {
             return null;
         }
-        $pos += \strlen($header[0]);
+        $pos += strlen($header[0]);
         $this->syntax->skipPdfWhitespace($pdf, $pos);
-        if (\substr($pdf, $pos, 2) !== '<<') {
+        if (substr($pdf, $pos, 2) !== '<<') {
             return null;
         }
         $trailer = $this->syntax->readPdfDictionary($pdf, $pos, 0);
         if ($trailer === null || !$this->validTrailer($trailer)) {
             return null;
         }
-        if (!\preg_match('/\\G\\s*stream(?:\\r\\n|\\n)/', $pdf, $marker, 0, $pos)) {
+        if (!preg_match('/\G\s*stream(?:\r\n|\n)/', $pdf, $marker, 0, $pos)) {
             return null;
         }
-        $pos += \strlen($marker[0]);
+        $pos += strlen($marker[0]);
         $length = (int) $trailer['/Length'];
-        if ($length < 1 || $length > self::MAX_STREAM_BYTES || $length > \strlen($pdf) - $pos) {
+        if ($length < 1 || $length > self::MAX_STREAM_BYTES || $length > strlen($pdf) - $pos) {
             return null;
         }
-        $stream = \substr($pdf, $pos, $length);
+        $stream = substr($pdf, $pos, $length);
         $pos += $length;
-        if (!\preg_match('/\\G\\s*endstream\\s*endobj\\b/', $pdf, $end, 0, $pos)) {
+        if (!preg_match('/\G\s*endstream\s*endobj\b/', $pdf, $end, 0, $pos)) {
             return null;
         }
-        return [$trailer, $stream, $pos + \strlen($end[0])];
+        return [$trailer, $stream, $pos + strlen($end[0])];
     }
 }

@@ -14,10 +14,9 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression;
  * Interface implemented by expressions that support the defined test.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 interface SupportDefinedTestInterface
 {
-    public function enableDefinedTest() : void;
-    public function isDefinedTestEnabled() : bool;
+    public function enableDefinedTest(): void;
+    public function isDefinedTestEnabled(): bool;
 }

@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\MaxMind\Db\Reader;
 
 /**
  * @final
- * @internal
  */
 class Util
 {
@@ -15,13 +14,13 @@ class Util
      *
      * @throws InvalidDatabaseException if the bytes cannot be read
      */
-    public static function read($stream, int $offset, int $numberOfBytes) : string
+    public static function read($stream, int $offset, int $numberOfBytes): string
     {
         if ($numberOfBytes === 0) {
             return '';
         }
-        if (\fseek($stream, $offset) === 0) {
-            $value = \fread($stream, $numberOfBytes);
+        if (fseek($stream, $offset) === 0) {
+            $value = fread($stream, $numberOfBytes);
             // Check that the number of bytes read is the number asked for.
             if ($value !== \false && \strlen($value) === $numberOfBytes) {
                 return $value;

@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\NotValidResultCountException;
  * Adapter which calculates pagination from an Elastica Query.
  *
  * @implements AdapterInterface<Result>
- * @internal
  */
 class ElasticaAdapter implements AdapterInterface
 {
@@ -40,20 +39,20 @@ class ElasticaAdapter implements AdapterInterface
      *
      * Will return null if getSlice has not yet been called.
      */
-    public function getResultSet() : ?ResultSet
+    public function getResultSet(): ?ResultSet
     {
         return $this->resultSet;
     }
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         $totalHits = $this->resultSet instanceof ResultSet ? $this->resultSet->getTotalHits() : $this->searchable->count($this->query);
         if (null === $this->maxResults) {
             return $totalHits;
         }
-        return \min($totalHits, $this->maxResults);
+        return min($totalHits, $this->maxResults);
     }
     /**
      * @param int<0, max> $offset
@@ -61,8 +60,8 @@ class ElasticaAdapter implements AdapterInterface
      *
      * @return iterable<int, Result>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
-        return $this->resultSet = $this->searchable->search($this->query, \array_merge($this->options, ['from' => $offset, 'size' => $length]));
+        return $this->resultSet = $this->searchable->search($this->query, array_merge($this->options, ['from' => $offset, 'size' => $length]));
     }
 }

@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Exception;
 
 /**
  *  This class represents an HTTP transport error.
- * @internal
  */
 class HttpException extends GeoIp2Exception
 {

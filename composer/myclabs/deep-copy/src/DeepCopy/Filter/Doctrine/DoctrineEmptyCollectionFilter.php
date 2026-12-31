@@ -7,7 +7,6 @@ use OCA\Libresign\Vendor\DeepCopy\Reflection\ReflectionHelper;
 use OCA\Libresign\Vendor\Doctrine\Common\Collections\ArrayCollection;
 /**
  * @final
- * @internal
  */
 class DoctrineEmptyCollectionFilter implements Filter
 {

@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\BCMath\Base;
  * PHP Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class EvalBarrett extends Base
 {
@@ -35,7 +34,7 @@ abstract class EvalBarrett extends Base
      * This calls a dynamically generated loop unrolled function that's specific to a given modulo.
      * Array lookups are avoided as are if statements testing for how many bits the host OS supports, etc.
      */
-    protected static function reduce(string $n, string $m) : string
+    protected static function reduce(string $n, string $m): string
     {
         $inline = self::$custom_reduction;
         return $inline($n);
@@ -43,10 +42,10 @@ abstract class EvalBarrett extends Base
     /**
      * Generate Custom Reduction
      */
-    protected static function generateCustomReduction(BCMath $m, string $class) : \Closure
+    protected static function generateCustomReduction(BCMath $m, string $class): \Closure
     {
         $m = $m->value;
-        $m_length = \strlen($m);
+        $m_length = strlen($m);
         if ($m_length < 5) {
             $code = 'return bcmod($n, \'' . $m . '\', 0);';
             eval('$func = function ($n) { ' . $code . '};');
@@ -55,9 +54,9 @@ abstract class EvalBarrett extends Base
             // @phpstan-ignore variable.undefined (The eval's only statement assigns $func; a parse error throws before this line.)
             return $func;
         }
-        $lhs = '1' . \str_repeat('0', $m_length + ($m_length >> 1));
-        $u = \bcdiv($lhs, $m, 0);
-        $m1 = \bcsub($lhs, \bcmul($u, $m, 0), 0);
+        $lhs = '1' . str_repeat('0', $m_length + ($m_length >> 1));
+        $u = bcdiv($lhs, $m, 0);
+        $m1 = bcsub($lhs, bcmul($u, $m, 0), 0);
         $cutoff = $m_length + ($m_length >> 1);
         $m = "'{$m}'";
         $u = "'{$u}'";
@@ -81,7 +80,7 @@ abstract class EvalBarrett extends Base
             $result = bcsub($n, $temp, 0);
 
             if ($result[0] == \'-\') {
-                $temp = \'1' . \str_repeat('0', $m_length + 1) . '\';
+                $temp = \'1' . str_repeat('0', $m_length + 1) . '\';
                 $result = bcadd($result, $temp, 0);
             }
 

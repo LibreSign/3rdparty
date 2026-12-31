@@ -16,31 +16,30 @@ use OCA\Libresign\Vendor\Pagerfanta\Position\Position;
  * @template-covariant TPosition of Position
  *
  * @extends \IteratorAggregate<T>
- * @internal
  */
 interface PagerInterface extends \IteratorAggregate
 {
     /**
      * @return iterable<array-key, T>
      */
-    public function getCurrentPageResults() : iterable;
+    public function getCurrentPageResults(): iterable;
     /**
      * @return positive-int
      */
-    public function getMaxPerPage() : int;
-    public function haveToPaginate() : bool;
-    public function hasPreviousPage() : bool;
-    public function hasNextPage() : bool;
+    public function getMaxPerPage(): int;
+    public function haveToPaginate(): bool;
+    public function hasPreviousPage(): bool;
+    public function hasNextPage(): bool;
     /**
      * @return TPosition
      *
      * @throws LogicException if there is no previous page
      */
-    public function getPreviousPosition() : Position;
+    public function getPreviousPosition(): Position;
     /**
      * @return TPosition
      *
      * @throws LogicException if there is no next page
      */
-    public function getNextPosition() : Position;
+    public function getNextPosition(): Position;
 }

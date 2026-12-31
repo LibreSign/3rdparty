@@ -13,10 +13,9 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression\Binary;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\ReturnNumberInterface;
-/** @internal */
 class BitwiseOrBinary extends AbstractBinary implements ReturnNumberInterface
 {
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('|');
     }

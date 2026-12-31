@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\ValueObject;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\CertificateCredentialsDto;
-/** @internal */
 final readonly class VerifiedCertificate
 {
     /**
@@ -14,7 +13,7 @@ final readonly class VerifiedCertificate
     public function __construct(public CertificateCredentialsDto $credentials, public array $parsed, public array $bundle)
     {
     }
-    public function isExpiredAt(int $timestamp) : bool
+    public function isExpiredAt(int $timestamp): bool
     {
         $validTo = (int) ($this->parsed['validTo_time_t'] ?? 0);
         return $validTo < $timestamp;

@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * Contains data for the country record associated with an IP address.
  *
  * This record is returned by all location services and databases.
- * @internal
  */
 class Country extends AbstractPlaceRecord
 {
@@ -38,7 +37,7 @@ class Country extends AbstractPlaceRecord
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = parent::jsonSerialize();
         if ($this->isInEuropeanUnion !== \false) {

@@ -19,10 +19,9 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedAlgorithmException;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
-/** @internal */
 class KEKRecipient extends Recipient implements DerivableKey, SearchableKey
 {
-    protected static function loadString(string $encoded) : Constructed
+    protected static function loadString(string $encoded): Constructed
     {
         //ASN1::disableCacheInvalidation();
         $decoded = ASN1::decodeBER($encoded);
@@ -30,7 +29,10 @@ class KEKRecipient extends Recipient implements DerivableKey, SearchableKey
         //ASN1::enableCacheInvalidation();
         return $recipient;
     }
-    public function withKey(#[\SensitiveParameter] string $key) : self
+    public function withKey(
+        #[\SensitiveParameter]
+        string $key
+    ): self
     {
         $kek = $key;
         $encryptedKey = (string) $this->recipient['encryptedKey'];
@@ -53,7 +55,7 @@ class KEKRecipient extends Recipient implements DerivableKey, SearchableKey
         //}
         return $this;
     }
-    public function toString() : string
+    public function toString(): string
     {
         $recipient = ASN1::encodeDER($this->recipient, Maps\KEKRecipientInfo::MAP);
         return $recipient;

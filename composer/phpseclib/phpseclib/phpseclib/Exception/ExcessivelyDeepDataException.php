@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * ExcessivelyDeepDataException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class ExcessivelyDeepDataException extends ResourceLimitException
 {

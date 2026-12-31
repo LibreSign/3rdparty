@@ -29,16 +29,20 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Raw RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Raw
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] array $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        $key = \array_change_key_case($key, \CASE_LOWER);
+        $key = array_change_key_case($key, \CASE_LOWER);
         $components = ['isPublicKey' => \false];
         foreach (['e', 'exponent', 'publicexponent', 0, 'privateexponent', 'd'] as $index) {
             if (isset($key[$index])) {

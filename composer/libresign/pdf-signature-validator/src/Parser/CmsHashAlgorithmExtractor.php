@@ -8,12 +8,11 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Parser;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types\OID;
 use OCA\Libresign\Vendor\phpseclib4\File\CMS\SignedData;
-/** @internal */
 final class CmsHashAlgorithmExtractor
 {
-    public function extract(?string $cmsDer) : ?string
+    public function extract(?string $cmsDer): ?string
     {
-        if (!\is_string($cmsDer) || $cmsDer === '') {
+        if (!is_string($cmsDer) || $cmsDer === '') {
             return null;
         }
         try {
@@ -22,15 +21,15 @@ final class CmsHashAlgorithmExtractor
             return null;
         }
         $content = $cms['content'] ?? null;
-        if (!\is_array($content)) {
+        if (!is_array($content)) {
             return null;
         }
         $algorithms = $content['digestAlgorithms'] ?? null;
-        if (!\is_array($algorithms)) {
+        if (!is_array($algorithms)) {
             return null;
         }
         /** @var list<array<array-key, mixed>> $algorithmEntries */
-        $algorithmEntries = \array_values(\array_filter($algorithms, 'is_array'));
+        $algorithmEntries = array_values(array_filter($algorithms, 'is_array'));
         foreach ($algorithmEntries as $algorithm) {
             $algorithmOid = $algorithm['algorithm'] ?? null;
             if (!$algorithmOid instanceof OID) {
@@ -44,7 +43,7 @@ final class CmsHashAlgorithmExtractor
         }
         return null;
     }
-    private function mapOidToName(string $oid) : ?string
+    private function mapOidToName(string $oid): ?string
     {
         return match ($oid) {
             '1.3.14.3.2.26' => 'SHA1',

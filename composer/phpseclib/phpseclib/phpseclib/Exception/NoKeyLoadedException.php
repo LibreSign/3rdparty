@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * NoKeyLoadedException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class NoKeyLoadedException extends UnexpectedValueException
 {

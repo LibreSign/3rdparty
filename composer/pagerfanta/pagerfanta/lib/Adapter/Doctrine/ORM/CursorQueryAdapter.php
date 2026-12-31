@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\LogicException;
  * @template T
  *
  * @implements CursorAdapterInterface<T>
- * @internal
  */
 class CursorQueryAdapter implements CursorAdapterInterface
 {
@@ -39,11 +38,11 @@ class CursorQueryAdapter implements CursorAdapterInterface
      */
     public function __construct(private readonly Query|QueryBuilder $query, private readonly bool $fetchJoinCollection = \true, private readonly ?bool $useOutputWalkers = null)
     {
-        if (!\class_exists(CursorPaginator::class)) {
+        if (!class_exists(CursorPaginator::class)) {
             throw new LogicException(\sprintf('The "%s" class requires doctrine/orm 3.7 or later.', static::class));
         }
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return \true;
     }
@@ -52,7 +51,7 @@ class CursorQueryAdapter implements CursorAdapterInterface
      *
      * @return CursorSlice<T>
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         $this->page = $this->createPaginator($limit)->paginate($this->query, $cursor instanceof Cursor ? $this->toDoctrineCursor($cursor) : null);
         return new CursorSlice($this->page->getItems(), $this->page->hasPreviousPage() && [] !== $this->page->getItems() ? $this->fromDoctrineCursor($this->page->getPreviousCursor()) : null, $this->page->hasNextPage() && [] !== $this->page->getItems() ? $this->fromDoctrineCursor($this->page->getNextCursor()) : null);
@@ -62,21 +61,21 @@ class CursorQueryAdapter implements CursorAdapterInterface
      *
      * @return int<0, max>
      */
-    protected function countResults() : int
+    protected function countResults(): int
     {
         $this->page ??= $this->createPaginator(1)->paginate($this->query);
-        return \max(0, $this->page->getTotalCount());
+        return max(0, $this->page->getTotalCount());
     }
     /**
      * @param positive-int $limit
      *
      * @return CursorPaginator<T>
      */
-    private function createPaginator(int $limit) : CursorPaginator
+    private function createPaginator(int $limit): CursorPaginator
     {
         return new CursorPaginator($limit, $this->fetchJoinCollection, $this->useOutputWalkers);
     }
-    private function toDoctrineCursor(Cursor $cursor) : DoctrineCursor
+    private function toDoctrineCursor(Cursor $cursor): DoctrineCursor
     {
         // The ORM documents cursor values as scalars but accepts null at runtime (i.e. when decoding its own cursors), so null values are passed through as-is and their handling is left to the ORM.
         // @phpstan-ignore-next-line argument.type
@@ -85,7 +84,7 @@ class CursorQueryAdapter implements CursorAdapterInterface
     /**
      * @throws LogicException if the cursor has no fields
      */
-    private function fromDoctrineCursor(DoctrineCursor $cursor) : Cursor
+    private function fromDoctrineCursor(DoctrineCursor $cursor): Cursor
     {
         $fields = $cursor->toArray();
         unset($fields['_isNext']);

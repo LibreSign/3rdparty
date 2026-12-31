@@ -4,10 +4,9 @@ namespace OCA\Libresign\Vendor\Jeidison\JSignPDF\Tests;
 
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\SignatureField;
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
-/** @internal */
 class SignatureFieldTest extends TestCase
 {
-    public function testExposesFieldValues() : void
+    public function testExposesFieldValues(): void
     {
         $field = new SignatureField('Customer Signature', 2, 70.0, 600.0, 300.0, 660.0, \true, \true);
         $this->assertSame('Customer Signature', $field->getName());
@@ -21,7 +20,7 @@ class SignatureFieldTest extends TestCase
         $this->assertTrue($field->isHidden());
         $this->assertTrue($field->hasVisibleRectangle());
     }
-    public function testBlankField() : void
+    public function testBlankField(): void
     {
         $field = new SignatureField('CustomerSignature', 1, 70.0, 700.0, 300.0, 760.0, \false, \false);
         $this->assertFalse($field->isSigned());
@@ -29,7 +28,7 @@ class SignatureFieldTest extends TestCase
         $this->assertFalse($field->isHidden());
         $this->assertTrue($field->hasVisibleRectangle());
     }
-    public function testZeroSizeRectangleIsNotVisible() : void
+    public function testZeroSizeRectangleIsNotVisible(): void
     {
         $field = new SignatureField('InvisibleSignature', 1, 0.0, 0.0, 0.0, 0.0, \false, \false);
         $this->assertFalse($field->hasVisibleRectangle());

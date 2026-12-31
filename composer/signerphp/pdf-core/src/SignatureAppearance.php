@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueReference;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueSimple;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils\Img;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils\Str;
-/** @internal */
 class SignatureAppearance
 {
     private ?string $backgroundImagePath = null;
@@ -24,84 +23,84 @@ class SignatureAppearance
     private PdfDocument $pdfDocument;
     private PDFObject $annotationObject;
     private PDFValue $pageRotation;
-    public static function new() : self
+    public static function new(): self
     {
         return new self();
     }
     /** @deprecated Use getRect() */
-    public function getReact() : array
+    public function getReact(): array
     {
         return $this->getRect();
     }
-    public function getRect() : array
+    public function getRect(): array
     {
         return $this->rectToAppear;
     }
-    public function getPageToAppear() : int
+    public function getPageToAppear(): int
     {
         return $this->pageToAppear;
     }
-    public function getBackgroundImage() : ?string
+    public function getBackgroundImage(): ?string
     {
         return $this->backgroundImagePath;
     }
-    public function getSignatureImage() : ?string
+    public function getSignatureImage(): ?string
     {
         return $this->signatureImagePath;
     }
-    public function getXObject() : ?AppearanceXObject
+    public function getXObject(): ?AppearanceXObject
     {
         return $this->xObject;
     }
-    public function addSignAppearanceInPage(int $pageToAppear) : self
+    public function addSignAppearanceInPage(int $pageToAppear): self
     {
         $this->pageToAppear = $pageToAppear;
         return $this;
     }
-    public function withRect(array $rect) : self
+    public function withRect(array $rect): self
     {
-        if (\count($rect) !== 4) {
+        if (count($rect) !== 4) {
             throw new PdfCoreStructureException('Signature rectangle must contain exactly 4 coordinates.');
         }
         $this->rectToAppear = $rect;
         return $this;
     }
-    public function withBackgroundImage(?string $backgroundImagePath) : self
+    public function withBackgroundImage(?string $backgroundImagePath): self
     {
         $this->backgroundImagePath = $backgroundImagePath;
         return $this;
     }
-    public function withXObject(?AppearanceXObject $xObject) : self
+    public function withXObject(?AppearanceXObject $xObject): self
     {
         $this->xObject = $xObject;
         return $this;
     }
-    public function withSignatureImage(?string $signatureImagePath) : self
+    public function withSignatureImage(?string $signatureImagePath): self
     {
         $this->signatureImagePath = $signatureImagePath;
         return $this;
     }
-    public function withSignatureImageFrame(?array $signatureImageFrame) : self
+    public function withSignatureImageFrame(?array $signatureImageFrame): self
     {
         $this->signatureImageFrame = $signatureImageFrame;
         return $this;
     }
-    public function withPdfDocument(PdfDocument $pdfDocument) : self
+    public function withPdfDocument(PdfDocument $pdfDocument): self
     {
         $this->pdfDocument = $pdfDocument;
         return $this;
     }
-    public function withAnnotationObject(PDFObject $annotationObject) : self
+    public function withAnnotationObject(PDFObject $annotationObject): self
     {
         $this->annotationObject = $annotationObject;
         return $this;
     }
-    public function withPageRotate(PDFValue $pageRotation) : self
+    public function withPageRotate(PDFValue $pageRotation): self
     {
         $this->pageRotation = $pageRotation;
         return $this;
     }
-    public function generate() : PDFObject
+    public function generate(): PDFObject
     {
         $pdfDocument = $this->requirePdfDocument();
         $annotationObject = $this->requireAnnotationObject();
@@ -110,7 +109,7 @@ class SignatureAppearance
         if ($pageSize === null || !isset($pageSize[0])) {
             throw new PdfCoreStructureException('Could not resolve page size for signature appearance');
         }
-        $pageSize = \explode(' ', (string) $pageSize[0]->val());
+        $pageSize = explode(' ', (string) $pageSize[0]->val());
         $pageSizeH = (float) $pageSize[3] - (float) $pageSize[1];
         $bbox = [0, 0, $this->rectToAppear[2] - $this->rectToAppear[0], $this->rectToAppear[3] - $this->rectToAppear[1]];
         $formObject = $pdfDocument->createObject(['BBox' => $bbox, 'Subtype' => '/Form', 'Type' => '/XObject', 'Group' => ['Type' => '/Group', 'S' => '/Transparency', 'CS' => '/DeviceRGB']]);
@@ -123,7 +122,7 @@ class SignatureAppearance
             if ($naturalSize === null) {
                 throw new PdfCoreStructureException('Could not determine natural size of background image.');
             }
-            $scale = \min($bbox[2] / $naturalSize[0], $bbox[3] / $naturalSize[1]);
+            $scale = min($bbox[2] / $naturalSize[0], $bbox[3] / $naturalSize[1]);
             $drawW = $naturalSize[0] * $scale;
             $drawH = $naturalSize[1] * $scale;
             $drawX = ($bbox[2] - $drawW) / 2.0;
@@ -172,21 +171,21 @@ class SignatureAppearance
         $annotationObject['Rect'] = [$this->rectToAppear[0], $pageSizeH - $this->rectToAppear[1], $this->rectToAppear[2], $pageSizeH - $this->rectToAppear[3]];
         return $annotationObject;
     }
-    private function requirePdfDocument() : PdfDocument
+    private function requirePdfDocument(): PdfDocument
     {
         if (!isset($this->pdfDocument)) {
             throw new PdfCoreStructureException('PDF document is required for signature appearance generation.');
         }
         return $this->pdfDocument;
     }
-    private function requireAnnotationObject() : PDFObject
+    private function requireAnnotationObject(): PDFObject
     {
         if (!isset($this->annotationObject)) {
             throw new PdfCoreStructureException('Annotation object is required for signature appearance generation.');
         }
         return $this->annotationObject;
     }
-    private function requirePageRotation() : PDFValue
+    private function requirePageRotation(): PDFValue
     {
         if (!isset($this->pageRotation)) {
             throw new PdfCoreStructureException('Page rotation value is required for signature appearance generation.');
@@ -204,20 +203,20 @@ class SignatureAppearance
      *
      * @return array{0:int,1:int}|null
      */
-    private function imageNaturalSize(string $source) : ?array
+    private function imageNaturalSize(string $source): ?array
     {
         if ($source === '') {
             return null;
         }
         if ($source[0] === '@') {
-            $info = @\getimagesizefromstring(\substr($source, 1));
+            $info = @getimagesizefromstring(substr($source, 1));
         } elseif (Str::isBase64($source)) {
-            $decoded = \base64_decode($source, \true);
-            $info = $decoded !== \false ? @\getimagesizefromstring($decoded) : \false;
+            $decoded = base64_decode($source, \true);
+            $info = $decoded !== \false ? @getimagesizefromstring($decoded) : \false;
         } else {
-            $info = @\getimagesize($source);
+            $info = @getimagesize($source);
         }
-        if (!\is_array($info) || $info[0] <= 0 || $info[1] <= 0) {
+        if (!is_array($info) || $info[0] <= 0 || $info[1] <= 0) {
             return null;
         }
         return [(int) $info[0], (int) $info[1]];

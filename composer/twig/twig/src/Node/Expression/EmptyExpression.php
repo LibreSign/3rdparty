@@ -24,7 +24,7 @@ final class EmptyExpression extends AbstractExpression
     {
         parent::__construct([], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
     }
 }

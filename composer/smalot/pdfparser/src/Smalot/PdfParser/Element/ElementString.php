@@ -36,7 +36,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Font;
 /**
  * Class ElementString
- * @internal
  */
 class ElementString extends Element
 {
@@ -44,7 +43,7 @@ class ElementString extends Element
     {
         parent::__construct($value, null);
     }
-    public function equals($value) : bool
+    public function equals($value): bool
     {
         return $value == $this->value;
     }
@@ -53,23 +52,23 @@ class ElementString extends Element
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*\\((?P<name>.*)/s', $content, $match)) {
+        if (preg_match('/^\\s*\\((?P<name>.*)/s', $content, $match)) {
             $name = $match['name'];
             // Find next ')' not escaped.
             $cur_start_text = $start_search_end = 0;
-            while (\false !== ($cur_start_pos = \strpos($name, ')', $start_search_end))) {
-                $cur_extract = \substr($name, $cur_start_text, $cur_start_pos - $cur_start_text);
-                \preg_match('/(?P<escape>[\\\\]*)$/s', $cur_extract, $match);
+            while (\false !== $cur_start_pos = strpos($name, ')', $start_search_end)) {
+                $cur_extract = substr($name, $cur_start_text, $cur_start_pos - $cur_start_text);
+                preg_match('/(?P<escape>[\\\\]*)$/s', $cur_extract, $match);
                 if (!(\strlen($match['escape']) % 2)) {
                     break;
                 }
                 $start_search_end = $cur_start_pos + 1;
             }
             // Extract string.
-            $name = \substr($name, 0, (int) $cur_start_pos);
-            $offset += \strpos($content, '(') + $cur_start_pos + 2;
+            $name = substr($name, 0, (int) $cur_start_pos);
+            $offset += strpos($content, '(') + $cur_start_pos + 2;
             // 2 for '(' and ')'
-            $name = \str_replace(['\\\\', '\\ ', '\\/', '\\(', '\\)', '\\n', '\\r', '\\t'], ['\\', ' ', '/', '(', ')', "\n", "\r", "\t"], $name);
+            $name = str_replace(['\\\\', '\\ ', '\\/', '\\(', '\\)', '\\n', '\\r', '\\t'], ['\\', ' ', '/', '(', ')', "\n", "\r", "\t"], $name);
             // Decode string.
             $name = Font::decodeOctal($name);
             $name = Font::decodeEntities($name);

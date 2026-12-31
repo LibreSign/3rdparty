@@ -4,7 +4,7 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\ParagonIE\ConstantTime;
 
 use InvalidArgumentException;
-use OCA\Libresign\Vendor\Override;
+use Override;
 use RangeException;
 use SensitiveParameter;
 use SodiumException;
@@ -48,7 +48,6 @@ use const SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING;
  * [A-Z][a-z][0-9]+/
  *
  * @package ParagonIE\ConstantTime
- * @internal
  */
 abstract class Base64 implements EncoderInterface
 {
@@ -63,7 +62,10 @@ abstract class Base64 implements EncoderInterface
      * @throws TypeError
      */
     #[Override]
-    public static function encode(#[SensitiveParameter] string $binString) : string
+    public static function encode(
+        #[SensitiveParameter]
+        string $binString
+    ): string
     {
         if (extension_loaded('sodium')) {
             $variant = match (static::class) {
@@ -92,7 +94,10 @@ abstract class Base64 implements EncoderInterface
      * @throws TypeError
      * @api
      */
-    public static function encodeUnpadded(#[SensitiveParameter] string $src) : string
+    public static function encodeUnpadded(
+        #[SensitiveParameter]
+        string $src
+    ): string
     {
         if (extension_loaded('sodium')) {
             $variant = match (static::class) {
@@ -117,7 +122,11 @@ abstract class Base64 implements EncoderInterface
      *
      * @throws TypeError
      */
-    protected static function doEncode(#[SensitiveParameter] string $src, bool $pad = \true) : string
+    protected static function doEncode(
+        #[SensitiveParameter]
+        string $src,
+        bool $pad = \true
+    ): string
     {
         $dest = '';
         $srcLen = strlen($src);
@@ -163,7 +172,11 @@ abstract class Base64 implements EncoderInterface
      * @throws TypeError
      */
     #[Override]
-    public static function decode(#[SensitiveParameter] string $encodedString, bool $strictPadding = \false) : string
+    public static function decode(
+        #[SensitiveParameter]
+        string $encodedString,
+        bool $strictPadding = \false
+    ): string
     {
         // Remove padding
         $srcLen = strlen($encodedString);
@@ -267,7 +280,10 @@ abstract class Base64 implements EncoderInterface
      * @return string
      * @api
      */
-    public static function decodeNoPadding(#[SensitiveParameter] string $encodedString) : string
+    public static function decodeNoPadding(
+        #[SensitiveParameter]
+        string $encodedString
+    ): string
     {
         $srcLen = strlen($encodedString);
         if ($srcLen === 0) {
@@ -292,7 +308,7 @@ abstract class Base64 implements EncoderInterface
      * @param int $src
      * @return int
      */
-    protected static function decode6Bits(int $src) : int
+    protected static function decode6Bits(int $src): int
     {
         $ret = -1;
         // if ($src > 0x40 && $src < 0x5b) $ret += $src - 0x41 + 1; // -64
@@ -314,7 +330,7 @@ abstract class Base64 implements EncoderInterface
      * @param int $src
      * @return string
      */
-    protected static function encode6Bits(int $src) : string
+    protected static function encode6Bits(int $src): string
     {
         $diff = 0x41;
         // if ($src > 25) $diff += 0x61 - 0x41 - 26; // 6

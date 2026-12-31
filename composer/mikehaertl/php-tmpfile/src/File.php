@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\mikehaertl\tmp;
  *
  * @author Michael Härtl <haertl.mike@gmail.com>
  * @license http://www.opensource.org/licenses/MIT
- * @internal
  */
 class File
 {
@@ -52,21 +51,21 @@ class File
         if ($prefix === null) {
             $prefix = 'php_tmpfile_';
         }
-        $this->_fileName = \tempnam($directory, $prefix);
+        $this->_fileName = tempnam($directory, $prefix);
         if ($suffix !== null) {
             $newName = $this->_fileName . $suffix;
-            \rename($this->_fileName, $newName);
+            rename($this->_fileName, $newName);
             $this->_fileName = $newName;
         }
-        \file_put_contents($this->_fileName, $content);
+        file_put_contents($this->_fileName, $content);
     }
     /**
      * Delete tmp file on shutdown if `$delete` is `true`
      */
     public function __destruct()
     {
-        if ($this->delete && \file_exists($this->_fileName)) {
-            \unlink($this->_fileName);
+        if ($this->delete && file_exists($this->_fileName)) {
+            unlink($this->_fileName);
         }
     }
     /**
@@ -89,11 +88,11 @@ class File
      */
     public function send($filename = null, $contentType = null, $inline = \false, $headers = array())
     {
-        $headers = \array_merge(self::$defaultHeaders, $headers);
+        $headers = array_merge(self::$defaultHeaders, $headers);
         if ($contentType !== null) {
             $headers['Content-Type'] = $contentType;
         } elseif (!isset($headers['Content-Type'])) {
-            $contentType = @\mime_content_type($this->_filename);
+            $contentType = @mime_content_type($this->_filename);
             if ($contentType === \false) {
                 $contentType = self::DEFAULT_CONTENT_TYPE;
             }
@@ -103,22 +102,22 @@ class File
             // #11 Undefined index: HTTP_USER_AGENT
             $userAgent = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
             // #84: Content-Length leads to "network connection was lost" on iOS
-            $isIOS = \preg_match('/i(phone|pad|pod)/i', $userAgent);
+            $isIOS = preg_match('/i(phone|pad|pod)/i', $userAgent);
             if (!$isIOS) {
-                $headers['Content-Length'] = \filesize($this->_fileName);
+                $headers['Content-Length'] = filesize($this->_fileName);
             }
         }
         if (($filename !== null || $inline) && !isset($headers['Content-Disposition'])) {
             $disposition = $inline ? 'inline' : 'attachment';
-            $encodedFilename = \rawurlencode($filename);
+            $encodedFilename = rawurlencode($filename);
             $headers['Content-Disposition'] = "{$disposition}; " . "filename=\"{$filename}\"; " . "filename*=UTF-8''{$encodedFilename}";
         }
         $this->sendHeaders($headers);
         // #28: File not cleaned up if user aborts connection during download
         if ($this->ignoreUserAbort) {
-            \ignore_user_abort(\true);
+            ignore_user_abort(\true);
         }
-        \readfile($this->_fileName);
+        readfile($this->_fileName);
     }
     /**
      * @param string $name the name to save the file as
@@ -126,7 +125,7 @@ class File
      */
     public function saveAs($name)
     {
-        return \copy($this->_fileName, $name);
+        return copy($this->_fileName, $name);
     }
     /**
      * @return string the full file name
@@ -140,10 +139,10 @@ class File
      */
     public static function getTempDir()
     {
-        if (\function_exists('sys_get_temp_dir')) {
-            return \sys_get_temp_dir();
-        } elseif (($tmp = \getenv('TMP')) || ($tmp = \getenv('TEMP')) || ($tmp = \getenv('TMPDIR'))) {
-            return \realpath($tmp);
+        if (function_exists('sys_get_temp_dir')) {
+            return sys_get_temp_dir();
+        } elseif (($tmp = getenv('TMP')) || ($tmp = getenv('TEMP')) || $tmp = getenv('TMPDIR')) {
+            return realpath($tmp);
         } else {
             return '/tmp';
         }
@@ -168,12 +167,12 @@ class File
             if ($value === \false) {
                 continue;
             }
-            if (\is_array($value)) {
+            if (is_array($value)) {
                 foreach ($value as $v) {
-                    \header("{$name}: {$v}");
+                    header("{$name}: {$v}");
                 }
             } else {
-                \header("{$name}: {$value}");
+                header("{$name}: {$value}");
             }
         }
     }

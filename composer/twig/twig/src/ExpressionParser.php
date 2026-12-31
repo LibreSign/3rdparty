@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\Twig\Node\Nodes;
  * @author Fabien Potencier <fabien@symfony.com>
  *
  * @deprecated since Twig 3.21
- * @internal
  */
 class ExpressionParser
 {
@@ -183,11 +182,11 @@ class ExpressionParser
         $namedArguments = \false;
         $definition = \false;
         if (\func_num_args() > 1) {
-            $definition = \func_get_arg(1);
+            $definition = func_get_arg(1);
         }
         if (\func_num_args() > 0) {
             trigger_deprecation('twig/twig', '3.15', 'Passing arguments to "%s()" is deprecated.', __METHOD__);
-            $namedArguments = \func_get_arg(0);
+            $namedArguments = func_get_arg(0);
         }
         $args = [];
         $stream = $this->parser->getStream();
@@ -204,18 +203,16 @@ class ExpressionParser
             if ($definition) {
                 $token = $stream->expect(Token::NAME_TYPE, null, 'An argument must be a name');
                 $value = new ContextVariable($token->getValue(), $this->parser->getCurrentToken()->getLine());
+            } else if ($stream->nextIf(Token::SPREAD_TYPE)) {
+                $hasSpread = \true;
+                $value = new SpreadUnary($this->parseExpression(), $stream->getCurrent()->getLine());
+            } elseif ($hasSpread) {
+                throw new SyntaxError('Normal arguments must be placed before argument unpacking.', $stream->getCurrent()->getLine(), $stream->getSourceContext());
             } else {
-                if ($stream->nextIf(Token::SPREAD_TYPE)) {
-                    $hasSpread = \true;
-                    $value = new SpreadUnary($this->parseExpression(), $stream->getCurrent()->getLine());
-                } elseif ($hasSpread) {
-                    throw new SyntaxError('Normal arguments must be placed before argument unpacking.', $stream->getCurrent()->getLine(), $stream->getSourceContext());
-                } else {
-                    $value = $this->parseExpression();
-                }
+                $value = $this->parseExpression();
             }
             $name = null;
-            if ($namedArguments && (($token = $stream->nextIf(Token::OPERATOR_TYPE, '=')) || !$definition && ($token = $stream->nextIf(Token::PUNCTUATION_TYPE, ':')))) {
+            if ($namedArguments && (($token = $stream->nextIf(Token::OPERATOR_TYPE, '=')) || !$definition && $token = $stream->nextIf(Token::PUNCTUATION_TYPE, ':'))) {
                 if (!$value instanceof ContextVariable) {
                     throw new SyntaxError(\sprintf('A parameter name must be a string, "%s" given.', $value::class), $token->getLine(), $stream->getSourceContext());
                 }
@@ -236,12 +233,10 @@ class ExpressionParser
                     $value->setAttribute('is_implicit', \true);
                 }
                 $args[$name] = $value;
+            } else if (null === $name) {
+                $args[] = $value;
             } else {
-                if (null === $name) {
-                    $args[] = $value;
-                } else {
-                    $args[$name] = $value;
-                }
+                $args[$name] = $value;
             }
         }
         $stream->expect(Token::PUNCTUATION_TYPE, ')', 'A list of arguments must be closed by a parenthesis');
@@ -257,7 +252,7 @@ class ExpressionParser
         $targets = [];
         while (\true) {
             $token = $this->parser->getCurrentToken();
-            if ($stream->test(Token::OPERATOR_TYPE) && \preg_match(Lexer::REGEX_NAME, $token->getValue())) {
+            if ($stream->test(Token::OPERATOR_TYPE) && preg_match(Lexer::REGEX_NAME, $token->getValue())) {
                 // in this context, string operators are variable names
                 $this->parser->getStream()->next();
             } else {
@@ -287,7 +282,7 @@ class ExpressionParser
     }
     // checks that the node only contains "constant" elements
     // to be removed in 4.0
-    private function checkConstantExpression(Node $node) : bool
+    private function checkConstantExpression(Node $node): bool
     {
         if (!($node instanceof ConstantExpression || $node instanceof ArrayExpression || $node instanceof NegUnary || $node instanceof PosUnary)) {
             return \false;

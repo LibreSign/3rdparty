@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * KeyUsage
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class KeyUsage
 {

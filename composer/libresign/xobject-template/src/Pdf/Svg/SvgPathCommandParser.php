@@ -11,7 +11,6 @@ use InvalidArgumentException;
  *
  * Handles all SVG path commands (M, L, H, V, C, S, Q, T, A, Z) and converts
  * them to equivalent PDF drawing commands in the PDF coordinate system.
- * @internal
  */
 final readonly class SvgPathCommandParser
 {
@@ -28,13 +27,13 @@ final readonly class SvgPathCommandParser
      * @param array{0:float,1:float,2:float,3:float,4:float,5:float} $transformMatrix Cumulative transform matrix
      * @return string PDF path command sequence
      */
-    public function convertPathData(string $pathData, float $minX, float $maxY, string $source, array $transformMatrix) : string
+    public function convertPathData(string $pathData, float $minX, float $maxY, string $source, array $transformMatrix): string
     {
         $tokens = $this->tokenizePathData($pathData, $source);
         $state = new PathParsingState();
         $context = new PathCommandContext($transformMatrix, $minX, $maxY, $source);
         $this->processPathTokens($tokens, $state, $context);
-        return \implode("\n", $state->commands);
+        return implode("\n", $state->commands);
     }
     /**
      * Tokenize SVG path data string into command and number tokens.
@@ -43,11 +42,11 @@ final readonly class SvgPathCommandParser
      * @param string $source   Source identifier for error messages
      * @return list<string> Array of tokens
      */
-    private function tokenizePathData(string $pathData, string $source) : array
+    private function tokenizePathData(string $pathData, string $source): array
     {
-        \preg_match_all('/[A-Za-z]|[-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?/', $pathData, $matches);
+        preg_match_all('/[A-Za-z]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/', $pathData, $matches);
         if ($matches[0] === []) {
-            throw new InvalidArgumentException(\sprintf('Unsupported or empty SVG path data in "%s".', $source));
+            throw new InvalidArgumentException(sprintf('Unsupported or empty SVG path data in "%s".', $source));
         }
         return $matches[0];
     }
@@ -56,9 +55,9 @@ final readonly class SvgPathCommandParser
      *
      * @param list<string> $tokens
      */
-    private function processPathTokens(array $tokens, PathParsingState $state, PathCommandContext $context) : void
+    private function processPathTokens(array $tokens, PathParsingState $state, PathCommandContext $context): void
     {
-        $tokenCount = \count($tokens);
+        $tokenCount = count($tokens);
         $index = 0;
         $currentCommand = null;
         while ($index < $tokenCount) {
@@ -69,16 +68,16 @@ final readonly class SvgPathCommandParser
                 ++$index;
             }
             if ($currentCommand === null) {
-                throw new InvalidArgumentException(\sprintf('Invalid SVG path command sequence in "%s".', $context->source));
+                throw new InvalidArgumentException(sprintf('Invalid SVG path command sequence in "%s".', $context->source));
             }
-            $isRelative = \ctype_lower($currentCommand);
-            $command = \strtoupper($currentCommand);
+            $isRelative = ctype_lower($currentCommand);
+            $command = strtoupper($currentCommand);
             $this->handlePathCommand($command, $isRelative, $tokens, $index, $tokenCount, $state, $context);
             if ($index !== $previousIndex) {
                 continue;
             }
             $index = $tokenCount;
-            throw new InvalidArgumentException(\sprintf('Malformed SVG path data in "%s".', $context->source));
+            throw new InvalidArgumentException(sprintf('Malformed SVG path data in "%s".', $context->source));
         }
     }
     /**
@@ -86,7 +85,7 @@ final readonly class SvgPathCommandParser
      *
      * @param list<string> $tokens
      */
-    private function handlePathCommand(string $command, bool $isRelative, array $tokens, int &$index, int $tokenCount, PathParsingState $state, PathCommandContext $context) : void
+    private function handlePathCommand(string $command, bool $isRelative, array $tokens, int &$index, int $tokenCount, PathParsingState $state, PathCommandContext $context): void
     {
         match ($command) {
             'M' => $this->handleMoveCommand($tokens, $index, $tokenCount, $isRelative, $state, $context),
@@ -99,13 +98,13 @@ final readonly class SvgPathCommandParser
             'T' => $this->handleSmoothQuadraticCommand($tokens, $index, $tokenCount, $isRelative, $state, $context),
             'A' => $this->handleArcCommand($tokens, $index, $tokenCount, $isRelative, $state, $context),
             'Z' => $this->handleClosePathCommand($state),
-            default => throw new InvalidArgumentException(\sprintf('SVG path command "%s" is not supported for source "%s".', $command, $context->source)),
+            default => throw new InvalidArgumentException(sprintf('SVG path command "%s" is not supported for source "%s".', $command, $context->source)),
         };
     }
     /**
      * @param list<string> $tokens
      */
-    private function handleMoveCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleMoveCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 2, $context->source);
         $state->currentX = $this->resolveCoord($isRelative, $state->currentX, $coordinates[0]);
@@ -113,7 +112,7 @@ final readonly class SvgPathCommandParser
         $state->subpathStartX = $state->currentX;
         $state->subpathStartY = $state->currentY;
         [$moveX, $moveY] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $state->currentX, $state->currentY);
-        $state->commands[] = \sprintf('%F %F m', $moveX - $context->minX, $context->maxY - $moveY);
+        $state->commands[] = sprintf('%F %F m', $moveX - $context->minX, $context->maxY - $moveY);
         $state->lastCubicControlX = null;
         $state->lastCubicControlY = null;
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
@@ -128,7 +127,7 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleLineCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleLineCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 2, $context->source);
@@ -140,13 +139,13 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleHorizontalCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleHorizontalCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 1, $context->source);
             $state->currentX = $this->resolveCoord($isRelative, $state->currentX, $coordinates[0]);
             [$lineX, $lineY] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $state->currentX, $state->currentY);
-            $state->commands[] = \sprintf('%F %F l', $lineX - $context->minX, $context->maxY - $lineY);
+            $state->commands[] = sprintf('%F %F l', $lineX - $context->minX, $context->maxY - $lineY);
             $state->lastCubicControlX = null;
             $state->lastCubicControlY = null;
             $state->prevQuadCpX = null;
@@ -156,13 +155,13 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleVerticalCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleVerticalCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 1, $context->source);
             $state->currentY = $this->resolveCoord($isRelative, $state->currentY, $coordinates[0]);
             [$lineX, $lineY] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $state->currentX, $state->currentY);
-            $state->commands[] = \sprintf('%F %F l', $lineX - $context->minX, $context->maxY - $lineY);
+            $state->commands[] = sprintf('%F %F l', $lineX - $context->minX, $context->maxY - $lineY);
             $state->lastCubicControlX = null;
             $state->lastCubicControlY = null;
             $state->prevQuadCpX = null;
@@ -172,7 +171,7 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleCubicCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleCubicCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 6, $context->source);
@@ -194,7 +193,7 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleSmoothCubicCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleSmoothCubicCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 4, $context->source);
@@ -216,7 +215,7 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleQuadraticCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleQuadraticCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 4, $context->source);
@@ -233,7 +232,7 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleSmoothQuadraticCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleSmoothQuadraticCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 2, $context->source);
@@ -250,12 +249,12 @@ final readonly class SvgPathCommandParser
     /**
      * @param list<string> $tokens
      */
-    private function handleArcCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context) : void
+    private function handleArcCommand(array $tokens, int &$index, int $tokenCount, bool $isRelative, PathParsingState $state, PathCommandContext $context): void
     {
         while ($index < $tokenCount && !$this->isCommandToken($tokens[$index])) {
             $coordinates = $this->pathNumberReader->readPathNumbers($tokens, $index, 7, $context->source);
-            $radiusX = \abs($coordinates[0]);
-            $radiusY = \abs($coordinates[1]);
+            $radiusX = abs($coordinates[0]);
+            $radiusY = abs($coordinates[1]);
             $rotation = $coordinates[2];
             $largeArc = (int) $coordinates[3];
             $sweep = (int) $coordinates[4];
@@ -266,7 +265,7 @@ final readonly class SvgPathCommandParser
                 [$controlPoint1X, $controlPoint1Y] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $curve[0], $curve[1]);
                 [$controlPoint2X, $controlPoint2Y] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $curve[2], $curve[3]);
                 [$endX, $endY] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $curve[4], $curve[5]);
-                $state->commands[] = \sprintf('%F %F %F %F %F %F c', $controlPoint1X - $context->minX, $context->maxY - $controlPoint1Y, $controlPoint2X - $context->minX, $context->maxY - $controlPoint2Y, $endX - $context->minX, $context->maxY - $endY);
+                $state->commands[] = sprintf('%F %F %F %F %F %F c', $controlPoint1X - $context->minX, $context->maxY - $controlPoint1Y, $controlPoint2X - $context->minX, $context->maxY - $controlPoint2Y, $endX - $context->minX, $context->maxY - $endY);
             }
             $state->currentX = $x;
             $state->currentY = $y;
@@ -276,7 +275,7 @@ final readonly class SvgPathCommandParser
             $state->prevQuadCpY = null;
         }
     }
-    private function handleClosePathCommand(PathParsingState $state) : void
+    private function handleClosePathCommand(PathParsingState $state): void
     {
         $state->commands[] = 'h';
         $state->currentX = $state->subpathStartX;
@@ -289,34 +288,34 @@ final readonly class SvgPathCommandParser
     /**
      * Resolve a coordinate as absolute or relative to current position.
      */
-    private function resolveCoord(bool $isRelative, float $current, float $coord) : float
+    private function resolveCoord(bool $isRelative, float $current, float $coord): float
     {
         return $isRelative ? $current + $coord : $coord;
     }
-    private function isCommandToken(string $token) : bool
+    private function isCommandToken(string $token): bool
     {
-        return \strlen($token) === 1 && \ctype_alpha($token);
+        return strlen($token) === 1 && ctype_alpha($token);
     }
     /**
      * Reflect a previous control point over the current position.
      * Returns current position when no prior control point exists (SVG spec default).
      */
-    private function reflectControlPoint(?float $prevControl, float $current) : float
+    private function reflectControlPoint(?float $prevControl, float $current): float
     {
         return $prevControl === null ? $current : 2.0 * $current - $prevControl;
     }
-    private function appendLineToState(PathParsingState $state, PathCommandContext $context, float $toX, float $toY) : void
+    private function appendLineToState(PathParsingState $state, PathCommandContext $context, float $toX, float $toY): void
     {
         $state->currentX = $toX;
         $state->currentY = $toY;
         [$transformedX, $transformedY] = $this->transformResolver->applyTransformToPoint($context->transformMatrix, $toX, $toY);
-        $state->commands[] = \sprintf('%F %F l', $transformedX - $context->minX, $context->maxY - $transformedY);
+        $state->commands[] = sprintf('%F %F l', $transformedX - $context->minX, $context->maxY - $transformedY);
         $state->lastCubicControlX = null;
         $state->lastCubicControlY = null;
         $state->prevQuadCpX = null;
         $state->prevQuadCpY = null;
     }
-    private function appendQuadraticAsCubicToState(PathParsingState $state, PathCommandContext $context, float $controlX1, float $controlY1, float $controlX2, float $controlY2, float $x, float $y) : void
+    private function appendQuadraticAsCubicToState(PathParsingState $state, PathCommandContext $context, float $controlX1, float $controlY1, float $controlX2, float $controlY2, float $x, float $y): void
     {
         $state->commands[] = $this->buildCubicCurveCommand($context->transformMatrix, $context->minX, $context->maxY, $controlX1, $controlY1, $controlX2, $controlY2, $x, $y);
         $state->currentX = $x;
@@ -327,7 +326,7 @@ final readonly class SvgPathCommandParser
     /**
      * @return array{0:float,1:float,2:float,3:float} [$controlX1, $controlY1, $controlX2, $controlY2]
      */
-    private function quadraticToCubicControlPoints(float $fromX, float $fromY, float $qcpX, float $qcpY, float $toX, float $toY) : array
+    private function quadraticToCubicControlPoints(float $fromX, float $fromY, float $qcpX, float $qcpY, float $toX, float $toY): array
     {
         $controlX1 = $fromX + 2.0 / 3.0 * ($qcpX - $fromX);
         $controlY1 = $fromY + 2.0 / 3.0 * ($qcpY - $fromY);
@@ -338,11 +337,11 @@ final readonly class SvgPathCommandParser
     /**
      * @param array{0:float,1:float,2:float,3:float,4:float,5:float} $transformMatrix
      */
-    private function buildCubicCurveCommand(array $transformMatrix, float $minX, float $maxY, float $startX1, float $startY1, float $endX2, float $endY2, float $x, float $y) : string
+    private function buildCubicCurveCommand(array $transformMatrix, float $minX, float $maxY, float $startX1, float $startY1, float $endX2, float $endY2, float $x, float $y): string
     {
         [$transformX1, $transformY1] = $this->transformResolver->applyTransformToPoint($transformMatrix, $startX1, $startY1);
         [$transformX2, $transformY2] = $this->transformResolver->applyTransformToPoint($transformMatrix, $endX2, $endY2);
         [$transformX, $transformY] = $this->transformResolver->applyTransformToPoint($transformMatrix, $x, $y);
-        return \sprintf('%F %F %F %F %F %F c', $transformX1 - $minX, $maxY - $transformY1, $transformX2 - $minX, $maxY - $transformY2, $transformX - $minX, $maxY - $transformY);
+        return sprintf('%F %F %F %F %F %F c', $transformX1 - $minX, $maxY - $transformY1, $transformX2 - $minX, $maxY - $transformY2, $transformX - $minX, $maxY - $transformY);
     }
 }

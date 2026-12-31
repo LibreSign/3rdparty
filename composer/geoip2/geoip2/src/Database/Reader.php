@@ -40,7 +40,6 @@ use OCA\Libresign\Vendor\MaxMind\Db\Reader\Metadata;
  * SPL {@link \InvalidArgumentException} will be thrown. If the database is
  * corrupt or invalid, a {@link \MaxMind\Db\Reader\InvalidDatabaseException}
  * will be thrown.
- * @internal
  */
 class Reader implements ProviderInterface
 {
@@ -94,7 +93,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function city(string $ipAddress) : City
+    public function city(string $ipAddress): City
     {
         return $this->modelFor(City::class, 'City', $ipAddress);
     }
@@ -116,7 +115,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function country(string $ipAddress) : Country
+    public function country(string $ipAddress): Country
     {
         return $this->modelFor(Country::class, 'Country', $ipAddress);
     }
@@ -138,7 +137,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function anonymousIp(string $ipAddress) : AnonymousIp
+    public function anonymousIp(string $ipAddress): AnonymousIp
     {
         return $this->flatModelFor(AnonymousIp::class, 'GeoIP2-Anonymous-IP', $ipAddress);
     }
@@ -160,7 +159,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function anonymousPlus(string $ipAddress) : AnonymousPlus
+    public function anonymousPlus(string $ipAddress): AnonymousPlus
     {
         return $this->flatModelFor(AnonymousPlus::class, 'GeoIP-Anonymous-Plus', $ipAddress);
     }
@@ -182,7 +181,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function asn(string $ipAddress) : Asn
+    public function asn(string $ipAddress): Asn
     {
         return $this->flatModelFor(Asn::class, 'GeoLite2-ASN', $ipAddress);
     }
@@ -204,7 +203,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function connectionType(string $ipAddress) : ConnectionType
+    public function connectionType(string $ipAddress): ConnectionType
     {
         return $this->flatModelFor(ConnectionType::class, 'GeoIP2-Connection-Type', $ipAddress);
     }
@@ -226,7 +225,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function domain(string $ipAddress) : Domain
+    public function domain(string $ipAddress): Domain
     {
         return $this->flatModelFor(Domain::class, 'GeoIP2-Domain', $ipAddress);
     }
@@ -248,7 +247,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function enterprise(string $ipAddress) : Enterprise
+    public function enterprise(string $ipAddress): Enterprise
     {
         return $this->modelFor(Enterprise::class, 'Enterprise', $ipAddress);
     }
@@ -270,7 +269,7 @@ class Reader implements ProviderInterface
      *                                   gmp or bcmath and neither is installed,
      *                                   or a data offset exceeds the platform limit
      */
-    public function isp(string $ipAddress) : Isp
+    public function isp(string $ipAddress): Isp
     {
         return $this->flatModelFor(Isp::class, 'GeoIP2-ISP', $ipAddress);
     }
@@ -283,7 +282,7 @@ class Reader implements ProviderInterface
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */
-    private function modelFor(string $class, string $type, string $ipAddress) : object
+    private function modelFor(string $class, string $type, string $ipAddress): object
     {
         [$record, $prefixLen] = $this->getRecord($class, $type, $ipAddress);
         $record['traits']['ip_address'] = $ipAddress;
@@ -299,7 +298,7 @@ class Reader implements ProviderInterface
      * @throws \InvalidArgumentException
      * @throws \RuntimeException
      */
-    private function flatModelFor(string $class, string $type, string $ipAddress) : object
+    private function flatModelFor(string $class, string $type, string $ipAddress): object
     {
         [$record, $prefixLen] = $this->getRecord($class, $type, $ipAddress);
         $record['ip_address'] = $ipAddress;
@@ -317,10 +316,10 @@ class Reader implements ProviderInterface
      *
      * @return array{0:array<string, mixed>, 1:int}
      */
-    private function getRecord(string $class, string $type, string $ipAddress) : array
+    private function getRecord(string $class, string $type, string $ipAddress): array
     {
-        if (!\str_contains($this->dbType, $type)) {
-            $method = \lcfirst((new \ReflectionClass($class))->getShortName());
+        if (!str_contains($this->dbType, $type)) {
+            $method = lcfirst((new \ReflectionClass($class))->getShortName());
             throw new \BadMethodCallException("The {$method} method cannot be used to open a {$this->dbType} database");
         }
         [$record, $prefixLen] = $this->dbReader->getWithPrefixLen($ipAddress);
@@ -346,7 +345,7 @@ class Reader implements ProviderInterface
      *
      * @return Metadata object for the database
      */
-    public function metadata() : Metadata
+    public function metadata(): Metadata
     {
         return $this->dbReader->metadata();
     }
@@ -355,7 +354,7 @@ class Reader implements ProviderInterface
      *
      * @throws \BadMethodCallException if the database has already been closed
      */
-    public function close() : void
+    public function close(): void
     {
         $this->dbReader->close();
     }

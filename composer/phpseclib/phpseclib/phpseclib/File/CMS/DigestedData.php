@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
- * @internal
  */
 class DigestedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
@@ -42,7 +41,7 @@ class DigestedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
     {
         ASN1::loadOIDs('Hashes');
         $hash = new Hash($hashAlgorithm);
-        if (!\str_starts_with($hashAlgorithm, 'md')) {
+        if (!str_starts_with($hashAlgorithm, 'md')) {
             $hashAlgorithm = "id-{$hashAlgorithm}";
         }
         $this->cms = ['contentType' => 'id-digestedData', 'content' => [
@@ -57,14 +56,14 @@ class DigestedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
     // CMS::load() takes care of the PEM / DER encoding toggling
     // if you want to load an array or Constructed as a SignedData instance you'll
     // need to call CMS\SignedData::load()
-    public static function load(string|array|Constructed $encoded) : self
+    public static function load(string|array|Constructed $encoded): self
     {
         $r = new \ReflectionClass(self::class);
         $cms = $r->newInstanceWithoutConstructor();
-        $cms->cms = \is_string($encoded) ? self::loadString($encoded) : $encoded;
+        $cms->cms = is_string($encoded) ? self::loadString($encoded) : $encoded;
         return $cms;
     }
-    private static function loadString(string $encoded) : Constructed
+    private static function loadString(string $encoded): Constructed
     {
         $decoded = ASN1::decodeBER($encoded);
         $cms = ASN1::mapConstructed($decoded, Maps\ContentInfo::MAP);
@@ -79,53 +78,53 @@ class DigestedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $cms['content']->key = 'content';
         return $cms;
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         $this->compile();
         return $this->cms[$offset];
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->cms[$offset]);
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->cms[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->cms[$offset]);
     }
-    public function count() : int
+    public function count(): int
     {
-        return \is_array($this->cms) ? \count($this->cms) : $this->cms->count();
+        return is_array($this->cms) ? count($this->cms) : $this->cms->count();
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->compile();
         $this->cms->rewind();
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->compile();
         return $this->cms->current();
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->compile();
         return $this->cms->key();
     }
-    public function next() : void
+    public function next(): void
     {
         $this->compile();
         $this->cms->next();
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->compile();
         return $this->cms->valid();
     }
-    public function toString(array $options = []) : string
+    public function toString(array $options = []): string
     {
         if ($this->cms instanceof Constructed) {
             ASN1::encodeDER($this->cms['content'], Maps\DigestedData::MAP);
@@ -142,32 +141,32 @@ class DigestedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         if ($options['binary'] ?? CMS::$binary) {
             return $cms;
         }
-        return "-----BEGIN CMS-----\r\n" . \chunk_split(Strings::base64_encode($cms), 64) . '-----END CMS-----';
+        return "-----BEGIN CMS-----\r\n" . chunk_split(Strings::base64_encode($cms), 64) . '-----END CMS-----';
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString();
     }
-    public function compile() : void
+    public function compile(): void
     {
         if (!$this->cms instanceof Constructed || !$this->cms->hasEncoded()) {
             $temp = self::load($this->toString(['binary' => \true]));
             $this->cms = $temp->cms;
         }
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         $this->compile();
         return $this->cms->__debugInfo();
     }
-    public function validate() : bool
+    public function validate(): bool
     {
-        $hash = new Hash(\str_replace('id-', '', (string) $this->cms['content']['digestAlgorithm']['algorithm']));
+        $hash = new Hash(str_replace('id-', '', (string) $this->cms['content']['digestAlgorithm']['algorithm']));
         $actual = $hash->hash((string) $this->cms['content']['encapContentInfo']['eContent']);
         $expected = (string) $this->cms['content']['digest'];
-        return \hash_equals($actual, $expected);
+        return hash_equals($actual, $expected);
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         $this->compile();
         return $this->cms instanceof Constructed ? $this->cms->toArray($convertPrimitives) : $this->cms;

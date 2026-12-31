@@ -34,7 +34,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class MacroTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $lineno = $token->getLine();
         $stream = $this->parser->getStream();
@@ -55,18 +55,18 @@ final class MacroTokenParser extends AbstractTokenParser
         $this->parser->setDocumentationTarget($macro);
         return new MacroDeclarationNode($name, $lineno);
     }
-    public function decideBlockEnd(Token $token) : bool
+    public function decideBlockEnd(Token $token): bool
     {
         return $token->test('endmacro');
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'macro';
     }
     /**
      * @return array{ArrayExpression, string|null}
      */
-    private function parseDefinition(string $macroName) : array
+    private function parseDefinition(string $macroName): array
     {
         $arguments = new ArrayExpression([], $this->parser->getCurrentToken()->getLine());
         $variadicName = null;
@@ -83,8 +83,8 @@ final class MacroTokenParser extends AbstractTokenParser
             if ($stream->nextIf(Token::OPERATOR_TYPE, '...')) {
                 $token = $stream->expect(Token::NAME_TYPE, null, 'A variadic argument must be a name');
                 $variadicName = (new LocalVariable($token->getValue(), $token->getLine()))->getAttribute('name');
-                if (\str_starts_with($variadicName, TempNameExpression::RESERVED_NAME_PREFIX)) {
-                    $variadicName = \substr($variadicName, \strlen(TempNameExpression::RESERVED_NAME_PREFIX));
+                if (str_starts_with($variadicName, TempNameExpression::RESERVED_NAME_PREFIX)) {
+                    $variadicName = substr($variadicName, \strlen(TempNameExpression::RESERVED_NAME_PREFIX));
                 }
                 if ($stream->test(Token::OPERATOR_TYPE, '=')) {
                     throw new SyntaxError(\sprintf('The variadic argument "%s" in macro "%s" cannot have a default value.', $variadicName, $macroName), $token->getLine(), $stream->getSourceContext());
@@ -112,7 +112,7 @@ final class MacroTokenParser extends AbstractTokenParser
         return [$arguments, $variadicName];
     }
     // checks that the node only contains "constant" elements
-    private function checkConstantExpression(Node $node) : bool
+    private function checkConstantExpression(Node $node): bool
     {
         if (!($node instanceof ConstantExpression || $node instanceof ArrayExpression || $node instanceof NegUnary || $node instanceof PosUnary)) {
             return \false;

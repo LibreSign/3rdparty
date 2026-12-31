@@ -14,13 +14,12 @@ use OCA\Libresign\Vendor\Twig\Environment;
 use OCA\Libresign\Vendor\Twig\Template;
 use OCA\Libresign\Vendor\Twig\TemplateWrapper;
 use OCA\Libresign\Vendor\Twig\TwigFunction;
-/** @internal */
 final class DebugExtension extends AbstractExtension
 {
-    public function getFunctions() : array
+    public function getFunctions(): array
     {
         // dump is safe if var_dump is overridden by xdebug
-        $isDumpOutputHtmlSafe = \extension_loaded('xdebug') && \str_contains(\ini_get('xdebug.mode'), 'develop') && (\false === \ini_get('html_errors') || \ini_get('html_errors')) || 'cli' === \PHP_SAPI;
+        $isDumpOutputHtmlSafe = \extension_loaded('xdebug') && str_contains(\ini_get('xdebug.mode'), 'develop') && (\false === \ini_get('html_errors') || \ini_get('html_errors')) || 'cli' === \PHP_SAPI;
         return [new TwigFunction('dump', [self::class, 'dump'], ['is_safe' => $isDumpOutputHtmlSafe ? ['html'] : [], 'needs_context' => \true, 'needs_environment' => \true, 'is_variadic' => \true])];
     }
     /**
@@ -31,7 +30,7 @@ final class DebugExtension extends AbstractExtension
         if (!$env->isDebug()) {
             return;
         }
-        \ob_start();
+        ob_start();
         if (!$vars) {
             $vars = [];
             foreach ($context as $key => $value) {
@@ -39,10 +38,10 @@ final class DebugExtension extends AbstractExtension
                     $vars[$key] = $value;
                 }
             }
-            \var_dump($vars);
+            var_dump($vars);
         } else {
-            \var_dump(...$vars);
+            var_dump(...$vars);
         }
-        return \ob_get_clean();
+        return ob_get_clean();
     }
 }

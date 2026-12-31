@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * UnsupportedAlgorithmException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UnsupportedAlgorithmException extends UnsupportedValueException
 {

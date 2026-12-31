@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\Symfony\Component\Process\Exception;
 use OCA\Libresign\Vendor\Symfony\Component\Process\Messenger\RunProcessContext;
 /**
  * @author Kevin Bond <kevinbond@gmail.com>
- * @internal
  */
 final class RunProcessFailedException extends RuntimeException
 {

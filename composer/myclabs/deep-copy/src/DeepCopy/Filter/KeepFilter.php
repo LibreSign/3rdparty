@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\DeepCopy\Filter;
 
-/** @internal */
 class KeepFilter implements Filter
 {
     /**

@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\Solarium\QueryType\Select\Result\Result;
  * documents found to detect whether there is a next page without requesting it.
  *
  * @implements CursorAdapterInterface<DocumentInterface>
- * @internal
  */
 class SolariumCursorAdapter implements CursorAdapterInterface
 {
@@ -41,16 +40,16 @@ class SolariumCursorAdapter implements CursorAdapterInterface
      *
      * Will return null if getSlice has not yet been called.
      */
-    public function getResultSet() : ?Result
+    public function getResultSet(): ?Result
     {
         return $this->resultSet;
     }
-    public function setEndpoint(Endpoint|string|null $endpoint) : static
+    public function setEndpoint(Endpoint|string|null $endpoint): static
     {
         $this->endpoint = $endpoint;
         return $this;
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return \false;
     }
@@ -62,13 +61,13 @@ class SolariumCursorAdapter implements CursorAdapterInterface
      * @throws InvalidCursorException if the cursor is not valid for this adapter
      * @throws LogicException         if Solr does not return a next cursor mark
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         [$cursorMark, $offset] = $cursor instanceof Cursor ? $this->readCursor($cursor) : [self::INITIAL_CURSOR_MARK, 0];
         $query = clone $this->query;
         $query->setStart(0)->setRows($limit)->setCursorMark($cursorMark);
         $this->resultSet = $result = $this->client->select($query, $this->endpoint);
-        $documents = \array_values($result->getDocuments());
+        $documents = array_values($result->getDocuments());
         if ([] === $documents) {
             return new CursorSlice([]);
         }
@@ -87,7 +86,7 @@ class SolariumCursorAdapter implements CursorAdapterInterface
      *
      * @throws InvalidCursorException if the cursor is not valid for this adapter
      */
-    private function readCursor(Cursor $cursor) : array
+    private function readCursor(Cursor $cursor): array
     {
         if (Direction::Next !== $cursor->direction) {
             throw new InvalidCursorException('Solr cursors do not support backward navigation.');

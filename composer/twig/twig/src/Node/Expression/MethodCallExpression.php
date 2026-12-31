@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\ContextVariable;
-/** @internal */
 class MethodCallExpression extends AbstractExpression implements SupportDefinedTestInterface
 {
     use SupportDefinedTestDeprecationTrait;
@@ -25,12 +24,12 @@ class MethodCallExpression extends AbstractExpression implements SupportDefinedT
             $node->setAttribute('always_defined', \true);
         }
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if ($this->definedTest) {
-            $compiler->raw('$macros[')->repr($this->getNode('node')->getAttribute('name'))->raw(']->has(')->repr(\substr($this->getAttribute('method'), \strlen('macro_')))->raw(', $context)');
+            $compiler->raw('$macros[')->repr($this->getNode('node')->getAttribute('name'))->raw(']->has(')->repr(substr($this->getAttribute('method'), \strlen('macro_')))->raw(', $context)');
             return;
         }
-        $compiler->raw('$macros[')->repr($this->getNode('node')->getAttribute('name'))->raw(']->call(')->repr(\substr($this->getAttribute('method'), \strlen('macro_')))->raw(', ')->subcompile($this->getNode('arguments'))->raw(', $context, ')->repr($this->getTemplateLine())->raw(', $this->getSourceContext())');
+        $compiler->raw('$macros[')->repr($this->getNode('node')->getAttribute('name'))->raw(']->call(')->repr(substr($this->getAttribute('method'), \strlen('macro_')))->raw(', ')->subcompile($this->getNode('arguments'))->raw(', $context, ')->repr($this->getTemplateLine())->raw(', $this->getSourceContext())');
     }
 }

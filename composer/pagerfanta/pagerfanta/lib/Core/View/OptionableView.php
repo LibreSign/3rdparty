@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\PositionRouteGeneratorInterfa
 use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\RouteGeneratorInterface;
 /**
  * Decorator for a view with a default options list, enables re-use of option configurations.
- * @internal
  */
 class OptionableView implements ViewInterface
 {
@@ -26,7 +25,7 @@ class OptionableView implements ViewInterface
      * @param PositionRouteGeneratorInterface|RouteGeneratorInterface|callable(int): string $routeGenerator
      * @param array<string, mixed>                                                          $options
      */
-    public function render(PagerfantaInterface $pagerfanta, callable $routeGenerator, array $options = []) : string
+    public function render(PagerfantaInterface $pagerfanta, callable $routeGenerator, array $options = []): string
     {
         // Views which do not accept position route generators are given a page number based route generator
         if ($routeGenerator instanceof PositionRouteGeneratorInterface && !self::acceptsPositionRouteGenerators($this->view)) {
@@ -37,14 +36,14 @@ class OptionableView implements ViewInterface
     /**
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager
      */
-    public function supports(PagerfantaInterface|PagerInterface $pager) : bool
+    public function supports(PagerfantaInterface|PagerInterface $pager): bool
     {
         if ($this->view instanceof PagerViewInterface || $this->view instanceof View || $this->view instanceof self) {
             return $this->view->supports($pager);
         }
         return $pager instanceof PagerfantaInterface;
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'optionable';
     }
@@ -53,7 +52,7 @@ class OptionableView implements ViewInterface
      *
      * @internal
      */
-    public static function acceptsPositionRouteGenerators(ViewInterface $view) : bool
+    public static function acceptsPositionRouteGenerators(ViewInterface $view): bool
     {
         return $view instanceof PagerViewInterface || $view instanceof TemplateView || $view instanceof self;
     }

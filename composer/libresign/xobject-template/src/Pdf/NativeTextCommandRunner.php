@@ -14,7 +14,7 @@ final readonly class NativeTextCommandRunner
     /**
      * @param list<string> $command
      */
-    public function run(array $command, ?string $stdin) : string
+    public function run(array $command, ?string $stdin): string
     {
         try {
             $process = new Process($command, null, ['LC_ALL' => 'C.UTF-8'], $stdin, 8.0);

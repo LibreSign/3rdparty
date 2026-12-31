@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Reductions\EvalB
  * PHP Default Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class DefaultEngine extends EvalBarrett
 {

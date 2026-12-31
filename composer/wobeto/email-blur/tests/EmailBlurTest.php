@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Wobeto\EmailBlur\Tests;
 
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
 use OCA\Libresign\Vendor\Wobeto\EmailBlur\Blur;
-/** @internal */
 class EmailBlurTest extends TestCase
 {
     public function testDefaultBlur()

@@ -25,19 +25,18 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\Prof
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\SignerCertificateRevocationCheckerInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\XrefContentResolverInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Encryption\EncryptedPdfDocument;
-/** @internal */
 final readonly class SignedBufferBuilder implements EncryptedSignedBufferBuilderInterface
 {
     public function __construct(private XrefContentResolverInterface $xrefContentResolver, private Pkcs7SignerInterface $pkcs7Signer, private DocumentTimestampApplierInterface $documentTimestampApplier = new DocumentTimestampApplier(), private LongTermValidationApplierInterface $longTermValidationApplier = new DocumentLongTermValidationApplier(), private SignerCertificateRevocationCheckerInterface $revocationChecker = new OpenSslOcspSignerCertificateRevocationChecker())
     {
     }
-    public function build(PdfDocument $pdfDocument, SignatureHandler $signatureHandler, SigningContextDto $context, SignatureProviderInterface $signatureProvider) : Buffer
+    public function build(PdfDocument $pdfDocument, SignatureHandler $signatureHandler, SigningContextDto $context, SignatureProviderInterface $signatureProvider): Buffer
     {
         if (!$signatureHandler->hasCertificate()) {
             return $pdfDocument->getBuffer();
         }
         // LT/LTA embed revocation data for the signer; never produce them for a revoked certificate.
-        if (\in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
+        if (in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
             $this->revocationChecker->assertNotRevoked($context->certificate->certificatePem, $context->certificate->chainPem);
         }
         $pdfDocument->updateModifyDate();
@@ -45,7 +44,7 @@ final readonly class SignedBufferBuilder implements EncryptedSignedBufferBuilder
         [$docToXref, $objectOffsets] = Xref::new()->withPdfDocument($pdfDocument)->generateContentToXref();
         $xrefOffset = $docToXref->size();
         $objectOffsets[$signature->getOid()] = $docToXref->size();
-        $xrefOffset += \strlen($signature->toPdfEntry());
+        $xrefOffset += strlen($signature->toPdfEntry());
         $docFromXref = $this->xrefContentResolver->resolve($pdfDocument, $objectOffsets, $xrefOffset);
         $signature->withSizes($docToXref->size(), $docFromXref->size());
         $signature['Contents'] = new PDFValueSimple('');
@@ -58,7 +57,7 @@ final readonly class SignedBufferBuilder implements EncryptedSignedBufferBuilder
         if ($timestamp !== null) {
             $signedRaw = $this->documentTimestampApplier->apply($signedRaw, $timestamp);
         }
-        if (\in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
+        if (in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
             $signedRaw = $this->longTermValidationApplier->apply($signedRaw);
         }
         if ($context->options->signatureProfile === SignatureProfile::PadesBaselineLTA && $timestamp !== null) {
@@ -66,12 +65,12 @@ final readonly class SignedBufferBuilder implements EncryptedSignedBufferBuilder
         }
         return new Buffer($signedRaw);
     }
-    public function buildEncrypted(EncryptedPdfDocument $encryptedDocument, PdfDocument $plainMirrorDocument, SignatureHandler $signatureHandler, SigningContextDto $context, SignatureProviderInterface $signatureProvider) : Buffer
+    public function buildEncrypted(EncryptedPdfDocument $encryptedDocument, PdfDocument $plainMirrorDocument, SignatureHandler $signatureHandler, SigningContextDto $context, SignatureProviderInterface $signatureProvider): Buffer
     {
         if (!$signatureHandler->hasCertificate()) {
             return new Buffer($encryptedDocument->content());
         }
-        if (\in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
+        if (in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
             $this->revocationChecker->assertNotRevoked($context->certificate->certificatePem, $context->certificate->chainPem);
         }
         $timestamp = $context->options->timestamp;
@@ -83,18 +82,18 @@ final readonly class SignedBufferBuilder implements EncryptedSignedBufferBuilder
         [$docToXref, $objectOffsets] = Xref::new()->withPdfDocument($plainMirrorDocument)->generateContentToXref();
         $xrefOffset = $docToXref->size();
         $objectOffsets[$signature->getOid()] = $docToXref->size();
-        $xrefOffset += \strlen($signature->toPdfEntry());
+        $xrefOffset += strlen($signature->toPdfEntry());
         $docFromXref = $this->xrefContentResolver->resolve($plainMirrorDocument, $objectOffsets, $xrefOffset);
         $signature->withSizes($docToXref->size(), $docFromXref->size());
         // All-zero placeholder: the encrypted revision computes /ByteRange and fills it with the CMS.
-        $signature['Contents'] = new PDFValueHexString(\str_repeat('0', SignatureObject::SIGNATURE_MAX_LENGTH));
+        $signature['Contents'] = new PDFValueHexString(str_repeat('0', SignatureObject::SIGNATURE_MAX_LENGTH));
         $document = $encryptedDocument->appendSignedRevision($docToXref->raw() . $signature->toPdfEntry() . $docFromXref->raw(), fn(string $signedBytes): string => $this->signCms(new Buffer($signedBytes), $context, $signatureProvider));
         if ($timestamp !== null) {
             /** @var EncryptedDocumentTimestampApplierInterface $applier */
             $applier = $this->documentTimestampApplier;
             $document = $applier->applyToEncrypted($document, $timestamp);
         }
-        if (\in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
+        if (in_array($context->options->signatureProfile, [SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true)) {
             $document = $document->appendRevision($this->longTermValidationApplier->apply($document->plainMirror()));
         }
         if ($context->options->signatureProfile === SignatureProfile::PadesBaselineLTA && $timestamp !== null) {
@@ -104,7 +103,7 @@ final readonly class SignedBufferBuilder implements EncryptedSignedBufferBuilder
         }
         return new Buffer($document->content());
     }
-    private function signCms(Buffer $signableDocument, SigningContextDto $context, SignatureProviderInterface $signatureProvider) : string
+    private function signCms(Buffer $signableDocument, SigningContextDto $context, SignatureProviderInterface $signatureProvider): string
     {
         $certificatePem = $context->certificate->certificatePem;
         $profile = $context->options->signatureProfile;

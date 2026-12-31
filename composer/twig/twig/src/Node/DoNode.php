@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
  * Represents a do node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class DoNode extends Node
@@ -26,7 +25,7 @@ class DoNode extends Node
     {
         parent::__construct(['expr' => $expr], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this)->write('')->subcompile($this->getNode('expr'))->raw(";\n");
     }

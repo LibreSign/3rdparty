@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Filter;
 
 /**
  * Class for handling zlib/deflate encoded data
- * @internal
  */
 class Flate implements FilterInterface
 {
@@ -54,7 +53,7 @@ class Flate implements FilterInterface
             }
         };
         $chunkSize = 32 * 1024;
-        $inflate = static function ($data) use($chunkSize, $checkSize) {
+        $inflate = static function ($data) use ($chunkSize, $checkSize) {
             $c = \inflate_init(\ZLIB_ENCODING_DEFLATE);
             $result = '';
             $pos = 0;

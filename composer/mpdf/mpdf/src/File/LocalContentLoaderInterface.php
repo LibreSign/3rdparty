@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\File;
 
-/** @internal */
 interface LocalContentLoaderInterface
 {
     /**

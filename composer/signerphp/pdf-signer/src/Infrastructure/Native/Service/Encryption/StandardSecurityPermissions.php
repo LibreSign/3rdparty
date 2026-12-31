@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\ProtectionOptionsDto;
 /**
  * Builds the /P user access permission flags (ISO 32000-2 §7.6.4.2, table 22).
- * @internal
  */
 final class StandardSecurityPermissions
 {
@@ -23,7 +22,7 @@ final class StandardSecurityPermissions
     /**
      * Returns the flags as the signed 32-bit integer written in /P.
      */
-    public static function fromOptions(ProtectionOptionsDto $options) : int
+    public static function fromOptions(ProtectionOptionsDto $options): int
     {
         $flags = self::RESERVED | self::ACCESSIBILITY;
         if ($options->allowPrint) {

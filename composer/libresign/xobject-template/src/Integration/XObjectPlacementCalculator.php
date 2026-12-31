@@ -7,10 +7,9 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Integration;
 
 use InvalidArgumentException;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto\CompileResult;
-/** @internal */
 final readonly class XObjectPlacementCalculator
 {
-    public function fromWidth(CompileResult $result, float $targetWidth, float $x = 0.0, float $y = 0.0) : XObjectPlacement
+    public function fromWidth(CompileResult $result, float $targetWidth, float $x = 0.0, float $y = 0.0): XObjectPlacement
     {
         if ($targetWidth <= 0.0) {
             throw new InvalidArgumentException('Placement target width must be greater than zero.');
@@ -19,7 +18,7 @@ final readonly class XObjectPlacementCalculator
         $scale = $targetWidth / $baseWidth;
         return new XObjectPlacement(scaleX: $scale, scaleY: $scale, width: $baseWidth * $scale, height: $baseHeight * $scale, translateX: $x - $minX * $scale, translateY: $y - $minY * $scale);
     }
-    public function fromHeight(CompileResult $result, float $targetHeight, float $x = 0.0, float $y = 0.0) : XObjectPlacement
+    public function fromHeight(CompileResult $result, float $targetHeight, float $x = 0.0, float $y = 0.0): XObjectPlacement
     {
         if ($targetHeight <= 0.0) {
             throw new InvalidArgumentException('Placement target height must be greater than zero.');
@@ -28,7 +27,7 @@ final readonly class XObjectPlacementCalculator
         $scale = $targetHeight / $baseHeight;
         return new XObjectPlacement(scaleX: $scale, scaleY: $scale, width: $baseWidth * $scale, height: $baseHeight * $scale, translateX: $x - $minX * $scale, translateY: $y - $minY * $scale);
     }
-    public function fromScale(CompileResult $result, float $scale, float $x = 0.0, float $y = 0.0) : XObjectPlacement
+    public function fromScale(CompileResult $result, float $scale, float $x = 0.0, float $y = 0.0): XObjectPlacement
     {
         if ($scale <= 0.0) {
             throw new InvalidArgumentException('Placement scale must be greater than zero.');
@@ -39,7 +38,7 @@ final readonly class XObjectPlacementCalculator
     /**
      * @return array{0: float, 1: float, 2: float, 3: float}
      */
-    private function resolveBoundingBox(CompileResult $result) : array
+    private function resolveBoundingBox(CompileResult $result): array
     {
         [$minX, $minY, $maxX, $maxY] = $result->bbox;
         $width = $maxX - $minX;

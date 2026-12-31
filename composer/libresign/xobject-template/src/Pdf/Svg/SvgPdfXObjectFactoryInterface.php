@@ -6,8 +6,7 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Svg;
 
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\EmbeddedPdfImage;
-/** @internal */
 interface SvgPdfXObjectFactoryInterface
 {
-    public function create(string $svgContents, string $source) : EmbeddedPdfImage;
+    public function create(string $svgContents, string $source): EmbeddedPdfImage;
 }

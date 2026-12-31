@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\Mpdf;
 use OCA\Libresign\Vendor\Psr\Log\LoggerInterface;
 use OCA\Libresign\Vendor\Mpdf\Log\Context as LogContext;
 use OCA\Libresign\Vendor\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
-/** @internal */
 class SizeConverter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
 {
     use PsrLogAwareTrait;
@@ -36,11 +35,11 @@ class SizeConverter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfac
      */
     public function convert($size = 5, $maxsize = 0, $fontsize = \false, $usefontsize = \true)
     {
-        $size = \trim(\strtolower((string) $size));
-        $res = \preg_match('/^(?P<size>[-0-9.,]++([eE]\\-?[0-9]++)?)?(?P<unit>[%a-z-]++)?$/', $size, $parts);
+        $size = trim(strtolower((string) $size));
+        $res = preg_match('/^(?P<size>[-0-9.,]++([eE]\\-?[0-9]++)?)?(?P<unit>[%a-z-]++)?$/', $size, $parts);
         if (!$res) {
             // ignore definition
-            $this->logger->warning(\sprintf('Invalid size representation "%s"', $size), ['context' => LogContext::CSS_SIZE_CONVERSION]);
+            $this->logger->warning(sprintf('Invalid size representation "%s"', $size), ['context' => LogContext::CSS_SIZE_CONVERSION]);
         }
         $unit = !empty($parts['unit']) ? $parts['unit'] : null;
         $size = !empty($parts['size']) ? (float) $parts['size'] : 0.0;

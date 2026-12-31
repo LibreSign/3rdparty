@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Document;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 /**
  * Class ElementNull
- * @internal
  */
 class ElementNull extends Element
 {
@@ -43,11 +42,11 @@ class ElementNull extends Element
     {
         parent::__construct(null, null);
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return 'null';
     }
-    public function equals($value) : bool
+    public function equals($value): bool
     {
         return $this->getContent() === $value;
     }
@@ -56,8 +55,8 @@ class ElementNull extends Element
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*(null)/s', $content, $match)) {
-            $offset += \strpos($content, 'null') + \strlen('null');
+        if (preg_match('/^\\s*(null)/s', $content, $match)) {
+            $offset += strpos($content, 'null') + \strlen('null');
             return new self();
         }
         return \false;

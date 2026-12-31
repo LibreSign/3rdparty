@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Process;
  * Exception that is thrown when a process has been signaled.
  *
  * @author Sullivan Senechal <soullivaneuh@gmail.com>
- * @internal
  */
 final class ProcessSignaledException extends RuntimeException
 {
@@ -23,11 +22,11 @@ final class ProcessSignaledException extends RuntimeException
     {
         parent::__construct(\sprintf('The process has been signaled with signal "%s".', $process->getTermSignal()));
     }
-    public function getProcess() : Process
+    public function getProcess(): Process
     {
         return $this->process;
     }
-    public function getSignal() : int
+    public function getSignal(): int
     {
         return $this->getProcess()->getTermSignal();
     }

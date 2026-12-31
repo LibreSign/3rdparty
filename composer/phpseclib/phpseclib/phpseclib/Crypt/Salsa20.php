@@ -22,7 +22,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
  * Pure-PHP implementation of Salsa20.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Salsa20 extends StreamCipher
 {
@@ -66,7 +65,7 @@ class Salsa20 extends StreamCipher
     /**
      * Salsa20 uses a nonce
      */
-    public function usesNonce() : bool
+    public function usesNonce(): bool
     {
         return \true;
     }
@@ -75,7 +74,7 @@ class Salsa20 extends StreamCipher
      *
      * SymmetricKey::setPassword() relies on this to reject derived key lengths it can't use before doing any work.
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         switch ($length) {
             case 128:
@@ -89,24 +88,27 @@ class Salsa20 extends StreamCipher
     /**
      * Sets the key.
      */
-    public function setKey(#[\SensitiveParameter] string $key) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key
+    ): void
     {
-        switch (\strlen($key)) {
+        switch (strlen($key)) {
             case 16:
             case 32:
                 break;
             default:
-                throw new LengthException('Key of size ' . \strlen($key) . ' not supported by this algorithm. Only keys of sizes 16 or 32 are supported');
+                throw new LengthException('Key of size ' . strlen($key) . ' not supported by this algorithm. Only keys of sizes 16 or 32 are supported');
         }
         parent::setKey($key);
     }
     /**
      * Sets the nonce.
      */
-    public function setNonce(string $nonce) : void
+    public function setNonce(string $nonce): void
     {
-        if (\strlen($nonce) != 8) {
-            throw new LengthException('Nonce of size ' . \strlen($nonce) . ' not supported by this algorithm. Only an 64-bit nonce is supported');
+        if (strlen($nonce) != 8) {
+            throw new LengthException('Nonce of size ' . strlen($nonce) . ' not supported by this algorithm. Only an 64-bit nonce is supported');
         }
         $this->nonce = $nonce;
         $this->changed = \true;
@@ -115,7 +117,7 @@ class Salsa20 extends StreamCipher
     /**
      * Sets the counter.
      */
-    public function setCounter(int $counter) : void
+    public function setCounter(int $counter): void
     {
         $this->counter = $counter;
         $this->setEngine();
@@ -125,7 +127,7 @@ class Salsa20 extends StreamCipher
      *
      * See https://tools.ietf.org/html/rfc8439#section-2.6.1
      */
-    protected function createPoly1305Key() : void
+    protected function createPoly1305Key(): void
     {
         if (!isset($this->nonce)) {
             throw new InvalidStateException('No nonce has been defined - call setNonce() first');
@@ -137,8 +139,8 @@ class Salsa20 extends StreamCipher
         $c->usePoly1305 = \false;
         $c->changed = \true;
         $c->setCounter(0);
-        $block = $c->encrypt(\str_repeat("\x00", 256));
-        $this->setPoly1305Key(\substr($block, 0, 32));
+        $block = $c->encrypt(str_repeat("\x00", 256));
+        $this->setPoly1305Key(substr($block, 0, 32));
         if ($this->counter == 0) {
             $this->counter++;
         }
@@ -162,7 +164,7 @@ class Salsa20 extends StreamCipher
      * @see self::setNonce()
      * @see self::disableContinuousBuffer()
      */
-    protected function setup() : void
+    protected function setup(): void
     {
         if (!$this->changed) {
             return;
@@ -180,19 +182,19 @@ class Salsa20 extends StreamCipher
             $this->createPoly1305Key();
         }
         $key = $this->key;
-        if (\strlen($key) == 16) {
+        if (strlen($key) == 16) {
             $constant = 'expand 16-byte k';
             $key .= $key;
         } else {
             $constant = 'expand 32-byte k';
         }
-        $this->p1 = \substr($constant, 0, 4) . \substr($key, 0, 16) . \substr($constant, 4, 4) . $this->nonce . "\x00\x00\x00\x00";
-        $this->p2 = \substr($constant, 8, 4) . \substr($key, 16, 16) . \substr($constant, 12, 4);
+        $this->p1 = substr($constant, 0, 4) . substr($key, 0, 16) . substr($constant, 4, 4) . $this->nonce . "\x00\x00\x00\x00";
+        $this->p2 = substr($constant, 8, 4) . substr($key, 16, 16) . substr($constant, 12, 4);
     }
     /**
      * Setup the key (expansion)
      */
-    protected function setupKey() : void
+    protected function setupKey(): void
     {
         // Salsa20 does not utilize this method
     }
@@ -203,7 +205,10 @@ class Salsa20 extends StreamCipher
      * @see \phpseclib4\Crypt\Common\SymmetricKey::decrypt()
      * @see self::crypt()
      */
-    public function encrypt(#[\SensitiveParameter] string $plaintext) : string
+    public function encrypt(
+        #[\SensitiveParameter]
+        string $plaintext
+    ): string
     {
         $this->setup();
         $ciphertext = $this->crypt($plaintext, self::ENCRYPT);
@@ -222,7 +227,7 @@ class Salsa20 extends StreamCipher
      * @see \phpseclib4\Crypt\Common\SymmetricKey::encrypt()
      * @see self::crypt()
      */
-    public function decrypt(string $ciphertext) : string
+    public function decrypt(string $ciphertext): string
     {
         $this->setup();
         if (isset($this->poly1305Key)) {
@@ -230,7 +235,7 @@ class Salsa20 extends StreamCipher
                 throw new InvalidStateException('Authentication Tag has not been set - call setTag() first');
             }
             $newtag = $this->poly1305($ciphertext);
-            if (!\hash_equals(\substr($newtag, 0, \strlen($this->oldtag)), $this->oldtag)) {
+            if (!hash_equals(substr($newtag, 0, strlen($this->oldtag)), $this->oldtag)) {
                 $this->oldtag = null;
                 throw new BadDecryptionException('Derived authentication tag and supplied authentication tag do not match');
             }
@@ -241,7 +246,7 @@ class Salsa20 extends StreamCipher
     /**
      * Encrypts a block
      */
-    protected function encryptBlock(string $in) : string
+    protected function encryptBlock(string $in): string
     {
         // Salsa20 does not utilize this method
         return '';
@@ -249,7 +254,7 @@ class Salsa20 extends StreamCipher
     /**
      * Decrypts a block
      */
-    protected function decryptBlock(string $in) : string
+    protected function decryptBlock(string $in): string
     {
         // Salsa20 does not utilize this method
         return '';
@@ -260,71 +265,75 @@ class Salsa20 extends StreamCipher
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    private function crypt(#[\SensitiveParameter] string $text, int $mode) : string
+    private function crypt(
+        #[\SensitiveParameter]
+        string $text,
+        int $mode
+    ): string
     {
         if (!$this->continuousBuffer) {
             if ($this->engine == self::ENGINE_OPENSSL) {
-                $iv = \pack('V', $this->counter) . $this->p2;
-                return \openssl_encrypt($text, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                $iv = pack('V', $this->counter) . $this->p2;
+                return openssl_encrypt($text, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
             }
             $i = $this->counter;
-            $blocks = \str_split($text, 64);
+            $blocks = str_split($text, 64);
             foreach ($blocks as &$block) {
-                $block ^= static::salsa20($this->p1 . \pack('V', $i++) . $this->p2);
+                $block ^= static::salsa20($this->p1 . pack('V', $i++) . $this->p2);
             }
             unset($block);
-            return \implode('', $blocks);
+            return implode('', $blocks);
         }
         if ($mode == self::ENCRYPT) {
             $buffer =& $this->enbuffer;
         } else {
             $buffer =& $this->debuffer;
         }
-        if (!\strlen($buffer['ciphertext'])) {
+        if (!strlen($buffer['ciphertext'])) {
             $ciphertext = '';
         } else {
-            $ciphertext = $text ^ Strings::shift($buffer['ciphertext'], \strlen($text));
-            $text = \substr($text, \strlen($ciphertext));
-            if (!\strlen($text)) {
+            $ciphertext = $text ^ Strings::shift($buffer['ciphertext'], strlen($text));
+            $text = substr($text, strlen($ciphertext));
+            if (!strlen($text)) {
                 return $ciphertext;
             }
         }
-        $overflow = \strlen($text) % 64;
+        $overflow = strlen($text) % 64;
         // & 0x3F
         if ($overflow) {
             $text2 = Strings::pop($text, $overflow);
             if ($this->engine == self::ENGINE_OPENSSL) {
-                $iv = \pack('V', $buffer['counter']) . $this->p2;
+                $iv = pack('V', $buffer['counter']) . $this->p2;
                 // at this point $text should be a multiple of 64
-                $buffer['counter'] += (\strlen($text) >> 6) + 1;
+                $buffer['counter'] += (strlen($text) >> 6) + 1;
                 // ie. divide by 64
-                $encrypted = \openssl_encrypt($text . \str_repeat("\x00", 64), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                $encrypted = openssl_encrypt($text . str_repeat("\x00", 64), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
                 $temp = Strings::pop($encrypted, 64);
             } else {
-                $blocks = \str_split($text, 64);
-                if (\strlen($text)) {
+                $blocks = str_split($text, 64);
+                if (strlen($text)) {
                     foreach ($blocks as &$block) {
-                        $block ^= static::salsa20($this->p1 . \pack('V', $buffer['counter']++) . $this->p2);
+                        $block ^= static::salsa20($this->p1 . pack('V', $buffer['counter']++) . $this->p2);
                     }
                     unset($block);
                 }
-                $encrypted = \implode('', $blocks);
-                $temp = static::salsa20($this->p1 . \pack('V', $buffer['counter']++) . $this->p2);
+                $encrypted = implode('', $blocks);
+                $temp = static::salsa20($this->p1 . pack('V', $buffer['counter']++) . $this->p2);
             }
             $ciphertext .= $encrypted . ($text2 ^ $temp);
-            $buffer['ciphertext'] = \substr($temp, $overflow);
-        } elseif (!\strlen($buffer['ciphertext'])) {
+            $buffer['ciphertext'] = substr($temp, $overflow);
+        } elseif (!strlen($buffer['ciphertext'])) {
             if ($this->engine == self::ENGINE_OPENSSL) {
-                $iv = \pack('V', $buffer['counter']) . $this->p2;
-                $buffer['counter'] += \strlen($text) >> 6;
-                $ciphertext .= \openssl_encrypt($text, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                $iv = pack('V', $buffer['counter']) . $this->p2;
+                $buffer['counter'] += strlen($text) >> 6;
+                $ciphertext .= openssl_encrypt($text, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
             } else {
-                $blocks = \str_split($text, 64);
+                $blocks = str_split($text, 64);
                 foreach ($blocks as &$block) {
-                    $block ^= static::salsa20($this->p1 . \pack('V', $buffer['counter']++) . $this->p2);
+                    $block ^= static::salsa20($this->p1 . pack('V', $buffer['counter']++) . $this->p2);
                 }
                 unset($block);
-                $ciphertext .= \implode('', $blocks);
+                $ciphertext .= implode('', $blocks);
             }
         }
         return $ciphertext;
@@ -332,7 +341,7 @@ class Salsa20 extends StreamCipher
     /**
      * Left Rotate
      */
-    protected static function leftRotate(int $x, int $n) : int
+    protected static function leftRotate(int $x, int $n): int
     {
         if (\PHP_INT_SIZE == 8) {
             $r1 = $x << $n;
@@ -349,7 +358,7 @@ class Salsa20 extends StreamCipher
     /**
      * The quarterround function
      */
-    protected static function quarterRound(int &$a, int &$b, int &$c, int &$d) : void
+    protected static function quarterRound(int &$a, int &$b, int &$c, int &$d): void
     {
         $b ^= self::leftRotate($a + $d, 7);
         $c ^= self::leftRotate($b + $a, 9);
@@ -359,7 +368,7 @@ class Salsa20 extends StreamCipher
     /**
      * The doubleround function
      */
-    protected static function doubleRound(int &$x0, int &$x1, int &$x2, int &$x3, int &$x4, int &$x5, int &$x6, int &$x7, int &$x8, int &$x9, int &$x10, int &$x11, int &$x12, int &$x13, int &$x14, int &$x15) : void
+    protected static function doubleRound(int &$x0, int &$x1, int &$x2, int &$x3, int &$x4, int &$x5, int &$x6, int &$x7, int &$x8, int &$x9, int &$x10, int &$x11, int &$x12, int &$x13, int &$x14, int &$x15): void
     {
         // columnRound
         static::quarterRound($x0, $x4, $x8, $x12);
@@ -375,16 +384,16 @@ class Salsa20 extends StreamCipher
     /**
      * The Salsa20 hash function function
      */
-    protected static function salsa20(string $x) : string
+    protected static function salsa20(string $x): string
     {
-        $z = $x = \unpack('V*', $x);
+        $z = $x = unpack('V*', $x);
         for ($i = 0; $i < 10; $i++) {
             static::doubleRound($z[1], $z[2], $z[3], $z[4], $z[5], $z[6], $z[7], $z[8], $z[9], $z[10], $z[11], $z[12], $z[13], $z[14], $z[15], $z[16]);
         }
         for ($i = 1; $i <= 16; $i++) {
             $x[$i] = self::safe_intval($x[$i] + $z[$i]);
         }
-        return \pack('V*', ...$x);
+        return pack('V*', ...$x);
     }
     /**
      * Calculates Poly1305 MAC
@@ -392,7 +401,7 @@ class Salsa20 extends StreamCipher
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    protected function poly1305(string $text) : string
+    protected function poly1305(string $text): string
     {
         if (!$this->usingGeneratedPoly1305Key) {
             return parent::poly1305($this->aad . $text);
@@ -413,7 +422,7 @@ class Salsa20 extends StreamCipher
             phpseclib opts to use the IETF construction, even when the nonce is 64-bits
             instead of 96-bits
             */
-            return parent::poly1305(self::nullPad128($this->aad) . self::nullPad128($text) . \pack('V', \strlen($this->aad)) . "\x00\x00\x00\x00" . \pack('V', \strlen($text)) . "\x00\x00\x00\x00");
+            return parent::poly1305(self::nullPad128($this->aad) . self::nullPad128($text) . pack('V', strlen($this->aad)) . "\x00\x00\x00\x00" . pack('V', strlen($text)) . "\x00\x00\x00\x00");
         }
     }
 }

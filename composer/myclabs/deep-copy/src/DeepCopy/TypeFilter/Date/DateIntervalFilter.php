@@ -8,7 +8,6 @@ use OCA\Libresign\Vendor\DeepCopy\TypeFilter\TypeFilter;
  * @final
  *
  * @deprecated Will be removed in 2.0. This filter will no longer be necessary in PHP 7.1+.
- * @internal
  */
 class DateIntervalFilter implements TypeFilter
 {

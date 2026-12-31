@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\StreamReader;
  *
  * This reader class read all cross-reference entries in a single run.
  * It supports reading cross-references with e.g. invalid data (e.g. entries with a length < or > 20 bytes).
- * @internal
  */
 class LineReader extends AbstractReader implements ReaderInterface
 {
@@ -112,7 +111,7 @@ class LineReader extends AbstractReader implements ReaderInterface
         $start = 0;
         $offsets = [];
         // trim all lines and remove empty lines
-        $lines = \array_filter(\array_map('\\trim', $lines));
+        $lines = \array_filter(\array_map('\trim', $lines));
         foreach ($lines as $line) {
             $pieces = \explode(' ', $line);
             switch (\count($pieces)) {

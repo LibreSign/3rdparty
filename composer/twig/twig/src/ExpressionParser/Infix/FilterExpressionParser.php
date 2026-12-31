@@ -28,7 +28,7 @@ final class FilterExpressionParser extends AbstractExpressionParser implements I
 {
     use ArgumentsTrait;
     private $readyNodes = [];
-    public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
     {
         $stream = $parser->getStream();
         $token = $stream->expect(Token::NAME_TYPE);
@@ -43,28 +43,28 @@ final class FilterExpressionParser extends AbstractExpressionParser implements I
         if (!isset($this->readyNodes[$class = $filter->getNodeClass()])) {
             $this->readyNodes[$class] = (bool) (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class);
         }
-        if (!($ready = $this->readyNodes[$class])) {
+        if (!$ready = $this->readyNodes[$class]) {
             trigger_deprecation('twig/twig', '3.12', 'Twig node "%s" is not marked as ready for passing a "TwigFilter" in the constructor instead of its name; please update your code and then add #[FirstClassTwigCallableReady] attribute to the constructor.', $class);
         }
         return new $class($expr, $ready ? $filter : new ConstantExpression($filter->getName(), $line), $arguments, $line);
     }
-    public function getName() : string
+    public function getName(): string
     {
         return '|';
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Twig filter call';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 512;
     }
-    public function getPrecedenceChange() : ?PrecedenceChange
+    public function getPrecedenceChange(): ?PrecedenceChange
     {
         return new PrecedenceChange('twig/twig', '3.21', 300);
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return InfixAssociativity::Left;
     }

@@ -12,10 +12,9 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression\Binary;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\ReturnBoolInterface;
-/** @internal */
 class SameAsBinary extends AbstractBinary implements ReturnBoolInterface
 {
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('===');
     }

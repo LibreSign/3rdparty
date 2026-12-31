@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
 use OCA\Libresign\Vendor\GeoIp2\Util;
 /**
  * This class provides the GeoIP Anonymous IP model.
- * @internal
  */
 class AnonymousIp implements \JsonSerializable
 {
@@ -73,7 +72,7 @@ class AnonymousIp implements \JsonSerializable
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = [];
         $js['is_anonymous'] = $this->isAnonymous;

@@ -18,31 +18,27 @@ if (\extension_loaded('curl') && !\defined('CURLOPT_SSH_HOST_PUBLIC_KEY_SHA256')
     \define('CURLOPT_SSH_HOST_PUBLIC_KEY_SHA256', 10311);
 }
 if (\extension_loaded('odbc')) {
-    if (!\function_exists('OCA\\Libresign\\Vendor\\odbc_connection_string_is_quoted')) {
-        /** @internal */
-        function odbc_connection_string_is_quoted(string $str) : bool
+    if (!\function_exists('odbc_connection_string_is_quoted') && !\function_exists('OCA\Libresign\Vendor\odbc_connection_string_is_quoted')) {
+        function odbc_connection_string_is_quoted(string $str): bool
         {
             return p\Php82::odbc_connection_string_is_quoted($str);
         }
     }
-    if (!\function_exists('OCA\\Libresign\\Vendor\\odbc_connection_string_should_quote')) {
-        /** @internal */
-        function odbc_connection_string_should_quote(string $str) : bool
+    if (!\function_exists('odbc_connection_string_should_quote') && !\function_exists('OCA\Libresign\Vendor\odbc_connection_string_should_quote')) {
+        function odbc_connection_string_should_quote(string $str): bool
         {
             return p\Php82::odbc_connection_string_should_quote($str);
         }
     }
-    if (!\function_exists('OCA\\Libresign\\Vendor\\odbc_connection_string_quote')) {
-        /** @internal */
-        function odbc_connection_string_quote(string $str) : string
+    if (!\function_exists('odbc_connection_string_quote') && !\function_exists('OCA\Libresign\Vendor\odbc_connection_string_quote')) {
+        function odbc_connection_string_quote(string $str): string
         {
             return p\Php82::odbc_connection_string_quote($str);
         }
     }
 }
-if (!\function_exists('ini_parse_quantity')) {
-    /** @internal */
-    function ini_parse_quantity(string $shorthand) : int
+if (!\function_exists('ini_parse_quantity') && !\function_exists('OCA\Libresign\Vendor\ini_parse_quantity')) {
+    function ini_parse_quantity(string $shorthand): int
     {
         return p\Php82::ini_parse_quantity($shorthand);
     }

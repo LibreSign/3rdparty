@@ -19,7 +19,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\OIDs;
  * From https://tools.ietf.org/html/rfc2898
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS8
 {

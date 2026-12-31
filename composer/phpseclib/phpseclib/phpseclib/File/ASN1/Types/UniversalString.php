@@ -25,7 +25,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Universal String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UniversalString extends BaseString
 {

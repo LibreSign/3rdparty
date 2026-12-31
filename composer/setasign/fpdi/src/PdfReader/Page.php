@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfReader\DataStructure\Rectangle;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\CrossReference\CrossReferenceException;
 /**
  * Class representing a page of a PDF document
- * @internal
  */
 class Page
 {
@@ -107,7 +106,7 @@ class Page
         if ($inherited && \in_array($name, $inheritedKeys, \true)) {
             if ($this->inheritedAttributes === null) {
                 $this->inheritedAttributes = [];
-                $inheritedKeys = \array_filter($inheritedKeys, static function ($key) use($dict) {
+                $inheritedKeys = \array_filter($inheritedKeys, static function ($key) use ($dict) {
                     return !isset($dict->value[$key]);
                 });
                 if (\count($inheritedKeys) > 0) {

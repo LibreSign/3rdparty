@@ -52,7 +52,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Pure-PHP implementation of EC.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class EC extends AsymmetricKey
 {
@@ -97,7 +96,7 @@ abstract class EC extends AsymmetricKey
     /**
      * Create public / private key pair.
      */
-    public static function createKey(string $curve) : PrivateKey
+    public static function createKey(string $curve): PrivateKey
     {
         self::initialize_static_variables();
         $class = new \ReflectionClass(static::class);
@@ -106,29 +105,29 @@ abstract class EC extends AsymmetricKey
         }
         $curveName = self::getCurveCase($curve);
         $curve = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . $curveName;
-        if (!\class_exists($curve)) {
+        if (!class_exists($curve)) {
             throw new UnsupportedCurveException('Named Curve of ' . $curveName . ' is not supported');
         }
         $reflect = new \ReflectionClass($curve);
         $curveName = $reflect->isFinal() ? $reflect->getParentClass()->getShortName() : $reflect->getShortName();
-        $curveEngineName = self::getOpenSSLCurveName(\strtolower($curveName));
+        $curveEngineName = self::getOpenSSLCurveName(strtolower($curveName));
         $providers = match ($curveName) {
             'Ed25519' => [
-                'libsodium' => \function_exists('sodium_crypto_sign_keypair'),
+                'libsodium' => function_exists('sodium_crypto_sign_keypair'),
                 // OPENSSL_KEYTYPE_ED25519 introduced in PHP 8.4.0
-                'OpenSSL' => \defined('OPENSSL_KEYTYPE_ED25519'),
+                'OpenSSL' => defined('OPENSSL_KEYTYPE_ED25519'),
             ],
             // OPENSSL_KEYTYPE_ED448 introduced in PHP 8.4.0
-            'Ed448' => ['OpenSSL' => \defined('OPENSSL_KEYTYPE_ED448')],
+            'Ed448' => ['OpenSSL' => defined('OPENSSL_KEYTYPE_ED448')],
             'Curve25519' => [
-                'libsodium' => \function_exists('sodium_crypto_box_publickey_from_secretkey'),
+                'libsodium' => function_exists('sodium_crypto_box_publickey_from_secretkey'),
                 // OPENSSL_KEYTYPE_X25519 introduced in PHP 8.4.0
-                'OpenSSL' => \defined('OPENSSL_KEYTYPE_X25519'),
+                'OpenSSL' => defined('OPENSSL_KEYTYPE_X25519'),
             ],
             // OPENSSL_KEYTYPE_X448 introduced in PHP 8.4.0
-            'Curve448' => ['OpenSSL' => \defined('OPENSSL_KEYTYPE_X448')],
+            'Curve448' => ['OpenSSL' => defined('OPENSSL_KEYTYPE_X448')],
             // exclude curve25519 and curve448 from testing
-            default => ['OpenSSL' => \function_exists('openssl_get_curve_names') && !\str_starts_with($curveEngineName, 'curve') && \in_array($curveEngineName, \openssl_get_curve_names())],
+            default => ['OpenSSL' => function_exists('openssl_get_curve_names') && !str_starts_with($curveEngineName, 'curve') && in_array($curveEngineName, openssl_get_curve_names())],
         };
         foreach ($providers as $engine => $isSupported) {
             // if an engine is being forced and the forced engine doesn't match $engine, skip it
@@ -148,7 +147,7 @@ abstract class EC extends AsymmetricKey
         $privatekey = new PrivateKey();
         $curve = new $curve();
         if ($curve instanceof TwistedEdwardsCurve) {
-            $arr = $curve->extractSecret(\random_bytes($curve instanceof Ed448 ? 57 : 32));
+            $arr = $curve->extractSecret(random_bytes($curve instanceof Ed448 ? 57 : 32));
             // @phpstan-ignore method.notFound (Built-in Ed25519 and Ed448 curves provide extractSecret().)
             $privatekey->dA = $dA = $arr['dA'];
             $privatekey->secret = $arr['secret'];
@@ -172,21 +171,21 @@ abstract class EC extends AsymmetricKey
      *
      * Useful for initializing the curve class
      */
-    private static function getCurveCase(string $curveName) : string
+    private static function getCurveCase(string $curveName): string
     {
-        $curveName = \strtolower($curveName);
-        if (\preg_match('#(?:^curve|^ed)\\d+$#', $curveName)) {
-            return \ucfirst($curveName);
+        $curveName = strtolower($curveName);
+        if (preg_match('#(?:^curve|^ed)\\d+$#', $curveName)) {
+            return ucfirst($curveName);
         }
-        if (\str_starts_with($curveName, 'brainpoolp')) {
-            return 'brainpoolP' . \substr($curveName, 10);
+        if (str_starts_with($curveName, 'brainpoolp')) {
+            return 'brainpoolP' . substr($curveName, 10);
         }
         return $curveName;
     }
     /**
      * Return the OpenSSL name for a curve
      */
-    private static function getOpenSSLCurveName(string $curve) : string
+    private static function getOpenSSLCurveName(string $curve): string
     {
         return match ($curve) {
             'secp256r1' => 'prime256v1',
@@ -197,12 +196,12 @@ abstract class EC extends AsymmetricKey
     /**
      * Generate the key for a given curve / engine combo
      */
-    private static function generateWithEngine(string $engine, string $curve) : ?PrivateKey
+    private static function generateWithEngine(string $engine, string $curve): ?PrivateKey
     {
         if ($engine == 'libsodium') {
             if ($curve == 'ed25519') {
-                $kp = \sodium_crypto_sign_keypair();
-                $privatekey = EC::loadPrivateKeyFormat('libsodium', \sodium_crypto_sign_secretkey($kp));
+                $kp = sodium_crypto_sign_keypair();
+                $privatekey = EC::loadPrivateKeyFormat('libsodium', sodium_crypto_sign_secretkey($kp));
                 //$publickey = EC::loadFormat('libsodium', sodium_crypto_sign_publickey($kp));
                 /** @var PrivateKey $privatekey */
                 $privatekey->format = null;
@@ -215,11 +214,11 @@ abstract class EC extends AsymmetricKey
                 $privatekey->curve = new Curve25519();
                 $privatekey->curveName = 'Curve25519';
                 $privatekey->dA = $privatekey->curve->createRandomMultiplier();
-                $dA = \str_pad($privatekey->dA->toBytes(), 32, "\x00", \STR_PAD_LEFT);
+                $dA = str_pad($privatekey->dA->toBytes(), 32, "\x00", \STR_PAD_LEFT);
                 //$r = pack('H*', '0900000000000000000000000000000000000000000000000000000000000000');
                 //$QA = sodium_crypto_scalarmult($dA, $r);
-                $QA = \sodium_crypto_box_publickey_from_secretkey($dA);
-                $privatekey->QA = [$privatekey->curve->convertInteger(new BigInteger(\strrev($QA), 256))];
+                $QA = sodium_crypto_box_publickey_from_secretkey($dA);
+                $privatekey->QA = [$privatekey->curve->convertInteger(new BigInteger(strrev($QA), 256))];
                 return $privatekey;
             }
         }
@@ -231,25 +230,25 @@ abstract class EC extends AsymmetricKey
         }
         $params = $config;
         $params['private_key_type'] = match ($curve) {
-            'ed25519' => OPENSSL_KEYTYPE_ED25519,
-            'ed448' => OPENSSL_KEYTYPE_ED448,
-            'curve25519' => OPENSSL_KEYTYPE_X25519,
-            'curve448' => OPENSSL_KEYTYPE_X448,
+            'ed25519' => \OPENSSL_KEYTYPE_ED25519,
+            'ed448' => \OPENSSL_KEYTYPE_ED448,
+            'curve25519' => \OPENSSL_KEYTYPE_X25519,
+            'curve448' => \OPENSSL_KEYTYPE_X448,
             default => \OPENSSL_KEYTYPE_EC,
         };
         if ($params['private_key_type'] == \OPENSSL_KEYTYPE_EC) {
             $params['curve_name'] = $curveName;
         }
-        $key = \openssl_pkey_new($params);
+        $key = openssl_pkey_new($params);
         if (!$key) {
             return null;
         }
         $privateKeyStr = '';
-        if (!\openssl_pkey_export($key, $privateKeyStr, null, $config)) {
+        if (!openssl_pkey_export($key, $privateKeyStr, null, $config)) {
             return null;
         }
         // clear the buffer of error strings
-        while (\openssl_error_string() !== \false) {
+        while (openssl_error_string() !== \false) {
         }
         // some versions of OpenSSL / PHP return PKCS1 keys, others return PKCS8 keys
         $privatekey = EC::loadPrivateKey($privateKeyStr);
@@ -265,7 +264,10 @@ abstract class EC extends AsymmetricKey
     /**
      * OnLoad Handler
      */
-    protected static function onLoad(#[\SensitiveParameter] array $components) : static
+    protected static function onLoad(
+        #[\SensitiveParameter]
+        array $components
+    ): static
     {
         if (!isset($components['dA']) && !isset($components['QA'])) {
             $new = new Parameters();
@@ -274,7 +276,7 @@ abstract class EC extends AsymmetricKey
             // @phpstan-ignore return.type (CRYPT-002: the built-in parameter child is valid for EC; further user-defined facade subclasses are outside the supported loader contract.)
         }
         // SEC1 3.2.2: a public key is not the point at infinity, which the encoding 00 stands for
-        if (isset($components['QA']) && !\count($components['QA'])) {
+        if (isset($components['QA']) && !count($components['QA'])) {
             throw new UnexpectedValueException('The public key is the point at infinity');
         }
         if (isset($components['dA'])) {
@@ -308,7 +310,7 @@ abstract class EC extends AsymmetricKey
      *
      * Returns a string if it's a named curve, an array if not
      */
-    public function getCurve() : string|array
+    public function getCurve(): string|array
     {
         if (isset($this->curveName)) {
             return $this->curveName;
@@ -331,7 +333,7 @@ abstract class EC extends AsymmetricKey
         }
         return $decoded;
     }
-    public function isBinaryCurve() : bool
+    public function isBinaryCurve(): bool
     {
         return $this->curve instanceof BinaryCurve;
     }
@@ -348,7 +350,7 @@ abstract class EC extends AsymmetricKey
      *  elliptic curve domain parameters defines a group of order n generated
      *  by a base point P"
      */
-    public function getLength() : int
+    public function getLength(): int
     {
         return $this->curve->getLength();
     }
@@ -357,10 +359,10 @@ abstract class EC extends AsymmetricKey
      *
      * Used by ECDH
      */
-    public function getEncodedCoordinates() : string
+    public function getEncodedCoordinates(): string
     {
         if ($this->curve instanceof MontgomeryCurve) {
-            return \strrev($this->QA[0]->toBytes(\true));
+            return strrev($this->QA[0]->toBytes(\true));
         }
         if ($this->curve instanceof TwistedEdwardsCurve) {
             return $this->curve->encodePoint($this->QA);
@@ -371,18 +373,23 @@ abstract class EC extends AsymmetricKey
     // for Weierstrass curves, if only the x coordinate is present (as is the case after doing a round of ECDH)
     // then we'll guess at the y coordinate. there are only two possible y values and, at least in-so-far as
     // multiplication is concerned, neither value affects the resultant x value
-    public static function convertPointToPublicKey(string $curveName, #[\SensitiveParameter] string $secret, bool $toPublicKey = \true) : PublicKey|string
+    public static function convertPointToPublicKey(
+        string $curveName,
+        #[\SensitiveParameter]
+        string $secret,
+        bool $toPublicKey = \true
+    ): PublicKey|string
     {
         $curveName = self::getCurveCase($curveName);
         $curve = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . $curveName;
-        if (!\class_exists($curve)) {
+        if (!class_exists($curve)) {
             throw new UnsupportedCurveException('Named Curve of ' . $curveName . ' is not supported');
         }
         $curve = new $curve();
         if (!$curve instanceof TwistedEdwardsCurve) {
             if ($curve instanceof MontgomeryCurve) {
-                $secret = \strrev($secret);
-            } elseif ($curve->getLengthInBytes() == \strlen($secret)) {
+                $secret = strrev($secret);
+            } elseif ($curve->getLengthInBytes() == strlen($secret)) {
                 $secret = "\x03{$secret}";
             }
             if (!$toPublicKey) {
@@ -402,7 +409,7 @@ abstract class EC extends AsymmetricKey
      *
      * @see self::getPublicKey()
      */
-    public function getParameters(string $type = 'PKCS1') : Parameters
+    public function getParameters(string $type = 'PKCS1'): Parameters
     {
         $type = self::validatePlugin('Keys', $type, 'saveParameters');
         $key = $type::saveParameters($this->curve);
@@ -413,7 +420,7 @@ abstract class EC extends AsymmetricKey
      *
      * Valid values are: ASN1, IEEE, SSH2, Raw
      */
-    public function withSignatureFormat(string $format) : static
+    public function withSignatureFormat(string $format): static
     {
         if ($this->curve instanceof MontgomeryCurve) {
             throw new BadMethodCallException('Montgomery Curves cannot be used to create signatures');
@@ -426,7 +433,7 @@ abstract class EC extends AsymmetricKey
     /**
      * Returns the signature format currently being used
      */
-    public function getSignatureFormat() : string
+    public function getSignatureFormat(): string
     {
         return $this->shortFormat;
     }
@@ -438,7 +445,7 @@ abstract class EC extends AsymmetricKey
      * @see self::verify()
      * @see self::sign()
      */
-    public function withContext(?string $context = null) : static
+    public function withContext(?string $context = null): static
     {
         if (!$this->curve instanceof TwistedEdwardsCurve) {
             throw new BadMethodCallException('Only Ed25519 and Ed448 support contexts');
@@ -448,7 +455,7 @@ abstract class EC extends AsymmetricKey
             $new->context = null;
             return $new;
         }
-        if (\strlen($context) > 255) {
+        if (strlen($context) > 255) {
             throw new LengthException('The context is supposed to be, at most, 255 bytes long');
         }
         $new->context = $context;
@@ -457,7 +464,7 @@ abstract class EC extends AsymmetricKey
     /**
      * Returns the context
      */
-    public function getContext() : string
+    public function getContext(): string
     {
         if (!isset($this->context)) {
             throw new BadMethodCallException('No context has been set');
@@ -467,7 +474,7 @@ abstract class EC extends AsymmetricKey
     /**
      * Determines which hashing function should be used
      */
-    public function withHash(string $hash) : static
+    public function withHash(string $hash): static
     {
         if ($this->curve instanceof MontgomeryCurve) {
             throw new BadMethodCallException('Montgomery Curves cannot be used to create signatures');

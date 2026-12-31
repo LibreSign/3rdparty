@@ -13,19 +13,18 @@ namespace OCA\Libresign\Vendor\Twig\Profiler\Dumper;
 use OCA\Libresign\Vendor\Twig\Profiler\Profile;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class TextDumper extends BaseDumper
 {
-    protected function formatTemplate(Profile $profile, $prefix) : string
+    protected function formatTemplate(Profile $profile, $prefix): string
     {
         return \sprintf('%s└ %s', $prefix, $profile->getTemplate());
     }
-    protected function formatNonTemplate(Profile $profile, $prefix) : string
+    protected function formatNonTemplate(Profile $profile, $prefix): string
     {
         return \sprintf('%s└ %s::%s(%s)', $prefix, $profile->getTemplate(), $profile->getType(), $profile->getName());
     }
-    protected function formatTime(Profile $profile, $percent) : string
+    protected function formatTime(Profile $profile, $percent): string
     {
         return \sprintf('%.2fms/%.0f%%', $profile->getDuration() * 1000, $percent);
     }

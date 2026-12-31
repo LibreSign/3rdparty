@@ -11,7 +11,6 @@
 namespace OCA\Libresign\Vendor\Random;
 
 if (\PHP_VERSION_ID < 80200) {
-    /** @internal */
     interface CryptoSafeEngine extends Engine
     {
     }

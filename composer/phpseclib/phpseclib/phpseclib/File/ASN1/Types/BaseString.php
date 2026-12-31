@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\CharacterConversionException;
  * ASN.1 Base String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class BaseString implements BaseType, \Stringable
 {
@@ -28,7 +27,7 @@ abstract class BaseString implements BaseType, \Stringable
     public function __construct(public string $value)
     {
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->value;
     }
@@ -42,7 +41,7 @@ abstract class BaseString implements BaseType, \Stringable
      * @param class-string<T> $class
      * @return T
      */
-    private function convert(string $class) : self
+    private function convert(string $class): self
     {
         if (!$this->isConvertable()) {
             throw new BadMethodCallException('Unable to convert - ' . static::class . ' doesn\'t have a size constant associated with it');
@@ -63,21 +62,21 @@ abstract class BaseString implements BaseType, \Stringable
         //if ($insize == $outsize) {
         //    return new $class($in);
         //}
-        $inlength = \strlen($in);
+        $inlength = strlen($in);
         $out = '';
         for ($i = 0; $i < $inlength;) {
             if ($inlength - $i < $insize) {
                 throw new CharacterConversionException('Malformed string detected: Input string needs at least ' . ($insize - $inlength + $i) . ' more bytes');
             }
             // Get an input character as a 32-bit value.
-            $c = \ord($in[$i++]);
+            $c = ord($in[$i++]);
             switch (\true) {
                 case $insize == 4:
-                    $c = $c << 8 | \ord($in[$i++]);
-                    $c = $c << 8 | \ord($in[$i++]);
+                    $c = $c << 8 | ord($in[$i++]);
+                    $c = $c << 8 | ord($in[$i++]);
                 // no break
                 case $insize == 2:
-                    $c = $c << 8 | \ord($in[$i++]);
+                    $c = $c << 8 | ord($in[$i++]);
                 // no break
                 case $insize == 1:
                     break;
@@ -98,10 +97,10 @@ abstract class BaseString implements BaseType, \Stringable
                         // the input string
                         // (ord($in[$i]) & 0xC0) != 0x80 makes sure that the first two bits are 10 (as above)
                         // RFC2279#section-2 elaborates
-                        if ($bit > 25 || $i >= $inlength || (\ord($in[$i]) & 0xc0) != 0x80) {
+                        if ($bit > 25 || $i >= $inlength || (ord($in[$i]) & 0xc0) != 0x80) {
                             throw new CharacterConversionException('Malformed UTF-8 string detected');
                         }
-                        $c = $c << 6 | \ord($in[$i++]) & 0x3f;
+                        $c = $c << 6 | ord($in[$i++]) & 0x3f;
                         $bit += 5;
                         $mask = 1 << $bit;
                     } while ($c & $mask);
@@ -113,81 +112,81 @@ abstract class BaseString implements BaseType, \Stringable
             $origC = $c;
             switch (\true) {
                 case $outsize == 4:
-                    $v .= \chr($c & 0xff);
+                    $v .= chr($c & 0xff);
                     $c >>= 8;
-                    $v .= \chr($c & 0xff);
+                    $v .= chr($c & 0xff);
                     $c >>= 8;
                 // no break
                 case $outsize == 2:
-                    $v .= \chr($c & 0xff);
+                    $v .= chr($c & 0xff);
                     $c >>= 8;
                 // no break
                 case $outsize == 1:
-                    $v .= \chr($c & 0xff);
+                    $v .= chr($c & 0xff);
                     $c >>= 8;
                     if ($c) {
-                        throw new CharacterConversionException('Character requiring ' . \floor(\log($origC, 2)) . ' bits found but only ' . ($outsize << 3) . ' bits are available per character in new format');
+                        throw new CharacterConversionException('Character requiring ' . floor(log($origC, 2)) . ' bits found but only ' . ($outsize << 3) . ' bits are available per character in new format');
                     }
                     break;
                 // 1 << 31 == 0x8000000. we do the former vs the latter because the latter doesn't work well on 32-bit PHP installs
                 case ($c & 1 << 31) != 0:
                     throw new CharacterConversionException('Character requiring 32 bits found but only 31 bits are available per character in new format');
                 case $c >= 0x4000000:
-                    $v .= \chr(0x80 | $c & 0x3f);
+                    $v .= chr(0x80 | $c & 0x3f);
                     $c = $c >> 6 | 0x4000000;
                 // no break
                 case $c >= 0x200000:
-                    $v .= \chr(0x80 | $c & 0x3f);
+                    $v .= chr(0x80 | $c & 0x3f);
                     $c = $c >> 6 | 0x200000;
                 // no break
                 case $c >= 0x10000:
-                    $v .= \chr(0x80 | $c & 0x3f);
+                    $v .= chr(0x80 | $c & 0x3f);
                     $c = $c >> 6 | 0x10000;
                 // no break
                 case $c >= 0x800:
-                    $v .= \chr(0x80 | $c & 0x3f);
+                    $v .= chr(0x80 | $c & 0x3f);
                     $c = $c >> 6 | 0x800;
                 // no break
                 case $c >= 0x80:
-                    $v .= \chr(0x80 | $c & 0x3f);
+                    $v .= chr(0x80 | $c & 0x3f);
                     $c = $c >> 6 | 0xc0;
                 // no break
                 default:
-                    $v .= \chr($c);
+                    $v .= chr($c);
             }
-            $out .= \strrev($v);
+            $out .= strrev($v);
         }
         return new $class($out);
     }
-    public function isConvertable() : bool
+    public function isConvertable(): bool
     {
-        return \defined('static::SIZE');
+        return defined('static::SIZE');
     }
-    public function toUTF8String() : UTF8String
+    public function toUTF8String(): UTF8String
     {
         return $this->convert(UTF8String::class);
     }
-    public function toBMPString() : BMPString
+    public function toBMPString(): BMPString
     {
         return $this->convert(BMPString::class);
     }
-    public function toUniversalString() : UniversalString
+    public function toUniversalString(): UniversalString
     {
         return $this->convert(UniversalString::class);
     }
-    public function toPrintableString() : PrintableString
+    public function toPrintableString(): PrintableString
     {
         return $this->convert(PrintableString::class);
     }
-    public function toTeletexString() : TeletexString
+    public function toTeletexString(): TeletexString
     {
         return $this->convert(TeletexString::class);
     }
-    public function toIA5String() : IA5String
+    public function toIA5String(): IA5String
     {
         return $this->convert(IA5String::class);
     }
-    public function toVisibleString() : VisibleString
+    public function toVisibleString(): VisibleString
     {
         return $this->convert(VisibleString::class);
     }

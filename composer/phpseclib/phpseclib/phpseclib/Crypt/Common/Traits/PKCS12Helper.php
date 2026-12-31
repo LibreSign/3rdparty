@@ -21,7 +21,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Used by PKCS8, PFX and CMS
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait PKCS12Helper
 {
@@ -35,12 +34,19 @@ trait PKCS12Helper
      * @return string $a
      * @see self::setPassword()
      */
-    private static function pkcs12helper(int $n, Hash $hashObj, #[\SensitiveParameter] string $i, string $d, int $count) : string
+    private static function pkcs12helper(
+        int $n,
+        Hash $hashObj,
+        #[\SensitiveParameter]
+        string $i,
+        string $d,
+        int $count
+    ): string
     {
         static $one;
         $one ??= new BigInteger(1);
         $blockLength = $hashObj->getBlockLength() >> 3;
-        $c = \ceil($n / $hashObj->getLengthInBytes());
+        $c = ceil($n / $hashObj->getLengthInBytes());
         $a = '';
         for ($j = 1; $j <= $c; $j++) {
             $ai = $d . $i;
@@ -48,14 +54,14 @@ trait PKCS12Helper
                 $ai = $hashObj->hash($ai);
             }
             $b = '';
-            while (\strlen($b) < $blockLength) {
+            while (strlen($b) < $blockLength) {
                 $b .= $ai;
             }
-            $b = \substr($b, 0, $blockLength);
+            $b = substr($b, 0, $blockLength);
             $b = new BigInteger($b, 256);
             $newi = '';
-            for ($k = 0; $k < \strlen($i); $k += $blockLength) {
-                $temp = \substr($i, $k, $blockLength);
+            for ($k = 0; $k < strlen($i); $k += $blockLength) {
+                $temp = substr($i, $k, $blockLength);
                 $temp = new BigInteger($temp, 256);
                 $temp->setPrecision($blockLength << 3);
                 $temp = $temp->add($b);
@@ -65,6 +71,6 @@ trait PKCS12Helper
             $i = $newi;
             $a .= $ai;
         }
-        return \substr($a, 0, $n);
+        return substr($a, 0, $n);
     }
 }

@@ -46,7 +46,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
  * Pure-PHP implementation of DES.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class DES extends BlockCipher
 {
@@ -188,14 +187,14 @@ class DES extends BlockCipher
      *
      * @see Common\SymmetricKey::isValidEngine()
      */
-    protected function isValidEngineHelper(int $engine) : bool
+    protected function isValidEngineHelper(int $engine): bool
     {
         if ($this->key_length_max == 8) {
             if ($engine == self::ENGINE_OPENSSL) {
                 // quoting https://www.openssl.org/news/openssl-3.0-notes.html, OpenSSL 3.0.1
                 // "Moved all variations of the EVP ciphers CAST5, BF, IDEA, SEED, RC2, RC4, RC5, and DES to the legacy provider"
                 // in theory openssl_get_cipher_methods() should catch this but, on GitHub Actions, at least, it does not
-                if (\defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
+                if (defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
                     return \false;
                 }
                 $this->cipher_name_openssl_ecb = 'des-ecb';
@@ -210,7 +209,7 @@ class DES extends BlockCipher
      * Keys must be 64-bits long. SymmetricKey::setPassword() relies on this to reject derived key lengths taken
      * from untrusted files (eg. PBKDF2's keyLength) before doing any work.
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         if (!$this instanceof TripleDES && $length != 64) {
             throw new LengthException('Key size of ' . $length . ' bits is not supported by this algorithm. Only keys of size 64 bits are supported');
@@ -226,10 +225,13 @@ class DES extends BlockCipher
      *
      * @see Common\SymmetricKey::setKey()
      */
-    public function setKey(#[\SensitiveParameter] string $key) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key
+    ): void
     {
-        if (!$this instanceof TripleDES && \strlen($key) != 8) {
-            throw new LengthException('Key of size ' . \strlen($key) . ' not supported by this algorithm. Only keys of size 8 are supported');
+        if (!$this instanceof TripleDES && strlen($key) != 8) {
+            throw new LengthException('Key of size ' . strlen($key) . ' not supported by this algorithm. Only keys of size 8 are supported');
         }
         // Sets the key
         parent::setKey($key);
@@ -241,7 +243,7 @@ class DES extends BlockCipher
      * @see Common\SymmetricKey::encryptBlock()
      * @see Common\SymmetricKey::encrypt()
      */
-    protected function encryptBlock(string $in) : string
+    protected function encryptBlock(string $in): string
     {
         return $this->processBlock($in, self::ENCRYPT);
     }
@@ -252,7 +254,7 @@ class DES extends BlockCipher
      * @see Common\SymmetricKey::decryptBlock()
      * @see Common\SymmetricKey::decrypt()
      */
-    protected function decryptBlock(string $in) : string
+    protected function decryptBlock(string $in): string
     {
         return $this->processBlock($in, self::DECRYPT);
     }
@@ -266,18 +268,18 @@ class DES extends BlockCipher
      * @see self::decryptBlock()
      * @see self::encryptBlock()
      */
-    private function processBlock(string $block, int $mode) : string
+    private function processBlock(string $block, int $mode): string
     {
         static $sbox1, $sbox2, $sbox3, $sbox4, $sbox5, $sbox6, $sbox7, $sbox8, $shuffleip, $shuffleinvip;
         if (!$sbox1) {
-            $sbox1 = \array_map(self::safe_intval(...), self::$sbox1);
-            $sbox2 = \array_map(self::safe_intval(...), self::$sbox2);
-            $sbox3 = \array_map(self::safe_intval(...), self::$sbox3);
-            $sbox4 = \array_map(self::safe_intval(...), self::$sbox4);
-            $sbox5 = \array_map(self::safe_intval(...), self::$sbox5);
-            $sbox6 = \array_map(self::safe_intval(...), self::$sbox6);
-            $sbox7 = \array_map(self::safe_intval(...), self::$sbox7);
-            $sbox8 = \array_map(self::safe_intval(...), self::$sbox8);
+            $sbox1 = array_map(self::safe_intval(...), self::$sbox1);
+            $sbox2 = array_map(self::safe_intval(...), self::$sbox2);
+            $sbox3 = array_map(self::safe_intval(...), self::$sbox3);
+            $sbox4 = array_map(self::safe_intval(...), self::$sbox4);
+            $sbox5 = array_map(self::safe_intval(...), self::$sbox5);
+            $sbox6 = array_map(self::safe_intval(...), self::$sbox6);
+            $sbox7 = array_map(self::safe_intval(...), self::$sbox7);
+            $sbox8 = array_map(self::safe_intval(...), self::$sbox8);
             /* Merge $shuffle with $[inv]ipmap */
             for ($i = 0; $i < 256; ++$i) {
                 $shuffleip[] = self::$shuffle[self::$ipmap[$i]];
@@ -287,11 +289,11 @@ class DES extends BlockCipher
         $keys = $this->keys[$mode];
         $ki = -1;
         // Do the initial IP permutation.
-        $t = \unpack('Nl/Nr', $block);
+        $t = unpack('Nl/Nr', $block);
         [$l, $r] = [$t['l'], $t['r']];
         $block = $shuffleip[$r & 0xff] & "\x80\x80\x80\x80\x80\x80\x80\x80" | $shuffleip[$r >> 8 & 0xff] & "@@@@@@@@" | $shuffleip[$r >> 16 & 0xff] & "        " | $shuffleip[$r >> 24 & 0xff] & "\x10\x10\x10\x10\x10\x10\x10\x10" | $shuffleip[$l & 0xff] & "\x08\x08\x08\x08\x08\x08\x08\x08" | $shuffleip[$l >> 8 & 0xff] & "\x04\x04\x04\x04\x04\x04\x04\x04" | $shuffleip[$l >> 16 & 0xff] & "\x02\x02\x02\x02\x02\x02\x02\x02" | $shuffleip[$l >> 24 & 0xff] & "\x01\x01\x01\x01\x01\x01\x01\x01";
         // Extract L0 and R0.
-        $t = \unpack('Nl/Nr', $block);
+        $t = unpack('Nl/Nr', $block);
         [$l, $r] = [$t['l'], $t['r']];
         for ($des_round = 0; $des_round < $this->des_rounds; ++$des_round) {
             // Perform the 16 steps.
@@ -320,7 +322,7 @@ class DES extends BlockCipher
      *
      * @see Common\SymmetricKey::setupKey()
      */
-    protected function setupKey() : void
+    protected function setupKey(): void
     {
         if (isset($this->kl['key']) && $this->key === $this->kl['key'] && $this->des_rounds === $this->kl['des_rounds']) {
             // already expanded
@@ -359,15 +361,15 @@ class DES extends BlockCipher
         $keys = [];
         for ($des_round = 0; $des_round < $this->des_rounds; ++$des_round) {
             // pad the key and remove extra characters as appropriate.
-            $key = \str_pad(\substr($this->key, $des_round * 8, 8), 8, "\x00");
+            $key = str_pad(substr($this->key, $des_round * 8, 8), 8, "\x00");
             // Perform the PC/1 transformation and compute C and D.
-            $t = \unpack('Nl/Nr', $key);
+            $t = unpack('Nl/Nr', $key);
             [$l, $r] = [$t['l'], $t['r']];
             $key = self::$shuffle[$pc1map[$r & 0xff]] & "\x80\x80\x80\x80\x80\x80\x80\x00" | self::$shuffle[$pc1map[$r >> 8 & 0xff]] & "@@@@@@@\x00" | self::$shuffle[$pc1map[$r >> 16 & 0xff]] & "       \x00" | self::$shuffle[$pc1map[$r >> 24 & 0xff]] & "\x10\x10\x10\x10\x10\x10\x10\x00" | self::$shuffle[$pc1map[$l & 0xff]] & "\x08\x08\x08\x08\x08\x08\x08\x00" | self::$shuffle[$pc1map[$l >> 8 & 0xff]] & "\x04\x04\x04\x04\x04\x04\x04\x00" | self::$shuffle[$pc1map[$l >> 16 & 0xff]] & "\x02\x02\x02\x02\x02\x02\x02\x00" | self::$shuffle[$pc1map[$l >> 24 & 0xff]] & "\x01\x01\x01\x01\x01\x01\x01\x00";
-            $key = \unpack('Nc/Nd', $key);
+            $key = unpack('Nc/Nd', $key);
             $c = $key['c'] >> 4 & 0xfffffff;
             $d = $key['d'] >> 4 & 0xffffff0 | $key['c'] & 0xf;
-            $keys[$des_round] = [self::ENCRYPT => [], self::DECRYPT => \array_fill(0, 32, 0)];
+            $keys[$des_round] = [self::ENCRYPT => [], self::DECRYPT => array_fill(0, 32, 0)];
             for ($i = 0, $ki = 31; $i < 16; ++$i, $ki -= 2) {
                 $c <<= $shifts[$i];
                 $c = ($c | $c >> 28) & 0xfffffff;
@@ -388,7 +390,7 @@ class DES extends BlockCipher
         switch ($this->des_rounds) {
             case 3:
                 // 3DES keys
-                $this->keys = [self::ENCRYPT => \array_merge($keys[0][self::ENCRYPT], $keys[1][self::DECRYPT], $keys[2][self::ENCRYPT]), self::DECRYPT => \array_merge($keys[2][self::DECRYPT], $keys[1][self::ENCRYPT], $keys[0][self::DECRYPT])];
+                $this->keys = [self::ENCRYPT => array_merge($keys[0][self::ENCRYPT], $keys[1][self::DECRYPT], $keys[2][self::ENCRYPT]), self::DECRYPT => array_merge($keys[2][self::DECRYPT], $keys[1][self::ENCRYPT], $keys[0][self::DECRYPT])];
                 break;
             // case 1: // DES keys
             default:
@@ -400,7 +402,7 @@ class DES extends BlockCipher
      *
      * @see Common\SymmetricKey::setupInlineCrypt()
      */
-    protected function setupInlineCrypt() : void
+    protected function setupInlineCrypt(): void
     {
         // Engine configuration for:
         // -  DES ($des_rounds == 1) or

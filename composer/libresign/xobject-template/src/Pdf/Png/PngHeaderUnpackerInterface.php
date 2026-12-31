@@ -19,5 +19,5 @@ interface PngHeaderUnpackerInterface
      *     interlace: int
      * }|false
      */
-    public function unpack(string $data) : array|false;
+    public function unpack(string $data): array|false;
 }

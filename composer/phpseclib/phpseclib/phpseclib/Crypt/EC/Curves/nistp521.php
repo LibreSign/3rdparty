@@ -13,7 +13,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
-/** @internal */
 final class nistp521 extends secp521r1
 {
 }

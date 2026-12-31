@@ -23,80 +23,79 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidStateException;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<int, mixed>
  * @implements \Iterator<int, mixed>
- * @internal
  */
 class BitString extends BaseString implements \ArrayAccess, \Countable, \Iterator
 {
     public array $mappedValue;
     public const TYPE = 3;
-    private function preCheck() : void
+    private function preCheck(): void
     {
         if (!isset($this->mappedValue)) {
             throw new InvalidStateException('mappedValue needs to be set for this functionality to be used');
         }
     }
-    public function contains(string $key) : bool
+    public function contains(string $key): bool
     {
         $this->preCheck();
-        return \in_array($key, $this->mappedValue);
+        return in_array($key, $this->mappedValue);
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         $this->preCheck();
         return isset($this->mappedValue[$offset]);
     }
-    public function offsetGet(mixed $offset) : mixed
+    public function offsetGet(mixed $offset): mixed
     {
         $this->preCheck();
         return $this->mappedValue[$offset];
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->preCheck();
         $this->mappedValue[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         $this->preCheck();
         unset($this->mappedValue[$offset]);
     }
-    public function count() : int
+    public function count(): int
     {
         $this->preCheck();
-        return \count($this->mappedValue);
+        return count($this->mappedValue);
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->preCheck();
-        return \current($this->mappedValue);
+        return current($this->mappedValue);
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->preCheck();
-        return \key($this->mappedValue);
+        return key($this->mappedValue);
     }
-    public function next() : void
+    public function next(): void
     {
         $this->preCheck();
-        \next($this->mappedValue);
+        next($this->mappedValue);
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->preCheck();
-        \reset($this->mappedValue);
+        reset($this->mappedValue);
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->preCheck();
-        return isset($this->mappedValue[\key($this->mappedValue)]);
+        return isset($this->mappedValue[key($this->mappedValue)]);
     }
-    public function toArray() : array
+    public function toArray(): array
     {
         $this->preCheck();
         return $this->mappedValue;
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
-        return $this->mappedValue ?? ['value' => \bin2hex($this->value)];
+        return $this->mappedValue ?? ['value' => bin2hex($this->value)];
     }
 }

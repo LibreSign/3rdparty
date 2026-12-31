@@ -7,7 +7,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\LessThan1CurrentPageException;
 use OCA\Libresign\Vendor\Pagerfanta\Position\PagePosition;
 /**
  * Generates the URL for a page by its number, from either a position based route generator or a page number based route generator.
- * @internal
  */
 final class PageNumberRouteGenerator
 {
@@ -25,14 +24,14 @@ final class PageNumberRouteGenerator
     /**
      * @throws LessThan1CurrentPageException if the page is less than 1 and the route generator is position based
      */
-    public function __invoke(int $page) : string
+    public function __invoke(int $page): string
     {
         return $this->route($page);
     }
     /**
      * @throws LessThan1CurrentPageException if the page is less than 1 and the route generator is position based
      */
-    public function route(int $page) : string
+    public function route(int $page): string
     {
         $routeGenerator = $this->routeGenerator;
         if (!$routeGenerator instanceof PositionRouteGeneratorInterface) {

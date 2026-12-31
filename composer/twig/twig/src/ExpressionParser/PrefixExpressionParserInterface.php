@@ -14,11 +14,10 @@ use OCA\Libresign\Vendor\Twig\Error\SyntaxError;
 use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
 use OCA\Libresign\Vendor\Twig\Parser;
 use OCA\Libresign\Vendor\Twig\Token;
-/** @internal */
 interface PrefixExpressionParserInterface extends ExpressionParserInterface
 {
     /**
      * @throws SyntaxError
      */
-    public function parse(Parser $parser, Token $token) : AbstractExpression;
+    public function parse(Parser $parser, Token $token): AbstractExpression;
 }

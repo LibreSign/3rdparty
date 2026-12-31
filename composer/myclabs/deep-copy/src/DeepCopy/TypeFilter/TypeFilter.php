@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\DeepCopy\TypeFilter;
 
-/** @internal */
 interface TypeFilter
 {
     /**

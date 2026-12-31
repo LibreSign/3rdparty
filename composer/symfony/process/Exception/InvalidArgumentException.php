@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Symfony\Component\Process\Exception;
  * InvalidArgumentException for the Process Component.
  *
  * @author Romain Neutron <imprec@gmail.com>
- * @internal
  */
 class InvalidArgumentException extends \InvalidArgumentException implements ExceptionInterface
 {

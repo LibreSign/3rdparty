@@ -22,14 +22,13 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
  * Pure-PHP CMS Parser
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class CMS
 {
     public const ISSUER_AND_DN = 1;
     public const KEY_ID = 2;
     public static bool $binary = \false;
-    public static function load(string $cms, int $mode = ASN1::FORMAT_AUTO_DETECT) : CMS\SignedData|CMS\CompressedData|CMS\EncryptedData|CMS\DigestedData
+    public static function load(string $cms, int $mode = ASN1::FORMAT_AUTO_DETECT): CMS\SignedData|CMS\CompressedData|CMS\EncryptedData|CMS\DigestedData
     {
         ASN1::loadOIDs('CMS');
         if ($mode != ASN1::FORMAT_DER) {
@@ -56,7 +55,7 @@ abstract class CMS
                 throw new UnexpectedValueException('Invalid tag found (expected a universal OID tag; found ' . ASN1::convertTypeConstantToString($result['tag']) . ')');
         }
         $length = ASN1::decodeLength($cms, $pos);
-        $oid = \substr($cms, $pos, $length);
+        $oid = substr($cms, $pos, $length);
         $contentType = (string) ASN1::decodeOID($oid);
         switch ($contentType) {
             case 'id-signedData':
@@ -72,7 +71,7 @@ abstract class CMS
         }
         throw new UnsupportedValueException("{$contentType} is not a supported OID");
     }
-    public static function createSIDRID(X509 $x509, int $type) : array
+    public static function createSIDRID(X509 $x509, int $type): array
     {
         switch ($type) {
             case CMS::ISSUER_AND_DN:
@@ -88,11 +87,11 @@ abstract class CMS
         }
     }
     // this NEEDS to be public so that Constructed.php can call it
-    public static function mapInCerts(Constructed $certs) : void
+    public static function mapInCerts(Constructed $certs): void
     {
         ASN1::disableCacheInvalidation();
         try {
-            for ($i = 0; $i < \count($certs); $i++) {
+            for ($i = 0; $i < count($certs); $i++) {
                 if ($certs[$i]->index != 'certificate') {
                     continue;
                 }
@@ -102,11 +101,11 @@ abstract class CMS
             ASN1::enableCacheInvalidation();
         }
     }
-    public static function mapInCRLs(Constructed $crls) : void
+    public static function mapInCRLs(Constructed $crls): void
     {
         ASN1::disableCacheInvalidation();
         try {
-            for ($i = 0; $i < \count($crls); $i++) {
+            for ($i = 0; $i < count($crls); $i++) {
                 if (!isset($crls[$i]['crl'])) {
                     continue;
                 }
@@ -119,14 +118,14 @@ abstract class CMS
     /**
      * Enable binary output (DER)
      */
-    public static function enableBinaryOutput() : void
+    public static function enableBinaryOutput(): void
     {
         self::$binary = \true;
     }
     /**
      * Disable binary output (ie. enable PEM)
      */
-    public static function disableBinaryOutput() : void
+    public static function disableBinaryOutput(): void
     {
         self::$binary = \false;
     }

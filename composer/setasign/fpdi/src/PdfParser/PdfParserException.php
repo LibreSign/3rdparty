@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser;
 use OCA\Libresign\Vendor\setasign\Fpdi\FpdiException;
 /**
  * Exception for the pdf parser class
- * @internal
  */
 class PdfParserException extends FpdiException
 {

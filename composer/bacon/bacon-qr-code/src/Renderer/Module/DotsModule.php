@@ -8,7 +8,6 @@ use OCA\Libresign\Vendor\BaconQrCode\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\Path\Path;
 /**
  * Renders individual modules as dots.
- * @internal
  */
 final class DotsModule implements ModuleInterface
 {
@@ -21,7 +20,7 @@ final class DotsModule implements ModuleInterface
             throw new InvalidArgumentException('Size must between 0 (exclusive) and 1 (inclusive)');
         }
     }
-    public function createPath(ByteMatrix $matrix) : Path
+    public function createPath(ByteMatrix $matrix): Path
     {
         $width = $matrix->getWidth();
         $height = $matrix->getHeight();

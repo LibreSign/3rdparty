@@ -17,16 +17,15 @@ namespace OCA\Libresign\Vendor\Twig\ExpressionParser;
  *                                          For most parsers, this returns the name and aliases. Parsers that don't handle
  *                                          operator tokens (like LiteralExpressionParser) should return an empty array.
  *                                          This method will be added to the interface in Twig 4.0.
- * @internal
  */
 interface ExpressionParserInterface
 {
-    public function __toString() : string;
-    public function getName() : string;
-    public function getPrecedence() : int;
-    public function getPrecedenceChange() : ?PrecedenceChange;
+    public function __toString(): string;
+    public function getName(): string;
+    public function getPrecedence(): int;
+    public function getPrecedenceChange(): ?PrecedenceChange;
     /**
      * @return array<string>
      */
-    public function getAliases() : array;
+    public function getAliases(): array;
 }

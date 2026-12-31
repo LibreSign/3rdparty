@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * KeyEncryptionAlgorithmIdentifier
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class KeyEncryptionAlgorithmIdentifier extends AlgorithmIdentifier
 {

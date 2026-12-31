@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO;
 
-/** @internal */
 final readonly class SignatureFieldDto
 {
     /**
@@ -14,7 +13,7 @@ final readonly class SignatureFieldDto
     public function __construct(public string $name, public ?int $page, public array $rect, public bool $signed, public bool $hidden)
     {
     }
-    public function hasVisibleRectangle() : bool
+    public function hasVisibleRectangle(): bool
     {
         return $this->rect[2] > $this->rect[0] && $this->rect[3] > $this->rect[1];
     }

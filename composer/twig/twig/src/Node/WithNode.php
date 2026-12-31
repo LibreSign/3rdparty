@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a nested "with" scope.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class WithNode extends Node
@@ -29,7 +28,7 @@ class WithNode extends Node
         }
         parent::__construct($nodes, ['only' => $only], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         $parentContextName = $compiler->getVarName();

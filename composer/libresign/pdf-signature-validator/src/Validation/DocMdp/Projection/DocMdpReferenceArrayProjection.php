@@ -11,7 +11,6 @@ use UnexpectedValueException;
 /**
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpReferenceArrayProjection
 {
@@ -19,26 +18,26 @@ final class DocMdpReferenceArrayProjection
      * @param array<int,PdfObject> $remaining
      * @param list<string> $timestampRefs
      */
-    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array &$remaining, ?string $previous, ?string $current, ?string $shadowValue, array $timestampRefs) : ?string
+    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array &$remaining, ?string $previous, ?string $current, ?string $shadowValue, array $timestampRefs): ?string
     {
         $this->discardArrayChange($before, $after, $remaining, $previous, $current, $timestampRefs);
         if ($timestampRefs === []) {
             return $shadowValue;
         }
-        if ($shadowValue !== null && !\str_starts_with($shadowValue, '[')) {
+        if ($shadowValue !== null && !str_starts_with($shadowValue, '[')) {
             throw new UnexpectedValueException('Unsupported indirect signed timestamp array');
         }
         $refs = $shadow->referenceArray($shadowValue ?? '[]');
         if ($refs === null) {
             throw new UnexpectedValueException('Invalid projected array');
         }
-        return '[' . \implode(' ', \array_merge($refs, $timestampRefs)) . ']';
+        return '[' . implode(' ', array_merge($refs, $timestampRefs)) . ']';
     }
     /**
      * @param array<int,PdfObject> $remaining
      * @param list<string> $timestampRefs
      */
-    private function discardArrayChange(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, ?string $previous, ?string $current, array $timestampRefs) : void
+    private function discardArrayChange(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, ?string $previous, ?string $current, array $timestampRefs): void
     {
         $oldArray = $previous === null ? null : $before->document->resolve($previous);
         $newArray = $current === null ? null : $after->document->resolve($current);

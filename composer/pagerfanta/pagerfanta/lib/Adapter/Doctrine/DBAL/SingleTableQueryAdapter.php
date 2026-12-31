@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidArgumentException;
  * @template T
  *
  * @extends QueryAdapter<T>
- * @internal
  */
 class SingleTableQueryAdapter extends QueryAdapter
 {
@@ -24,13 +23,13 @@ class SingleTableQueryAdapter extends QueryAdapter
     {
         parent::__construct($queryBuilder, $this->createCountQueryModifier($countField));
     }
-    private function createCountQueryModifier(string $countField) : \Closure
+    private function createCountQueryModifier(string $countField): \Closure
     {
         $select = $this->createSelectForCountField($countField);
-        return static function (QueryBuilder $queryBuilder) use($select) : QueryBuilder {
+        return static function (QueryBuilder $queryBuilder) use ($select): QueryBuilder {
             $queryBuilder->select($select);
             // @phpstan-ignore-next-line function.alreadyNarrowedType
-            if (\method_exists($queryBuilder, 'resetOrderBy')) {
+            if (method_exists($queryBuilder, 'resetOrderBy')) {
                 $queryBuilder->resetOrderBy();
             } else {
                 $queryBuilder->resetQueryPart('orderBy');
@@ -42,15 +41,15 @@ class SingleTableQueryAdapter extends QueryAdapter
     /**
      * @throws InvalidArgumentException if the count field does not have a table alias
      */
-    private function createSelectForCountField(string $countField) : string
+    private function createSelectForCountField(string $countField): string
     {
         if ($this->countFieldHasNoAlias($countField)) {
             throw new InvalidArgumentException('The $countField must contain a table alias in the string.');
         }
         return \sprintf('COUNT(DISTINCT %s) AS total_results', $countField);
     }
-    private function countFieldHasNoAlias(string $countField) : bool
+    private function countFieldHasNoAlias(string $countField): bool
     {
-        return !\str_contains($countField, '.');
+        return !str_contains($countField, '.');
     }
 }

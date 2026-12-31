@@ -26,7 +26,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PuTTY Formatted DSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PuTTY extends Progenitor
 {
@@ -60,7 +59,12 @@ abstract class PuTTY extends Progenitor
      *     ...<array-key, string>
      * }
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password
+    ): array
     {
         $components = parent::load($key, $password);
         if (!isset($components['private'])) {
@@ -80,7 +84,17 @@ abstract class PuTTY extends Progenitor
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, #[\SensitiveParameter] BigInteger $x, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $p,
+        BigInteger $q,
+        BigInteger $g,
+        BigInteger $y,
+        #[\SensitiveParameter]
+        BigInteger $x,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         if ($q->getLength() != 160) {
             throw new LengthException('SSH only supports keys with an N (length of Group Order q) of 160');
@@ -92,7 +106,7 @@ abstract class PuTTY extends Progenitor
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y) : string
+    public static function savePublicKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y): string
     {
         if ($q->getLength() != 160) {
             throw new LengthException('SSH only supports keys with an N (length of Group Order q) of 160');

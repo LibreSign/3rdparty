@@ -18,15 +18,14 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
  *  {% if loop.index is divisible by(3) %}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class DivisiblebyTest extends TestExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('(0 == ')->subcompile($this->getNode('node'))->raw(' % ')->subcompile($this->getNode('arguments')->getNode('0'))->raw(')');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // PHP `%` rejects Stringable with a TypeError, no coercion
         return [];

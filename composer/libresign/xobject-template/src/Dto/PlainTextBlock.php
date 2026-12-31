@@ -6,9 +6,7 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto;
 
 use InvalidArgumentException;
-/** A literal text box in points, relative to the top-left of the canvas.
- * @internal
- */
+/** A literal text box in points, relative to the top-left of the canvas. */
 final readonly class PlainTextBlock
 {
     /**
@@ -18,7 +16,7 @@ final readonly class PlainTextBlock
     public function __construct(public string $text, public float $x, public float $y, public float $width, public float $height, public float $fontSize = 10.0, public string $align = 'left', public string $verticalAlign = 'top')
     {
         foreach ([$x, $y, $width, $height, $fontSize] as $value) {
-            if (!\is_finite($value)) {
+            if (!is_finite($value)) {
                 throw new InvalidArgumentException('Text box geometry must be finite.');
             }
         }

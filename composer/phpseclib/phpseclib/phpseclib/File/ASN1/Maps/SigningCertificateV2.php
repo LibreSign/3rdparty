@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * SigningCertificateV2
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class SigningCertificateV2
 {

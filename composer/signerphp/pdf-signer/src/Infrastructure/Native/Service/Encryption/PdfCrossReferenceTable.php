@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 
 /**
  * Cross-reference table sections (ISO 32000-2 §7.5.4).
- * @internal
  */
 final class PdfCrossReferenceTable
 {
@@ -17,14 +16,14 @@ final class PdfCrossReferenceTable
      *
      * @param  array<int, array{0:int,1:int}>  $offsets  object number => [byte offset, generation]
      */
-    public static function complete(array $offsets) : string
+    public static function complete(array $offsets): string
     {
-        $size = ($offsets === [] ? 0 : \max(\array_keys($offsets))) + 1;
+        $size = ($offsets === [] ? 0 : max(array_keys($offsets))) + 1;
         $lines = ['0000000000 65535 f'];
         for ($number = 1; $number < $size; $number++) {
-            $lines[] = isset($offsets[$number]) ? \sprintf('%010d %05d n', $offsets[$number][0], $offsets[$number][1]) : '0000000000 65535 f';
+            $lines[] = isset($offsets[$number]) ? sprintf('%010d %05d n', $offsets[$number][0], $offsets[$number][1]) : '0000000000 65535 f';
         }
-        return "xref\n0 " . $size . "\n" . \implode("\r\n", $lines) . "\r\n";
+        return "xref\n0 " . $size . "\n" . implode("\r\n", $lines) . "\r\n";
     }
     /**
      * A complete table that lists only the head of the free list (object 0) and the in-use objects, one
@@ -34,7 +33,7 @@ final class PdfCrossReferenceTable
      *
      * @param  array<int, array{0:int,1:int}>  $offsets  object number => [byte offset, generation]
      */
-    public static function sparseForClearMirror(array $offsets) : string
+    public static function sparseForClearMirror(array $offsets): string
     {
         return "xref\n0 1\n0000000000 65535 f\r\n" . self::subsections($offsets);
     }
@@ -43,16 +42,16 @@ final class PdfCrossReferenceTable
      *
      * @param  array<int, array{0:int,1:int}>  $offsets  object number => [byte offset, generation]
      */
-    public static function update(array $offsets) : string
+    public static function update(array $offsets): string
     {
         return "xref\n" . self::subsections($offsets);
     }
     /**
      * @param  array<int, array{0:int,1:int}>  $offsets
      */
-    private static function subsections(array $offsets) : string
+    private static function subsections(array $offsets): string
     {
-        \ksort($offsets);
+        ksort($offsets);
         $sections = '';
         $run = [];
         $previous = null;
@@ -69,11 +68,11 @@ final class PdfCrossReferenceTable
     /**
      * @param  array<int, array{0:int,1:int}>  $run  consecutive object numbers
      */
-    private static function subsection(array $run) : string
+    private static function subsection(array $run): string
     {
-        $lines = (int) \array_key_first($run) . ' ' . \count($run) . "\n";
+        $lines = (int) array_key_first($run) . ' ' . count($run) . "\n";
         foreach ($run as [$offset, $generation]) {
-            $lines .= \sprintf('%010d %05d n', $offset, $generation) . "\r\n";
+            $lines .= sprintf('%010d %05d n', $offset, $generation) . "\r\n";
         }
         return $lines;
     }

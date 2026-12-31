@@ -116,7 +116,6 @@ use OCA\Libresign\Vendor\Twig\TwigFilter;
 use OCA\Libresign\Vendor\Twig\TwigFunction;
 use OCA\Libresign\Vendor\Twig\TwigTest;
 use OCA\Libresign\Vendor\Twig\Util\CallableArgumentsExtractor;
-/** @internal */
 final class CoreExtension extends AbstractExtension
 {
     public const ARRAY_LIKE_CLASSES = ['ArrayIterator', 'ArrayObject', 'CachingIterator', 'RecursiveArrayIterator', 'RecursiveCachingIterator', 'SplDoublyLinkedList', 'SplFixedArray', 'SplObjectStorage', 'SplQueue', 'SplStack', 'WeakMap'];
@@ -130,7 +129,7 @@ final class CoreExtension extends AbstractExtension
      * @param string|null $format             The default date format string
      * @param string|null $dateIntervalFormat The default date interval format string
      */
-    public function setDateFormat($format = null, $dateIntervalFormat = null) : void
+    public function setDateFormat($format = null, $dateIntervalFormat = null): void
     {
         if (null !== $format) {
             $this->dateFormats[0] = $format;
@@ -153,7 +152,7 @@ final class CoreExtension extends AbstractExtension
      *
      * @param \DateTimeZone|string $timezone The default timezone string or a \DateTimeZone object
      */
-    public function setTimezone($timezone) : void
+    public function setTimezone($timezone): void
     {
         $this->timezone = $timezone instanceof \DateTimeZone ? $timezone : new \DateTimeZone($timezone);
     }
@@ -165,7 +164,7 @@ final class CoreExtension extends AbstractExtension
     public function getTimezone()
     {
         if (null === $this->timezone) {
-            $this->timezone = new \DateTimeZone(\date_default_timezone_get());
+            $this->timezone = new \DateTimeZone(date_default_timezone_get());
         }
         return $this->timezone;
     }
@@ -176,7 +175,7 @@ final class CoreExtension extends AbstractExtension
      * @param string $decimalPoint the character(s) to use for the decimal point
      * @param string $thousandSep  the character(s) to use for the thousands separator
      */
-    public function setNumberFormat($decimal, $decimalPoint, $thousandSep) : void
+    public function setNumberFormat($decimal, $decimalPoint, $thousandSep): void
     {
         $this->numberFormat = [$decimal, $decimalPoint, $thousandSep];
     }
@@ -189,11 +188,11 @@ final class CoreExtension extends AbstractExtension
     {
         return $this->numberFormat;
     }
-    public function getTokenParsers() : array
+    public function getTokenParsers(): array
     {
         return [new ApplyTokenParser(), new ForTokenParser(), new IfTokenParser(), new ExtendsTokenParser(), new IncludeTokenParser(), new BlockTokenParser(), new UseTokenParser(), new MacroTokenParser(), new ImportTokenParser(), new FromTokenParser(), new SetTokenParser(), new TypesTokenParser(), new FlushTokenParser(), new DoTokenParser(), new EmbedTokenParser(), new WithTokenParser(), new DeprecatedTokenParser(), new GuardTokenParser()];
     }
-    public function getFilters() : array
+    public function getFilters(): array
     {
         return [
             // formatting filters
@@ -241,19 +240,19 @@ final class CoreExtension extends AbstractExtension
             new TwigFilter('invoke', [self::class, 'invoke']),
         ];
     }
-    public function getFunctions() : array
+    public function getFunctions(): array
     {
         return [new TwigFunction('parent', null, ['parser_callable' => [self::class, 'parseParentFunction']]), new TwigFunction('block', null, ['parser_callable' => [self::class, 'parseBlockFunction']]), new TwigFunction('attribute', null, ['parser_callable' => [self::class, 'parseAttributeFunction']]), new TwigFunction('max', 'max'), new TwigFunction('min', 'min'), new TwigFunction('range', 'range'), new TwigFunction('constant', [self::class, 'constant']), new TwigFunction('cycle', [self::class, 'cycle']), new TwigFunction('random', [self::class, 'random'], ['needs_charset' => \true]), new TwigFunction('date', [$this, 'convertDate']), new TwigFunction('include', [self::class, 'include'], ['needs_environment' => \true, 'needs_context' => \true, 'is_safe' => ['all']]), new TwigFunction('include_only', [self::class, 'includeOnly'], ['needs_environment' => \true, 'is_safe' => ['all']]), new TwigFunction('source', [self::class, 'source'], ['needs_environment' => \true, 'is_safe' => ['all']]), new TwigFunction('enum_cases', [self::class, 'enumCases'], ['node_class' => EnumCasesFunction::class]), new TwigFunction('enum', [self::class, 'enum'], ['node_class' => EnumFunction::class])];
     }
-    public function getTests() : array
+    public function getTests(): array
     {
         return [new TwigTest('even', null, ['node_class' => EvenTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('odd', null, ['node_class' => OddTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('defined', null, ['node_class' => DefinedTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('same as', null, ['node_class' => SameasTest::class, 'one_mandatory_argument' => \true, 'always_allowed_in_sandbox' => \true]), new TwigTest('none', null, ['node_class' => NullTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('null', null, ['node_class' => NullTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('divisible by', null, ['node_class' => DivisiblebyTest::class, 'one_mandatory_argument' => \true, 'always_allowed_in_sandbox' => \true]), new TwigTest('constant', null, ['node_class' => ConstantTest::class]), new TwigTest('empty', [self::class, 'testEmpty'], ['always_allowed_in_sandbox' => \true]), new TwigTest('iterable', 'is_iterable', ['node_class' => NonStringCoercingInputTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('sequence', [self::class, 'testSequence'], ['node_class' => NonStringCoercingInputTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('mapping', [self::class, 'testMapping'], ['node_class' => NonStringCoercingInputTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('true', null, ['node_class' => SameAsTrueTest::class, 'always_allowed_in_sandbox' => \true]), new TwigTest('false', null, ['node_class' => SameAsFalseTest::class, 'always_allowed_in_sandbox' => \true])];
     }
-    public function getNodeVisitors() : array
+    public function getNodeVisitors(): array
     {
         return [new CorrectnessNodeVisitor()];
     }
-    public function getExpressionParsers() : array
+    public function getExpressionParsers(): array
     {
         return [
             // unary operators
@@ -325,20 +324,20 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function cycle($values, $position) : mixed
+    public static function cycle($values, $position): mixed
     {
         if (!\is_array($values)) {
             if (!$values instanceof \ArrayAccess) {
                 throw new RuntimeError('The "cycle" function expects an array or "ArrayAccess" as first argument.');
             }
-            if (!\is_countable($values)) {
+            if (!is_countable($values)) {
                 // To be uncommented in 4.0
                 // throw new RuntimeError('The "cycle" function expects a countable sequence as first argument.');
                 trigger_deprecation('twig/twig', '3.12', 'Passing a non-countable sequence of values to "%s()" is deprecated.', __METHOD__);
                 $values = self::toArray($values, \false);
             }
         }
-        if (!($count = \count($values))) {
+        if (!$count = \count($values)) {
             throw new RuntimeError('The "cycle" function expects a non-empty sequence.');
         }
         return $values[$position % $count];
@@ -361,7 +360,7 @@ final class CoreExtension extends AbstractExtension
     public static function random(string $charset, $values = null, $max = null)
     {
         if (null === $values) {
-            return null === $max ? \mt_rand() : \mt_rand(0, (int) $max);
+            return null === $max ? mt_rand() : mt_rand(0, (int) $max);
         }
         if (\is_int($values) || \is_float($values)) {
             if (null === $max) {
@@ -375,7 +374,7 @@ final class CoreExtension extends AbstractExtension
             } else {
                 $min = $values;
             }
-            return \mt_rand((int) $min, (int) $max);
+            return mt_rand((int) $min, (int) $max);
         }
         if (\is_string($values)) {
             if ('' === $values) {
@@ -391,14 +390,14 @@ final class CoreExtension extends AbstractExtension
                 }
             }
         }
-        if (!\is_iterable($values)) {
+        if (!is_iterable($values)) {
             return $values;
         }
         $values = self::toArray($values, \false);
         if (0 === \count($values)) {
             throw new RuntimeError('The "random" function cannot pick from an empty sequence or mapping.');
         }
-        return $values[\array_rand($values, 1)];
+        return $values[array_rand($values, 1)];
     }
     /**
      * Formats a date.
@@ -409,7 +408,7 @@ final class CoreExtension extends AbstractExtension
      * @param string|null                                            $format   The target format, null to use the default
      * @param \DateTimeZone|string|false|null                        $timezone The target timezone, null to use the default, false to leave unchanged
      */
-    public function formatDate($date, $format = null, $timezone = null) : string
+    public function formatDate($date, $format = null, $timezone = null): string
     {
         if (null === $format) {
             $formats = $this->getDateFormat();
@@ -443,14 +442,14 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function sprintf($format, ...$values) : string
+    public static function sprintf($format, ...$values): string
     {
         return \sprintf($format ?? '', ...$values);
     }
     /**
      * @internal
      */
-    public static function dateConverter(Environment $env, $date, $format = null, $timezone = null) : string
+    public static function dateConverter(Environment $env, $date, $format = null, $timezone = null): string
     {
         return $env->getExtension(self::class)->formatDate($date, $format, $timezone);
     }
@@ -494,9 +493,9 @@ final class CoreExtension extends AbstractExtension
             return new \DateTime($date, \false !== $timezone ? $timezone : $this->getTimezone());
         }
         $asString = (string) $date;
-        if (\is_float($date) && \is_finite($date)) {
-            $date = new \DateTime('@' . \number_format($date, 6, '.', ''));
-        } elseif (\ctype_digit($asString) || '' !== $asString && '-' === $asString[0] && \ctype_digit(\substr($asString, 1))) {
+        if (\is_float($date) && is_finite($date)) {
+            $date = new \DateTime('@' . number_format($date, 6, '.', ''));
+        } elseif (ctype_digit($asString) || '' !== $asString && '-' === $asString[0] && ctype_digit(substr($asString, 1))) {
             $date = new \DateTime('@' . $date);
         } else {
             $date = new \DateTime($date);
@@ -514,12 +513,12 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function replace($str, $from) : string
+    public static function replace($str, $from): string
     {
-        if (!\is_iterable($from)) {
-            throw new RuntimeError(\sprintf('The "replace" filter expects a sequence or a mapping, got "%s".', \get_debug_type($from)));
+        if (!is_iterable($from)) {
+            throw new RuntimeError(\sprintf('The "replace" filter expects a sequence or a mapping, got "%s".', get_debug_type($from)));
         }
-        return \strtr($str ?? '', self::toArray($from));
+        return strtr($str ?? '', self::toArray($from));
     }
     /**
      * Rounds a number.
@@ -536,7 +535,7 @@ final class CoreExtension extends AbstractExtension
     {
         $value = (float) $value;
         if ('common' === $method) {
-            return \round($value, $precision);
+            return round($value, $precision);
         }
         if ('ceil' !== $method && 'floor' !== $method) {
             throw new RuntimeError('The "round" filter only supports the "common", "ceil", and "floor" methods.');
@@ -555,7 +554,7 @@ final class CoreExtension extends AbstractExtension
      * @param string|null $decimalPoint the character(s) to use for the decimal point
      * @param string|null $thousandSep  the character(s) to use for the thousands separator
      */
-    public function formatNumber($number, $decimal = null, $decimalPoint = null, $thousandSep = null) : string
+    public function formatNumber($number, $decimal = null, $decimalPoint = null, $thousandSep = null): string
     {
         $defaults = $this->getNumberFormat();
         if (null === $decimal) {
@@ -567,7 +566,7 @@ final class CoreExtension extends AbstractExtension
         if (null === $thousandSep) {
             $thousandSep = $defaults[2];
         }
-        return \number_format((float) $number, $decimal, $decimalPoint, $thousandSep);
+        return number_format((float) $number, $decimal, $decimalPoint, $thousandSep);
     }
     /**
      * URL encodes (RFC 3986) a string as a path segment or an array as a query string.
@@ -576,12 +575,12 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function urlencode($url) : string
+    public static function urlencode($url): string
     {
         if (\is_array($url)) {
-            return \http_build_query($url, '', '&', \PHP_QUERY_RFC3986);
+            return http_build_query($url, '', '&', \PHP_QUERY_RFC3986);
         }
-        return \rawurlencode($url ?? '');
+        return rawurlencode($url ?? '');
     }
     /**
      * Merges any number of arrays or Traversable objects.
@@ -596,29 +595,29 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function merge(...$arrays) : array
+    public static function merge(...$arrays): array
     {
         $result = [];
         foreach ($arrays as $argNumber => $array) {
-            if (!\is_iterable($array)) {
-                throw new RuntimeError(\sprintf('The "merge" filter expects a sequence or a mapping, got "%s" for argument %d.', \get_debug_type($array), $argNumber + 1));
+            if (!is_iterable($array)) {
+                throw new RuntimeError(\sprintf('The "merge" filter expects a sequence or a mapping, got "%s" for argument %d.', get_debug_type($array), $argNumber + 1));
             }
-            $result = \is_array($array) ? \array_merge($result, $array) : self::mergeTraversable($result, $array, 'merge');
+            $result = \is_array($array) ? array_merge($result, $array) : self::mergeTraversable($result, $array, 'merge');
         }
         return $result;
     }
     /**
      * Appends the items of a traversable like array_merge() without losing the ones yielded under repeated integer keys.
      */
-    private static function mergeTraversable(array $result, \Traversable $traversable, string $filter) : array
+    private static function mergeTraversable(array $result, \Traversable $traversable, string $filter): array
     {
         $deprecated = \false;
         foreach ($traversable as $key => $value) {
             if (\is_string($key)) {
-                $key = \array_key_first([$key => null]);
+                $key = array_key_first([$key => null]);
             } elseif (!\is_int($key)) {
                 if (!$deprecated) {
-                    trigger_deprecation('twig/twig', '3.32', 'Passing a traversable that yields a key of type "%s" to the "%s" filter is deprecated; only integer and string keys are supported in Twig 4.0.', \get_debug_type($key), $filter);
+                    trigger_deprecation('twig/twig', '3.32', 'Passing a traversable that yields a key of type "%s" to the "%s" filter is deprecated; only integer and string keys are supported in Twig 4.0.', get_debug_type($key), $filter);
                     $deprecated = \true;
                 }
                 $key = match (\true) {
@@ -674,12 +673,12 @@ final class CoreExtension extends AbstractExtension
                     return [];
                 }
             }
-            $item = \iterator_to_array($item, $preserveKeys);
+            $item = iterator_to_array($item, $preserveKeys);
         }
         if (\is_array($item)) {
             return \array_slice($item, $start, $length, $preserveKeys);
         }
-        return \mb_substr((string) $item, $start, $length, $charset);
+        return mb_substr((string) $item, $start, $length, $charset);
     }
     /**
      * Returns the first element of the item.
@@ -696,10 +695,10 @@ final class CoreExtension extends AbstractExtension
             if (!$item) {
                 return \false;
             }
-            return \PHP_VERSION_ID >= 80500 ? array_first($item) : $item[\array_key_first($item)];
+            return \PHP_VERSION_ID >= 80500 ? array_first($item) : $item[array_key_first($item)];
         }
         $elements = self::slice($charset, $item, 0, 1, \false);
-        return \is_string($elements) ? $elements : \current($elements);
+        return \is_string($elements) ? $elements : current($elements);
     }
     /**
      * Returns the last element of the item.
@@ -716,10 +715,10 @@ final class CoreExtension extends AbstractExtension
             if (!$item) {
                 return \false;
             }
-            return \PHP_VERSION_ID >= 80500 ? array_last($item) : $item[\array_key_last($item)];
+            return \PHP_VERSION_ID >= 80500 ? array_last($item) : $item[array_key_last($item)];
         }
         $elements = self::slice($charset, $item, -1, 1, \false);
-        return \is_string($elements) ? $elements : \current($elements);
+        return \is_string($elements) ? $elements : current($elements);
     }
     /**
      * Joins the values to a string.
@@ -741,9 +740,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function join($value, $glue = '', $and = null) : string
+    public static function join($value, $glue = '', $and = null): string
     {
-        if (!\is_iterable($value)) {
+        if (!is_iterable($value)) {
             $value = null === $value ? [] : [$value];
         }
         $value = self::toArray($value, \false);
@@ -751,12 +750,12 @@ final class CoreExtension extends AbstractExtension
             return '';
         }
         if (null === $and || $and === $glue) {
-            return \implode($glue, $value);
+            return implode($glue, $value);
         }
         if (1 === \count($value)) {
             return (string) $value[0];
         }
-        return \implode($glue, \array_slice($value, 0, -1)) . $and . $value[\count($value) - 1];
+        return implode($glue, \array_slice($value, 0, -1)) . $and . $value[\count($value) - 1];
     }
     /**
      * Splits the string into an array.
@@ -779,22 +778,22 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function split(string $charset, $value, $delimiter, $limit = null) : array
+    public static function split(string $charset, $value, $delimiter, $limit = null): array
     {
         $value = $value ?? '';
         if ('' !== $delimiter) {
-            return null === $limit ? \explode($delimiter, $value) : \explode($delimiter, $value, $limit);
+            return null === $limit ? explode($delimiter, $value) : explode($delimiter, $value, $limit);
         }
         if ($limit <= 1) {
             return self::splitIntoCharacters($value, 'split');
         }
-        $length = \mb_strlen($value, $charset);
+        $length = mb_strlen($value, $charset);
         if ($length < $limit) {
             return [$value];
         }
         $r = [];
         for ($i = 0; $i < $length; $i += $limit) {
-            $r[] = \mb_substr($value, $i, $limit, $charset);
+            $r[] = mb_substr($value, $i, $limit, $charset);
         }
         return $r;
     }
@@ -819,7 +818,7 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function keys($array) : array
+    public static function keys($array): array
     {
         if ($array instanceof \Traversable) {
             while ($array instanceof \IteratorAggregate) {
@@ -842,14 +841,14 @@ final class CoreExtension extends AbstractExtension
         if (!\is_array($array)) {
             return [];
         }
-        return \array_keys($array);
+        return array_keys($array);
     }
     /**
      * Invokes a callable.
      *
      * @internal
      */
-    public static function invoke(\Closure $arrow, ...$arguments) : mixed
+    public static function invoke(\Closure $arrow, ...$arguments): mixed
     {
         return $arrow(...$arguments);
     }
@@ -866,16 +865,16 @@ final class CoreExtension extends AbstractExtension
     public static function reverse(string $charset, $item, $preserveKeys = \false)
     {
         if ($item instanceof \Traversable) {
-            return \array_reverse($preserveKeys ? \iterator_to_array($item) : self::mergeTraversable([], $item, 'reverse'), $preserveKeys);
+            return array_reverse($preserveKeys ? iterator_to_array($item) : self::mergeTraversable([], $item, 'reverse'), $preserveKeys);
         }
         if (\is_array($item)) {
-            return \array_reverse($item, $preserveKeys);
+            return array_reverse($item, $preserveKeys);
         }
         $string = (string) $item;
         if ('UTF-8' !== $charset) {
             $string = self::convertEncoding($string, 'UTF-8', $charset);
         }
-        $string = \implode('', \array_reverse(self::splitIntoCharacters($string, 'reverse')));
+        $string = implode('', array_reverse(self::splitIntoCharacters($string, 'reverse')));
         if ('UTF-8' !== $charset) {
             $string = self::convertEncoding($string, $charset, 'UTF-8');
         }
@@ -896,16 +895,16 @@ final class CoreExtension extends AbstractExtension
                 $item = self::convertEncoding($item, 'UTF-8', $charset);
             }
             $item = self::splitIntoCharacters($item, 'shuffle');
-            \shuffle($item);
-            $item = \implode('', $item);
+            shuffle($item);
+            $item = implode('', $item);
             if ('UTF-8' !== $charset) {
                 $item = self::convertEncoding($item, $charset, 'UTF-8');
             }
             return $item;
         }
-        if (\is_iterable($item)) {
+        if (is_iterable($item)) {
             $item = self::toArray($item, \false);
-            \shuffle($item);
+            shuffle($item);
         }
         return $item;
     }
@@ -917,18 +916,18 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function sort(Environment $env, bool $isSandboxed, $array, $arrow = null) : array
+    public static function sort(Environment $env, bool $isSandboxed, $array, $arrow = null): array
     {
         if ($array instanceof \Traversable) {
-            $array = \iterator_to_array($array);
+            $array = iterator_to_array($array);
         } elseif (!\is_array($array)) {
-            throw new RuntimeError(\sprintf('The "sort" filter expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+            throw new RuntimeError(\sprintf('The "sort" filter expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         if (null !== $arrow) {
             self::checkArrow($isSandboxed, $arrow, 'sort', 'filter');
-            \uasort($array, $arrow);
+            uasort($array, $arrow);
         } else {
-            \asort($array);
+            asort($array);
         }
         return $array;
     }
@@ -945,11 +944,11 @@ final class CoreExtension extends AbstractExtension
         }
         if (\is_string($compare)) {
             if (\is_string($value) || \is_int($value) || \is_float($value)) {
-                return '' === $value || \str_contains($compare, (string) $value);
+                return '' === $value || str_contains($compare, (string) $value);
             }
             return \false;
         }
-        if (!\is_iterable($compare)) {
+        if (!is_iterable($compare)) {
             return \false;
         }
         if (\is_object($value) || \is_resource($value)) {
@@ -982,8 +981,8 @@ final class CoreExtension extends AbstractExtension
     {
         // int <=> string
         if (\is_int($a) && \is_string($b)) {
-            $bTrim = \trim($b, " \t\n\r\v\f");
-            if (!\is_numeric($bTrim)) {
+            $bTrim = trim($b, " \t\n\r\v\f");
+            if (!is_numeric($bTrim)) {
                 return (string) $a <=> $b;
             }
             if ((int) $bTrim == $bTrim) {
@@ -992,8 +991,8 @@ final class CoreExtension extends AbstractExtension
             return (float) $a <=> (float) $bTrim;
         }
         if (\is_string($a) && \is_int($b)) {
-            $aTrim = \trim($a, " \t\n\r\v\f");
-            if (!\is_numeric($aTrim)) {
+            $aTrim = trim($a, " \t\n\r\v\f");
+            if (!is_numeric($aTrim)) {
                 return $a <=> (string) $b;
             }
             if ((int) $aTrim == $aTrim) {
@@ -1003,21 +1002,21 @@ final class CoreExtension extends AbstractExtension
         }
         // float <=> string
         if (\is_float($a) && \is_string($b)) {
-            if (\is_nan($a)) {
+            if (is_nan($a)) {
                 return 1;
             }
-            $bTrim = \trim($b, " \t\n\r\v\f");
-            if (!\is_numeric($bTrim)) {
+            $bTrim = trim($b, " \t\n\r\v\f");
+            if (!is_numeric($bTrim)) {
                 return (string) $a <=> $b;
             }
             return $a <=> (float) $bTrim;
         }
         if (\is_string($a) && \is_float($b)) {
-            if (\is_nan($b)) {
+            if (is_nan($b)) {
                 return 1;
             }
-            $aTrim = \trim($a, " \t\n\r\v\f");
-            if (!\is_numeric($aTrim)) {
+            $aTrim = trim($a, " \t\n\r\v\f");
+            if (!is_numeric($aTrim)) {
                 return $a <=> (string) $b;
             }
             return (float) $aTrim <=> $b;
@@ -1030,18 +1029,18 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function matches(string $regexp, ?string $str) : int
+    public static function matches(string $regexp, ?string $str): int
     {
-        \set_error_handler(static function ($t, $m) use($regexp) {
-            throw new RuntimeError(\sprintf('Regexp "%s" passed to "matches" is not valid', $regexp) . \substr($m, 12));
+        set_error_handler(static function ($t, $m) use ($regexp) {
+            throw new RuntimeError(\sprintf('Regexp "%s" passed to "matches" is not valid', $regexp) . substr($m, 12));
         });
         try {
-            if (\false === ($result = \preg_match($regexp, $str ?? ''))) {
-                throw new RuntimeError(\sprintf('Regexp "%s" passed to "matches" failed: %s.', $regexp, \preg_last_error_msg()));
+            if (\false === $result = preg_match($regexp, $str ?? '')) {
+                throw new RuntimeError(\sprintf('Regexp "%s" passed to "matches" failed: %s.', $regexp, preg_last_error_msg()));
             }
             return $result;
         } finally {
-            \restore_error_handler();
+            restore_error_handler();
         }
     }
     /**
@@ -1055,15 +1054,15 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function trim($string, $characterMask = null, $side = 'both') : string|\Stringable
+    public static function trim($string, $characterMask = null, $side = 'both'): string|\Stringable
     {
         if (null === $characterMask) {
             $characterMask = self::DEFAULT_TRIM_CHARS;
         }
         $trimmed = match ($side) {
-            'both' => \trim($string ?? '', $characterMask),
-            'left' => \ltrim($string ?? '', $characterMask),
-            'right' => \rtrim($string ?? '', $characterMask),
+            'both' => trim($string ?? '', $characterMask),
+            'left' => ltrim($string ?? '', $characterMask),
+            'right' => rtrim($string ?? '', $characterMask),
             default => throw new RuntimeError('Trimming side must be "left", "right" or "both".'),
         };
         // trimming a safe string with the default character mask keeps it as safe as it was
@@ -1076,9 +1075,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function nl2br($string) : string
+    public static function nl2br($string): string
     {
-        return \nl2br($string ?? '');
+        return nl2br($string ?? '');
     }
     /**
      * Removes whitespaces between HTML tags.
@@ -1087,9 +1086,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function spaceless($content) : string
+    public static function spaceless($content): string
     {
-        return \trim(\preg_replace('/>\\s+</', '><', $content ?? ''));
+        return trim(preg_replace('/>\\s+</', '><', $content ?? ''));
     }
     /**
      * @param string|null $string
@@ -1098,12 +1097,12 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function convertEncoding($string, $to, $from) : string
+    public static function convertEncoding($string, $to, $from): string
     {
-        if (!\function_exists('iconv')) {
+        if (!\function_exists('iconv') && !\function_exists('OCA\\Libresign\\Vendor\\iconv')) {
             throw new RuntimeError('Unable to convert encoding: required function iconv() does not exist. You should install ext-iconv or symfony/polyfill-iconv.');
         }
-        return \iconv($from, $to, $string ?? '');
+        return iconv($from, $to, $string ?? '');
     }
     /**
      * Unicode version of str_split(), an empty string giving a single empty character.
@@ -1112,10 +1111,10 @@ final class CoreExtension extends AbstractExtension
      *
      * @throws RuntimeError When the string cannot be split into characters
      */
-    private static function splitIntoCharacters(string $string, string $name) : array
+    private static function splitIntoCharacters(string $string, string $name): array
     {
-        if (\false === \preg_match_all('/./us', $string, $matches)) {
-            throw new RuntimeError(\sprintf('Unable to split the string passed to "%s" into characters: %s.', $name, \preg_last_error_msg()));
+        if (\false === preg_match_all('/./us', $string, $matches)) {
+            throw new RuntimeError(\sprintf('Unable to split the string passed to "%s" into characters: %s.', $name, preg_last_error_msg()));
         }
         return $matches[0] ?: [''];
     }
@@ -1126,22 +1125,22 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function length(string $charset, $thing) : int
+    public static function length(string $charset, $thing): int
     {
         if (null === $thing) {
             return 0;
         }
         if (\is_scalar($thing)) {
-            return \mb_strlen($thing, $charset);
+            return mb_strlen($thing, $charset);
         }
         if ($thing instanceof \Countable || \is_array($thing) || $thing instanceof \SimpleXMLElement) {
             return \count($thing);
         }
         if ($thing instanceof \Traversable) {
-            return \iterator_count($thing);
+            return iterator_count($thing);
         }
         if ($thing instanceof \Stringable) {
-            return \mb_strlen((string) $thing, $charset);
+            return mb_strlen((string) $thing, $charset);
         }
         return 1;
     }
@@ -1152,9 +1151,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function upper(string $charset, $string) : string
+    public static function upper(string $charset, $string): string
     {
-        return \mb_strtoupper($string ?? '', $charset);
+        return mb_strtoupper($string ?? '', $charset);
     }
     /**
      * Converts a string to lowercase.
@@ -1163,9 +1162,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function lower(string $charset, $string) : string
+    public static function lower(string $charset, $string): string
     {
-        return \mb_strtolower($string ?? '', $charset);
+        return mb_strtolower($string ?? '', $charset);
     }
     /**
      * Strips HTML and PHP tags from a string.
@@ -1175,9 +1174,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function striptags($string, $allowable_tags = null) : string
+    public static function striptags($string, $allowable_tags = null): string
     {
-        return \strip_tags($string ?? '', $allowable_tags);
+        return strip_tags($string ?? '', $allowable_tags);
     }
     /**
      * Returns a titlecased string.
@@ -1186,9 +1185,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function titleCase(string $charset, $string) : string
+    public static function titleCase(string $charset, $string): string
     {
-        return \mb_convert_case($string ?? '', \MB_CASE_TITLE, $charset);
+        return mb_convert_case($string ?? '', \MB_CASE_TITLE, $charset);
     }
     /**
      * Returns a capitalized string.
@@ -1197,9 +1196,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function capitalize(string $charset, $string) : string
+    public static function capitalize(string $charset, $string): string
     {
-        return \mb_strtoupper(\mb_substr($string ?? '', 0, 1, $charset), $charset) . \mb_strtolower(\mb_substr($string ?? '', 1, null, $charset), $charset);
+        return mb_strtoupper(mb_substr($string ?? '', 0, 1, $charset), $charset) . mb_strtolower(mb_substr($string ?? '', 1, null, $charset), $charset);
     }
     /**
      * @internal
@@ -1208,7 +1207,7 @@ final class CoreExtension extends AbstractExtension
      */
     public static function callMacro(MacroNamespace $namespace, string $method, array $args, int $lineno, array $context, Source $source)
     {
-        return $namespace->call(\substr($method, \strlen('macro_')), $args, $context, $lineno, $source);
+        return $namespace->call(substr($method, \strlen('macro_')), $args, $context, $lineno, $source);
     }
     /**
      * @template TSequence
@@ -1221,7 +1220,7 @@ final class CoreExtension extends AbstractExtension
      */
     public static function ensureTraversable($seq)
     {
-        if (\is_iterable($seq)) {
+        if (is_iterable($seq)) {
             return $seq;
         }
         return [];
@@ -1232,19 +1231,19 @@ final class CoreExtension extends AbstractExtension
     public static function toArray($seq, $preserveKeys = \true)
     {
         if ($seq instanceof \Traversable) {
-            return \iterator_to_array($seq, $preserveKeys);
+            return iterator_to_array($seq, $preserveKeys);
         }
         if (!\is_array($seq)) {
             return $seq;
         }
-        return $preserveKeys ? $seq : \array_values($seq);
+        return $preserveKeys ? $seq : array_values($seq);
     }
     /**
      * @param list<string|null> $names
      *
      * @internal
      */
-    public static function destructureSequence(array &$context, array $names, \Traversable $sequence) : \Traversable
+    public static function destructureSequence(array &$context, array $names, \Traversable $sequence): \Traversable
     {
         $count = \count($names);
         if (0 === $count) {
@@ -1280,14 +1279,14 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function testEmpty($value) : bool
+    public static function testEmpty($value): bool
     {
         if ($value instanceof \Countable) {
             return 0 === \count($value);
         }
         if ($value instanceof \Traversable) {
             // Stop at the first valid position so a generator can still be iterated.
-            return 0 === \iterator_apply($value, static fn() => \false);
+            return 0 === iterator_apply($value, static fn() => \false);
         }
         if ($value instanceof \Stringable) {
             return '' === (string) $value;
@@ -1304,15 +1303,15 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function testSequence($value) : bool
+    public static function testSequence($value): bool
     {
         if ($value instanceof \ArrayObject) {
             $value = $value->getArrayCopy();
         }
         if ($value instanceof \Traversable) {
-            $value = \iterator_to_array($value);
+            $value = iterator_to_array($value);
         }
-        return \is_array($value) && \array_is_list($value);
+        return \is_array($value) && array_is_list($value);
     }
     /**
      * Checks if a variable is a mapping.
@@ -1324,15 +1323,15 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function testMapping($value) : bool
+    public static function testMapping($value): bool
     {
         if ($value instanceof \ArrayObject) {
             $value = $value->getArrayCopy();
         }
         if ($value instanceof \Traversable) {
-            $value = \iterator_to_array($value);
+            $value = iterator_to_array($value);
         }
-        return \is_array($value) && !\array_is_list($value) || \is_object($value);
+        return \is_array($value) && !array_is_list($value) || \is_object($value);
     }
     /**
      * Renders a template.
@@ -1359,7 +1358,7 @@ final class CoreExtension extends AbstractExtension
         }
         $sandbox = null;
         if ($withContext) {
-            $variables = \array_merge($context, $variables);
+            $variables = array_merge($context, $variables);
         }
         if ($sandboxed && $env->hasExtension(SandboxExtension::class)) {
             $sandbox = $env->getExtension(SandboxExtension::class)->getChecker();
@@ -1404,7 +1403,7 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function source(Environment $env, $name, $ignoreMissing = \false) : string
+    public static function source(Environment $env, $name, $ignoreMissing = \false): string
     {
         $loader = $env->getLoader();
         try {
@@ -1427,9 +1426,9 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function enumCases(string $enum) : array
+    public static function enumCases(string $enum): array
     {
-        if (!\enum_exists($enum)) {
+        if (!enum_exists($enum)) {
             throw new RuntimeError(\sprintf('Enum "%s" does not exist.', $enum));
         }
         return $enum::cases();
@@ -1445,12 +1444,12 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function enum(string $enum) : \UnitEnum
+    public static function enum(string $enum): \UnitEnum
     {
-        if (!\enum_exists($enum)) {
+        if (!enum_exists($enum)) {
             throw new RuntimeError(\sprintf('"%s" is not an enum.', $enum));
         }
-        if (!($cases = $enum::cases())) {
+        if (!$cases = $enum::cases()) {
             throw new RuntimeError(\sprintf('"%s" is an empty enum.', $enum));
         }
         return $cases[0];
@@ -1480,7 +1479,7 @@ final class CoreExtension extends AbstractExtension
             if ($checkDefined) {
                 return \false;
             }
-            if ('::class' === \strtolower(\substr($constant, -7))) {
+            if ('::class' === strtolower(substr($constant, -7))) {
                 throw new RuntimeError(\sprintf('You cannot use the Twig function "constant" to access "%s". You could provide an object and call constant("class", $object) or use the class name directly as a string.', $constant));
             }
             throw new RuntimeError(\sprintf('Constant "%s" is undefined.', $constant));
@@ -1496,13 +1495,13 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function batch($items, $size, $fill = null, $preserveKeys = \true) : array
+    public static function batch($items, $size, $fill = null, $preserveKeys = \true): array
     {
-        if (!\is_iterable($items)) {
-            throw new RuntimeError(\sprintf('The "batch" filter expects a sequence or a mapping, got "%s".', \get_debug_type($items)));
+        if (!is_iterable($items)) {
+            throw new RuntimeError(\sprintf('The "batch" filter expects a sequence or a mapping, got "%s".', get_debug_type($items)));
         }
-        $size = (int) \ceil($size);
-        $result = \array_chunk(self::toArray($items, $preserveKeys), $size, $preserveKeys);
+        $size = (int) ceil($size);
+        $result = array_chunk(self::toArray($items, $preserveKeys), $size, $preserveKeys);
         if (null !== $fill && $result) {
             $last = \count($result) - 1;
             if ($fillCount = $size - \count($result[$last])) {
@@ -1572,28 +1571,28 @@ final class CoreExtension extends AbstractExtension
                 }
                 if ($object instanceof \ArrayAccess) {
                     if (\is_object($arrayItem) || \is_array($arrayItem)) {
-                        $message = \sprintf('Key of type "%s" does not exist in ArrayAccess-able object of class "%s".', \get_debug_type($arrayItem), \get_debug_type($object));
+                        $message = \sprintf('Key of type "%s" does not exist in ArrayAccess-able object of class "%s".', get_debug_type($arrayItem), get_debug_type($object));
                     } else {
-                        $message = \sprintf('Key "%s" does not exist in ArrayAccess-able object of class "%s".', $arrayItem, \get_debug_type($object));
+                        $message = \sprintf('Key "%s" does not exist in ArrayAccess-able object of class "%s".', $arrayItem, get_debug_type($object));
                     }
                 } elseif (\is_object($object)) {
-                    $message = \sprintf('Impossible to access a key "%s" on an object of class "%s" that does not implement ArrayAccess interface.', $item, \get_debug_type($object));
+                    $message = \sprintf('Impossible to access a key "%s" on an object of class "%s" that does not implement ArrayAccess interface.', $item, get_debug_type($object));
                 } elseif (\is_array($object)) {
                     if (!$object) {
                         $message = \sprintf('Key "%s" does not exist as the sequence/mapping is empty.', $arrayItem);
                     } else {
-                        $message = \sprintf('Key "%s" for sequence/mapping with keys "%s" does not exist.', $arrayItem, \implode(', ', \array_keys($object)));
+                        $message = \sprintf('Key "%s" for sequence/mapping with keys "%s" does not exist.', $arrayItem, implode(', ', array_keys($object)));
                     }
                 } elseif (Template::ARRAY_CALL === $type) {
                     if (null === $object) {
                         $message = \sprintf('Impossible to access a key ("%s") on a null variable.', $item);
                     } else {
-                        $message = \sprintf('Impossible to access a key ("%s") on a %s variable ("%s").', $item, \get_debug_type($object), $object);
+                        $message = \sprintf('Impossible to access a key ("%s") on a %s variable ("%s").', $item, get_debug_type($object), $object);
                     }
                 } elseif (null === $object) {
                     $message = \sprintf('Impossible to access an attribute ("%s") on a null variable.', $item);
                 } else {
-                    $message = \sprintf('Impossible to access an attribute ("%s") on a %s variable ("%s").', $item, \get_debug_type($object), $object);
+                    $message = \sprintf('Impossible to access an attribute ("%s") on a %s variable ("%s").', $item, get_debug_type($object), $object);
                 }
                 throw new RuntimeError($message, $lineno, $source);
             }
@@ -1611,7 +1610,7 @@ final class CoreExtension extends AbstractExtension
             } elseif (\is_array($object)) {
                 $message = \sprintf('Impossible to invoke a method ("%s") on a sequence/mapping.', $item);
             } else {
-                $message = \sprintf('Impossible to invoke a method ("%s") on a %s variable ("%s").', $item, \get_debug_type($object), $object);
+                $message = \sprintf('Impossible to invoke a method ("%s") on a %s variable ("%s").', $item, get_debug_type($object), $object);
             }
             throw new RuntimeError($message, $lineno, $source);
         }
@@ -1655,25 +1654,25 @@ final class CoreExtension extends AbstractExtension
         // object method
         // precedence: getXxx() > isXxx() > hasXxx()
         if (!isset($cache[$class])) {
-            $methods = \get_class_methods($object);
+            $methods = get_class_methods($object);
             if ($object instanceof \Closure) {
                 $methods[] = '__invoke';
             }
-            \sort($methods);
-            $lcMethods = \array_map('strtolower', $methods);
+            sort($methods);
+            $lcMethods = array_map('strtolower', $methods);
             $classCache = [];
             foreach ($methods as $i => $method) {
                 $classCache[$method] = $method;
                 $classCache[$lcName = $lcMethods[$i]] = $method;
-                if ('g' === $lcName[0] && \str_starts_with($lcName, 'get')) {
+                if ('g' === $lcName[0] && str_starts_with($lcName, 'get')) {
                     $prefixLength = 3;
-                    $lcName = \substr($lcName, $prefixLength);
-                } elseif ('i' === $lcName[0] && \str_starts_with($lcName, 'is')) {
+                    $lcName = substr($lcName, $prefixLength);
+                } elseif ('i' === $lcName[0] && str_starts_with($lcName, 'is')) {
                     $prefixLength = 2;
-                    $lcName = \substr($lcName, $prefixLength);
-                } elseif ('h' === $lcName[0] && \str_starts_with($lcName, 'has')) {
+                    $lcName = substr($lcName, $prefixLength);
+                } elseif ('h' === $lcName[0] && str_starts_with($lcName, 'has')) {
                     $prefixLength = 3;
-                    $lcName = \substr($lcName, $prefixLength);
+                    $lcName = substr($lcName, $prefixLength);
                     if (\in_array('is' . $lcName, $lcMethods, \true)) {
                         continue;
                     }
@@ -1683,7 +1682,7 @@ final class CoreExtension extends AbstractExtension
                 // skip get(), is() and has() methods (in which case, $lcName is empty)
                 if ($lcName) {
                     // camelCase name (e.g. getFooBar() -> fooBar)
-                    $name = $lcName[0] . \substr($method, $prefixLength + 1);
+                    $name = $lcName[0] . substr($method, $prefixLength + 1);
                     if (!isset($classCache[$name])) {
                         $classCache[$name] = $method;
                     }
@@ -1697,7 +1696,7 @@ final class CoreExtension extends AbstractExtension
         $call = \false;
         if (isset($cache[$class][$item])) {
             $method = $cache[$class][$item];
-        } elseif (isset($cache[$class][$lcItem = \strtolower($item)])) {
+        } elseif (isset($cache[$class][$lcItem = strtolower($item)])) {
             $method = $cache[$class][$lcItem];
         } elseif (isset($cache[$class]['__call'])) {
             $method = $item;
@@ -1761,13 +1760,13 @@ final class CoreExtension extends AbstractExtension
      *
      * @internal
      */
-    public static function column(Environment $env, bool $isSandboxed, $array, $name, $index = null) : array
+    public static function column(Environment $env, bool $isSandboxed, $array, $name, $index = null): array
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "column" filter expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "column" filter expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         if ($array instanceof \Traversable) {
-            $array = \iterator_to_array($array, \false);
+            $array = iterator_to_array($array, \false);
         }
         if ($isSandboxed) {
             // The sandbox might be enabled via a SourcePolicyInterface, in which case the SandboxExtension
@@ -1783,7 +1782,7 @@ final class CoreExtension extends AbstractExtension
                 }
             }
         }
-        return \array_column($array, $name, $index);
+        return array_column($array, $name, $index);
     }
     /**
      * @param \Closure $arrow
@@ -1792,12 +1791,12 @@ final class CoreExtension extends AbstractExtension
      */
     public static function filter(Environment $env, bool $isSandboxed, $array, $arrow)
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "filter" filter expects a sequence/mapping or "Traversable", got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "filter" filter expects a sequence/mapping or "Traversable", got "%s".', get_debug_type($array)));
         }
         self::checkArrow($isSandboxed, $arrow, 'filter', 'filter');
         if (\is_array($array)) {
-            return \array_filter($array, $arrow, \ARRAY_FILTER_USE_BOTH);
+            return array_filter($array, $arrow, \ARRAY_FILTER_USE_BOTH);
         }
         // the IteratorIterator wrapping is needed as some internal PHP classes are \Traversable but do not implement \Iterator
         return new \CallbackFilterIterator(new \IteratorIterator($array), $arrow);
@@ -1809,8 +1808,8 @@ final class CoreExtension extends AbstractExtension
      */
     public static function find(Environment $env, bool $isSandboxed, $array, $arrow)
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "find" filter expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "find" filter expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         self::checkArrow($isSandboxed, $arrow, 'find', 'filter');
         foreach ($array as $k => $v) {
@@ -1827,8 +1826,8 @@ final class CoreExtension extends AbstractExtension
      */
     public static function map(Environment $env, bool $isSandboxed, $array, $arrow)
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "map" filter expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "map" filter expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         self::checkArrow($isSandboxed, $arrow, 'map', 'filter');
         $r = [];
@@ -1844,8 +1843,8 @@ final class CoreExtension extends AbstractExtension
      */
     public static function reduce(Environment $env, bool $isSandboxed, $array, $arrow, $initial = null)
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "reduce" filter expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "reduce" filter expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         self::checkArrow($isSandboxed, $arrow, 'reduce', 'filter');
         $accumulator = $initial;
@@ -1861,8 +1860,8 @@ final class CoreExtension extends AbstractExtension
      */
     public static function arraySome(Environment $env, $array, $arrow, bool $isSandboxed = \false)
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "has some" test expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "has some" test expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         self::checkArrow($isSandboxed, $arrow, 'has some', 'operator');
         foreach ($array as $k => $v) {
@@ -1879,8 +1878,8 @@ final class CoreExtension extends AbstractExtension
      */
     public static function arrayEvery(Environment $env, $array, $arrow, bool $isSandboxed = \false)
     {
-        if (!\is_iterable($array)) {
-            throw new RuntimeError(\sprintf('The "has every" test expects a sequence or a mapping, got "%s".', \get_debug_type($array)));
+        if (!is_iterable($array)) {
+            throw new RuntimeError(\sprintf('The "has every" test expects a sequence or a mapping, got "%s".', get_debug_type($array)));
         }
         self::checkArrow($isSandboxed, $arrow, 'has every', 'operator');
         foreach ($array as $k => $v) {
@@ -1893,7 +1892,7 @@ final class CoreExtension extends AbstractExtension
     /**
      * @internal
      */
-    public static function checkArrow(bool $isSandboxed, $arrow, $thing, $type) : void
+    public static function checkArrow(bool $isSandboxed, $arrow, $thing, $type): void
     {
         if ($arrow instanceof \Closure) {
             return;
@@ -1906,28 +1905,28 @@ final class CoreExtension extends AbstractExtension
     /**
      * @internal to be removed in Twig 4
      */
-    public static function captureOutput(iterable $body) : string
+    public static function captureOutput(iterable $body): string
     {
-        $level = \ob_get_level();
-        \ob_start();
+        $level = ob_get_level();
+        ob_start();
         try {
             foreach ($body as $data) {
                 echo $data;
             }
         } catch (\Throwable $e) {
-            while (\ob_get_level() > $level) {
-                \ob_end_clean();
+            while (ob_get_level() > $level) {
+                ob_end_clean();
             }
             throw $e;
         }
-        return \ob_get_clean();
+        return ob_get_clean();
     }
     /**
      * @internal
      */
-    public static function parseParentFunction(Parser $parser, Node $fakeNode, $args, int $line) : AbstractExpression
+    public static function parseParentFunction(Parser $parser, Node $fakeNode, $args, int $line): AbstractExpression
     {
-        if (!($blockName = $parser->peekBlockStack())) {
+        if (!$blockName = $parser->peekBlockStack()) {
             throw new SyntaxError('Calling the "parent" function outside of a block is forbidden.', $line, $parser->getStream()->getSourceContext());
         }
         if (!$parser->hasInheritance()) {
@@ -1938,7 +1937,7 @@ final class CoreExtension extends AbstractExtension
     /**
      * @internal
      */
-    public static function parseBlockFunction(Parser $parser, Node $fakeNode, $args, int $line) : AbstractExpression
+    public static function parseBlockFunction(Parser $parser, Node $fakeNode, $args, int $line): AbstractExpression
     {
         $fakeFunction = new TwigFunction('block', static fn($name, $template = null) => null);
         $args = (new CallableArgumentsExtractor($fakeNode, $fakeFunction))->extractArguments($args);
@@ -1947,7 +1946,7 @@ final class CoreExtension extends AbstractExtension
     /**
      * @internal
      */
-    public static function parseAttributeFunction(Parser $parser, Node $fakeNode, $args, int $line) : AbstractExpression
+    public static function parseAttributeFunction(Parser $parser, Node $fakeNode, $args, int $line): AbstractExpression
     {
         $fakeFunction = new TwigFunction('attribute', static fn($variable, $attribute, $arguments = null) => null);
         $args = (new CallableArgumentsExtractor($fakeNode, $fakeFunction))->extractArguments($args);
@@ -1965,7 +1964,7 @@ final class CoreExtension extends AbstractExtension
      * @return \Closure|bool A closure checking that the property is initialized, true to only rely on isset(),
      *                       or false when the property cannot be read from outside the object
      */
-    private static function getPropertyChecker(string $class, string $property) : \Closure|bool
+    private static function getPropertyChecker(string $class, string $property): \Closure|bool
     {
         static $classReflectors = [];
         $class = $classReflectors[$class] ??= new \ReflectionClass($class);

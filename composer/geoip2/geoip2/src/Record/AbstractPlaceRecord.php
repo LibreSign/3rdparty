@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\GeoIp2\Record;
 
-/** @internal */
 abstract class AbstractPlaceRecord extends AbstractNamedRecord
 {
     /**
@@ -32,7 +31,7 @@ abstract class AbstractPlaceRecord extends AbstractNamedRecord
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = parent::jsonSerialize();
         if ($this->confidence !== null) {

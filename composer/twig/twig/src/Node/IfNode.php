@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Test\TrueTest;
  * Represents an if node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class IfNode extends Node
@@ -34,7 +33,7 @@ class IfNode extends Node
         }
         parent::__construct($nodes, [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         for ($i = 0, $count = \count($this->getNode('tests')); $i < $count; $i += 2) {

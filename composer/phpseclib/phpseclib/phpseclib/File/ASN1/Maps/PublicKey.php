@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * PublicKey
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PublicKey
 {

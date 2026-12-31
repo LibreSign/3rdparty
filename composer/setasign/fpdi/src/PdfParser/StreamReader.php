@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser;
 
 /**
  * A stream reader class
- * @internal
  */
 class StreamReader
 {

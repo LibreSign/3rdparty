@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a types node.
  *
  * @author Jeroen Versteeg <jeroen@alisqi.com>
- * @internal
  */
 #[YieldReady]
 class TypesNode extends Node

@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Writer;
 
 use OCA\Libresign\Vendor\Mpdf\Strict;
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 final class BackgroundWriter
 {
     use Strict;
@@ -23,7 +22,7 @@ final class BackgroundWriter
     }
     public function writePatterns()
     {
-        $patternCount = \count($this->mpdf->patterns);
+        $patternCount = count($this->mpdf->patterns);
         for ($i = 1; $i <= $patternCount; $i++) {
             $x = $this->mpdf->patterns[$i]['x'];
             $y = $this->mpdf->patterns[$i]['y'];
@@ -51,7 +50,7 @@ final class BackgroundWriter
                 $y_repeat = \false;
             }
             $x_pos = $this->mpdf->patterns[$i]['x_pos'];
-            if (\false !== \strpos($x_pos, '%')) {
+            if (\false !== strpos($x_pos, '%')) {
                 $x_pos = (float) $x_pos;
                 $x_pos /= 100;
                 if (isset($bpa['w']) && $bpa['w']) {
@@ -61,7 +60,7 @@ final class BackgroundWriter
                 }
             }
             $y_pos = $this->mpdf->patterns[$i]['y_pos'];
-            if (\false !== \strpos($y_pos, '%')) {
+            if (\false !== strpos($y_pos, '%')) {
                 $y_pos = (float) $y_pos;
                 $y_pos /= 100;
                 if (isset($bpa['h']) && $bpa['h']) {
@@ -111,7 +110,7 @@ final class BackgroundWriter
                 // Set in classes/svg array['fo'] = true
                 // Required that _putshaders comes before _putpatterns in _putresources
                 // This adds any resources associated with any FormObject to every Formobject - overkill but works!
-                if (\count($this->mpdf->extgstates)) {
+                if (count($this->mpdf->extgstates)) {
                     $this->writer->write('/ExtGState <<');
                     foreach ($this->mpdf->extgstates as $k => $extgstate) {
                         if (isset($extgstate['fo']) && $extgstate['fo']) {
@@ -125,7 +124,7 @@ final class BackgroundWriter
                     $this->writer->write('>>');
                 }
                 /* -- BACKGROUNDS -- */
-                if (isset($this->mpdf->gradients) && \count($this->mpdf->gradients) > 0) {
+                if (isset($this->mpdf->gradients) && count($this->mpdf->gradients) > 0) {
                     $this->writer->write('/Shading <<');
                     foreach ($this->mpdf->gradients as $id => $grad) {
                         if (isset($grad['fo']) && $grad['fo']) {
@@ -160,36 +159,36 @@ final class BackgroundWriter
             $this->mpdf->patterns[$i]['n'] = $this->mpdf->n;
             $this->writer->write('<< /Type /Pattern /PatternType 1 /PaintType 1 /TilingType 2');
             $this->writer->write('/Resources ' . ($this->mpdf->n - 1) . ' 0 R');
-            $this->writer->write(\sprintf('/BBox [0 0 %.3F %.3F]', $orig_w, $orig_h));
+            $this->writer->write(sprintf('/BBox [0 0 %.3F %.3F]', $orig_w, $orig_h));
             if ($x_repeat) {
-                $this->writer->write(\sprintf('/XStep %.3F', $orig_w));
+                $this->writer->write(sprintf('/XStep %.3F', $orig_w));
             } else {
-                $this->writer->write(\sprintf('/XStep %d', 99999));
+                $this->writer->write(sprintf('/XStep %d', 99999));
             }
             if ($y_repeat) {
-                $this->writer->write(\sprintf('/YStep %.3F', $orig_h));
+                $this->writer->write(sprintf('/YStep %.3F', $orig_h));
             } else {
-                $this->writer->write(\sprintf('/YStep %d', 99999));
+                $this->writer->write(sprintf('/YStep %d', 99999));
             }
             if ($itype === 'svg' || $itype === 'wmf') {
-                $this->writer->write(\sprintf('/Matrix [1 0 0 -1 %.3F %.3F]', $adj_x, $adj_y + $orig_h));
-                $s = \sprintf('q %.3F 0 0 %.3F %.3F %.3F cm /FO%d Do Q', $orig_w / $fo_w, -$orig_h / $fo_h, -($orig_w / $fo_w) * $wmf_x, $orig_w / $fo_w * $wmf_y, $image_id);
+                $this->writer->write(sprintf('/Matrix [1 0 0 -1 %.3F %.3F]', $adj_x, $adj_y + $orig_h));
+                $s = sprintf('q %.3F 0 0 %.3F %.3F %.3F cm /FO%d Do Q', $orig_w / $fo_w, -$orig_h / $fo_h, -($orig_w / $fo_w) * $wmf_x, $orig_w / $fo_w * $wmf_y, $image_id);
             } else {
-                $this->writer->write(\sprintf('/Matrix [1 0 0 1 %.3F %.3F]', $adj_x, $adj_y));
-                $s = \sprintf('q %.3F 0 0 %.3F 0 0 cm /I%d Do Q', $orig_w, $orig_h, $image_id);
+                $this->writer->write(sprintf('/Matrix [1 0 0 1 %.3F %.3F]', $adj_x, $adj_y));
+                $s = sprintf('q %.3F 0 0 %.3F 0 0 cm /I%d Do Q', $orig_w, $orig_h, $image_id);
             }
             if ($this->mpdf->compress) {
                 $this->writer->write('/Filter /FlateDecode');
-                $s = \gzcompress($s);
+                $s = gzcompress($s);
             }
-            $this->writer->write('/Length ' . \strlen($s) . '>>');
+            $this->writer->write('/Length ' . strlen($s) . '>>');
             $this->writer->stream($s);
             $this->writer->write('endobj');
         }
     }
     public function writeShaders()
     {
-        $maxid = \count($this->mpdf->gradients);
+        $maxid = count($this->mpdf->gradients);
         // index for transparency gradients
         foreach ($this->mpdf->gradients as $id => $grad) {
             if (empty($grad['is_mask']) && ($grad['type'] == 2 || $grad['type'] == 3)) {
@@ -200,20 +199,20 @@ final class BackgroundWriter
                 $fn = [];
                 $bd = [];
                 $en = [];
-                for ($i = 0; $i < \count($grad['stops']) - 1; $i++) {
+                for ($i = 0; $i < count($grad['stops']) - 1; $i++) {
                     $fn[] = $this->mpdf->n + 1 + $i . ' 0 R';
                     $en[] = '0 1';
                     if ($i > 0) {
-                        $bd[] = \sprintf('%.3F', $grad['stops'][$i]['offset']);
+                        $bd[] = sprintf('%.3F', $grad['stops'][$i]['offset']);
                     }
                 }
-                $this->writer->write('/Functions [' . \implode(' ', $fn) . ']');
-                $this->writer->write('/Bounds [' . \implode(' ', $bd) . ']');
-                $this->writer->write('/Encode [' . \implode(' ', $en) . ']');
+                $this->writer->write('/Functions [' . implode(' ', $fn) . ']');
+                $this->writer->write('/Bounds [' . implode(' ', $bd) . ']');
+                $this->writer->write('/Encode [' . implode(' ', $en) . ']');
                 $this->writer->write('>>');
                 $this->writer->write('endobj');
                 $f1 = $this->mpdf->n;
-                for ($i = 0; $i < \count($grad['stops']) - 1; $i++) {
+                for ($i = 0; $i < count($grad['stops']) - 1; $i++) {
                     $this->writer->object();
                     $this->writer->write('<<');
                     $this->writer->write('/FunctionType 2');
@@ -234,26 +233,26 @@ final class BackgroundWriter
                     $fn = [];
                     $bd = [];
                     $en = [];
-                    for ($i = 0; $i < \count($grad['stops']) - 1; $i++) {
+                    for ($i = 0; $i < count($grad['stops']) - 1; $i++) {
                         $fn[] = $this->mpdf->n + 1 + $i . ' 0 R';
                         $en[] = '0 1';
                         if ($i > 0) {
-                            $bd[] = \sprintf('%.3F', $grad['stops'][$i]['offset']);
+                            $bd[] = sprintf('%.3F', $grad['stops'][$i]['offset']);
                         }
                     }
-                    $this->writer->write('/Functions [' . \implode(' ', $fn) . ']');
-                    $this->writer->write('/Bounds [' . \implode(' ', $bd) . ']');
-                    $this->writer->write('/Encode [' . \implode(' ', $en) . ']');
+                    $this->writer->write('/Functions [' . implode(' ', $fn) . ']');
+                    $this->writer->write('/Bounds [' . implode(' ', $bd) . ']');
+                    $this->writer->write('/Encode [' . implode(' ', $en) . ']');
                     $this->writer->write('>>');
                     $this->writer->write('endobj');
                     $f2 = $this->mpdf->n;
-                    for ($i = 0; $i < \count($grad['stops']) - 1; $i++) {
+                    for ($i = 0; $i < count($grad['stops']) - 1; $i++) {
                         $this->writer->object();
                         $this->writer->write('<<');
                         $this->writer->write('/FunctionType 2');
                         $this->writer->write('/Domain [0 1]');
-                        $this->writer->write(\sprintf('/C0 [%.3F]', $grad['stops'][$i]['opacity']));
-                        $this->writer->write(\sprintf('/C1 [%.3F]', $grad['stops'][$i + 1]['opacity']));
+                        $this->writer->write(sprintf('/C0 [%.3F]', $grad['stops'][$i]['opacity']));
+                        $this->writer->write(sprintf('/C1 [%.3F]', $grad['stops'][$i + 1]['opacity']));
                         $this->writer->write('/N 1');
                         $this->writer->write('>>');
                         $this->writer->write('endobj');
@@ -271,7 +270,7 @@ final class BackgroundWriter
                     $this->writer->write('/ColorSpace /DeviceRGB');
                 }
                 if ($grad['type'] == 2) {
-                    $this->writer->write(\sprintf('/Coords [%.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $grad['coords'][2], $grad['coords'][3]));
+                    $this->writer->write(sprintf('/Coords [%.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $grad['coords'][2], $grad['coords'][3]));
                     $this->writer->write('/Function ' . $f1 . ' 0 R');
                     $this->writer->write('/Extend [' . $grad['extend'][0] . ' ' . $grad['extend'][1] . '] ');
                     $this->writer->write('>>');
@@ -282,7 +281,7 @@ final class BackgroundWriter
                     if (isset($grad['coords'][5]) && $grad['coords'][5]) {
                         $ir = $grad['coords'][5];
                     }
-                    $this->writer->write(\sprintf('/Coords [%.3F %.3F %.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $ir, $grad['coords'][2], $grad['coords'][3], $grad['coords'][4]));
+                    $this->writer->write(sprintf('/Coords [%.3F %.3F %.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $ir, $grad['coords'][2], $grad['coords'][3], $grad['coords'][4]));
                     $this->writer->write('/Function ' . $f1 . ' 0 R');
                     $this->writer->write('/Extend [' . $grad['extend'][0] . ' ' . $grad['extend'][1] . '] ');
                     $this->writer->write('>>');
@@ -297,7 +296,7 @@ final class BackgroundWriter
                         $this->writer->write('/Decode[0 1 0 1 0 1 0 1 0 1]');
                     }
                     $this->writer->write('/BitsPerFlag 8');
-                    $this->writer->write('/Length ' . \strlen($grad['stream']));
+                    $this->writer->write('/Length ' . strlen($grad['stream']));
                     $this->writer->write('>>');
                     $this->writer->stream($grad['stream']);
                 }
@@ -320,7 +319,7 @@ final class BackgroundWriter
                 $this->writer->write('/ShadingType ' . $grad['type']);
                 $this->writer->write('/ColorSpace /DeviceGray');
                 if ($grad['type'] == 2) {
-                    $this->writer->write(\sprintf('/Coords [%.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $grad['coords'][2], $grad['coords'][3]));
+                    $this->writer->write(sprintf('/Coords [%.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $grad['coords'][2], $grad['coords'][3]));
                     $this->writer->write('/Function ' . $f2 . ' 0 R');
                     $this->writer->write('/Extend [' . $grad['extend'][0] . ' ' . $grad['extend'][1] . '] ');
                     $this->writer->write('>>');
@@ -331,7 +330,7 @@ final class BackgroundWriter
                     if (isset($grad['coords'][5]) && $grad['coords'][5]) {
                         $ir = $grad['coords'][5];
                     }
-                    $this->writer->write(\sprintf('/Coords [%.3F %.3F %.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $ir, $grad['coords'][2], $grad['coords'][3], $grad['coords'][4]));
+                    $this->writer->write(sprintf('/Coords [%.3F %.3F %.3F %.3F %.3F %.3F]', $grad['coords'][0], $grad['coords'][1], $ir, $grad['coords'][2], $grad['coords'][3], $grad['coords'][4]));
                     $this->writer->write('/Function ' . $f2 . ' 0 R');
                     $this->writer->write('/Extend [' . $grad['extend'][0] . ' ' . $grad['extend'][1] . '] ');
                     $this->writer->write('>>');
@@ -340,7 +339,7 @@ final class BackgroundWriter
                     $this->writer->write('/BitsPerComponent 8');
                     $this->writer->write('/Decode[0 1 0 1 0 1]');
                     $this->writer->write('/BitsPerFlag 8');
-                    $this->writer->write('/Length ' . \strlen($grad['stream_trans']));
+                    $this->writer->write('/Length ' . strlen($grad['stream_trans']));
                     $this->writer->write('>>');
                     $this->writer->stream($grad['stream_trans']);
                 }
@@ -356,9 +355,9 @@ final class BackgroundWriter
                 // Need to extend size of viewing box in case of transformations
                 $str = 'q /a0 gs /Pattern cs /p' . $transid . ' scn -' . $this->mpdf->wPt / 2 . ' -' . $this->mpdf->hPt / 2 . ' ' . 2 * $this->mpdf->wPt . ' ' . 2 * $this->mpdf->hPt . ' re f Q';
                 $filter = $this->mpdf->compress ? '/Filter /FlateDecode ' : '';
-                $p = $this->mpdf->compress ? \gzcompress($str) : $str;
+                $p = $this->mpdf->compress ? gzcompress($str) : $str;
                 $this->writer->write('<< /Type /XObject /Subtype /Form /FormType 1 ' . $filter);
-                $this->writer->write('/Length ' . \strlen($p));
+                $this->writer->write('/Length ' . strlen($p));
                 $this->writer->write('/BBox [-' . $this->mpdf->wPt / 2 . ' -' . $this->mpdf->hPt / 2 . ' ' . 2 * $this->mpdf->wPt . ' ' . 2 * $this->mpdf->hPt . ']');
                 $this->writer->write('/Group << /Type /Group /S /Transparency /CS /DeviceGray >>');
                 $this->writer->write('/Resources <<');

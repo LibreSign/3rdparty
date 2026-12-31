@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Position\PagePosition;
  *
  * @implements PagerfantaInterface<T>
  * @implements OffsetPagerInterface<T>
- * @internal
  */
 class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSerializable
 {
@@ -56,7 +55,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @return self<T>
      */
-    public static function createForCurrentPageWithMaxPerPage(AdapterInterface $adapter, int $currentPage, int $maxPerPage) : self
+    public static function createForCurrentPageWithMaxPerPage(AdapterInterface $adapter, int $currentPage, int $maxPerPage): self
     {
         $pagerfanta = new self($adapter);
         $pagerfanta->setMaxPerPage($maxPerPage);
@@ -66,31 +65,31 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @return AdapterInterface<T>
      */
-    public function getAdapter() : AdapterInterface
+    public function getAdapter(): AdapterInterface
     {
         return $this->adapter;
     }
     /**
      * @return $this
      */
-    public function setAllowOutOfRangePages(bool $allowOutOfRangePages) : PagerfantaInterface
+    public function setAllowOutOfRangePages(bool $allowOutOfRangePages): PagerfantaInterface
     {
         $this->allowOutOfRangePages = $allowOutOfRangePages;
         return $this;
     }
-    public function getAllowOutOfRangePages() : bool
+    public function getAllowOutOfRangePages(): bool
     {
         return $this->allowOutOfRangePages;
     }
     /**
      * @return $this
      */
-    public function setNormalizeOutOfRangePages(bool $normalizeOutOfRangePages) : PagerfantaInterface
+    public function setNormalizeOutOfRangePages(bool $normalizeOutOfRangePages): PagerfantaInterface
     {
         $this->normalizeOutOfRangePages = $normalizeOutOfRangePages;
         return $this;
     }
-    public function getNormalizeOutOfRangePages() : bool
+    public function getNormalizeOutOfRangePages(): bool
     {
         return $this->normalizeOutOfRangePages;
     }
@@ -99,7 +98,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws LessThan1MaxPerPageException if the page is less than 1
      */
-    public function setMaxPerPage(int $maxPerPage) : PagerfantaInterface
+    public function setMaxPerPage(int $maxPerPage): PagerfantaInterface
     {
         $this->filterMaxPerPage($maxPerPage);
         \assert($maxPerPage > 0);
@@ -108,27 +107,27 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
         $this->filterOutOfRangeCurrentPage($this->currentPage);
         return $this;
     }
-    private function filterMaxPerPage(int $maxPerPage) : void
+    private function filterMaxPerPage(int $maxPerPage): void
     {
         $this->checkMaxPerPage($maxPerPage);
     }
     /**
      * @throws LessThan1MaxPerPageException if the page is less than 1
      */
-    private function checkMaxPerPage(int $maxPerPage) : void
+    private function checkMaxPerPage(int $maxPerPage): void
     {
         if ($maxPerPage < 1) {
             throw new LessThan1MaxPerPageException();
         }
     }
-    private function resetForMaxPerPageChange() : void
+    private function resetForMaxPerPageChange(): void
     {
         $this->currentPageResults = null;
     }
     /**
      * @return positive-int
      */
-    public function getMaxPerPage() : int
+    public function getMaxPerPage(): int
     {
         return $this->maxPerPage;
     }
@@ -138,7 +137,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      * @throws LessThan1CurrentPageException  if the current page is less than 1
      * @throws OutOfRangeCurrentPageException if It is not allowed out of range pages and they are not normalized
      */
-    public function setCurrentPage(int $currentPage) : PagerfantaInterface
+    public function setCurrentPage(int $currentPage): PagerfantaInterface
     {
         $this->currentPage = $this->filterCurrentPage($currentPage);
         $this->resetForCurrentPageChange();
@@ -147,7 +146,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @return positive-int
      */
-    private function filterCurrentPage(int $currentPage) : int
+    private function filterCurrentPage(int $currentPage): int
     {
         $this->checkCurrentPage($currentPage);
         \assert($currentPage > 0);
@@ -156,7 +155,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @throws LessThan1CurrentPageException if the current page is less than 1
      */
-    private function checkCurrentPage(int $currentPage) : void
+    private function checkCurrentPage(int $currentPage): void
     {
         if ($currentPage < 1) {
             throw new LessThan1CurrentPageException();
@@ -167,18 +166,18 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @return positive-int
      */
-    private function filterOutOfRangeCurrentPage(int $currentPage) : int
+    private function filterOutOfRangeCurrentPage(int $currentPage): int
     {
         if ($this->notAllowedCurrentPageOutOfRange($currentPage)) {
             return $this->normalizeOutOfRangeCurrentPage($currentPage);
         }
         return $currentPage;
     }
-    private function notAllowedCurrentPageOutOfRange(int $currentPage) : bool
+    private function notAllowedCurrentPageOutOfRange(int $currentPage): bool
     {
         return !$this->getAllowOutOfRangePages() && $this->currentPageOutOfRange($currentPage);
     }
-    private function currentPageOutOfRange(int $currentPage) : bool
+    private function currentPageOutOfRange(int $currentPage): bool
     {
         return $currentPage > 1 && $currentPage > $this->getNbPages();
     }
@@ -187,35 +186,35 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws OutOfRangeCurrentPageException if the page should not be normalized
      */
-    private function normalizeOutOfRangeCurrentPage(int $currentPage) : int
+    private function normalizeOutOfRangeCurrentPage(int $currentPage): int
     {
         if ($this->getNormalizeOutOfRangePages()) {
             return $this->getNbPages();
         }
         throw new OutOfRangeCurrentPageException(\sprintf('Page "%d" does not exist. The currentPage must be inferior to "%d"', $currentPage, $this->getNbPages()));
     }
-    private function resetForCurrentPageChange() : void
+    private function resetForCurrentPageChange(): void
     {
         $this->currentPageResults = null;
     }
     /**
      * @return positive-int
      */
-    public function getCurrentPage() : int
+    public function getCurrentPage(): int
     {
         return $this->currentPage;
     }
     /**
      * @return iterable<array-key, T>
      */
-    public function getCurrentPageResults() : iterable
+    public function getCurrentPageResults(): iterable
     {
         return $this->currentPageResults ??= $this->getCurrentPageResultsFromAdapter();
     }
     /**
      * @return iterable<array-key, T>
      */
-    private function getCurrentPageResultsFromAdapter() : iterable
+    private function getCurrentPageResultsFromAdapter(): iterable
     {
         $offset = $this->calculateOffsetForCurrentPageResults();
         $length = $this->getMaxPerPage();
@@ -224,35 +223,35 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @return int<0, max>
      */
-    private function calculateOffsetForCurrentPageResults() : int
+    private function calculateOffsetForCurrentPageResults(): int
     {
         return ($this->getCurrentPage() - 1) * $this->getMaxPerPage();
     }
     /**
      * @return int<0, max>
      */
-    public function getCurrentPageOffsetStart() : int
+    public function getCurrentPageOffsetStart(): int
     {
         return 0 !== $this->getNbResults() ? $this->calculateOffsetForCurrentPageResults() + 1 : 0;
     }
     /**
      * @return int<0, max>
      */
-    public function getCurrentPageOffsetEnd() : int
+    public function getCurrentPageOffsetEnd(): int
     {
         return $this->hasNextPage() ? $this->getCurrentPage() * $this->getMaxPerPage() : $this->getNbResults();
     }
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->nbResults ??= $this->getAdapter()->getNbResults();
     }
     /**
      * @return positive-int
      */
-    public function getNbPages() : int
+    public function getNbPages(): int
     {
         $nbPages = $this->calculateNbPages();
         if (0 === $nbPages) {
@@ -266,14 +265,14 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @return int<0, max>
      */
-    private function calculateNbPages() : int
+    private function calculateNbPages(): int
     {
-        return (int) \ceil($this->getNbResults() / $this->getMaxPerPage());
+        return (int) ceil($this->getNbResults() / $this->getMaxPerPage());
     }
     /**
      * @return positive-int
      */
-    private function minimumNbPages() : int
+    private function minimumNbPages(): int
     {
         return 1;
     }
@@ -282,7 +281,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws LessThan1MaxPagesException if the max number of pages is less than 1
      */
-    public function setMaxNbPages(int $maxNbPages) : PagerfantaInterface
+    public function setMaxNbPages(int $maxNbPages): PagerfantaInterface
     {
         if ($maxNbPages < 1) {
             throw new LessThan1MaxPagesException();
@@ -293,16 +292,16 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @return $this
      */
-    public function resetMaxNbPages() : PagerfantaInterface
+    public function resetMaxNbPages(): PagerfantaInterface
     {
         $this->maxNbPages = null;
         return $this;
     }
-    public function haveToPaginate() : bool
+    public function haveToPaginate(): bool
     {
         return $this->getNbResults() > $this->maxPerPage;
     }
-    public function hasPreviousPage() : bool
+    public function hasPreviousPage(): bool
     {
         return $this->currentPage > 1;
     }
@@ -311,7 +310,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws LogicException if there is no previous page
      */
-    public function getPreviousPage() : int
+    public function getPreviousPage(): int
     {
         if (!$this->hasPreviousPage()) {
             throw new LogicException('There is no previous page.');
@@ -322,11 +321,11 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @throws LogicException if there is no previous page
      */
-    public function getPreviousPosition() : PagePosition
+    public function getPreviousPosition(): PagePosition
     {
         return new PagePosition($this->getPreviousPage());
     }
-    public function hasNextPage() : bool
+    public function hasNextPage(): bool
     {
         return $this->currentPage < $this->getNbPages();
     }
@@ -335,7 +334,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws LogicException if there is no next page
      */
-    public function getNextPage() : int
+    public function getNextPage(): int
     {
         if (!$this->hasNextPage()) {
             throw new LogicException('There is no next page.');
@@ -345,7 +344,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
     /**
      * @throws LogicException if there is no next page
      */
-    public function getNextPosition() : PagePosition
+    public function getNextPosition(): PagePosition
     {
         return new PagePosition($this->getNextPage());
     }
@@ -358,7 +357,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @return int<0, max>
      */
-    public function count() : int
+    public function count(): int
     {
         return $this->getNbResults();
     }
@@ -367,7 +366,7 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws InvalidArgumentException if an iterator cannot be created from the adapter slice
      */
-    public function getIterator() : \Traversable
+    public function getIterator(): \Traversable
     {
         $results = $this->getCurrentPageResults();
         if ($results instanceof \Iterator) {
@@ -379,16 +378,16 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
         if (\is_array($results)) {
             return new \ArrayIterator($results);
         }
-        throw new InvalidArgumentException(\sprintf('Cannot create iterator with page results of type "%s".', \get_debug_type($results)));
+        throw new InvalidArgumentException(\sprintf('Cannot create iterator with page results of type "%s".', get_debug_type($results)));
     }
     /**
      * @return T[]
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $results = $this->getCurrentPageResults();
         if ($results instanceof \Traversable) {
-            return \iterator_to_array($results);
+            return iterator_to_array($results);
         }
         return $results;
     }
@@ -401,23 +400,23 @@ class Pagerfanta implements PagerfantaInterface, OffsetPagerInterface, \JsonSeri
      *
      * @throws OutOfBoundsException if the item is outside the result set
      */
-    public function getPageNumberForItemAtPosition(int $position) : int
+    public function getPageNumberForItemAtPosition(int $position): int
     {
         if ($this->getNbResults() < $position) {
             throw new OutOfBoundsException(\sprintf('Item requested at position %d, but there are only %d items.', $position, $this->getNbResults()));
         }
-        return (int) \ceil($position / $this->getMaxPerPage());
+        return (int) ceil($position / $this->getMaxPerPage());
     }
     /**
      * Generates an iterator to automatically iterate over all pages in a result set.
      *
      * @return \Generator<int, T, mixed, void>
      */
-    public function autoPagingIterator() : \Generator
+    public function autoPagingIterator(): \Generator
     {
         while (\true) {
             foreach ($this->getCurrentPageResults() as $item) {
-                (yield $item);
+                yield $item;
             }
             if (!$this->hasNextPage()) {
                 break;

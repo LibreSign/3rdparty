@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * mapping is from <ftp://ftp.rsasecurity.com/pub/pkcs/ascii/pkcs-6.asc>
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class ExtendedCertificate
 {

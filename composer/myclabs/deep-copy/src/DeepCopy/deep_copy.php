@@ -3,7 +3,7 @@
 namespace OCA\Libresign\Vendor\DeepCopy;
 
 use function function_exists;
-if (\false === function_exists('OCA\\Libresign\\Vendor\\DeepCopy\\deep_copy')) {
+if (\false === function_exists('OCA\Libresign\Vendor\DeepCopy\deep_copy')) {
     /**
      * Deep copies the given value.
      *
@@ -11,7 +11,6 @@ if (\false === function_exists('OCA\\Libresign\\Vendor\\DeepCopy\\deep_copy')) {
      * @param bool  $useCloneMethod
      *
      * @return mixed
-     * @internal
      */
     function deep_copy($value, $useCloneMethod = \false)
     {

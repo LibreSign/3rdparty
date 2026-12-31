@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * RSASSA_PSS_params
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class RSASSA_PSS_params
 {

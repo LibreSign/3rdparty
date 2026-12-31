@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\BaconQrCode\Common;
  * Most versions will use blocks of differing sizes within one version, so, this encapsulates the parameters for each
  * set of blocks. It also holds the number of error-correction codewords per block since it will be the same across all
  * blocks within one version.
- * @internal
  */
 final class EcBlocks
 {
@@ -26,14 +25,14 @@ final class EcBlocks
     /**
      * Returns the number of EC codewords per block.
      */
-    public function getEcCodewordsPerBlock() : int
+    public function getEcCodewordsPerBlock(): int
     {
         return $this->ecCodewordsPerBlock;
     }
     /**
      * Returns the total number of EC block appearances.
      */
-    public function getNumBlocks() : int
+    public function getNumBlocks(): int
     {
         $total = 0;
         foreach ($this->ecBlocks as $ecBlock) {
@@ -44,7 +43,7 @@ final class EcBlocks
     /**
      * Returns the total count of EC codewords.
      */
-    public function getTotalEcCodewords() : int
+    public function getTotalEcCodewords(): int
     {
         return $this->ecCodewordsPerBlock * $this->getNumBlocks();
     }
@@ -53,7 +52,7 @@ final class EcBlocks
      *
      * @return EcBlock[]
      */
-    public function getEcBlocks() : array
+    public function getEcBlocks(): array
     {
         return $this->ecBlocks;
     }

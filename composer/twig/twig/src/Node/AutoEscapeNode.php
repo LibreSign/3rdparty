@@ -22,7 +22,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * If autoescaping is disabled, then the value is false.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class AutoEscapeNode extends Node
@@ -31,7 +30,7 @@ class AutoEscapeNode extends Node
     {
         parent::__construct(['body' => $body], ['value' => $value], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('body'));
     }

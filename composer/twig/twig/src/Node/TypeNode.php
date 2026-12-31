@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Attribute\YieldReady;
  * Represents a type declaration node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 final class TypeNode extends Node

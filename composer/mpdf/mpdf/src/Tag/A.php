@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class A extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
@@ -13,14 +12,14 @@ class A extends Tag
             /* -- BOOKMARKS -- */
             if ($this->mpdf->anchor2Bookmark) {
                 $objattr = [];
-                $objattr['CONTENT'] = \htmlspecialchars_decode($attr['NAME'], \ENT_QUOTES);
+                $objattr['CONTENT'] = htmlspecialchars_decode($attr['NAME'], \ENT_QUOTES);
                 $objattr['type'] = 'bookmark';
                 if (!empty($attr['LEVEL'])) {
                     $objattr['bklevel'] = $attr['LEVEL'];
                 } else {
                     $objattr['bklevel'] = 0;
                 }
-                $e = Mpdf::OBJECT_IDENTIFIER . "type=bookmark,objattr=" . \serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
+                $e = Mpdf::OBJECT_IDENTIFIER . "type=bookmark,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
             }
             /* -- END BOOKMARKS -- */
             if ($this->mpdf->tableLevel) {

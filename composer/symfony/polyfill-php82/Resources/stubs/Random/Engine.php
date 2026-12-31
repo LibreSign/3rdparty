@@ -11,9 +11,8 @@
 namespace OCA\Libresign\Vendor\Random;
 
 if (\PHP_VERSION_ID < 80200) {
-    /** @internal */
     interface Engine
     {
-        public function generate() : string;
+        public function generate(): string;
     }
 }

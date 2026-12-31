@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\BaconQrCode\Renderer\Color;
 
 use OCA\Libresign\Vendor\BaconQrCode\Exception;
-/** @internal */
 final class Alpha implements ColorInterface
 {
     /**
@@ -16,23 +15,23 @@ final class Alpha implements ColorInterface
             throw new Exception\InvalidArgumentException('Alpha must be between 0 and 100');
         }
     }
-    public function getAlpha() : int
+    public function getAlpha(): int
     {
         return $this->alpha;
     }
-    public function getBaseColor() : ColorInterface
+    public function getBaseColor(): ColorInterface
     {
         return $this->baseColor;
     }
-    public function toRgb() : Rgb
+    public function toRgb(): Rgb
     {
         return $this->baseColor->toRgb();
     }
-    public function toCmyk() : Cmyk
+    public function toCmyk(): Cmyk
     {
         return $this->baseColor->toCmyk();
     }
-    public function toGray() : Gray
+    public function toGray(): Gray
     {
         return $this->baseColor->toGray();
     }

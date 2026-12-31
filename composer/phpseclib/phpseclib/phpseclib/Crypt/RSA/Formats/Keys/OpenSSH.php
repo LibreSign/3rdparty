@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * OpenSSH Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class OpenSSH extends Progenitor
 {
@@ -50,7 +49,12 @@ abstract class OpenSSH extends Progenitor
      *     comment: ?string,
      * }
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         static $one;
         $one ??= new BigInteger(1);
@@ -71,28 +75,42 @@ abstract class OpenSSH extends Progenitor
         }
         // RFC 4253 § 6.6: string "ssh-rsa", mpint e, mpint n
         [$publicExponent, $modulus] = Strings::unpackSSH2('ii', $parsed['publicKey']);
-        if (\strlen($parsed['publicKey'])) {
-            throw new UnexpectedValueException('Unexpected trailing data after the public key (' . \strlen($parsed['publicKey']) . ' bytes)');
+        if (strlen($parsed['publicKey'])) {
+            throw new UnexpectedValueException('Unexpected trailing data after the public key (' . strlen($parsed['publicKey']) . ' bytes)');
         }
         return ['isPublicKey' => \true, 'modulus' => $modulus, 'publicExponent' => $publicExponent, 'comment' => $parsed['comment']];
     }
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
+    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []): string
     {
         $RSAPublicKey = Strings::packSSH2('sii', 'ssh-rsa', $e, $n);
         if ($options['binary'] ?? self::$binary) {
             return $RSAPublicKey;
         }
         $comment = $options['comment'] ?? self::$comment;
-        $RSAPublicKey = 'ssh-rsa ' . \base64_encode($RSAPublicKey) . ' ' . $comment;
+        $RSAPublicKey = 'ssh-rsa ' . base64_encode($RSAPublicKey) . ' ' . $comment;
         return $RSAPublicKey;
     }
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $n,
+        BigInteger $e,
+        #[\SensitiveParameter]
+        BigInteger $d,
+        #[\SensitiveParameter]
+        array $primes,
+        #[\SensitiveParameter]
+        array $exponents,
+        #[\SensitiveParameter]
+        array $coefficients,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         $publicKey = self::savePublicKey($n, $e, ['binary' => \true]);
         $privateKey = Strings::packSSH2('si6', 'ssh-rsa', $n, $e, $d, $coefficients[2], $primes[1], $primes[2]);

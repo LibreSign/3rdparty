@@ -3,7 +3,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\ParagonIE\ConstantTime;
 
-use OCA\Libresign\Vendor\Override;
+use Override;
 /**
  *  Copyright (c) 2016 - 2022 Paragon Initiative Enterprises.
  *  Copyright (c) 2014 Steve "Sc00bz" Thomas (steve at tobtu dot com)
@@ -31,7 +31,6 @@ use OCA\Libresign\Vendor\Override;
  * [A-Z][a-z][0-9]\-_
  *
  * @package ParagonIE\ConstantTime
- * @internal
  */
 abstract class Base64UrlSafe extends Base64
 {
@@ -47,7 +46,7 @@ abstract class Base64UrlSafe extends Base64
      * @return int
      */
     #[Override]
-    protected static function decode6Bits(int $src) : int
+    protected static function decode6Bits(int $src): int
     {
         $ret = -1;
         // if ($src > 0x40 && $src < 0x5b) $ret += $src - 0x41 + 1; // -64
@@ -70,7 +69,7 @@ abstract class Base64UrlSafe extends Base64
      * @return string
      */
     #[Override]
-    protected static function encode6Bits(int $src) : string
+    protected static function encode6Bits(int $src): string
     {
         $diff = 0x41;
         // if ($src > 25) $diff += 0x61 - 0x41 - 26; // 6

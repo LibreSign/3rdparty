@@ -17,19 +17,18 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Base Type
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 interface BaseType
 {
-    public function enableForcedCache() : void;
-    public function disableForcedCache() : void;
-    public function isCacheForced() : bool;
-    public function setWrapping(string $wrapping) : void;
-    public function hasWrapping() : bool;
-    public function getEncodedWithWrapping() : string;
-    public function hasEncoded() : bool;
-    public function getEncoded() : string;
-    public function getEncodedLength() : int;
-    public function setEncoded(string $header, string $encoded) : void;
-    public function hasTypeID() : bool;
+    public function enableForcedCache(): void;
+    public function disableForcedCache(): void;
+    public function isCacheForced(): bool;
+    public function setWrapping(string $wrapping): void;
+    public function hasWrapping(): bool;
+    public function getEncodedWithWrapping(): string;
+    public function hasEncoded(): bool;
+    public function getEncoded(): string;
+    public function getEncodedLength(): int;
+    public function setEncoded(string $header, string $encoded): void;
+    public function hasTypeID(): bool;
 }

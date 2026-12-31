@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a block node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class BlockNode extends Node
@@ -26,7 +25,7 @@ class BlockNode extends Node
     {
         parent::__construct(['body' => $body], ['name' => $name], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this)->write("/**\n")->write(" * @return iterable<null|scalar|\\Stringable>\n")->write(" */\n")->write(\sprintf("public function block_%s(array \$context, array \$blocks = []): iterable\n", $this->getAttribute('name')), "{\n")->indent()->write("\$macros = \$this->macros;\n");
         $compiler->subcompile($this->getNode('body'))->write("return; yield;\n")->outdent()->write("}\n\n");

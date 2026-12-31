@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Adapter\AdapterInterface;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class SelectableAdapter implements AdapterInterface
 {
@@ -26,7 +25,7 @@ class SelectableAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->selectable->matching($this->createCriteria(0, null))->count();
     }
@@ -36,7 +35,7 @@ class SelectableAdapter implements AdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         if (0 === $length) {
             return [];
@@ -47,7 +46,7 @@ class SelectableAdapter implements AdapterInterface
      * @param int<0, max>      $firstResult
      * @param int<0, max>|null $maxResult
      */
-    private function createCriteria(int $firstResult, ?int $maxResult) : Criteria
+    private function createCriteria(int $firstResult, ?int $maxResult): Criteria
     {
         $criteria = clone $this->criteria;
         $criteria->setFirstResult($firstResult);

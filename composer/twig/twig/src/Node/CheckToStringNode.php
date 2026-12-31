@@ -22,7 +22,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
  * or {{ random(article) }}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class CheckToStringNode extends AbstractExpression
@@ -31,7 +30,7 @@ class CheckToStringNode extends AbstractExpression
     {
         parent::__construct(['expr' => $expr], ['spread' => $spread], $expr->getTemplateLine());
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $expr = $this->getNode('expr');
         $method = $this->getAttribute('spread') ? 'ensureSpreadAllowed' : 'ensureToStringAllowed';

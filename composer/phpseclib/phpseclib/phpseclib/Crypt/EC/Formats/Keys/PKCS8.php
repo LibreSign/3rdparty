@@ -40,7 +40,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * PKCS#8 Formatted EC Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS8 extends Progenitor
 {
@@ -60,7 +59,12 @@ abstract class PKCS8 extends Progenitor
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         // initialize_static_variables() is defined in both the trait and the parent class
         // when it's defined in two places it's the traits one that's called
@@ -69,8 +73,8 @@ abstract class PKCS8 extends Progenitor
         // one that's called
         self::initialize_static_variables();
         $isPublic = match (\true) {
-            \str_contains($key, 'PUBLIC') => \true,
-            \str_contains($key, 'PRIVATE') => \false,
+            str_contains($key, 'PUBLIC') => \true,
+            str_contains($key, 'PRIVATE') => \false,
             default => null,
         };
         $key = parent::load($key, $password);
@@ -115,17 +119,20 @@ abstract class PKCS8 extends Progenitor
     /**
      * Break a public or private EdDSA key down into its constituent components
      */
-    private static function loadEdDSA(#[\SensitiveParameter] array $key) : array
+    private static function loadEdDSA(
+        #[\SensitiveParameter]
+        array $key
+    ): array
     {
         $components = [];
         if (isset($key['privateKey'])) {
             $key['privateKey'] = (string) $key['privateKey'];
             $components['curve'] = $key['privateKeyAlgorithm']['algorithm'] == 'id-Ed25519' ? new Ed25519() : new Ed448();
-            $expected = \chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($components['curve']::SIZE);
-            if (\substr($key['privateKey'], 0, 2) != $expected) {
-                throw new UnexpectedValueException('The first two bytes of the ' . $key['privateKeyAlgorithm']['algorithm'] . ' private key field should be 0x' . \bin2hex($expected));
+            $expected = chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($components['curve']::SIZE);
+            if (substr($key['privateKey'], 0, 2) != $expected) {
+                throw new UnexpectedValueException('The first two bytes of the ' . $key['privateKeyAlgorithm']['algorithm'] . ' private key field should be 0x' . bin2hex($expected));
             }
-            $arr = $components['curve']->extractSecret(\substr($key['privateKey'], 2));
+            $arr = $components['curve']->extractSecret(substr($key['privateKey'], 2));
             $components['dA'] = $arr['dA'];
             $components['secret'] = $arr['secret'];
         }
@@ -138,21 +145,24 @@ abstract class PKCS8 extends Progenitor
         }
         return $components;
     }
-    private static function loadECDH(#[\SensitiveParameter] array $key) : array
+    private static function loadECDH(
+        #[\SensitiveParameter]
+        array $key
+    ): array
     {
         $components = [];
         if (isset($key['privateKey'])) {
             $components['curve'] = $key['privateKeyAlgorithm']['algorithm'] == 'id-X25519' ? new Curve25519() : new Curve448();
-            $expected = \chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($components['curve']::SIZE);
+            $expected = chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($components['curve']::SIZE);
             $privateKey = (string) $key['privateKey'];
-            if (\substr($privateKey, 0, 2) != $expected) {
-                throw new UnexpectedValueException('The first two bytes of the ' . $key['privateKeyAlgorithm']['algorithm'] . ' private key field should be 0x' . \bin2hex($expected));
+            if (substr($privateKey, 0, 2) != $expected) {
+                throw new UnexpectedValueException('The first two bytes of the ' . $key['privateKeyAlgorithm']['algorithm'] . ' private key field should be 0x' . bin2hex($expected));
             }
-            $components['dA'] = new BigInteger(\substr($privateKey, 2), 256);
+            $components['dA'] = new BigInteger(substr($privateKey, 2), 256);
         }
         if (isset($key['publicKey'])) {
             $components['curve'] ??= $key['publicKeyAlgorithm']['algorithm'] == 'id-X25519' ? new Curve25519() : new Curve448();
-            $components['QA'] = [$components['curve']->convertInteger(new BigInteger(\strrev($key['publicKey']), 256))];
+            $components['QA'] = [$components['curve']->convertInteger(new BigInteger(strrev($key['publicKey']), 256))];
         }
         if (isset($key['privateKey']) && !isset($components['QA'])) {
             $components['QA'] = self::deriveMontgomeryPublicKey($components);
@@ -164,11 +174,11 @@ abstract class PKCS8 extends Progenitor
      *
      * @param Integer[] $publicKey
      */
-    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []) : string
+    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []): string
     {
         self::initialize_static_variables();
         if ($curve instanceof MontgomeryCurve) {
-            return self::wrapPublicKey(key: \str_pad(\strrev($publicKey[0]->toBytes()), $curve::SIZE, "\x00", \STR_PAD_RIGHT), oid: $curve instanceof Curve25519 ? 'id-X25519' : 'id-X448', options: $options);
+            return self::wrapPublicKey(key: str_pad(strrev($publicKey[0]->toBytes()), $curve::SIZE, "\x00", \STR_PAD_RIGHT), oid: $curve instanceof Curve25519 ? 'id-X25519' : 'id-X448', options: $options);
         }
         if ($curve instanceof TwistedEdwardsCurve) {
             return self::wrapPublicKey(
@@ -187,14 +197,24 @@ abstract class PKCS8 extends Progenitor
      *
      * @param Integer[] $publicKey
      */
-    public static function savePrivateKey(#[\SensitiveParameter] BigInteger $privateKey, BaseCurve $curve, array $publicKey, #[\SensitiveParameter] ?string $secret = null, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        #[\SensitiveParameter]
+        BigInteger $privateKey,
+        BaseCurve $curve,
+        array $publicKey,
+        #[\SensitiveParameter]
+        ?string $secret = null,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         self::initialize_static_variables();
         if ($curve instanceof MontgomeryCurve) {
-            return self::wrapPrivateKey(key: \chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($curve::SIZE) . \str_pad($privateKey->toBytes(), $curve::SIZE, "\x00", \STR_PAD_LEFT), password: $password, oid: $curve instanceof Curve25519 ? 'id-X25519' : 'id-X448');
+            return self::wrapPrivateKey(key: chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($curve::SIZE) . str_pad($privateKey->toBytes(), $curve::SIZE, "\x00", \STR_PAD_LEFT), password: $password, oid: $curve instanceof Curve25519 ? 'id-X25519' : 'id-X448');
         }
         if ($curve instanceof TwistedEdwardsCurve) {
-            return self::wrapPrivateKey(key: "\x04" . \chr(\strlen($secret)) . $secret, password: $password, oid: $curve instanceof Ed25519 ? 'id-Ed25519' : 'id-Ed448', options: $options);
+            return self::wrapPrivateKey(key: "\x04" . chr(strlen($secret)) . $secret, password: $password, oid: $curve instanceof Ed25519 ? 'id-Ed25519' : 'id-Ed448', options: $options);
         }
         $publicKey = "\x04" . $publicKey[0]->toBytes() . $publicKey[1]->toBytes();
         $params = new ASN1\Element(self::encodeParameters($curve, \false, $options));

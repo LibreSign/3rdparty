@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\PdfP
 /**
  * @deprecated Since 1.1. PDF protection no longer shells out to qpdf; use {@see NativePdfProtectionApplier}.
  *             Kept for backwards compatibility: it now delegates to the native implementation.
- * @internal
  */
 final readonly class QpdfPdfProtectionApplier implements PdfProtectionApplierInterface
 {
@@ -21,7 +20,7 @@ final readonly class QpdfPdfProtectionApplier implements PdfProtectionApplierInt
     {
         $this->nativeApplier = new NativePdfProtectionApplier();
     }
-    public function apply(string $pdfContent, ProtectionOptionsDto $options) : string
+    public function apply(string $pdfContent, ProtectionOptionsDto $options): string
     {
         return $this->nativeApplier->apply($pdfContent, $options);
     }

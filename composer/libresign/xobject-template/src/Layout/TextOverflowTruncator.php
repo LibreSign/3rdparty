@@ -12,21 +12,21 @@ final readonly class TextOverflowTruncator
     public function __construct(private StandardFontMetrics $fontMetrics)
     {
     }
-    public function truncateWithEllipsis(string $text, float $maxWidth, string $fontAlias, float $fontSize) : string
+    public function truncateWithEllipsis(string $text, float $maxWidth, string $fontAlias, float $fontSize): string
     {
         if ($this->fontMetrics->measureString($fontAlias, $fontSize, $text) <= $maxWidth) {
             return $text;
         }
         return $this->forceEllipsis($text, $maxWidth, $fontAlias, $fontSize);
     }
-    public function forceEllipsis(string $text, float $maxWidth, string $fontAlias, float $fontSize) : string
+    public function forceEllipsis(string $text, float $maxWidth, string $fontAlias, float $fontSize): string
     {
         $ellipsis = '...';
         $ellipsisWidth = $this->fontMetrics->measureString($fontAlias, $fontSize, $ellipsis);
         $characters = $this->splitCharacters($text);
         foreach ($this->buildCandidates($characters) as $candidate) {
             if ($this->fontMetrics->measureString($fontAlias, $fontSize, $candidate) + $ellipsisWidth <= $maxWidth) {
-                return \rtrim($candidate) . $ellipsis;
+                return rtrim($candidate) . $ellipsis;
             }
         }
         return $ellipsis;
@@ -34,16 +34,16 @@ final readonly class TextOverflowTruncator
     /**
      * @return list<string>
      */
-    private function splitCharacters(string $text) : array
+    private function splitCharacters(string $text): array
     {
-        $characters = \preg_split('//u', $text, -1, \PREG_SPLIT_NO_EMPTY);
+        $characters = preg_split('//u', $text, -1, \PREG_SPLIT_NO_EMPTY);
         return $characters === \false ? [] : $characters;
     }
     /**
      * @param list<string> $characters
      * @return list<string>
      */
-    private function buildCandidates(array $characters) : array
+    private function buildCandidates(array $characters): array
     {
         $candidates = [];
         $candidate = '';
@@ -51,6 +51,6 @@ final readonly class TextOverflowTruncator
             $candidate .= $character;
             $candidates[] = $candidate;
         }
-        return \array_reverse($candidates);
+        return array_reverse($candidates);
     }
 }

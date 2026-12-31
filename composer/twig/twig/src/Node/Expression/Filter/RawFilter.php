@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigFilter;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class RawFilter extends FilterExpression
 {
@@ -35,7 +34,7 @@ class RawFilter extends FilterExpression
         }
         parent::__construct($node, $filter ?: new TwigFilter('raw', null, ['is_safe' => ['all']]), $arguments ?: new EmptyNode(), $lineno ?: $node->getTemplateLine());
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('node'));
     }

@@ -48,15 +48,15 @@ final class SafeAnalysisNodeVisitor implements NodeVisitorInterface
         }
         return $safe;
     }
-    private function setSafe(Node $node, array $safe) : void
+    private function setSafe(Node $node, array $safe): void
     {
         $this->data[$node] = $safe;
     }
-    public function enterNode(Node $node, Environment $env) : Node
+    public function enterNode(Node $node, Environment $env): Node
     {
         return $node;
     }
-    public function leaveNode(Node $node, Environment $env) : ?Node
+    public function leaveNode(Node $node, Environment $env): ?Node
     {
         if ($node instanceof ConstantExpression) {
             // constants are marked safe for all
@@ -117,7 +117,7 @@ final class SafeAnalysisNodeVisitor implements NodeVisitorInterface
         }
         return $node;
     }
-    private function intersectSafe(array $a, array $b) : array
+    private function intersectSafe(array $a, array $b): array
     {
         if (!$a || !$b) {
             return [];
@@ -128,9 +128,9 @@ final class SafeAnalysisNodeVisitor implements NodeVisitorInterface
         if (\in_array('all', $b, \true)) {
             return $a;
         }
-        return \array_intersect($a, $b);
+        return array_intersect($a, $b);
     }
-    public function getPriority() : int
+    public function getPriority(): int
     {
         return 0;
     }

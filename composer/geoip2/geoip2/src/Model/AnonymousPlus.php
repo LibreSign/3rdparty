@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
  * This class provides the GeoIP Anonymous Plus model.
  *
  * @final
- * @internal
  */
 class AnonymousPlus extends AnonymousIp
 {
@@ -43,7 +42,7 @@ class AnonymousPlus extends AnonymousIp
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = parent::jsonSerialize();
         if ($this->anonymizerConfidence !== null) {

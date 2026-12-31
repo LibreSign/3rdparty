@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\DASPRiD\Enum\AbstractEnum;
  * @method static self M() ~15% correction
  * @method static self Q() ~25% correction
  * @method static self H() ~30% correction
- * @internal
  */
 final class ErrorCorrectionLevel extends AbstractEnum
 {
@@ -26,7 +25,7 @@ final class ErrorCorrectionLevel extends AbstractEnum
     /**
      * @throws OutOfBoundsException if number of bits is invalid
      */
-    public static function forBits(int $bits) : self
+    public static function forBits(int $bits): self
     {
         switch ($bits) {
             case 0:
@@ -43,7 +42,7 @@ final class ErrorCorrectionLevel extends AbstractEnum
     /**
      * Returns the two bits used to encode this error correction level.
      */
-    public function getBits() : int
+    public function getBits(): int
     {
         return $this->bits;
     }

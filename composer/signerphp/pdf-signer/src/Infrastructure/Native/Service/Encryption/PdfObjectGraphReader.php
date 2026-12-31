@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\ProtectionProcessE
  * pdf-core resolves the cross-reference data (tables and streams, including /Prev chains)
  * and decodes object streams; object bodies are parsed with {@see PdfSyntaxParser} so that
  * every value, including strings and non-dictionary objects, round-trips exactly.
- * @internal
  */
 final class PdfObjectGraphReader
 {
@@ -25,9 +24,9 @@ final class PdfObjectGraphReader
      * @param  OpenedStandardSecurityHandler|null  $decryptor  required to read an encrypted document; its objects
      *                                                         are returned in clear, the /Encrypt dictionary as is
      */
-    public function read(string $pdfContent, ?OpenedStandardSecurityHandler $decryptor = null) : PdfObjectGraph
+    public function read(string $pdfContent, ?OpenedStandardSecurityHandler $decryptor = null): PdfObjectGraph
     {
-        if (\preg_match('/%PDF-(\\d\\.\\d)/', \substr($pdfContent, 0, 1024), $matches) !== 1) {
+        if (preg_match('/%PDF-(\d\.\d)/', substr($pdfContent, 0, 1024), $matches) !== 1) {
             throw new ProtectionProcessException('Input is not a PDF document: header not found.');
         }
         $document = $decryptor === null ? $this->documentPreparer->prepare($pdfContent) : self::prepareStructure($pdfContent);
@@ -64,7 +63,7 @@ final class PdfObjectGraphReader
                 $objects[$objectNumber] = $decryptor === null ? self::withoutIdentityCryptFilter($object, $resolve) : $object;
             }
         }
-        \ksort($objects);
+        ksort($objects);
         return new PdfObjectGraph($matches[1], $trailer, $objects);
     }
     /**
@@ -73,7 +72,7 @@ final class PdfObjectGraphReader
      *
      * @return array{trailer: PdfDictionaryNode, encrypt: PdfDictionaryNode|null, encryptObjectNumber: int|null}
      */
-    public function encryption(string $pdfContent) : array
+    public function encryption(string $pdfContent): array
     {
         $document = self::prepareStructure($pdfContent);
         $trailer = (new PdfSyntaxParser((string) $document->getTrailerObject()))->parseValue();
@@ -102,7 +101,7 @@ final class PdfObjectGraphReader
      * Cross-reference data, trailer and revisions only. pdf-core's preparer also walks the page tree,
      * which it cannot do when the pages sit in an encrypted object stream.
      */
-    private static function prepareStructure(string $pdfContent) : PdfDocument
+    private static function prepareStructure(string $pdfContent): PdfDocument
     {
         $document = new PdfDocument();
         $document->setBufferFromString($pdfContent);
@@ -115,14 +114,14 @@ final class PdfObjectGraphReader
         $document->setXrefTable($structure->xrefTable);
         $document->setXrefTableVersion($structure->xrefVersion);
         $document->setRevisions($structure->revisions);
-        $numbers = \array_keys($structure->xrefTable);
-        $document->setMaxOid($numbers === [] ? 0 : (int) \max($numbers));
+        $numbers = array_keys($structure->xrefTable);
+        $document->setMaxOid($numbers === [] ? 0 : (int) max($numbers));
         return $document;
     }
     /**
      * @param  list<int>  $resolving  objects whose indirect /Length is being resolved, outermost first
      */
-    private function readDirectObject(string $pdfContent, int $objectNumber, int $offset, array $resolving = []) : PdfIndirectObject
+    private function readDirectObject(string $pdfContent, int $objectNumber, int $offset, array $resolving = []): PdfIndirectObject
     {
         $parser = new PdfSyntaxParser($pdfContent, $offset);
         $header = $parser->readObjectHeader();
@@ -136,34 +135,34 @@ final class PdfObjectGraphReader
             return new PdfIndirectObject($objectNumber, $generation, $value);
         }
         if (!$value instanceof PdfDictionaryNode) {
-            throw new ProtectionProcessException(\sprintf('Stream object %d has no dictionary.', $objectNumber));
+            throw new ProtectionProcessException(sprintf('Stream object %d has no dictionary.', $objectNumber));
         }
         $stream = $this->readStreamData($pdfContent, $parser->position(), $this->resolveStreamLength($pdfContent, $value, [...$resolving, $objectNumber]));
         return new PdfIndirectObject($objectNumber, $generation, $value, $stream);
     }
-    private function locateObjectHeader(string $pdfContent, int $objectNumber) : int
+    private function locateObjectHeader(string $pdfContent, int $objectNumber): int
     {
-        $pattern = '/(?<![0-9])' . $objectNumber . '[\\0\\t\\n\\f\\r ]+[0-9]+[\\0\\t\\n\\f\\r ]+obj\\b/';
-        if (\preg_match_all($pattern, $pdfContent, $matches, \PREG_OFFSET_CAPTURE) < 1) {
-            throw new ProtectionProcessException(\sprintf('Could not locate object %d in the PDF.', $objectNumber));
+        $pattern = '/(?<![0-9])' . $objectNumber . '[\0\t\n\f\r ]+[0-9]+[\0\t\n\f\r ]+obj\b/';
+        if (preg_match_all($pattern, $pdfContent, $matches, \PREG_OFFSET_CAPTURE) < 1) {
+            throw new ProtectionProcessException(sprintf('Could not locate object %d in the PDF.', $objectNumber));
         }
-        $last = \array_pop($matches[0]);
+        $last = array_pop($matches[0]);
         return $last === null ? 0 : $last[1];
     }
     /**
      * @param  list<int>  $resolving  the stream being read and the objects it was reached from
      */
-    private function resolveStreamLength(string $pdfContent, PdfDictionaryNode $dictionary, array $resolving) : ?int
+    private function resolveStreamLength(string $pdfContent, PdfDictionaryNode $dictionary, array $resolving): ?int
     {
         $length = $dictionary->rawToken('Length');
         if ($length === null) {
             return null;
         }
-        if (\ctype_digit($length)) {
+        if (ctype_digit($length)) {
             return (int) $length;
         }
         // A /Length that refers back to an object in the chain is cyclic: §7.3.8.1 fallback to "endstream".
-        if (\preg_match('/^(\\d+) \\d+ R$/', $length, $matches) !== 1 || \in_array((int) $matches[1], $resolving, \true)) {
+        if (preg_match('/^(\d+) \d+ R$/', $length, $matches) !== 1 || in_array((int) $matches[1], $resolving, \true)) {
             return null;
         }
         try {
@@ -172,44 +171,44 @@ final class PdfObjectGraphReader
             return null;
         }
         $value = $lengthObject->value;
-        return $value instanceof PdfRawNode && \ctype_digit($value->token) ? (int) $value->token : null;
+        return $value instanceof PdfRawNode && ctype_digit($value->token) ? (int) $value->token : null;
     }
-    private function readStreamData(string $pdfContent, int $afterKeyword, ?int $length) : string
+    private function readStreamData(string $pdfContent, int $afterKeyword, ?int $length): string
     {
         $start = $afterKeyword;
-        if (\substr($pdfContent, $start, 2) === "\r\n") {
+        if (substr($pdfContent, $start, 2) === "\r\n") {
             $start += 2;
-        } elseif (\in_array(\substr($pdfContent, $start, 1), ["\n", "\r"], \true)) {
+        } elseif (in_array(substr($pdfContent, $start, 1), ["\n", "\r"], \true)) {
             $start++;
         }
         if ($length !== null && $length >= 0) {
             $afterData = new PdfSyntaxParser($pdfContent, $start + $length);
             if ($afterData->readKeyword() === 'endstream') {
-                return \substr($pdfContent, $start, $length);
+                return substr($pdfContent, $start, $length);
             }
         }
         // §7.3.8.1 fallback for a wrong or unresolvable /Length: the data ends at the EOL before "endstream".
-        $end = \strpos($pdfContent, 'endstream', $start);
+        $end = strpos($pdfContent, 'endstream', $start);
         if ($end === \false) {
             throw new ProtectionProcessException('Unterminated stream in PDF document.');
         }
-        $data = \substr($pdfContent, $start, $end - $start);
-        if (\str_ends_with($data, "\r\n")) {
-            return \substr($data, 0, -2);
+        $data = substr($pdfContent, $start, $end - $start);
+        if (str_ends_with($data, "\r\n")) {
+            return substr($data, 0, -2);
         }
-        return \str_ends_with($data, "\n") || \str_ends_with($data, "\r") ? \substr($data, 0, -1) : $data;
+        return str_ends_with($data, "\n") || str_ends_with($data, "\r") ? substr($data, 0, -1) : $data;
     }
     /**
      * @param  array<int, array{content: string, offsets: array<int, int>}>  $objectStreams
      */
-    private function readCompressedObject(PdfDocument $document, array &$objectStreams, int $objectNumber, int $streamNumber, string $pdfContent, ?OpenedStandardSecurityHandler $decryptor) : PdfIndirectObject
+    private function readCompressedObject(PdfDocument $document, array &$objectStreams, int $objectNumber, int $streamNumber, string $pdfContent, ?OpenedStandardSecurityHandler $decryptor): PdfIndirectObject
     {
         if (!isset($objectStreams[$streamNumber])) {
             $objectStreams[$streamNumber] = $decryptor === null ? $this->decodeObjectStream($document, $streamNumber) : $this->decodeEncryptedObjectStream($document, $streamNumber, $pdfContent, $decryptor);
         }
         $objectStream = $objectStreams[$streamNumber];
         if (!isset($objectStream['offsets'][$objectNumber])) {
-            throw new ProtectionProcessException(\sprintf('Object %d not found in object stream %d.', $objectNumber, $streamNumber));
+            throw new ProtectionProcessException(sprintf('Object %d not found in object stream %d.', $objectNumber, $streamNumber));
         }
         $parser = new PdfSyntaxParser($objectStream['content'], $objectStream['offsets'][$objectNumber]);
         return new PdfIndirectObject($objectNumber, 0, $parser->parseValue());
@@ -217,20 +216,20 @@ final class PdfObjectGraphReader
     /**
      * @return array{content: string, offsets: array<int, int>}
      */
-    private function decodeObjectStream(PdfDocument $document, int $streamNumber) : array
+    private function decodeObjectStream(PdfDocument $document, int $streamNumber): array
     {
         $stream = $document->findObject($streamNumber);
         $first = $stream?->getField('First')?->asIntOrNull();
         $count = $stream?->getField('N')?->asIntOrNull();
         if ($stream === null || $first === null || $count === null) {
-            throw new ProtectionProcessException(\sprintf('Invalid object stream %d.', $streamNumber));
+            throw new ProtectionProcessException(sprintf('Invalid object stream %d.', $streamNumber));
         }
         $content = $stream->getStream(\false);
-        \preg_match_all('/\\d+/', \substr($content, 0, $first), $numbers);
+        preg_match_all('/\d+/', substr($content, 0, $first), $numbers);
         $offsets = [];
-        $pairs = \array_chunk($numbers[0], 2);
-        foreach (\array_slice($pairs, 0, $count) as $pair) {
-            if (\count($pair) === 2) {
+        $pairs = array_chunk($numbers[0], 2);
+        foreach (array_slice($pairs, 0, $count) as $pair) {
+            if (count($pair) === 2) {
                 $offsets[(int) $pair[0]] = $first + (int) $pair[1];
             }
         }
@@ -242,36 +241,36 @@ final class PdfObjectGraphReader
      *
      * @return array{content: string, offsets: array<int, int>}
      */
-    private function decodeEncryptedObjectStream(PdfDocument $document, int $streamNumber, string $pdfContent, OpenedStandardSecurityHandler $decryptor) : array
+    private function decodeEncryptedObjectStream(PdfDocument $document, int $streamNumber, string $pdfContent, OpenedStandardSecurityHandler $decryptor): array
     {
         $entry = $document->getXrefEntries()[$streamNumber] ?? null;
         if ($entry === null || !$entry->isDirectOffset()) {
-            throw new ProtectionProcessException(\sprintf('Invalid object stream %d.', $streamNumber));
+            throw new ProtectionProcessException(sprintf('Invalid object stream %d.', $streamNumber));
         }
         $stream = $this->readDirectObject($pdfContent, $streamNumber, (int) $entry->offset());
         $dictionary = $stream->value;
         $first = $dictionary instanceof PdfDictionaryNode ? $dictionary->rawToken('First') : null;
         $count = $dictionary instanceof PdfDictionaryNode ? $dictionary->rawToken('N') : null;
-        if (!$dictionary instanceof PdfDictionaryNode || $stream->stream === null || $first === null || $count === null || !\ctype_digit($first) || !\ctype_digit($count)) {
-            throw new ProtectionProcessException(\sprintf('Invalid object stream %d.', $streamNumber));
+        if (!$dictionary instanceof PdfDictionaryNode || $stream->stream === null || $first === null || $count === null || !ctype_digit($first) || !ctype_digit($count)) {
+            throw new ProtectionProcessException(sprintf('Invalid object stream %d.', $streamNumber));
         }
         $data = $decryptor->decrypt($stream->stream, $streamNumber, $stream->generation);
         $filter = $dictionary->get('Filter');
-        $filterName = $filter instanceof PdfArrayNode && \count($filter->items) === 1 ? $filter->items[0] : $filter;
+        $filterName = $filter instanceof PdfArrayNode && count($filter->items) === 1 ? $filter->items[0] : $filter;
         if ($filterName !== null) {
             if (!$filterName instanceof PdfRawNode || $filterName->token !== '/FlateDecode' || $dictionary->has('DecodeParms')) {
-                throw new ProtectionProcessException(\sprintf('Unsupported filter on encrypted object stream %d.', $streamNumber));
+                throw new ProtectionProcessException(sprintf('Unsupported filter on encrypted object stream %d.', $streamNumber));
             }
-            $inflated = @\gzuncompress($data);
+            $inflated = @gzuncompress($data);
             if ($inflated === \false) {
-                throw new ProtectionProcessException(\sprintf('Could not decompress encrypted object stream %d.', $streamNumber));
+                throw new ProtectionProcessException(sprintf('Could not decompress encrypted object stream %d.', $streamNumber));
             }
             $data = $inflated;
         }
-        \preg_match_all('/\\d+/', \substr($data, 0, (int) $first), $numbers);
+        preg_match_all('/\d+/', substr($data, 0, (int) $first), $numbers);
         $offsets = [];
-        foreach (\array_slice(\array_chunk($numbers[0], 2), 0, (int) $count) as $pair) {
-            if (\count($pair) === 2) {
+        foreach (array_slice(array_chunk($numbers[0], 2), 0, (int) $count) as $pair) {
+            if (count($pair) === 2) {
                 $offsets[(int) $pair[0]] = (int) $first + (int) $pair[1];
             }
         }
@@ -285,7 +284,7 @@ final class PdfObjectGraphReader
     /**
      * @param  \Closure(int): ?PdfNode  $resolve  value of an indirect object of the document
      */
-    private function decryptObject(PdfIndirectObject $object, OpenedStandardSecurityHandler $decryptor, \Closure $resolve) : PdfIndirectObject
+    private function decryptObject(PdfIndirectObject $object, OpenedStandardSecurityHandler $decryptor, \Closure $resolve): PdfIndirectObject
     {
         // Cross-reference streams, including the strings of their dictionary (/ID), are never encrypted.
         if ($object->value instanceof PdfDictionaryNode && $object->value->rawToken('Type') === '/XRef') {
@@ -316,7 +315,7 @@ final class PdfObjectGraphReader
     /**
      * @param  \Closure(int): ?PdfNode  $resolve  value of an indirect object of the document
      */
-    private static function withoutIdentityCryptFilter(PdfIndirectObject $object, \Closure $resolve) : PdfIndirectObject
+    private static function withoutIdentityCryptFilter(PdfIndirectObject $object, \Closure $resolve): PdfIndirectObject
     {
         $crypt = $object->stream !== null && $object->value instanceof PdfDictionaryNode ? self::cryptFilter($object->value, $object->objectNumber, $resolve) : null;
         if ($crypt === null) {
@@ -335,7 +334,7 @@ final class PdfObjectGraphReader
      * @param  \Closure(int): ?PdfNode  $resolve  value of an indirect object of the document
      * @return array{0: string, 1: PdfDictionaryNode}|null null when the stream has no /Crypt filter
      */
-    private static function cryptFilter(PdfDictionaryNode $dictionary, int $objectNumber, \Closure $resolve) : ?array
+    private static function cryptFilter(PdfDictionaryNode $dictionary, int $objectNumber, \Closure $resolve): ?array
     {
         $filter = $dictionary->get('Filter');
         $filters = $filter instanceof PdfArrayNode ? $filter->items : ($filter === null ? [] : [$filter]);
@@ -350,11 +349,11 @@ final class PdfObjectGraphReader
             return null;
         }
         if ($index !== 0) {
-            throw new ProtectionProcessException(\sprintf('Stream object %d applies the /Crypt filter after another filter.', $objectNumber));
+            throw new ProtectionProcessException(sprintf('Stream object %d applies the /Crypt filter after another filter.', $objectNumber));
         }
         // The parameters, and each element of a parameter array, may be stored in another object (an
         // indirect reference, §7.3.10).
-        $dereference = static function (?PdfNode $node) use($resolve) : ?PdfNode {
+        $dereference = static function (?PdfNode $node) use ($resolve): ?PdfNode {
             $reference = $node instanceof PdfRawNode ? self::referencedObjectNumber($node->token) : null;
             return $reference === null ? $node : $resolve($reference) ?? new PdfRawNode('null');
         };
@@ -364,18 +363,18 @@ final class PdfObjectGraphReader
             $parameter = null;
         }
         if ($parameter !== null && !$parameter instanceof PdfDictionaryNode) {
-            throw new ProtectionProcessException(\sprintf('Unsupported /DecodeParms of the /Crypt filter of stream object %d.', $objectNumber));
+            throw new ProtectionProcessException(sprintf('Unsupported /DecodeParms of the /Crypt filter of stream object %d.', $objectNumber));
         }
         $name = $parameter?->get('Name');
         if ($name === null || $name instanceof PdfRawNode && $name->token === 'null') {
             // An absent or null /Name selects the default, /Identity (ISO 32000-1 §7.3.7, §7.4.10).
             $name = new PdfRawNode('/Identity');
         }
-        if (!$name instanceof PdfRawNode || !\str_starts_with($name->token, '/')) {
-            throw new ProtectionProcessException(\sprintf('Invalid crypt filter /Name in stream object %d.', $objectNumber));
+        if (!$name instanceof PdfRawNode || !str_starts_with($name->token, '/')) {
+            throw new ProtectionProcessException(sprintf('Invalid crypt filter /Name in stream object %d.', $objectNumber));
         }
-        $remainingFilters = \array_slice($filters, 1);
-        $remainingParameters = $parameters instanceof PdfArrayNode ? \array_slice($parameters->items, 1) : [];
+        $remainingFilters = array_slice($filters, 1);
+        $remainingParameters = $parameters instanceof PdfArrayNode ? array_slice($parameters->items, 1) : [];
         $entries = [];
         foreach ($dictionary->entries() as [$key, $entry]) {
             if ($key === 'Filter') {
@@ -392,18 +391,18 @@ final class PdfObjectGraphReader
         }
         return [$name->token, new PdfDictionaryNode($entries)];
     }
-    private static function unsupportedCryptFilter(string $name, int $objectNumber) : ProtectionProcessException
+    private static function unsupportedCryptFilter(string $name, int $objectNumber): ProtectionProcessException
     {
-        return new ProtectionProcessException(\sprintf('Unsupported per-stream crypt filter %s in stream object %d.', $name, $objectNumber));
+        return new ProtectionProcessException(sprintf('Unsupported per-stream crypt filter %s in stream object %d.', $name, $objectNumber));
     }
     /**
      * @param  callable(string): string  $decrypt
      */
-    private static function decryptNode(PdfNode $node, callable $decrypt) : PdfNode
+    private static function decryptNode(PdfNode $node, callable $decrypt): PdfNode
     {
         return match (\true) {
             $node instanceof PdfStringNode => new PdfStringNode($decrypt($node->bytes)),
-            $node instanceof PdfArrayNode => new PdfArrayNode(\array_map(static fn(PdfNode $item): PdfNode => self::decryptNode($item, $decrypt), $node->items)),
+            $node instanceof PdfArrayNode => new PdfArrayNode(array_map(static fn(PdfNode $item): PdfNode => self::decryptNode($item, $decrypt), $node->items)),
             $node instanceof PdfDictionaryNode => self::mapDictionary($node, static fn(string $key, PdfNode $entry): PdfNode => self::decryptNode($entry, $decrypt)),
             default => $node,
         };
@@ -411,31 +410,31 @@ final class PdfObjectGraphReader
     /**
      * @param  callable(string, PdfNode): PdfNode  $map
      */
-    private static function mapDictionary(PdfDictionaryNode $dictionary, callable $map) : PdfDictionaryNode
+    private static function mapDictionary(PdfDictionaryNode $dictionary, callable $map): PdfDictionaryNode
     {
-        return new PdfDictionaryNode(\array_map(static fn(array $entry): array => [$entry[0], $map($entry[0], $entry[1])], $dictionary->entries()));
+        return new PdfDictionaryNode(array_map(static fn(array $entry): array => [$entry[0], $map($entry[0], $entry[1])], $dictionary->entries()));
     }
     /**
      * The trailer /Encrypt value; a null object is the same as an absent entry (§7.3.9).
      */
-    private static function encryptEntry(PdfDictionaryNode $trailer) : ?PdfNode
+    private static function encryptEntry(PdfDictionaryNode $trailer): ?PdfNode
     {
         $encrypt = $trailer->get('Encrypt');
         return $encrypt instanceof PdfRawNode && $encrypt->token === 'null' ? null : $encrypt;
     }
-    private static function referencedObjectNumber(?string $reference) : ?int
+    private static function referencedObjectNumber(?string $reference): ?int
     {
-        return $reference !== null && \preg_match('/^(\\d+) \\d+ R$/', $reference, $matches) === 1 ? (int) $matches[1] : null;
+        return $reference !== null && preg_match('/^(\d+) \d+ R$/', $reference, $matches) === 1 ? (int) $matches[1] : null;
     }
     /**
      * Object streams, cross-reference streams and linearization dictionaries describe the
      * source file layout; they are rebuilt (or dropped) when the document is rewritten.
      */
-    private function isStructuralObject(PdfIndirectObject $object) : bool
+    private function isStructuralObject(PdfIndirectObject $object): bool
     {
         if (!$object->value instanceof PdfDictionaryNode) {
             return \false;
         }
-        return \in_array($object->value->rawToken('Type'), ['/ObjStm', '/XRef'], \true) || $object->value->has('Linearized');
+        return in_array($object->value->rawToken('Type'), ['/ObjStm', '/XRef'], \true) || $object->value->has('Linearized');
     }
 }

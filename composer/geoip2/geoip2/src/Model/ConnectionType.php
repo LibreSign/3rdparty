@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
 use OCA\Libresign\Vendor\GeoIp2\Util;
 /**
  * This class provides the GeoIP Connection-Type model.
- * @internal
  */
 class ConnectionType implements \JsonSerializable
 {
@@ -42,7 +41,7 @@ class ConnectionType implements \JsonSerializable
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = [];
         if ($this->connectionType !== null) {

@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * - https://www.opends.org/wiki/page/DefinitionRelativeDistinguishedName
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class RelativeDistinguishedName
 {

@@ -24,7 +24,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class ConditionalTernaryExpressionParser extends AbstractExpressionParser implements InfixExpressionParserInterface, ExpressionParserDescriptionInterface
 {
-    public function parse(Parser $parser, AbstractExpression $left, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $left, Token $token): AbstractExpression
     {
         $then = $parser->parseExpression($this->getPrecedence());
         if ($parser->getStream()->nextIf(Token::PUNCTUATION_TYPE, ':')) {
@@ -36,19 +36,19 @@ final class ConditionalTernaryExpressionParser extends AbstractExpressionParser 
         }
         return new ConditionalTernary($left, $then, $else, $token->getLine());
     }
-    public function getName() : string
+    public function getName(): string
     {
         return '?';
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Conditional operator (a ? b : c)';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 0;
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return InfixAssociativity::Left;
     }

@@ -18,21 +18,20 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Base;
  * PHP Power Of Two Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PowerOfTwo extends Base
 {
     /**
      * Prepare a number for use in Montgomery Modular Reductions
      */
-    protected static function prepareReduce(array $x, array $n, string $class) : array
+    protected static function prepareReduce(array $x, array $n, string $class): array
     {
         return self::reduce($x, $n, $class);
     }
     /**
      * Power Of Two Reduction
      */
-    protected static function reduce(array $x, array $n, string $class) : array
+    protected static function reduce(array $x, array $n, string $class): array
     {
         $lhs = new $class();
         $lhs->value = $x;

@@ -8,7 +8,6 @@ use IteratorAggregate;
 use Traversable;
 /**
  * Edge iterator based on potrace.
- * @internal
  */
 final class EdgeIterator implements IteratorAggregate
 {
@@ -21,22 +20,22 @@ final class EdgeIterator implements IteratorAggregate
     private int $height;
     public function __construct(ByteMatrix $matrix)
     {
-        $this->bytes = \iterator_to_array($matrix->getBytes());
-        $this->size = \count($this->bytes);
+        $this->bytes = iterator_to_array($matrix->getBytes());
+        $this->size = count($this->bytes);
         $this->width = $matrix->getWidth();
         $this->height = $matrix->getHeight();
     }
     /**
      * @return Traversable<Edge>
      */
-    public function getIterator() : Traversable
+    public function getIterator(): Traversable
     {
         $originalBytes = $this->bytes;
         $point = $this->findNext(0, 0);
         while (null !== $point) {
             $edge = $this->findEdge($point[0], $point[1]);
             $this->xorEdge($edge);
-            (yield $edge);
+            yield $edge;
             $point = $this->findNext($point[0], $point[1]);
         }
         $this->bytes = $originalBytes;
@@ -44,7 +43,7 @@ final class EdgeIterator implements IteratorAggregate
     /**
      * @return int[]|null
      */
-    private function findNext(int $x, int $y) : ?array
+    private function findNext(int $x, int $y): ?array
     {
         $i = $this->width * $y + $x;
         while ($i < $this->size && 1 !== $this->bytes[$i]) {
@@ -55,7 +54,7 @@ final class EdgeIterator implements IteratorAggregate
         }
         return null;
     }
-    private function findEdge(int $x, int $y) : Edge
+    private function findEdge(int $x, int $y): Edge
     {
         $edge = new Edge($this->isSet($x, $y));
         $startX = $x;
@@ -87,11 +86,11 @@ final class EdgeIterator implements IteratorAggregate
         }
         return $edge;
     }
-    private function xorEdge(Edge $path) : void
+    private function xorEdge(Edge $path): void
     {
         $points = $path->getPoints();
         $y1 = $points[0][1];
-        $length = \count($points);
+        $length = count($points);
         $maxX = $path->getMaxX();
         for ($i = 1; $i < $length; ++$i) {
             $y = $points[$i][1];
@@ -99,26 +98,26 @@ final class EdgeIterator implements IteratorAggregate
                 continue;
             }
             $x = $points[$i][0];
-            $minY = \min($y1, $y);
+            $minY = min($y1, $y);
             for ($j = $x; $j < $maxX; ++$j) {
                 $this->flip($j, $minY);
             }
             $y1 = $y;
         }
     }
-    private function isSet(int $x, int $y) : bool
+    private function isSet(int $x, int $y): bool
     {
         return $x >= 0 && $x < $this->width && $y >= 0 && $y < $this->height && 1 === $this->bytes[$this->width * $y + $x];
     }
     /**
      * @return int[]
      */
-    private function pointOf(int $i) : array
+    private function pointOf(int $i): array
     {
-        $y = \intdiv($i, $this->width);
+        $y = intdiv($i, $this->width);
         return [$i - $y * $this->width, $y];
     }
-    private function flip(int $x, int $y) : void
+    private function flip(int $x, int $y): void
     {
         $this->bytes[$this->width * $y + $x] = $this->isSet($x, $y) ? 0 : 1;
     }

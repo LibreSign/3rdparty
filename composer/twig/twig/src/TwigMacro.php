@@ -73,14 +73,14 @@ final class TwigMacro
      * @param Source                   $source    The source of the template making the call, used to enrich errors
      * @param int                      $lineno    The line of the call in that template, used to enrich errors
      */
-    public function callLegacy(array $arguments, Source $source, int $lineno) : string|Markup
+    public function callLegacy(array $arguments, Source $source, int $lineno): string|Markup
     {
         // Spreading the arguments as-is is equivalent to resolving them: PHP binds
         // them natively, maps the named ones onto their parameter, fills the
         // defaults, and collects the extra ones into the variadic bucket. Only the
         // cases where PHP would report its own error (with closure-centric wording)
         // are detected upfront and turned into Twig errors.
-        if (\array_is_list($arguments)) {
+        if (array_is_list($arguments)) {
             $count = \count($arguments);
             if ($count < $this->requiredCount || !$this->variadic && $count > \count($this->arguments)) {
                 $this->triggerLegacyDeprecations($arguments, $count, $source, $lineno);
@@ -88,7 +88,7 @@ final class TwigMacro
             return ($this->body)(...$arguments);
         }
         // Every declared argument is named: none can be missing, unknown, duplicated, or misordered.
-        if (\count($arguments) === \count($this->arguments) && !\array_diff_key($arguments, $this->argumentIndexes)) {
+        if (\count($arguments) === \count($this->arguments) && !array_diff_key($arguments, $this->argumentIndexes)) {
             return ($this->body)(...$this->renameArguments($arguments));
         }
         $positionalCount = 0;
@@ -103,7 +103,7 @@ final class TwigMacro
                 ++$positionalCount;
             } else {
                 $sawNamed = \true;
-                if (null === ($i = $this->argumentIndexes[$key] ?? null)) {
+                if (null === $i = $this->argumentIndexes[$key] ?? null) {
                     $hasUnknownNamed = \true;
                 } else {
                     if (null === $duplicate && $i < $positionalCount) {
@@ -134,7 +134,7 @@ final class TwigMacro
      *
      * @return array<int|string, mixed>
      */
-    private function renameArguments(array $arguments) : array
+    private function renameArguments(array $arguments): array
     {
         foreach ($this->renamedArguments as $name => $parameterName) {
             if (\array_key_exists($name, $arguments)) {
@@ -149,7 +149,7 @@ final class TwigMacro
      *
      * @param array<int|string, mixed> $arguments The full argument array; string keys are the named arguments
      */
-    private function triggerLegacyDeprecations(array $arguments, int $positionalCount, Source $source, int $lineno) : void
+    private function triggerLegacyDeprecations(array $arguments, int $positionalCount, Source $source, int $lineno): void
     {
         if ($positionalCount < $this->requiredCount) {
             foreach ($this->requiredNames as $argName => $required) {

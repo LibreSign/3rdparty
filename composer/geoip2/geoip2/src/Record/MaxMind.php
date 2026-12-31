@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * This record is returned by all location services and databases.
  *
  * @final
- * @internal
  */
 class MaxMind implements \JsonSerializable
 {
@@ -30,7 +29,7 @@ class MaxMind implements \JsonSerializable
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = [];
         if ($this->queriesRemaining !== null) {

@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi;
  * Class FpdfTpl
  *
  * This class adds a templating feature to FPDF.
- * @internal
  */
 class FpdfTpl extends \OCA\Libresign\Vendor\FPDF
 {

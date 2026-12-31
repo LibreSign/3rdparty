@@ -27,27 +27,31 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * XML Formatted DSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class XML
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        if (!\class_exists('DOMDocument')) {
+        if (!class_exists('DOMDocument')) {
             throw new BadConfigurationException('The dom extension is not setup correctly on this system');
         }
-        $use_errors = \libxml_use_internal_errors(\true);
+        $use_errors = libxml_use_internal_errors(\true);
         $dom = new \DOMDocument();
-        if (!\str_starts_with($key, '<?xml')) {
+        if (!str_starts_with($key, '<?xml')) {
             $key = '<xml>' . $key . '</xml>';
         }
         if (!$dom->loadXML($key)) {
-            $e = \libxml_get_last_error();
+            $e = libxml_get_last_error();
             $message = 'Error loading XML - ' . $e->message;
-            \libxml_use_internal_errors($use_errors);
+            libxml_use_internal_errors($use_errors);
             throw new UnexpectedValueException($message, $e->code);
         }
         $xpath = new \DOMXPath($dom);
@@ -93,7 +97,7 @@ abstract class XML
                 case 'pgencounter':
             }
         }
-        \libxml_use_internal_errors($use_errors);
+        libxml_use_internal_errors($use_errors);
         if (!isset($components['y'])) {
             throw new UnexpectedValueException('Key is missing y component');
         }
@@ -107,7 +111,7 @@ abstract class XML
      *
      * See https://www.w3.org/TR/xmldsig-core/#sec-DSAKeyValue
      */
-    public static function savePublicKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, array $options = []) : string
+    public static function savePublicKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, array $options = []): string
     {
         return "<DSAKeyValue>\r\n" . '  <P>' . Strings::base64_encode($p->toBytes()) . "</P>\r\n" . '  <Q>' . Strings::base64_encode($q->toBytes()) . "</Q>\r\n" . '  <G>' . Strings::base64_encode($g->toBytes()) . "</G>\r\n" . '  <Y>' . Strings::base64_encode($y->toBytes()) . "</Y>\r\n" . '</DSAKeyValue>';
     }

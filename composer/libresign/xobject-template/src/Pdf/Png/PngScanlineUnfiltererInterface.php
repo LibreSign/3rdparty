@@ -11,5 +11,5 @@ interface PngScanlineUnfiltererInterface
     /**
      * @return list<string>
      */
-    public function unfilter(string $idat, int $height, int $rowLength, int $bytesPerPixel) : array;
+    public function unfilter(string $idat, int $height, int $rowLength, int $bytesPerPixel): array;
 }

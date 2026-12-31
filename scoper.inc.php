@@ -25,6 +25,32 @@ return [
 			->in('vendor'),
 	],
 	'patchers' => [
+		// PHP-Scoper keeps single-quoted strings as written in the original source, with single
+		// or double backslashes. Escape every backslash, so that the patchers below only need
+		// to look for the double-backslash form.
+		static function (string $filePath, string $prefix, string $content): string {
+			if (!preg_match('~(twig/twig|mpdf/mpdf|smalot/pdfparser|phpseclib/phpseclib)/.*\.php$~', $filePath)) {
+				return $content;
+			}
+			$patched = '';
+			foreach (\PhpToken::tokenize($content) as $token) {
+				if ($token->is(T_CONSTANT_ENCAPSED_STRING) && $token->text[0] === "'") {
+					$value = preg_replace("~\\\\([\\\\'])~", '$1', substr($token->text, 1, -1));
+					$patched .= "'" . addcslashes($value, "\\'") . "'";
+					continue;
+				}
+				$patched .= $token->text;
+			}
+			return $patched;
+		},
+		// PHP-Scoper takes MaxMind\Db for the classes of the maxminddb extension and leaves them
+		// without the prefix, but the scoped library declares them with it.
+		static function (string $filePath, string $prefix, string $content): string {
+			if (!preg_match('~(geoip2/geoip2|maxmind-db/reader)/src/.*\.php$~', $filePath)) {
+				return $content;
+			}
+			return preg_replace('~^use MaxMind\\\\Db\\\\~m', 'use ' . addcslashes($prefix, '\\') . '\\\\MaxMind\\\\Db\\\\', $content);
+		},
 		// patchers for twig
 		static function (string $filePath, string $prefix, string $content): string {
 			if (!str_contains($filePath, 'twig/twig') || !str_ends_with($filePath, '.php')) {

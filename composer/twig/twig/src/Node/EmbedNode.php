@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\ConstantExpression;
  * Represents an embed node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class EmbedNode extends IncludeNode
@@ -30,7 +29,7 @@ class EmbedNode extends IncludeNode
         $this->setAttribute('name', $name);
         $this->setAttribute('index', $index);
     }
-    protected function addGetTemplate(Compiler $compiler, string $template = '') : void
+    protected function addGetTemplate(Compiler $compiler, string $template = ''): void
     {
         $compiler->raw('$this->load(')->string($this->getAttribute('name'))->raw(', ')->repr($this->getTemplateLine())->raw(', ')->repr($this->getAttribute('index'))->raw(')');
         if ($this->getAttribute('ignore_missing')) {

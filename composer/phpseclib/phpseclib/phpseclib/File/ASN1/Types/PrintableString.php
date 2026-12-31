@@ -26,7 +26,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Printable String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class PrintableString extends BaseString
 {

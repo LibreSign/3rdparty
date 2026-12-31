@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * AttributeCertificateV1
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class AttributeCertificateV1
 {

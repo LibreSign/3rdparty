@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\DeepCopy\Filter;
 
 /**
  * Defines a decorator filter that will not stop the chain of filters.
- * @internal
  */
 class ChainableFilter implements Filter
 {

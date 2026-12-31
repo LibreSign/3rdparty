@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfSyntaxRea
 /**
  * Strictly resolves historical compressed objects using their xref type-2
  * stream/index locator, never a regex scan or parser recovery.
- * @internal
  */
 final class PdfObjectStreamReader
 {
@@ -25,7 +24,7 @@ final class PdfObjectStreamReader
      * @param array<int,array{int,int}> $compressed
      * @return array<int,array{num:int,gen:int,value:string,entries:?array<string,string>,stream:null,end:int}>|null
      */
-    public function resolve(string $pdf, array $offsets, array $compressed) : ?array
+    public function resolve(string $pdf, array $offsets, array $compressed): ?array
     {
         $cache = [];
         $resolved = [];
@@ -51,7 +50,7 @@ final class PdfObjectStreamReader
     /**
      * @return list<array{num:int,gen:int,value:string,entries:?array<string,string>,stream:null,end:int}>|null
      */
-    private function readStream(string $pdf, int $offset, int $number) : ?array
+    private function readStream(string $pdf, int $offset, int $number): ?array
     {
         $container = $this->readContainer($pdf, $offset, $number);
         if ($container === null) {
@@ -65,50 +64,50 @@ final class PdfObjectStreamReader
         return $this->bodies->parse($decoded, (int) $dict['/N'], (int) $dict['/First']);
     }
     /** @return array{array<string,string>,string}|null */
-    private function readContainer(string $pdf, int $offset, int $number) : ?array
+    private function readContainer(string $pdf, int $offset, int $number): ?array
     {
-        if (!\preg_match('/\\G' . $number . ' 0 obj\\b/', $pdf, $header, 0, $offset)) {
+        if (!preg_match('/\G' . $number . ' 0 obj\b/', $pdf, $header, 0, $offset)) {
             return null;
         }
-        $pos = $offset + \strlen($header[0]);
+        $pos = $offset + strlen($header[0]);
         $this->syntax->skipPdfWhitespace($pdf, $pos);
-        if (\substr($pdf, $pos, 2) !== '<<') {
+        if (substr($pdf, $pos, 2) !== '<<') {
             return null;
         }
         $dict = $this->syntax->readPdfDictionary($pdf, $pos, 0);
         if ($dict === null || !$this->validDictionary($dict)) {
             return null;
         }
-        if (!\preg_match('/\\G\\s*stream(?:\\r\\n|\\n)/', $pdf, $marker, 0, $pos)) {
+        if (!preg_match('/\G\s*stream(?:\r\n|\n)/', $pdf, $marker, 0, $pos)) {
             return null;
         }
-        $pos += \strlen($marker[0]);
+        $pos += strlen($marker[0]);
         $length = (int) $dict['/Length'];
-        if ($length < 1 || $length > self::MAX_STREAM_BYTES || $length > \strlen($pdf) - $pos) {
+        if ($length < 1 || $length > self::MAX_STREAM_BYTES || $length > strlen($pdf) - $pos) {
             return null;
         }
-        $bytes = \substr($pdf, $pos, $length);
+        $bytes = substr($pdf, $pos, $length);
         $pos += $length;
-        if (!\preg_match('/\\G\\s*endstream\\s*endobj\\b/', $pdf, $end, 0, $pos)) {
+        if (!preg_match('/\G\s*endstream\s*endobj\b/', $pdf, $end, 0, $pos)) {
             return null;
         }
         return [$dict, $bytes];
     }
     /** @param array<string,string> $dict */
-    private function validDictionary(array $dict) : bool
+    private function validDictionary(array $dict): bool
     {
-        return ($dict['/Type'] ?? null) === '/ObjStm' && \ctype_digit($dict['/N'] ?? '') && \ctype_digit($dict['/First'] ?? '') && \ctype_digit($dict['/Length'] ?? '') && (int) $dict['/N'] >= 1 && (int) $dict['/N'] <= self::MAX_OBJECTS && \in_array($dict['/Filter'] ?? null, [null, '/FlateDecode'], \true) && !isset($dict['/DecodeParms']);
+        return ($dict['/Type'] ?? null) === '/ObjStm' && ctype_digit($dict['/N'] ?? '') && ctype_digit($dict['/First'] ?? '') && ctype_digit($dict['/Length'] ?? '') && (int) $dict['/N'] >= 1 && (int) $dict['/N'] <= self::MAX_OBJECTS && in_array($dict['/Filter'] ?? null, [null, '/FlateDecode'], \true) && !isset($dict['/DecodeParms']);
     }
     /** @SuppressWarnings(PHPMD.ErrorControlOperator) Invalid compressed input is an expected rejection. */
-    private function decompress(string $bytes, bool $flate) : ?string
+    private function decompress(string $bytes, bool $flate): ?string
     {
         if (!$flate) {
             return $bytes;
         }
-        if (!\function_exists('gzuncompress')) {
+        if (!function_exists('gzuncompress')) {
             return null;
         }
-        $decoded = @\gzuncompress($bytes, self::MAX_STREAM_BYTES);
-        return \is_string($decoded) ? $decoded : null;
+        $decoded = @gzuncompress($bytes, self::MAX_STREAM_BYTES);
+        return is_string($decoded) ? $decoded : null;
     }
 }

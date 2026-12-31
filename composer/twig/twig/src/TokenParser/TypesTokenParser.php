@@ -28,7 +28,7 @@ use OCA\Libresign\Vendor\Twig\TokenStream;
  */
 final class TypesTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $stream = $this->parser->getStream();
         [$types, $nodes] = $this->parseSimpleMappingExpression($stream);
@@ -44,7 +44,7 @@ final class TypesTokenParser extends AbstractTokenParser
      *
      * @throws SyntaxError
      */
-    private function parseSimpleMappingExpression(TokenStream $stream) : array
+    private function parseSimpleMappingExpression(TokenStream $stream): array
     {
         $enclosed = null !== $stream->nextIf(Token::PUNCTUATION_TYPE, '{');
         $types = [];
@@ -77,7 +77,7 @@ final class TypesTokenParser extends AbstractTokenParser
         }
         return [$types, $nodes];
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'types';
     }

@@ -7,7 +7,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\Pagerfanta\Position\Position;
 /**
  * Generates the URL for a position in a paginated list, independent of the pagination strategy.
- * @internal
  */
 interface PositionRouteGeneratorInterface
 {
@@ -16,5 +15,5 @@ interface PositionRouteGeneratorInterface
      *
      * @throws InvalidArgumentException if the position is not supported by this generator
      */
-    public function __invoke(Position $position) : string;
+    public function __invoke(Position $position): string;
 }

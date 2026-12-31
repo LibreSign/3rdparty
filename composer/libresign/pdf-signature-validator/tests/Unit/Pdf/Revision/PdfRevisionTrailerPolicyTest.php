@@ -8,24 +8,23 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Tests\Unit\Pdf\Re
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionTrailerPolicy;
 use OCA\Libresign\Vendor\PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
-/** @internal */
 final class PdfRevisionTrailerPolicyTest extends TestCase
 {
     /** @return iterable<string,array{array<string,string>,array<string,string>,bool}> */
-    public static function additionalInfoCases() : iterable
+    public static function additionalInfoCases(): iterable
     {
         $trailer = ['/Prev' => '123', '/Root' => '1 0 R', '/Size' => '9', '/Info' => '8 0 R'];
-        (yield 'valid Producer and ModDate' => [$trailer, ['/ModDate' => '<443a32303236>', '/Producer' => '<707968616e6b6f>'], \true]);
-        (yield 'modification to Title is forbidden' => [$trailer, ['/Title' => '<4d616c6963696f7573>'], \false]);
-        (yield 'action-like metadata is forbidden' => [$trailer, ['/OpenAction' => '9 0 R'], \false]);
-        (yield 'Info may not point to a pre-certification object' => [\array_replace($trailer, ['/Info' => '4 0 R']), ['/Producer' => '<64617461>'], \false]);
-        (yield 'invalid Info generation is rejected' => [\array_replace($trailer, ['/Info' => '8 1 R']), ['/Producer' => '<64617461>'], \false]);
-        (yield 'new Info must be present' => [\array_replace($trailer, ['/Info' => '99 0 R']), ['/Producer' => '<64617461>'], \false]);
-        (yield 'invalid Previous xref is rejected' => [\array_replace($trailer, ['/Prev' => '9']), ['/Producer' => '<64617461>'], \false]);
-        (yield 'unexpected root is rejected' => [\array_replace($trailer, ['/Root' => '4 0 R']), ['/Producer' => '<64617461>'], \false]);
+        yield 'valid Producer and ModDate' => [$trailer, ['/ModDate' => '<443a32303236>', '/Producer' => '<707968616e6b6f>'], \true];
+        yield 'modification to Title is forbidden' => [$trailer, ['/Title' => '<4d616c6963696f7573>'], \false];
+        yield 'action-like metadata is forbidden' => [$trailer, ['/OpenAction' => '9 0 R'], \false];
+        yield 'Info may not point to a pre-certification object' => [array_replace($trailer, ['/Info' => '4 0 R']), ['/Producer' => '<64617461>'], \false];
+        yield 'invalid Info generation is rejected' => [array_replace($trailer, ['/Info' => '8 1 R']), ['/Producer' => '<64617461>'], \false];
+        yield 'new Info must be present' => [array_replace($trailer, ['/Info' => '99 0 R']), ['/Producer' => '<64617461>'], \false];
+        yield 'invalid Previous xref is rejected' => [array_replace($trailer, ['/Prev' => '9']), ['/Producer' => '<64617461>'], \false];
+        yield 'unexpected root is rejected' => [array_replace($trailer, ['/Root' => '4 0 R']), ['/Producer' => '<64617461>'], \false];
     }
     #[DataProvider('additionalInfoCases')]
-    public function testOnlyAllowsSafeFirstInfoAddition(array $trailer, array $entries, bool $expected) : void
+    public function testOnlyAllowsSafeFirstInfoAddition(array $trailer, array $entries, bool $expected): void
     {
         $info = ['num' => 8, 'gen' => 0, 'value' => '<<>>', 'entries' => $entries, 'stream' => null, 'end' => 0];
         $signed = ['startxref' => 123, 'offsets' => [], 'size' => 8, 'root' => '1 0 R', 'info' => null];
@@ -34,7 +33,7 @@ final class PdfRevisionTrailerPolicyTest extends TestCase
         self::assertSame($expected, $actual);
         self::assertSame($expected ? '8 0 R' : null, $activeInfo);
     }
-    public function testDoesNotAllowReplacingAnInfoObjectAgain() : void
+    public function testDoesNotAllowReplacingAnInfoObjectAgain(): void
     {
         $trailer = ['/Prev' => '123', '/Root' => '1 0 R', '/Info' => '9 0 R'];
         $signed = ['startxref' => 123, 'offsets' => [], 'size' => 8, 'root' => '1 0 R', 'info' => null];

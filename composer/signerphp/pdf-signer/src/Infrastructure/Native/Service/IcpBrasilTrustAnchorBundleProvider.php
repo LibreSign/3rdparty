@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\HttpClientInterface;
-/** @internal */
 final class IcpBrasilTrustAnchorBundleProvider
 {
     public function __construct(private readonly HttpClientInterface $httpClient = new CurlHttpClient())
@@ -13,13 +12,13 @@ final class IcpBrasilTrustAnchorBundleProvider
     /**
      * @param  array<int, string>  $urls
      */
-    public function resolveBundle(string $directory, array $urls) : ?string
+    public function resolveBundle(string $directory, array $urls): ?string
     {
-        $directory = \rtrim($directory, '/');
+        $directory = rtrim($directory, '/');
         if ($directory === '') {
             return null;
         }
-        if (!\is_dir($directory) && !@\mkdir($directory, 0775, \true) && !\is_dir($directory)) {
+        if (!is_dir($directory) && !@mkdir($directory, 0775, \true) && !is_dir($directory)) {
             return null;
         }
         foreach ($urls as $url) {
@@ -31,8 +30,8 @@ final class IcpBrasilTrustAnchorBundleProvider
             if ($pem === null) {
                 continue;
             }
-            $target = $directory . '/anchor-' . \hash('sha256', $url) . '.pem';
-            @\file_put_contents($target, $pem);
+            $target = $directory . '/anchor-' . hash('sha256', $url) . '.pem';
+            @file_put_contents($target, $pem);
         }
         $bundle = $this->buildBundleFromDirectory($directory);
         if ($bundle === '') {
@@ -41,38 +40,38 @@ final class IcpBrasilTrustAnchorBundleProvider
         $bundlePath = $directory . '/trust-anchors-bundle.pem';
         // Reuse the cached aggregate only when it matches the currently available anchors.
         // An unchanged, readable bundle does not need write access.
-        if (\is_file($bundlePath) && @\file_get_contents($bundlePath) === $bundle) {
+        if (is_file($bundlePath) && @file_get_contents($bundlePath) === $bundle) {
             return $bundlePath;
         }
-        if (@\file_put_contents($bundlePath, $bundle) !== \strlen($bundle)) {
+        if (@file_put_contents($bundlePath, $bundle) !== strlen($bundle)) {
             return null;
         }
         return $bundlePath;
     }
-    private function buildBundleFromDirectory(string $directory) : string
+    private function buildBundleFromDirectory(string $directory): string
     {
-        $files = \glob($directory . '/*.pem');
-        if (!\is_array($files) || $files === []) {
+        $files = glob($directory . '/*.pem');
+        if (!is_array($files) || $files === []) {
             return '';
         }
-        \sort($files);
+        sort($files);
         $bundle = '';
         foreach ($files as $file) {
-            if (\basename($file) === 'trust-anchors-bundle.pem') {
+            if (basename($file) === 'trust-anchors-bundle.pem') {
                 continue;
             }
-            $content = @\file_get_contents($file);
-            if (!\is_string($content) || $content === '') {
+            $content = @file_get_contents($file);
+            if (!is_string($content) || $content === '') {
                 continue;
             }
-            if (@\openssl_x509_read($content) === \false) {
+            if (@openssl_x509_read($content) === \false) {
                 continue;
             }
-            $bundle .= \rtrim($content) . "\n";
+            $bundle .= rtrim($content) . "\n";
         }
         return $bundle;
     }
-    private function download(string $url, int $timeoutSeconds) : ?string
+    private function download(string $url, int $timeoutSeconds): ?string
     {
         $response = $this->httpClient->request('GET', $url, [], '', $timeoutSeconds, \true);
         if (!$response->isSuccessful() || $response->body === '' || $response->transportError !== null) {
@@ -80,16 +79,16 @@ final class IcpBrasilTrustAnchorBundleProvider
         }
         return $response->body;
     }
-    private function toPem(string $certificateBytes) : ?string
+    private function toPem(string $certificateBytes): ?string
     {
         if ($certificateBytes === '') {
             return null;
         }
-        if (\str_contains($certificateBytes, '-----BEGIN CERTIFICATE-----')) {
+        if (str_contains($certificateBytes, '-----BEGIN CERTIFICATE-----')) {
             return $certificateBytes;
         }
-        $pem = "-----BEGIN CERTIFICATE-----\n" . \chunk_split(\base64_encode($certificateBytes), 64, "\n") . "-----END CERTIFICATE-----\n";
-        if (@\openssl_x509_read($pem) === \false) {
+        $pem = "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($certificateBytes), 64, "\n") . "-----END CERTIFICATE-----\n";
+        if (@openssl_x509_read($pem) === \false) {
             return null;
         }
         return $pem;

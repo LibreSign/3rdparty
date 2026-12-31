@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class PageFooter extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
@@ -134,7 +133,7 @@ class PageFooter extends Tag
         if (!empty($attr['LINE'])) {
             // 0|1|on|off
             $lineset = 0;
-            if ($attr['LINE'] == '1' || \strtoupper($attr['LINE']) === 'ON') {
+            if ($attr['LINE'] == '1' || strtoupper($attr['LINE']) === 'ON') {
                 $lineset = 1;
             }
             $p['line'] = $lineset;

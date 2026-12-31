@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Endroid\QrCode\Logo\LogoInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\QrCodeInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result\PdfResult;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result\ResultInterface;
-/** @internal */
 final readonly class PdfWriter implements WriterInterface
 {
     public const WRITER_OPTION_UNIT = 'unit';
@@ -17,7 +16,7 @@ final readonly class PdfWriter implements WriterInterface
     public const WRITER_OPTION_X = 'x';
     public const WRITER_OPTION_Y = 'y';
     public const WRITER_OPTION_LINK = 'link';
-    public function write(QrCodeInterface $qrCode, ?LogoInterface $logo = null, ?LabelInterface $label = null, array $options = []) : ResultInterface
+    public function write(QrCodeInterface $qrCode, ?LogoInterface $logo = null, ?LabelInterface $label = null, array $options = []): ResultInterface
     {
         $matrixFactory = new MatrixFactory();
         $matrix = $matrixFactory->create($qrCode);
@@ -26,14 +25,14 @@ final readonly class PdfWriter implements WriterInterface
             $unit = $options[self::WRITER_OPTION_UNIT];
         }
         $allowedUnits = ['mm', 'pt', 'cm', 'in'];
-        if (!\in_array($unit, $allowedUnits)) {
-            throw new \Exception(\sprintf('PDF Measure unit should be one of [%s]', \implode(', ', $allowedUnits)));
+        if (!in_array($unit, $allowedUnits)) {
+            throw new \Exception(sprintf('PDF Measure unit should be one of [%s]', implode(', ', $allowedUnits)));
         }
         $labelSpace = 0;
         if ($label instanceof LabelInterface) {
             $labelSpace = 30;
         }
-        if (!\class_exists(\OCA\Libresign\Vendor\FPDF::class)) {
+        if (!class_exists(\OCA\Libresign\Vendor\FPDF::class)) {
             throw new \Exception('Unable to find FPDF: check your installation');
         }
         $foregroundColor = $qrCode->getForegroundColor();
@@ -86,7 +85,7 @@ final readonly class PdfWriter implements WriterInterface
         }
         return new PdfResult($matrix, $fpdf);
     }
-    private function addLogo(LogoInterface $logo, \OCA\Libresign\Vendor\FPDF $fpdf, float $x, float $y, float $size) : void
+    private function addLogo(LogoInterface $logo, \OCA\Libresign\Vendor\FPDF $fpdf, float $x, float $y, float $size): void
     {
         $logoPath = $logo->getPath();
         $logoHeight = $logo->getResizeToHeight();
@@ -94,7 +93,7 @@ final readonly class PdfWriter implements WriterInterface
         if (null === $logoHeight || null === $logoWidth) {
             $imageSize = \getimagesize($logoPath);
             if (!$imageSize) {
-                throw new \Exception(\sprintf('Unable to read image size for logo "%s"', $logoPath));
+                throw new \Exception(sprintf('Unable to read image size for logo "%s"', $logoPath));
             }
             [$logoSourceWidth, $logoSourceHeight] = $imageSize;
             if (null === $logoWidth) {

@@ -19,9 +19,9 @@ final readonly class DirectGlyphShaper
     /**
      * @return list<array{glyph: int, unicode: list<int>}>
      */
-    public function shape(string $text) : array
+    public function shape(string $text): array
     {
-        if (\preg_match('/[\\p{Hebrew}\\p{Arabic}\\p{M}]/u', $text) === 1) {
+        if (preg_match('/[\p{Hebrew}\p{Arabic}\p{M}]/u', $text) === 1) {
             throw new InvalidArgumentException('Complex-script text requires a full bidirectional/OpenType shaping engine.');
         }
         $glyphs = [];

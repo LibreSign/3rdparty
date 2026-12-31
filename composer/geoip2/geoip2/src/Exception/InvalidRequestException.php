@@ -8,7 +8,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Exception;
  * web service.
  *
  * @final
- * @internal
  */
 class InvalidRequestException extends HttpException
 {

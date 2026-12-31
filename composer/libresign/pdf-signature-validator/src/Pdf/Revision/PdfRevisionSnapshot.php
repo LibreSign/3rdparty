@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision;
  * @psalm-type SignedRevision array{startxref:int,offsets:array<int,int>,size:int,root:string,info:?string,compressedObjects?:array<int,array{num:int,gen:int,value:string,entries:?array<string,string>,stream:null,end:int}>}
  * @phpstan-type PdfObject array{num:int,gen:int,value:string,entries:?array<string,string>,stream:?string,end:int}
  * @phpstan-type SignedRevision array{startxref:int,offsets:array<int,int>,size:int,root:string,info:?string,compressedObjects?:array<int,array{num:int,gen:int,value:string,entries:?array<string,string>,stream:null,end:int}>}
- * @internal
  */
 final class PdfRevisionSnapshot
 {
@@ -24,12 +23,12 @@ final class PdfRevisionSnapshot
     public function __construct(public readonly string $content, public readonly array $signed, public readonly array $revisions, private readonly PdfIncrementalRevisionReader $reader, public readonly array $revisionInfo = [])
     {
     }
-    public function signedObjects() : ?PdfRevisionObjects
+    public function signedObjects(): ?PdfRevisionObjects
     {
         return PdfRevisionObjects::fromSigned($this->content, $this->signed, $this->reader);
     }
     /** @return PdfObject|null */
-    public function signedObject(int $number) : ?array
+    public function signedObject(int $number): ?array
     {
         return $this->reader->readSignedObject($this->content, $this->signed, $number);
     }

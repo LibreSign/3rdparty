@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Attribute\YieldReady;
  * Represents a list of nodes.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 final class Nodes extends Node

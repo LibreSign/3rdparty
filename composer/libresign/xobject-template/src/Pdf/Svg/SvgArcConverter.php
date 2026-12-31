@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Svg\SvgArcMath;
  *
  * The algorithm implements the SVG 2 specification's arc-to-Bézier conversion,
  * decomposing the arc into multiple segments for accurate curve approximation.
- * @internal
  */
 final readonly class SvgArcConverter
 {
@@ -40,16 +39,16 @@ final readonly class SvgArcConverter
      * @param float $toY Ending Y coordinate
      * @return array<int, array<int, float>> Array of cubic Bézier control points
      */
-    public function arcToBezierCurves(float $fromX, float $fromY, float $radiusX, float $radiusY, float $rotation, int $largeArc, int $sweep, float $toX, float $toY) : array
+    public function arcToBezierCurves(float $fromX, float $fromY, float $radiusX, float $radiusY, float $rotation, int $largeArc, int $sweep, float $toX, float $toY): array
     {
-        if (\abs($toX - $fromX) < 1.0E-10 && \abs($toY - $fromY) < 1.0E-10) {
+        if (abs($toX - $fromX) < 1.0E-10 && abs($toY - $fromY) < 1.0E-10) {
             return [];
         }
         if ($radiusX < 1.0E-10 || $radiusY < 1.0E-10) {
             return [[$toX, $toY, $toX, $toY, $toX, $toY]];
         }
-        $theta = \deg2rad($rotation);
-        $params = new ArcParams($fromX, $fromY, $toX, $toY, $radiusX, $radiusY, \cos($theta), \sin($theta), $largeArc, $sweep);
+        $theta = deg2rad($rotation);
+        $params = new ArcParams($fromX, $fromY, $toX, $toY, $radiusX, $radiusY, cos($theta), sin($theta), $largeArc, $sweep);
         $params = $this->math->normalizeArcRadii($params);
         [$centerX, $centerY] = $this->math->calculateArcCenter($params);
         [$startAngle, $deltaAngle] = $this->math->calculateArcAngles($params);

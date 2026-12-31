@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * PuTTY Formatted EC Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PuTTY extends Progenitor
 {
@@ -42,7 +41,12 @@ abstract class PuTTY extends Progenitor
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password
+    ): array
     {
         $components = parent::load($key, $password);
         if (!isset($components['private'])) {
@@ -53,7 +57,7 @@ abstract class PuTTY extends Progenitor
         $components = OpenSSH::load($components['type'] . ' ' . $temp . ' ' . $components['comment']);
         if ($components['curve'] instanceof TwistedEdwardsCurve) {
             [$private] = Strings::unpackSSH2('s', $private);
-            if (\strlen($private) != 32) {
+            if (strlen($private) != 32) {
                 throw new UnexpectedValueException('Length of ssh-ed25519 key should be 32');
             }
             $arr = $components['curve']->extractSecret($private);
@@ -71,19 +75,29 @@ abstract class PuTTY extends Progenitor
      *
      * @param Integer[] $publicKey
      */
-    public static function savePrivateKey(#[\SensitiveParameter] BigInteger $privateKey, BaseCurve $curve, array $publicKey, #[\SensitiveParameter] ?string $secret = null, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        #[\SensitiveParameter]
+        BigInteger $privateKey,
+        BaseCurve $curve,
+        array $publicKey,
+        #[\SensitiveParameter]
+        ?string $secret = null,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         self::initialize_static_variables();
-        $public = \explode(' ', OpenSSH::savePublicKey($curve, $publicKey));
+        $public = explode(' ', OpenSSH::savePublicKey($curve, $publicKey));
         $name = $public[0];
         $public = Strings::base64_decode($public[1]);
-        [, $length] = \unpack('N', Strings::shift($public, 4));
+        [, $length] = unpack('N', Strings::shift($public, 4));
         Strings::shift($public, $length);
         // PuTTY pads private keys with a null byte per the following:
         // https://github.com/github/putty/blob/a3d14d77f566a41fc61dfdc5c2e0e384c9e6ae8b/sshecc.c#L1926
         if (!$curve instanceof TwistedEdwardsCurve) {
             $private = $privateKey->toBytes();
-            if (!(\strlen($privateKey->toBits()) & 7)) {
+            if (!(strlen($privateKey->toBits()) & 7)) {
                 $private = "\x00{$private}";
             }
         }
@@ -95,12 +109,12 @@ abstract class PuTTY extends Progenitor
      *
      * @param Integer[] $publicKey
      */
-    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []) : string
+    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []): string
     {
-        $public = \explode(' ', OpenSSH::savePublicKey($curve, $publicKey));
+        $public = explode(' ', OpenSSH::savePublicKey($curve, $publicKey));
         $type = $public[0];
         $public = Strings::base64_decode($public[1]);
-        [, $length] = \unpack('N', Strings::shift($public, 4));
+        [, $length] = unpack('N', Strings::shift($public, 4));
         Strings::shift($public, $length);
         return self::wrapPublicKey($public, $type);
     }

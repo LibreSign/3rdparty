@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Template;
  * Represents a security policy which need to be enforced when sandbox mode is enabled.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class SecurityPolicy implements SecurityPolicyInterface
 {
@@ -36,30 +35,30 @@ final class SecurityPolicy implements SecurityPolicyInterface
         $this->allowedFunctions = $allowedFunctions;
         $this->allowedTests = $allowedTests;
     }
-    public function setAllowedTags(array $tags) : void
+    public function setAllowedTags(array $tags): void
     {
         $this->allowedTags = $tags;
     }
-    public function setAllowedFilters(array $filters) : void
+    public function setAllowedFilters(array $filters): void
     {
         $this->allowedFilters = $filters;
     }
-    public function setAllowedMethods(array $methods) : void
+    public function setAllowedMethods(array $methods): void
     {
         $this->allowedMethods = [];
         foreach ($methods as $class => $m) {
-            $this->allowedMethods[$class] = \array_map('strtolower', \is_array($m) ? $m : [$m]);
+            $this->allowedMethods[$class] = array_map('strtolower', \is_array($m) ? $m : [$m]);
         }
     }
-    public function setAllowedProperties(array $properties) : void
+    public function setAllowedProperties(array $properties): void
     {
         $this->allowedProperties = $properties;
     }
-    public function setAllowedFunctions(array $functions) : void
+    public function setAllowedFunctions(array $functions): void
     {
         $this->allowedFunctions = $functions;
     }
-    public function setAllowedTests(array $tests) : void
+    public function setAllowedTests(array $tests): void
     {
         $this->allowedTests = $tests;
     }
@@ -73,18 +72,18 @@ final class SecurityPolicy implements SecurityPolicyInterface
      * flag in 3.x to opt-in to the forthcoming 4.0 behavior and silence the related
      * deprecations.
      */
-    public function setStrict(bool $strict) : void
+    public function setStrict(bool $strict): void
     {
         $this->strict = $strict;
     }
     /**
      * @internal
      */
-    public function isStrict() : bool
+    public function isStrict(): bool
     {
         return $this->strict;
     }
-    public function checkSecurity($tags, $filters, $functions, array $tests = []) : void
+    public function checkSecurity($tags, $filters, $functions, array $tests = []): void
     {
         if (\func_num_args() < 4) {
             trigger_deprecation('twig/twig', '3.28', 'Not passing the "$tests" argument to "%s::checkSecurity()" is deprecated; it will be required in 4.0.', static::class);
@@ -128,9 +127,9 @@ final class SecurityPolicy implements SecurityPolicyInterface
             }
         }
     }
-    public function checkMethodAllowed($obj, $method) : void
+    public function checkMethodAllowed($obj, $method): void
     {
-        $method = \strtolower($method);
+        $method = strtolower($method);
         if ($obj instanceof Template || $obj instanceof Markup && '__construct' !== $method && 'withcontent' !== $method) {
             return;
         }
@@ -146,7 +145,7 @@ final class SecurityPolicy implements SecurityPolicyInterface
             throw new SecurityNotAllowedMethodError(\sprintf('Calling "%s" method on a "%s" object is not allowed.', $method, $class), $class, $method);
         }
     }
-    public function checkPropertyAllowed($obj, $property) : void
+    public function checkPropertyAllowed($obj, $property): void
     {
         $allowed = \false;
         foreach ($this->allowedProperties as $class => $properties) {

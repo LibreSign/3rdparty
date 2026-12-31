@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * SSHChannelExitSignalException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class SSHChannelExitSignalException extends UnexpectedValueException
 {
@@ -25,11 +24,11 @@ class SSHChannelExitSignalException extends UnexpectedValueException
     public function __construct(public readonly string $signalName, public readonly bool $coreDumped, public readonly string $errorMessage)
     {
         $message = 'Channel closed by server due to ';
-        $message .= \ctype_upper($signalName) ? 'SIG' . $signalName : 'signal ' . $signalName;
+        $message .= ctype_upper($signalName) ? 'SIG' . $signalName : 'signal ' . $signalName;
         if ($coreDumped) {
             $message .= ' (core dumped)';
         }
-        if (\strlen($errorMessage)) {
+        if (strlen($errorMessage)) {
             $message .= ': ' . $errorMessage;
         }
         parent::__construct($message);

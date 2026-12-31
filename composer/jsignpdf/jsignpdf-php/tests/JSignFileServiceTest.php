@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Jeidison\JSignPDF;
 
-/** @internal */
 function fopen(string $filename, string $mode)
 {
     global $handleOpenedOnCreation;
@@ -12,13 +11,12 @@ function fopen(string $filename, string $mode)
     }
     return $file;
 }
-/** @internal */
 function fwrite($stream, string $data)
 {
     global $failingWrite, $throwingWrite;
     if ($throwingWrite) {
-        \fwrite($stream, \substr($data, 0, 1));
-        throw new \ErrorException('fwrite(): Write of ' . \strlen($data) . ' bytes failed with errno=28 No space left on device');
+        \fwrite($stream, substr($data, 0, 1));
+        throw new \ErrorException('fwrite(): Write of ' . strlen($data) . ' bytes failed with errno=28 No space left on device');
     }
     return $failingWrite ? 0 : \fwrite($stream, $data);
 }
@@ -28,52 +26,51 @@ use ErrorException;
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\JSignFileService;
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
 use RuntimeException;
-/** @internal */
 class JSignFileServiceTest extends TestCase
 {
     private string $directory;
-    protected function setUp() : void
+    protected function setUp(): void
     {
         global $handleOpenedOnCreation, $failingWrite, $throwingWrite;
         $handleOpenedOnCreation = \false;
         $failingWrite = \false;
         $throwingWrite = \false;
-        $this->directory = \sys_get_temp_dir() . \DIRECTORY_SEPARATOR . 'jsignpdf_' . \bin2hex(\random_bytes(8)) . \DIRECTORY_SEPARATOR;
-        \mkdir($this->directory, 0700);
+        $this->directory = sys_get_temp_dir() . \DIRECTORY_SEPARATOR . 'jsignpdf_' . bin2hex(random_bytes(8)) . \DIRECTORY_SEPARATOR;
+        mkdir($this->directory, 0700);
     }
-    protected function tearDown() : void
+    protected function tearDown(): void
     {
-        foreach (\glob($this->directory . '*') ?: [] as $file) {
-            \unlink($file);
+        foreach (glob($this->directory . '*') ?: [] as $file) {
+            unlink($file);
         }
-        \rmdir($this->directory);
+        rmdir($this->directory);
     }
-    public function testStoreFileWritesTheContent() : void
+    public function testStoreFileWritesTheContent(): void
     {
         $filename = JSignFileService::instance()->storeFile($this->directory, 'certificate.pfx', 'content');
         $this->assertSame($this->directory . 'certificate.pfx', $filename);
-        $this->assertSame('content', \file_get_contents($filename));
+        $this->assertSame('content', file_get_contents($filename));
     }
-    public function testStoreFileKeepsTheFileReadableOnlyByItsOwner() : void
+    public function testStoreFileKeepsTheFileReadableOnlyByItsOwner(): void
     {
-        $previousUmask = \umask(0);
+        $previousUmask = umask(0);
         try {
             $filename = JSignFileService::instance()->storeFile($this->directory, 'certificate.pfx', 'content');
         } finally {
-            \umask($previousUmask);
+            umask($previousUmask);
         }
-        \clearstatcache();
-        $this->assertSame(0600, \fileperms($filename) & 0777);
+        clearstatcache();
+        $this->assertSame(0600, fileperms($filename) & 0777);
     }
-    public function testStoreFileKeepsTheContentAwayFromAHandleOpenedWhenThePathWasCreated() : void
+    public function testStoreFileKeepsTheContentAwayFromAHandleOpenedWhenThePathWasCreated(): void
     {
         global $handleOpenedOnCreation;
         $handleOpenedOnCreation = null;
         JSignFileService::instance()->storeFile($this->directory, 'certificate.pfx', 'content');
         $this->assertIsResource($handleOpenedOnCreation);
-        $this->assertSame('', \stream_get_contents($handleOpenedOnCreation));
+        $this->assertSame('', stream_get_contents($handleOpenedOnCreation));
     }
-    public function testStoreFileLeavesNothingBehindWhenTheWriteFails() : void
+    public function testStoreFileLeavesNothingBehindWhenTheWriteFails(): void
     {
         global $failingWrite;
         $failingWrite = \true;
@@ -83,9 +80,9 @@ class JSignFileServiceTest extends TestCase
         } catch (RuntimeException $exception) {
             $this->assertStringContainsString('certificate.pfx', $exception->getMessage());
         }
-        $this->assertSame([], \glob($this->directory . '*'));
+        $this->assertSame([], glob($this->directory . '*'));
     }
-    public function testStoreFileLeavesNothingBehindWhenTheWriteThrows() : void
+    public function testStoreFileLeavesNothingBehindWhenTheWriteThrows(): void
     {
         global $throwingWrite;
         $throwingWrite = \true;
@@ -95,29 +92,29 @@ class JSignFileServiceTest extends TestCase
         } catch (ErrorException $exception) {
             $this->assertStringContainsString('No space left on device', $exception->getMessage());
         }
-        $this->assertSame([], \glob($this->directory . '*'));
+        $this->assertSame([], glob($this->directory . '*'));
     }
-    public function testStoreFileDoesNotWriteIntoAFileThatAlreadyExists() : void
+    public function testStoreFileDoesNotWriteIntoAFileThatAlreadyExists(): void
     {
-        \file_put_contents($this->directory . 'certificate.pfx', 'planted');
+        file_put_contents($this->directory . 'certificate.pfx', 'planted');
         try {
             JSignFileService::instance()->storeFile($this->directory, 'certificate.pfx', 'content');
             $this->fail('An existing file was reused.');
         } catch (RuntimeException $exception) {
             $this->assertStringContainsString('certificate.pfx', $exception->getMessage());
         }
-        $this->assertSame('planted', \file_get_contents($this->directory . 'certificate.pfx'));
+        $this->assertSame('planted', file_get_contents($this->directory . 'certificate.pfx'));
     }
-    public function testStoreFileDoesNotFollowASymlinkLeftInItsPlace() : void
+    public function testStoreFileDoesNotFollowASymlinkLeftInItsPlace(): void
     {
         $target = $this->directory . 'target';
-        \touch($target);
-        \symlink($target, $this->directory . 'certificate.pfx');
+        touch($target);
+        symlink($target, $this->directory . 'certificate.pfx');
         try {
             JSignFileService::instance()->storeFile($this->directory, 'certificate.pfx', 'content');
             $this->fail('The symlink was followed.');
         } catch (RuntimeException) {
         }
-        $this->assertSame('', \file_get_contents($target));
+        $this->assertSame('', file_get_contents($target));
     }
 }

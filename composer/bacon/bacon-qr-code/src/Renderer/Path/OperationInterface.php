@@ -3,15 +3,14 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\BaconQrCode\Renderer\Path;
 
-/** @internal */
 interface OperationInterface
 {
     /**
      * Translates the operation's coordinates.
      */
-    public function translate(float $x, float $y) : self;
+    public function translate(float $x, float $y): self;
     /**
      * Rotates the operation's coordinates.
      */
-    public function rotate(int $degrees) : self;
+    public function rotate(int $degrees): self;
 }

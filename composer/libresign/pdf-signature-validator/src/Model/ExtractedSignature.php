@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model;
 
-/** @internal */
 final class ExtractedSignature
 {
     public function __construct(public readonly ?string $binarySignature, public readonly SignatureMetadata $metadata, public readonly ?string $hashAlgorithm)

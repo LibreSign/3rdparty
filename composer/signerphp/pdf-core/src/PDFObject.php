@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueObject;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueSimple;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Service\Ascii85Codec;
 use Stringable;
-/** @internal */
 class PDFObject implements ArrayAccess, Stringable
 {
     protected mixed $stream = null;
@@ -26,7 +25,7 @@ class PDFObject implements ArrayAccess, Stringable
         if ($value === null) {
             $value = new PDFValueObject();
         }
-        if (\is_array($value)) {
+        if (is_array($value)) {
             $obj = new PDFValueObject();
             foreach ($value as $field => $v) {
                 $obj[$field] = $v;
@@ -46,19 +45,19 @@ class PDFObject implements ArrayAccess, Stringable
         $this->value = $value;
         $this->generation = $generation;
     }
-    public function getKeys() : array
+    public function getKeys(): array
     {
         return $this->value->getKeys();
     }
-    public function setOid(int $oid) : void
+    public function setOid(int $oid): void
     {
         $this->oid = $oid;
     }
-    public function getGeneration() : int
+    public function getGeneration(): int
     {
         return $this->generation;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->oid . ' 0 obj
 ' . ($this->value . \PHP_EOL) . ($this->stream === null ? '' : 'stream
@@ -66,19 +65,19 @@ class PDFObject implements ArrayAccess, Stringable
 endstream
 ') . "endobj\n";
     }
-    public function toPdfEntry() : string
+    public function toPdfEntry(): string
     {
         return $this->oid . ' 0 obj' . \PHP_EOL . $this->value . \PHP_EOL . ($this->stream === null ? '' : "stream\r\n" . $this->stream . \PHP_EOL . 'endstream' . \PHP_EOL) . 'endobj' . \PHP_EOL;
     }
-    public function getOid() : int
+    public function getOid(): int
     {
         return $this->oid;
     }
-    public function getValue() : PDFValueObject
+    public function getValue(): PDFValueObject
     {
         return $this->value;
     }
-    public function hasDictionaryValue() : bool
+    public function hasDictionaryValue(): bool
     {
         return $this->hasDictionaryValue;
     }
@@ -86,35 +85,35 @@ endstream
      * Return an independent list view of an indirect array. getValue() retains
      * its legacy dictionary representation for existing callers.
      */
-    public function getListValue() : ?PDFValueList
+    public function getListValue(): ?PDFValueList
     {
-        return $this->hasListValue ? new PDFValueList(\array_values($this->value->val())) : null;
+        return $this->hasListValue ? new PDFValueList(array_values($this->value->val())) : null;
     }
     /**
      * Return the value of an indirect name, string, number or null, or null for a dictionary or an array.
      */
-    public function getScalarValue() : ?PDFValue
+    public function getScalarValue(): ?PDFValue
     {
         return $this->scalarValue;
     }
-    public function hasField(string $field) : bool
+    public function hasField(string $field): bool
     {
         return $this->value->has($field);
     }
-    public function getField(string $field) : ?PDFValue
+    public function getField(string $field): ?PDFValue
     {
         return $this->value->get($field);
     }
-    public function setField(string $field, mixed $value) : self
+    public function setField(string $field, mixed $value): self
     {
         $this->value->set($field, $value);
         return $this;
     }
-    public function removeField(string $field) : void
+    public function removeField(string $field): void
     {
         $this->value->remove($field);
     }
-    protected static function flateDecode($stream, $params) : string
+    protected static function flateDecode($stream, $params): string
     {
         switch ($params['Predictor']->asIntOrNull()) {
             case 1:
@@ -146,25 +145,25 @@ endstream
         if ($columns === null) {
             throw new PdfCoreParsingException('Invalid column count for stream decoding');
         }
-        $streamLen = \strlen((string) $stream);
-        $dataPrev = \str_pad('', $columns, \chr(0));
+        $streamLen = strlen((string) $stream);
+        $dataPrev = str_pad('', $columns, chr(0));
         $posI = 0;
         while ($posI < $streamLen) {
-            $filterByte = \ord($stream[$posI++]);
-            $data = \substr((string) $stream, $posI, $columns);
-            $posI += \strlen($data);
-            $data = \str_pad($data, $columns, \chr(0));
+            $filterByte = ord($stream[$posI++]);
+            $data = substr((string) $stream, $posI, $columns);
+            $posI += strlen($data);
+            $data = str_pad($data, $columns, chr(0));
             switch ($filterByte) {
                 case 0:
                     break;
                 case 1:
                     for ($i = 1; $i < $columns; $i++) {
-                        $data[$i] = \chr((\ord($data[$i]) + \ord($data[$i - 1])) % 256);
+                        $data[$i] = chr((ord($data[$i]) + ord($data[$i - 1])) % 256);
                     }
                     break;
                 case 2:
                     for ($i = 0; $i < $columns; $i++) {
-                        $data[$i] = \chr((\ord($data[$i]) + \ord($dataPrev[$i])) % 256);
+                        $data[$i] = chr((ord($data[$i]) + ord($dataPrev[$i])) % 256);
                     }
                     break;
                 default:
@@ -187,89 +186,89 @@ endstream
      *
      * @throws PdfCoreParsingException
      */
-    private static function inflateFlateStream(string $stream) : string
+    private static function inflateFlateStream(string $stream): string
     {
         $inflated = self::attemptInflateCandidate($stream);
-        if (\is_string($inflated)) {
+        if (is_string($inflated)) {
             return $inflated;
         }
         $inflated = self::tryInflateAfterWhitespaceTrim($stream);
-        if (\is_string($inflated)) {
+        if (is_string($inflated)) {
             return $inflated;
         }
         $inflated = self::tryInflateWithBoundedPrefixSkip($stream);
-        if (\is_string($inflated)) {
+        if (is_string($inflated)) {
             return $inflated;
         }
         $inflated = self::tryInflateByHeaderScan($stream);
-        if (\is_string($inflated)) {
+        if (is_string($inflated)) {
             return $inflated;
         }
         throw new PdfCoreParsingException('Failed to inflate FlateDecode stream.');
     }
-    private static function attemptInflateCandidate(string $candidate) : ?string
+    private static function attemptInflateCandidate(string $candidate): ?string
     {
-        $b0 = \strlen($candidate) > 1 ? \ord($candidate[0]) : -1;
-        $b1 = \strlen($candidate) > 1 ? \ord($candidate[1]) : -1;
+        $b0 = strlen($candidate) > 1 ? ord($candidate[0]) : -1;
+        $b1 = strlen($candidate) > 1 ? ord($candidate[1]) : -1;
         // Gzip: magic bytes 0x1F 0x8B (RFC 1952). Try first when headers match.
         if (self::isGzipHeader($b0, $b1)) {
-            $inflated = @\gzdecode($candidate);
-            if (\is_string($inflated)) {
+            $inflated = @gzdecode($candidate);
+            if (is_string($inflated)) {
                 return $inflated;
             }
             // Fall through — misdetected gzip header; try other codecs below.
         }
         // zlib (RFC 1950): works for conforming PDF generators and some edge cases.
-        $inflated = @\gzuncompress($candidate);
-        if (\is_string($inflated)) {
+        $inflated = @gzuncompress($candidate);
+        if (is_string($inflated)) {
             return $inflated;
         }
         // Raw deflate (RFC 1951): no wrapper header; fallback for non-conforming generators.
-        $inflated = @\gzinflate($candidate);
-        if (\is_string($inflated)) {
+        $inflated = @gzinflate($candidate);
+        if (is_string($inflated)) {
             return $inflated;
         }
         return null;
     }
-    private static function tryInflateAfterWhitespaceTrim(string $stream) : ?string
+    private static function tryInflateAfterWhitespaceTrim(string $stream): ?string
     {
         // Non-conforming PDFs may leak one or more leading bytes before the compressed payload.
-        $trimmed = \ltrim($stream, "\x00\t\n\f\r ");
+        $trimmed = ltrim($stream, "\x00\t\n\f\r ");
         if ($trimmed === $stream) {
             return null;
         }
         return self::attemptInflateCandidate($trimmed);
     }
-    private static function tryInflateWithBoundedPrefixSkip(string $stream) : ?string
+    private static function tryInflateWithBoundedPrefixSkip(string $stream): ?string
     {
         // Additional hardening: attempt to recover when arbitrary non-whitespace bytes
         // precede a valid compressed payload (seen in malformed corpus fixtures).
         // Keep a bounded search window to avoid pathological CPU cost on huge streams.
-        $maxSkip = \min(65536, \max(0, \strlen($stream) - 2));
+        $maxSkip = min(65536, max(0, strlen($stream) - 2));
         for ($skip = 1; $skip <= $maxSkip; $skip++) {
-            $inflated = self::attemptInflateCandidate(\substr($stream, $skip));
-            if (\is_string($inflated)) {
+            $inflated = self::attemptInflateCandidate(substr($stream, $skip));
+            if (is_string($inflated)) {
                 return $inflated;
             }
         }
         return null;
     }
-    private static function tryInflateByHeaderScan(string $stream) : ?string
+    private static function tryInflateByHeaderScan(string $stream): ?string
     {
         // If the compressed payload starts far from the stream start, blind linear probing
         // is too expensive. Scan a bounded prefix for plausible zlib/gzip headers first.
-        $streamLength = \strlen($stream);
-        $maxHeaderScan = \min(1048576, \max(0, $streamLength - 2));
+        $streamLength = strlen($stream);
+        $maxHeaderScan = min(1048576, max(0, $streamLength - 2));
         $attempts = 0;
         for ($offset = 1; $offset <= $maxHeaderScan; $offset++) {
-            $b0 = \ord($stream[$offset]);
-            $b1 = \ord($stream[$offset + 1]);
+            $b0 = ord($stream[$offset]);
+            $b1 = ord($stream[$offset + 1]);
             if (!self::isGzipHeader($b0, $b1) && !self::isPlausibleZlibHeader($b0, $b1)) {
                 continue;
             }
             $attempts++;
-            $inflated = self::attemptInflateCandidate(\substr($stream, $offset));
-            if (\is_string($inflated)) {
+            $inflated = self::attemptInflateCandidate(substr($stream, $offset));
+            if (is_string($inflated)) {
                 return $inflated;
             }
             // Keep this fallback bounded to avoid excessive decompression attempts.
@@ -279,23 +278,23 @@ endstream
         }
         return null;
     }
-    private static function isGzipHeader(int $b0, int $b1) : bool
+    private static function isGzipHeader(int $b0, int $b1): bool
     {
         return $b0 === 0x1f && $b1 === 0x8b;
     }
-    private static function isPlausibleZlibHeader(int $b0, int $b1) : bool
+    private static function isPlausibleZlibHeader(int $b0, int $b1): bool
     {
         return ($b0 & 0xf) === 0x8 && (($b0 << 8) + $b1) % 31 === 0;
     }
     /**
      * @return list<string>
      */
-    private static function normalizeFilters(mixed $filterField) : array
+    private static function normalizeFilters(mixed $filterField): array
     {
         $filters = [];
-        if (\is_object($filterField) && \method_exists($filterField, 'val')) {
+        if (is_object($filterField) && method_exists($filterField, 'val')) {
             $raw = $filterField->val(\true);
-            if (\is_array($raw)) {
+            if (is_array($raw)) {
                 foreach ($raw as $candidate) {
                     $name = (string) $candidate;
                     if ($name !== '' && $name[0] !== '/') {
@@ -317,7 +316,7 @@ endstream
         }
         return [$name];
     }
-    public function getStream($raw = \true) : string
+    public function getStream($raw = \true): string
     {
         if ($raw === \true) {
             return (string) $this->stream;
@@ -344,7 +343,7 @@ endstream
         }
         return (string) $this->stream;
     }
-    public function setStream($stream, $raw = \true) : void
+    public function setStream($stream, $raw = \true): void
     {
         if ($raw === \true) {
             $this->stream = $stream;
@@ -352,25 +351,25 @@ endstream
         }
         if (isset($this->value['Filter'])) {
             if ($this->value['Filter'] == '/FlateDecode') {
-                $stream = \gzcompress((string) $stream);
+                $stream = gzcompress((string) $stream);
             }
         }
-        $this->value['Length'] = \strlen((string) $stream);
+        $this->value['Length'] = strlen((string) $stream);
         $this->stream = $stream;
     }
-    public function offsetSet($field, $value) : void
+    public function offsetSet($field, $value): void
     {
         $this->setField((string) $field, $value);
     }
-    public function offsetExists($field) : bool
+    public function offsetExists($field): bool
     {
         return $this->value->offsetExists($field);
     }
-    public function offsetGet($field) : mixed
+    public function offsetGet($field): mixed
     {
         return $this->value[$field];
     }
-    public function offsetUnset($field) : void
+    public function offsetUnset($field): void
     {
         $this->removeField((string) $field);
     }

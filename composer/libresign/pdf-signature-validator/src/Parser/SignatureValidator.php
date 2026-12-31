@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ValidationState;
 use OCA\Libresign\Vendor\phpseclib4\File\CMS\SignedData;
 /**
  * Validates PDF signatures cryptographically.
- * @internal
  */
 final class SignatureValidator
 {
@@ -21,15 +20,15 @@ final class SignatureValidator
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int}|null $byteRange
      */
-    public function verifyDigest(string $pdfContent, string $expectedDigest, ?string $hashAlgorithm = null, ?array $byteRange = null) : ValidationResult
+    public function verifyDigest(string $pdfContent, string $expectedDigest, ?string $hashAlgorithm = null, ?array $byteRange = null): ValidationResult
     {
         if ($byteRange === null) {
             return new ValidationResult(ValidationState::NOT_VERIFIED, 'No ByteRange in signature', ValidationReason::NO_BYTE_RANGE);
         }
         $algorithm = $this->normalizeHashAlgorithmName($hashAlgorithm ?? 'SHA256');
         $contentToHash = $this->extractSignedContent($pdfContent, $byteRange);
-        $calculatedHash = \hash($algorithm, $contentToHash, \true);
-        if (\hash_equals($calculatedHash, $expectedDigest)) {
+        $calculatedHash = hash($algorithm, $contentToHash, \true);
+        if (hash_equals($calculatedHash, $expectedDigest)) {
             return new ValidationResult(ValidationState::SIGNATURE_VALID);
         }
         return new ValidationResult(ValidationState::DIGEST_MISMATCH, 'PDF content hash does not match signed digest', ValidationReason::DIGEST_MISMATCH);
@@ -37,7 +36,7 @@ final class SignatureValidator
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int}|null $byteRange
      */
-    public function verifyDetachedCmsSignature(string $pdfContent, string $binarySignature, ?array $byteRange) : ValidationResult
+    public function verifyDetachedCmsSignature(string $pdfContent, string $binarySignature, ?array $byteRange): ValidationResult
     {
         if ($byteRange === null) {
             return new ValidationResult(ValidationState::NOT_VERIFIED, 'No ByteRange in signature', ValidationReason::NO_BYTE_RANGE);
@@ -53,7 +52,7 @@ final class SignatureValidator
         }
         return new ValidationResult(ValidationState::SIGNATURE_INVALID, 'Signature does not match signed content');
     }
-    public function verifySignature(string $signedHash, string $signature, string $publicKeyPem, string $hashAlgorithm = 'SHA256') : ValidationResult
+    public function verifySignature(string $signedHash, string $signature, string $publicKeyPem, string $hashAlgorithm = 'SHA256'): ValidationResult
     {
         $algorithm = $this->toOpenSslAlgorithm($hashAlgorithm);
         $isValid = $this->verifySignatureWithOpenSSL($signedHash, $signature, $publicKeyPem, $algorithm);
@@ -62,14 +61,14 @@ final class SignatureValidator
         }
         return new ValidationResult(ValidationState::SIGNATURE_INVALID, 'Signature does not match certificate', ValidationReason::SIGNATURE_CERTIFICATE_MISMATCH);
     }
-    public function verifySignatureWithOpenSSL(string $dataToVerify, string $signature, string $publicKeyPem, int $algo = \OPENSSL_ALGO_SHA256) : bool
+    public function verifySignatureWithOpenSSL(string $dataToVerify, string $signature, string $publicKeyPem, int $algo = \OPENSSL_ALGO_SHA256): bool
     {
         try {
-            $resource = \openssl_pkey_get_public($publicKeyPem);
+            $resource = openssl_pkey_get_public($publicKeyPem);
             if ($resource === \false) {
                 return \false;
             }
-            $result = \openssl_verify($dataToVerify, $signature, $resource, $algo);
+            $result = openssl_verify($dataToVerify, $signature, $resource, $algo);
             return $result === 1;
         } catch (\Throwable) {
             return \false;
@@ -78,19 +77,19 @@ final class SignatureValidator
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int} $byteRange
      */
-    private function extractSignedContent(string $pdfContent, array $byteRange) : string
+    private function extractSignedContent(string $pdfContent, array $byteRange): string
     {
         $data1Start = $byteRange['offset1'];
         $data1Length = $byteRange['length1'];
         $data2Start = $byteRange['offset2'];
         $data2End = $byteRange['length2'];
-        $data1 = \substr($pdfContent, $data1Start, $data1Length);
-        $data2 = \substr($pdfContent, $data2Start, $data2End - $data2Start);
+        $data1 = substr($pdfContent, $data1Start, $data1Length);
+        $data2 = substr($pdfContent, $data2Start, $data2End - $data2Start);
         return $data1 . $data2;
     }
-    private function toOpenSslAlgorithm(string $algorithm) : int
+    private function toOpenSslAlgorithm(string $algorithm): int
     {
-        return match (\strtoupper($algorithm)) {
+        return match (strtoupper($algorithm)) {
             'SHA1' => \OPENSSL_ALGO_SHA1,
             'SHA224' => \OPENSSL_ALGO_SHA224,
             'SHA256' => \OPENSSL_ALGO_SHA256,
@@ -99,9 +98,9 @@ final class SignatureValidator
             default => \OPENSSL_ALGO_SHA256,
         };
     }
-    private function normalizeHashAlgorithmName(string $algorithm) : string
+    private function normalizeHashAlgorithmName(string $algorithm): string
     {
-        return match (\strtoupper($algorithm)) {
+        return match (strtoupper($algorithm)) {
             'SHA1' => 'sha1',
             'SHA224' => 'sha224',
             'SHA256' => 'sha256',

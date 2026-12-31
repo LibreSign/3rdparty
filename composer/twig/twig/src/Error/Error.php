@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\Twig\Template;
  * this class will guess them automatically.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class Error extends \Exception
 {
@@ -62,15 +61,15 @@ class Error extends \Exception
         $this->rawMessage = $message;
         $this->updateRepr();
     }
-    public function getRawMessage() : string
+    public function getRawMessage(): string
     {
         return $this->rawMessage;
     }
-    public function getTemplateLine() : int
+    public function getTemplateLine(): int
     {
         return $this->lineno;
     }
-    public function setTemplateLine(int $lineno) : void
+    public function setTemplateLine(int $lineno): void
     {
         $this->lineno = $lineno;
         $this->updateRepr();
@@ -80,28 +79,28 @@ class Error extends \Exception
      *
      * @return positive-int|null
      */
-    public function getTemplateColumn() : ?int
+    public function getTemplateColumn(): ?int
     {
         return $this->columnno;
     }
     /**
      * @param positive-int|null $columnno
      */
-    public function setTemplateColumn(?int $columnno) : void
+    public function setTemplateColumn(?int $columnno): void
     {
         $this->columnno = $columnno;
         $this->updateRepr();
     }
-    public function getSourceContext() : ?Source
+    public function getSourceContext(): ?Source
     {
         return $this->source;
     }
-    public function setSourceContext(?Source $source = null) : void
+    public function setSourceContext(?Source $source = null): void
     {
         $this->source = $source;
         $this->updateRepr();
     }
-    public function guess() : void
+    public function guess(): void
     {
         if ($this->lineno > -1) {
             return;
@@ -109,12 +108,12 @@ class Error extends \Exception
         $this->guessTemplateInfo();
         $this->updateRepr();
     }
-    public function appendMessage($rawMessage) : void
+    public function appendMessage($rawMessage): void
     {
         $this->rawMessage .= $rawMessage;
         $this->updateRepr();
     }
-    private function updateRepr() : void
+    private function updateRepr(): void
     {
         if ($this->source && $this->source->getPath()) {
             // we only update the file and the line together
@@ -126,9 +125,9 @@ class Error extends \Exception
             }
         }
         $this->message = $this->rawMessage;
-        $last = \substr($this->message, -1);
+        $last = substr($this->message, -1);
         if ($punctuation = '.' === $last || '?' === $last ? $last : '') {
-            $this->message = \substr($this->message, 0, -1);
+            $this->message = substr($this->message, 0, -1);
         }
         if ($this->source && $this->source->getName()) {
             $this->message .= \sprintf(' in "%s"', $this->source->getName());
@@ -143,12 +142,12 @@ class Error extends \Exception
             $this->message .= $punctuation;
         }
     }
-    private function guessTemplateInfo() : void
+    private function guessTemplateInfo(): void
     {
         // $this->source is never null here (see guess() usage in Template)
         $this->lineno = 0;
         $template = null;
-        $backtrace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS | \DEBUG_BACKTRACE_PROVIDE_OBJECT);
+        $backtrace = debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS | \DEBUG_BACKTRACE_PROVIDE_OBJECT);
         foreach ($backtrace as $trace) {
             if (isset($trace['object']) && $trace['object'] instanceof Template && $this->source->getName() === $trace['object']->getTemplateName()) {
                 $template = $trace['object'];
@@ -165,14 +164,14 @@ class Error extends \Exception
         while ($e = $e->getPrevious()) {
             $exceptions[] = $e;
         }
-        while ($e = \array_pop($exceptions)) {
+        while ($e = array_pop($exceptions)) {
             $traces = $e->getTrace();
-            \array_unshift($traces, ['file' => $e instanceof self ? $e->phpFile : $e->getFile(), 'line' => $e instanceof self ? $e->phpLine : $e->getLine()]);
-            while ($trace = \array_shift($traces)) {
+            array_unshift($traces, ['file' => $e instanceof self ? $e->phpFile : $e->getFile(), 'line' => $e instanceof self ? $e->phpLine : $e->getLine()]);
+            while ($trace = array_shift($traces)) {
                 if (!isset($trace['file']) || !isset($trace['line']) || $file != $trace['file']) {
                     continue;
                 }
-                if (null !== ($templateLine = $template->getTemplateLineForCodeLine($trace['line']))) {
+                if (null !== $templateLine = $template->getTemplateLineForCodeLine($trace['line'])) {
                     $this->lineno = $templateLine;
                     return;
                 }

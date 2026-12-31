@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
 use OCA\Libresign\Vendor\GeoIp2\Util;
 /**
  * This class provides the GeoLite ASN model.
- * @internal
  */
 class Asn implements \JsonSerializable
 {
@@ -48,7 +47,7 @@ class Asn implements \JsonSerializable
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = [];
         if ($this->autonomousSystemNumber !== null) {

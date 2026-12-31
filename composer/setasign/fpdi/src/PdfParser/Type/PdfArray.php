@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Tokenizer;
  * Class representing a PDF array object
  *
  * @property array $value The value of the PDF type.
- * @internal
  */
 class PdfArray extends PdfType
 {

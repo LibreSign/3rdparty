@@ -10,8 +10,7 @@
  */
 namespace OCA\Libresign\Vendor\Twig\ExpressionParser;
 
-/** @internal */
 interface ExpressionParserDescriptionInterface
 {
-    public function getDescription() : string;
+    public function getDescription(): string;
 }

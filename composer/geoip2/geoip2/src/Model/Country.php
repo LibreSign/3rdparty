@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\GeoIp2\Record\Traits;
  * Model class for the data returned by GeoIP Country web service and database.
  *
  * See https://dev.maxmind.com/geoip/docs/web-services/?lang=en for more details.
- * @internal
  */
 class Country implements \JsonSerializable
 {
@@ -67,7 +66,7 @@ class Country implements \JsonSerializable
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = [];
         $continent = $this->continent->jsonSerialize();

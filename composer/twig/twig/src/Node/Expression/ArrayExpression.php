@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Error\SyntaxError;
 use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\SpreadUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\StringCastUnary;
-/** @internal */
 class ArrayExpression extends AbstractExpression implements SupportDefinedTestInterface, ReturnArrayInterface, CoercesChildrenToStringInterface
 {
     use SupportDefinedTestTrait;
@@ -25,20 +24,20 @@ class ArrayExpression extends AbstractExpression implements SupportDefinedTestIn
         parent::__construct($elements, [], $lineno);
         $this->index = -1;
         foreach ($this->getKeyValuePairs() as $pair) {
-            if ($pair['key'] instanceof ConstantExpression && \ctype_digit((string) $pair['key']->getAttribute('value')) && $pair['key']->getAttribute('value') > $this->index) {
+            if ($pair['key'] instanceof ConstantExpression && ctype_digit((string) $pair['key']->getAttribute('value')) && $pair['key']->getAttribute('value') > $this->index) {
                 $this->index = $pair['key']->getAttribute('value');
             }
         }
     }
-    public function getKeyValuePairs() : array
+    public function getKeyValuePairs(): array
     {
         $pairs = [];
-        foreach (\array_chunk($this->nodes, 2) as $pair) {
+        foreach (array_chunk($this->nodes, 2) as $pair) {
             $pairs[] = ['key' => $pair[0], 'value' => $pair[1]];
         }
         return $pairs;
     }
-    public function hasElement(AbstractExpression $key) : bool
+    public function hasElement(AbstractExpression $key): bool
     {
         foreach ($this->getKeyValuePairs() as $pair) {
             // we compare the string representation of the keys
@@ -54,7 +53,7 @@ class ArrayExpression extends AbstractExpression implements SupportDefinedTestIn
      *
      * @internal
      */
-    public function isSequence() : bool
+    public function isSequence(): bool
     {
         foreach ($this->getKeyValuePairs() as $i => $pair) {
             $key = $pair['key'];
@@ -71,20 +70,20 @@ class ArrayExpression extends AbstractExpression implements SupportDefinedTestIn
         }
         return \true;
     }
-    public function addElement(AbstractExpression $value, ?AbstractExpression $key = null) : void
+    public function addElement(AbstractExpression $value, ?AbstractExpression $key = null): void
     {
         if (null === $key) {
             $key = new ConstantExpression(++$this->index, $value->getTemplateLine());
         }
-        \array_push($this->nodes, $key, $value);
+        array_push($this->nodes, $key, $value);
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // dynamic mapping keys (computed at runtime) are coerced to string;
         // static keys (constants or sequence indexes) are emitted as PHP
         // literals by compile() and never trigger a __toString() call
         $names = [];
-        foreach (\array_chunk($this->nodes, 2) as $i => $pair) {
+        foreach (array_chunk($this->nodes, 2) as $i => $pair) {
             $key = $pair[0];
             if ($key instanceof ConstantExpression || $key instanceof TempNameExpression) {
                 continue;
@@ -93,7 +92,7 @@ class ArrayExpression extends AbstractExpression implements SupportDefinedTestIn
         }
         return $names;
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if ($this->definedTest) {
             $compiler->repr(\true);

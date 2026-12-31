@@ -45,7 +45,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\ResourceLimitException;
  * @method static Engine max(Engine ...$nums)
  * @method static int scan1divide(Engine $r)
  * @phpstan-consistent-constructor
- * @internal
  */
 abstract class Engine implements \JsonSerializable, \Stringable
 {
@@ -109,14 +108,14 @@ abstract class Engine implements \JsonSerializable, \Stringable
      */
     public function __construct(int|string|\GMP $x = '0', int $base = 10)
     {
-        if (!\array_key_exists(static::class, static::$zero)) {
+        if (!array_key_exists(static::class, static::$zero)) {
             static::$zero[static::class] = null;
             // Placeholder to prevent infinite loop.
             static::$zero[static::class] = new static(0);
             static::$one[static::class] = new static(1);
             static::$two[static::class] = new static(2);
         }
-        if (\is_int($x) || $x instanceof \GMP) {
+        if (is_int($x) || $x instanceof \GMP) {
             $temp = new static("{$x}");
             $this->value = $temp->value;
             $this->is_negative = $temp->is_negative;
@@ -124,13 +123,13 @@ abstract class Engine implements \JsonSerializable, \Stringable
         }
         // '0' counts as empty() but when the base is 256 '0' is equal to ord('0') or 48
         // '0' is the only value like this per http://php.net/empty
-        if (empty($x) && (\abs($base) != 256 || $x !== '0')) {
+        if (empty($x) && (abs($base) != 256 || $x !== '0')) {
             return;
         }
         switch ($base) {
             case -256:
             case 256:
-                if ($base == -256 && \ord($x[0]) & 0x80) {
+                if ($base == -256 && ord($x[0]) & 0x80) {
                     $this->value = ~$x;
                     $this->is_negative = \true;
                 } else {
@@ -147,11 +146,11 @@ abstract class Engine implements \JsonSerializable, \Stringable
             case 16:
                 if ($base > 0 && $x[0] == '-') {
                     $this->is_negative = \true;
-                    $x = \substr($x, 1);
+                    $x = substr($x, 1);
                 }
-                $x = \preg_replace('#^(?:0x)?([A-Fa-f0-9]*).*#s', '$1', $x);
+                $x = preg_replace('#^(?:0x)?([A-Fa-f0-9]*).*#s', '$1', $x);
                 $is_negative = \false;
-                if ($base < 0 && \hexdec($x[0]) >= 8) {
+                if ($base < 0 && hexdec($x[0]) >= 8) {
                     $this->is_negative = $is_negative = \true;
                     $x = Strings::bin2hex(~Strings::hex2bin($x));
                 }
@@ -167,8 +166,8 @@ abstract class Engine implements \JsonSerializable, \Stringable
                 // (?<!^)(?:-).*: find any -'s that aren't at the beginning and then any characters that follow that
                 // (?<=^|-)0*: find any 0's that are preceded by the start of the string or by a - (ie. octals)
                 // [^-0-9].*: find any non-numeric characters and then any characters that follow that
-                $this->value = \preg_replace('#(?<!^)-.*|(?<=^|-)0*|[^-0-9].*#s', '', (string) $x);
-                if (!\strlen($this->value) || $this->value == '-') {
+                $this->value = preg_replace('#(?<!^)-.*|(?<=^|-)0*|[^-0-9].*#s', '', (string) $x);
+                if (!strlen($this->value) || $this->value == '-') {
                     $this->value = '0';
                 }
                 $this->initialize($base);
@@ -177,9 +176,9 @@ abstract class Engine implements \JsonSerializable, \Stringable
             case 2:
                 if ($base > 0 && $x[0] == '-') {
                     $this->is_negative = \true;
-                    $x = \substr($x, 1);
+                    $x = substr($x, 1);
                 }
-                $x = \preg_replace('#^([01]*).*#s', '$1', $x);
+                $x = preg_replace('#^([01]*).*#s', '$1', $x);
                 $temp = new static(Strings::bits2bin($x), 128 * $base);
                 // ie. either -16 or +16
                 $this->value = $temp->value;
@@ -195,10 +194,10 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Throws an exception if the type is invalid
      */
-    public static function setModExpEngine(string $engine) : void
+    public static function setModExpEngine(string $engine): void
     {
         $fqengine = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Math\\BigInteger\\Engines\\' . static::ENGINE_DIR . '\\' . $engine;
-        if (!\class_exists($fqengine) || !\method_exists($fqengine, 'isValidEngine')) {
+        if (!class_exists($fqengine) || !method_exists($fqengine, 'isValidEngine')) {
             throw new BadConfigurationException("{$engine} is not a valid engine");
         }
         if (!$fqengine::isValidEngine()) {
@@ -212,27 +211,27 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * Negative numbers are saved as positive numbers, unless $twos_compliment is set to true, at which point, they're
      * saved as two's compliment.
      */
-    protected function toBytesHelper() : string
+    protected function toBytesHelper(): string
     {
         $comparison = $this->compare(new static());
         if ($comparison == 0) {
-            return $this->precision > 0 ? \str_repeat(\chr(0), $this->precision + 1 >> 3) : '';
+            return $this->precision > 0 ? str_repeat(chr(0), $this->precision + 1 >> 3) : '';
         }
         $temp = $comparison < 0 ? $this->add(new static(1)) : $this;
         $bytes = $temp->toBytes();
-        if (!\strlen($bytes)) {
+        if (!strlen($bytes)) {
             // eg. if the number we're trying to convert is -1
-            $bytes = \chr(0);
+            $bytes = chr(0);
         }
-        if (\ord($bytes[0]) & 0x80) {
-            $bytes = \chr(0) . $bytes;
+        if (ord($bytes[0]) & 0x80) {
+            $bytes = chr(0) . $bytes;
         }
         return $comparison < 0 ? ~$bytes : $bytes;
     }
     /**
      * Converts a BigInteger to a hex string (eg. base-16).
      */
-    public function toHex(bool $twos_compliment = \false) : string
+    public function toHex(bool $twos_compliment = \false): string
     {
         return Strings::bin2hex($this->toBytes($twos_compliment));
     }
@@ -242,11 +241,11 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * Negative numbers are saved as positive numbers, unless $twos_compliment is set to true, at which point, they're
      * saved as two's compliment.
      */
-    public function toBits(bool $twos_compliment = \false) : string
+    public function toBits(bool $twos_compliment = \false): string
     {
         $hex = $this->toBytes($twos_compliment);
         $bits = Strings::bin2bits($hex);
-        $result = $this->precision > 0 ? \substr($bits, -$this->precision) : \ltrim($bits, '0');
+        $result = $this->precision > 0 ? substr($bits, -$this->precision) : ltrim($bits, '0');
         if ($twos_compliment && $this->compare(new static()) > 0 && $this->precision <= 0) {
             return '0' . $result;
         }
@@ -259,7 +258,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * {@internal See {@link http://www.cacr.math.uwaterloo.ca/hac/about/chap14.pdf#page=21 HAC 14.64} for more information.}
      */
-    protected function modInverseHelper(Engine $n) : ?Engine
+    protected function modInverseHelper(Engine $n): ?Engine
     {
         // $x mod -$n == $x mod $n.
         $n = $n->abs();
@@ -287,7 +286,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @see self::__unserialize()
      */
-    public function __serialize() : array
+    public function __serialize(): array
     {
         $result = ['hex' => $this->toHex(\true)];
         if ($this->precision > 0) {
@@ -303,7 +302,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @see self::__serialize()
      */
-    public function __unserialize(array $data) : void
+    public function __unserialize(array $data): void
     {
         $temp = new static($data['hex'], -16);
         $this->value = $temp->value;
@@ -320,7 +319,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @return array{hex: string, precision?: int}
      */
-    public function jsonSerialize() : mixed
+    public function jsonSerialize(): mixed
     {
         $result = ['hex' => $this->toHex(\true)];
         if ($this->precision > 0) {
@@ -331,7 +330,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
     /**
      * Converts a BigInteger to a base-10 number.
      */
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString();
     }
@@ -340,9 +339,9 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Will be called, automatically, when print_r() or var_dump() are called
      */
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
-        $result = ['value' => '0x' . $this->toHex(\true), 'engine' => \basename(static::class)];
+        $result = ['value' => '0x' . $this->toHex(\true), 'engine' => basename(static::class)];
         return $this->precision > 0 ? $result + ['precision' => $this->precision] : $result;
     }
     /**
@@ -351,7 +350,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * Some bitwise operations give different results depending on the precision being used.  Examples include left
      * shift, not, and rotates.
      */
-    public function setPrecision(int $bits) : void
+    public function setPrecision(int $bits): void
     {
         if ($bits < 1) {
             $this->precision = -1;
@@ -368,7 +367,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Returns the precision if it exists, -1 if it doesn't
      */
-    public function getPrecision() : int
+    public function getPrecision(): int
     {
         return $this->precision;
     }
@@ -378,14 +377,14 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * @return static
      * @see self::setPrecision()
      */
-    protected static function setBitmask(int $bits) : Engine
+    protected static function setBitmask(int $bits): Engine
     {
-        return new static(\chr((1 << ($bits & 0x7)) - 1) . \str_repeat(\chr(0xff), $bits >> 3), 256);
+        return new static(chr((1 << ($bits & 0x7)) - 1) . str_repeat(chr(0xff), $bits >> 3), 256);
     }
     /**
      * Logical Not
      */
-    public function bitwise_not() : Engine
+    public function bitwise_not(): Engine
     {
         // calculate "not" without regard to $this->precision
         // (will always result in a smaller number.  ie. ~1 isn't 1111 1110 - it's 0)
@@ -393,23 +392,23 @@ abstract class Engine implements \JsonSerializable, \Stringable
         if ($temp == '') {
             return $this->normalize(static::$zero[static::class]);
         }
-        $pre_msb = \decbin(\ord($temp[0]));
+        $pre_msb = decbin(ord($temp[0]));
         $temp = ~$temp;
-        $msb = \decbin(\ord($temp[0]));
-        if (\strlen($msb) == 8) {
-            $msb = \substr($msb, \strpos($msb, '0'));
+        $msb = decbin(ord($temp[0]));
+        if (strlen($msb) == 8) {
+            $msb = substr($msb, strpos($msb, '0'));
         }
-        $temp[0] = \chr(\bindec($msb));
+        $temp[0] = chr(bindec($msb));
         // see if we need to add extra leading 1's
-        $current_bits = \strlen($pre_msb) + 8 * \strlen($temp) - 8;
+        $current_bits = strlen($pre_msb) + 8 * strlen($temp) - 8;
         $new_bits = $this->precision - $current_bits;
         if ($new_bits <= 0) {
             return $this->normalize(new static($temp, 256));
         }
         // generate as many leading 1's as we need to.
-        $leading_ones = \chr((1 << ($new_bits & 0x7)) - 1) . \str_repeat(\chr(0xff), $new_bits >> 3);
+        $leading_ones = chr((1 << ($new_bits & 0x7)) - 1) . str_repeat(chr(0xff), $new_bits >> 3);
         self::base256_lshift($leading_ones, $current_bits);
-        $temp = \str_pad($temp, \strlen($leading_ones), \chr(0), \STR_PAD_LEFT);
+        $temp = str_pad($temp, strlen($leading_ones), chr(0), \STR_PAD_LEFT);
         return $this->normalize(new static($leading_ones | $temp, 256));
     }
     /**
@@ -417,7 +416,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Shifts binary strings $shift bits, essentially multiplying by 2**$shift.
      */
-    protected static function base256_lshift(string &$x, int $shift) : void
+    protected static function base256_lshift(string &$x, int $shift): void
     {
         if ($shift == 0) {
             return;
@@ -427,20 +426,20 @@ abstract class Engine implements \JsonSerializable, \Stringable
         $shift &= 7;
         // eg. $shift % 8
         $carry = 0;
-        for ($i = \strlen($x) - 1; $i >= 0; --$i) {
-            $temp = \ord($x[$i]) << $shift | $carry;
-            $x[$i] = \chr($temp & 0xff);
+        for ($i = strlen($x) - 1; $i >= 0; --$i) {
+            $temp = ord($x[$i]) << $shift | $carry;
+            $x[$i] = chr($temp & 0xff);
             $carry = $temp >> 8;
         }
-        $carry = $carry != 0 ? \chr($carry) : '';
-        $x = $carry . $x . \str_repeat(\chr(0), $num_bytes);
+        $carry = $carry != 0 ? chr($carry) : '';
+        $x = $carry . $x . str_repeat(chr(0), $num_bytes);
     }
     /**
      * Logical Left Rotate
      *
      * Instead of the top x bits being dropped they're appended to the shifted bit string.
      */
-    public function bitwise_leftRotate(int $shift) : Engine
+    public function bitwise_leftRotate(int $shift): Engine
     {
         $bits = $this->toBytes();
         if ($this->precision > 0) {
@@ -452,11 +451,11 @@ abstract class Engine implements \JsonSerializable, \Stringable
                 $mask = $mask->toBytes();
             }
         } else {
-            $temp = \ord($bits[0]);
+            $temp = ord($bits[0]);
             for ($i = 0; $temp >> $i; ++$i) {
             }
-            $precision = 8 * \strlen($bits) - 8 + $i;
-            $mask = \chr((1 << ($precision & 0x7)) - 1) . \str_repeat(\chr(0xff), $precision >> 3);
+            $precision = 8 * strlen($bits) - 8 + $i;
+            $mask = chr((1 << ($precision & 0x7)) - 1) . str_repeat(chr(0xff), $precision >> 3);
         }
         if ($shift < 0) {
             $shift += $precision;
@@ -476,7 +475,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Instead of the bottom x bits being dropped they're prepended to the shifted bit string.
      */
-    public function bitwise_rightRotate(int $shift) : Engine
+    public function bitwise_rightRotate(int $shift): Engine
     {
         return $this->bitwise_leftRotate(-$shift);
     }
@@ -485,38 +484,38 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @return array{min: static, max: static}
      */
-    public static function minMaxBits(int $bits) : array
+    public static function minMaxBits(int $bits): array
     {
         $bytes = $bits >> 3;
-        $min = \str_repeat(\chr(0), $bytes);
-        $max = \str_repeat(\chr(0xff), $bytes);
+        $min = str_repeat(chr(0), $bytes);
+        $max = str_repeat(chr(0xff), $bytes);
         $msb = $bits & 7;
         if ($msb) {
-            $min = \chr(1 << $msb - 1) . $min;
-            $max = \chr((1 << $msb) - 1) . $max;
+            $min = chr(1 << $msb - 1) . $min;
+            $max = chr((1 << $msb) - 1) . $max;
         } else {
-            $min[0] = \chr(0x80);
+            $min[0] = chr(0x80);
         }
         return ['min' => new static($min, 256), 'max' => new static($max, 256)];
     }
     /**
      * Return the size of a BigInteger in bits
      */
-    public function getLength() : int
+    public function getLength(): int
     {
-        return \strlen($this->toBits());
+        return strlen($this->toBits());
     }
     /**
      * Return the size of a BigInteger in bytes
      */
-    public function getLengthInBytes() : int
+    public function getLengthInBytes(): int
     {
-        return (int) \ceil($this->getLength() / 8);
+        return (int) ceil($this->getLength() / 8);
     }
     /**
      * Performs some pre-processing for powMod
      */
-    protected function powModOuter(Engine $e, Engine $n) : ?Engine
+    protected function powModOuter(Engine $e, Engine $n): ?Engine
     {
         $n = isset($this->bitmask) && $this->bitmask->compare($n) < 0 ? $this->bitmask : $n->abs();
         if ($n->equals(new static())) {
@@ -551,19 +550,19 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * @param class-string<T> $class
      * @return T
      */
-    protected static function slidingWindow(Engine $x, Engine $e, Engine $n, string $class) : Engine
+    protected static function slidingWindow(Engine $x, Engine $e, Engine $n, string $class): Engine
     {
         static $window_ranges = [7, 25, 81, 241, 673, 1793];
         // from BigInteger.java's oddModPow function
         //static $window_ranges = [0, 7, 36, 140, 450, 1303, 3529]; // from MPM 7.3.1
         $e_bits = $e->toBits();
-        $e_length = \strlen($e_bits);
+        $e_length = strlen($e_bits);
         // calculate the appropriate window size.
         // $window_size == 3 if $window_ranges is between 25 and 81, for example.
-        for ($i = 0, $window_size = 1; $i < \count($window_ranges) && $e_length > $window_ranges[$i]; ++$window_size, ++$i) {
+        for ($i = 0, $window_size = 1; $i < count($window_ranges) && $e_length > $window_ranges[$i]; ++$window_size, ++$i) {
         }
         $n_value = $n->value;
-        if (\method_exists(static::class, 'generateCustomReduction')) {
+        if (method_exists(static::class, 'generateCustomReduction')) {
             static::generateCustomReduction($n, $class);
         }
         // precompute $this^0 through $this^$window_size
@@ -593,7 +592,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
                 for ($k = 0; $k <= $j; ++$k) {
                     $result = static::squareReduce($result, $n_value, $class);
                 }
-                $result = static::multiplyReduce($result, $powers[\bindec(\substr($e_bits, $i, $j + 1))], $n_value, $class);
+                $result = static::multiplyReduce($result, $powers[bindec(substr($e_bits, $i, $j + 1))], $n_value, $class);
                 $i += $j + 1;
             }
         }
@@ -606,7 +605,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Bit length is equal to $size
      */
-    public static function random(int $size) : Engine
+    public static function random(int $size): Engine
     {
         ['min' => $min, 'max' => $max] = static::minMaxBits($size);
         return static::randomRange($min, $max);
@@ -616,7 +615,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * Bit length is equal to $size
      */
-    public static function randomPrime(int $size) : Engine
+    public static function randomPrime(int $size): Engine
     {
         ['min' => $min, 'max' => $max] = static::minMaxBits($size);
         return static::randomRangePrime($min, $max);
@@ -624,7 +623,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
     /**
      * Performs some pre-processing for randomRangePrime
      */
-    protected static function randomRangePrimeOuter(Engine $min, Engine $max) : ?Engine
+    protected static function randomRangePrimeOuter(Engine $min, Engine $max): ?Engine
     {
         $compare = $max->compare($min);
         if (!$compare) {
@@ -651,7 +650,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * BigInteger::randomRange($min, $max)
      * BigInteger::randomRange($max, $min)
      */
-    protected static function randomRangeHelper(Engine $min, Engine $max) : Engine
+    protected static function randomRangeHelper(Engine $min, Engine $max): Engine
     {
         $compare = $max->compare($min);
         if (!$compare) {
@@ -664,7 +663,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
         }
         static::$one[static::class] ??= new static(1);
         $max = $max->subtract($min->subtract(static::$one[static::class]));
-        $size = \strlen(\ltrim($max->toBytes(), \chr(0)));
+        $size = strlen(ltrim($max->toBytes(), chr(0)));
         /*
             doing $random % $max doesn't work because some numbers will be more likely to occur than others.
             eg. if $max is 140 and $random's max is 255 then that'd mean both $random = 5 and $random = 145
@@ -680,15 +679,15 @@ abstract class Engine implements \JsonSerializable, \Stringable
         
             http://crypto.stackexchange.com/questions/5708/creating-a-small-number-from-a-cryptographically-secure-random-string
         */
-        $random_max = new static(\chr(1) . \str_repeat("\x00", $size), 256);
-        $random = new static($size ? \random_bytes($size) : '', 256);
+        $random_max = new static(chr(1) . str_repeat("\x00", $size), 256);
+        $random = new static($size ? random_bytes($size) : '', 256);
         [$max_multiple] = $random_max->divide($max);
         $max_multiple = $max_multiple->multiply($max);
         while ($random->compare($max_multiple) >= 0) {
             $random = $random->subtract($max_multiple);
             $random_max = $random_max->subtract($max_multiple);
             $random = $random->bitwise_leftShift(8);
-            $random = $random->add(new static(\random_bytes(1), 256));
+            $random = $random->add(new static(random_bytes(1), 256));
             $random_max = $random_max->bitwise_leftShift(8);
             [$max_multiple] = $random_max->divide($max);
             $max_multiple = $max_multiple->multiply($max);
@@ -699,7 +698,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
     /**
      * Performs some post-processing for randomRangePrime
      */
-    protected static function randomRangePrimeInner(Engine $x, Engine $min, Engine $max) : ?Engine
+    protected static function randomRangePrimeInner(Engine $x, Engine $min, Engine $max): ?Engine
     {
         static::$two[static::class] ??= new static('2');
         $x->make_odd();
@@ -732,7 +731,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
     /**
      * Sets the $t parameter for primality testing
      */
-    protected function setupIsPrime() : int
+    protected function setupIsPrime(): int
     {
         $length = $this->getLengthInBytes();
         // see HAC 4.49 "Note (controlling the error probability)"
@@ -768,7 +767,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * Uses the {@link http://en.wikipedia.org/wiki/Miller%E2%80%93Rabin_primality_test Miller-Rabin primality test}.
      * See {@link http://www.cacr.math.uwaterloo.ca/hac/about/chap4.pdf#page=8 HAC 4.24} for more info.
      */
-    protected function testPrimality(int $t) : bool
+    protected function testPrimality(int $t): bool
     {
         if (!$this->testSmallPrimes()) {
             return \false;
@@ -802,7 +801,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * $t parameter is distributability.  BigInteger::randomPrime() can be distributed across multiple pageloads
      * on a website instead of just one.
      */
-    public function isPrime(?int $t = null) : bool
+    public function isPrime(?int $t = null): bool
     {
         // OpenSSL limits RSA keys to 16384 bits. The length of an RSA key is equal to the length of the modulo, which is
         // produced by multiplying the primes p and q by one another. The largest number two 8196 bit primes can produce is
@@ -826,7 +825,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
     /**
      * Performs a few preliminary checks on root
      */
-    protected function rootHelper(int $n) : Engine
+    protected function rootHelper(int $n): Engine
     {
         if ($n < 1) {
             return clone static::$zero[static::class];
@@ -849,7 +848,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * {@internal This function is based off of {@link http://mathforum.org/library/drmath/view/52605.html this page} and {@link http://stackoverflow.com/questions/11242920/calculating-nth-root-with-bcmath-in-php this stackoverflow question}.}
      */
-    protected function rootInner(int $n) : Engine
+    protected function rootInner(int $n): Engine
     {
         $n = new static($n);
         // g is our guess number
@@ -903,7 +902,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
     /**
      * Calculates the nth root of a biginteger.
      */
-    public function root(int $n = 2) : Engine
+    public function root(int $n = 2): Engine
     {
         return $this->rootHelper($n);
     }
@@ -914,16 +913,16 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * @param list<T> $nums
      * @return T
      */
-    protected static function minHelper(array $nums) : Engine
+    protected static function minHelper(array $nums): Engine
     {
-        if (!\count($nums)) {
+        if (!count($nums)) {
             throw new InvalidArgumentException('min() expects at least one BigInteger');
         }
-        if (\count($nums) == 1) {
+        if (count($nums) == 1) {
             return $nums[0];
         }
         $min = $nums[0];
-        for ($i = 1; $i < \count($nums); $i++) {
+        for ($i = 1; $i < count($nums); $i++) {
             $min = $min->compare($nums[$i]) > 0 ? $nums[$i] : $min;
         }
         return $min;
@@ -935,16 +934,16 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * @param list<T> $nums
      * @return T
      */
-    protected static function maxHelper(array $nums) : Engine
+    protected static function maxHelper(array $nums): Engine
     {
-        if (!\count($nums)) {
+        if (!count($nums)) {
             throw new InvalidArgumentException('max() expects at least one BigInteger');
         }
-        if (\count($nums) == 1) {
+        if (count($nums) == 1) {
             return $nums[0];
         }
         $max = $nums[0];
-        for ($i = 1; $i < \count($nums); $i++) {
+        for ($i = 1; $i < count($nums); $i++) {
             $max = $max->compare($nums[$i]) < 0 ? $nums[$i] : $max;
         }
         return $max;
@@ -955,11 +954,11 @@ abstract class Engine implements \JsonSerializable, \Stringable
      * Sometimes it may be desirable to do repeated modulos with the same number outside of
      * modular exponentiation
      */
-    public function createRecurringModuloFunction() : \Closure
+    public function createRecurringModuloFunction(): \Closure
     {
         $class = static::class;
-        $fqengine = !\method_exists(static::$modexpEngine[static::class], 'reduce') ? '\\OCA\\Libresign\\Vendor\\phpseclib4\\Math\\BigInteger\\Engines\\' . static::ENGINE_DIR . '\\DefaultEngine' : static::$modexpEngine[static::class];
-        if (\method_exists($fqengine, 'generateCustomReduction')) {
+        $fqengine = !method_exists(static::$modexpEngine[static::class], 'reduce') ? '\\OCA\\Libresign\\Vendor\\phpseclib4\\Math\\BigInteger\\Engines\\' . static::ENGINE_DIR . '\\DefaultEngine' : static::$modexpEngine[static::class];
+        if (method_exists($fqengine, 'generateCustomReduction')) {
             $func = $fqengine::generateCustomReduction($this, static::class);
             return eval('return function(' . static::class . ' $x) use ($func, $class) {
                 $r = new $class();
@@ -979,7 +978,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @return array{gcd: Engine, x: Engine, y: Engine}
      */
-    protected function extendedGCDHelper(Engine $n) : array
+    protected function extendedGCDHelper(Engine $n): array
     {
         $u = clone $this;
         $v = clone $n;
@@ -1016,7 +1015,7 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @return Engine[]
      */
-    public function bitwise_split(int $split) : array
+    public function bitwise_split(int $split): array
     {
         if ($split < 1) {
             throw new InvalidArgumentException('Offset must be greater than 1');
@@ -1028,20 +1027,20 @@ abstract class Engine implements \JsonSerializable, \Stringable
             $vals[] = $num->bitwise_and($mask);
             $num = $num->bitwise_rightShift($split);
         }
-        return \array_reverse($vals);
+        return array_reverse($vals);
     }
     /**
      * Logical And
      *
      * @return static
      */
-    protected function bitwiseAndHelper(Engine $x) : Engine
+    protected function bitwiseAndHelper(Engine $x): Engine
     {
         $left = $this->toBytes(\true);
         $right = $x->toBytes(\true);
-        $length = \max(\strlen($left), \strlen($right));
-        $left = \str_pad($left, $length, \chr(0), \STR_PAD_LEFT);
-        $right = \str_pad($right, $length, \chr(0), \STR_PAD_LEFT);
+        $length = max(strlen($left), strlen($right));
+        $left = str_pad($left, $length, chr(0), \STR_PAD_LEFT);
+        $right = str_pad($right, $length, chr(0), \STR_PAD_LEFT);
         return $this->normalize(new static($left & $right, -256));
     }
     /**
@@ -1049,13 +1048,13 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @return static
      */
-    protected function bitwiseOrHelper(Engine $x) : Engine
+    protected function bitwiseOrHelper(Engine $x): Engine
     {
         $left = $this->toBytes(\true);
         $right = $x->toBytes(\true);
-        $length = \max(\strlen($left), \strlen($right));
-        $left = \str_pad($left, $length, \chr(0), \STR_PAD_LEFT);
-        $right = \str_pad($right, $length, \chr(0), \STR_PAD_LEFT);
+        $length = max(strlen($left), strlen($right));
+        $left = str_pad($left, $length, chr(0), \STR_PAD_LEFT);
+        $right = str_pad($right, $length, chr(0), \STR_PAD_LEFT);
         return $this->normalize(new static($left | $right, -256));
     }
     /**
@@ -1063,25 +1062,25 @@ abstract class Engine implements \JsonSerializable, \Stringable
      *
      * @return static
      */
-    protected function bitwiseXorHelper(Engine $x) : Engine
+    protected function bitwiseXorHelper(Engine $x): Engine
     {
         $left = $this->toBytes(\true);
         $right = $x->toBytes(\true);
-        $length = \max(\strlen($left), \strlen($right));
-        $left = \str_pad($left, $length, \chr(0), \STR_PAD_LEFT);
-        $right = \str_pad($right, $length, \chr(0), \STR_PAD_LEFT);
+        $length = max(strlen($left), strlen($right));
+        $left = str_pad($left, $length, chr(0), \STR_PAD_LEFT);
+        $right = str_pad($right, $length, chr(0), \STR_PAD_LEFT);
         return $this->normalize(new static($left ^ $right, -256));
     }
-    protected abstract function initialize(int $base) : void;
-    protected abstract function make_odd() : void;
-    public static abstract function isValidEngine() : bool;
-    public abstract function toString() : string;
-    public abstract function toBytes(bool $twos_compliment = \false) : string;
-    public abstract function isOdd() : bool;
-    public abstract function isNegative() : bool;
-    public abstract function testBit(int $x) : bool;
-    public abstract function abs() : Engine;
-    public abstract function negate() : Engine;
-    public abstract function bitwise_leftShift(int $shift) : Engine;
-    public abstract function bitwise_rightShift(int $shift) : Engine;
+    abstract protected function initialize(int $base): void;
+    abstract protected function make_odd(): void;
+    abstract public static function isValidEngine(): bool;
+    abstract public function toString(): string;
+    abstract public function toBytes(bool $twos_compliment = \false): string;
+    abstract public function isOdd(): bool;
+    abstract public function isNegative(): bool;
+    abstract public function testBit(int $x): bool;
+    abstract public function abs(): Engine;
+    abstract public function negate(): Engine;
+    abstract public function bitwise_leftShift(int $shift): Engine;
+    abstract public function bitwise_rightShift(int $shift): Engine;
 }

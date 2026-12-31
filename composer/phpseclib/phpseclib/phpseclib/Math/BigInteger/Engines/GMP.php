@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
  * GMP Engine.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class GMP extends Engine
 {
@@ -46,9 +45,9 @@ class GMP extends Engine
      *
      * @see parent::__construct()
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
-        return \extension_loaded('gmp');
+        return extension_loaded('gmp');
     }
     /**
      * Default constructor
@@ -66,7 +65,7 @@ class GMP extends Engine
             $this->value = $x;
             return;
         }
-        $this->value = \gmp_init(0);
+        $this->value = gmp_init(0);
         parent::__construct($x, $base);
     }
     /**
@@ -74,27 +73,27 @@ class GMP extends Engine
      *
      * @see parent::__construct()
      */
-    protected function initialize(int $base) : void
+    protected function initialize(int $base): void
     {
-        switch (\abs($base)) {
+        switch (abs($base)) {
             case 256:
-                $this->value = \gmp_import($this->value);
+                $this->value = gmp_import($this->value);
                 if ($this->is_negative) {
                     $this->value = -$this->value;
                 }
                 break;
             case 16:
                 $temp = $this->is_negative ? '-0x' . $this->value : '0x' . $this->value;
-                $this->value = \gmp_init($temp);
+                $this->value = gmp_init($temp);
                 break;
             case 10:
-                $this->value = \gmp_init($this->value ?? '0');
+                $this->value = gmp_init($this->value ?? '0');
         }
     }
     /**
      * Converts a BigInteger to a base-10 number.
      */
-    public function toString() : string
+    public function toString(): string
     {
         return (string) $this->value;
     }
@@ -104,12 +103,12 @@ class GMP extends Engine
      * Negative numbers are saved as positive numbers, unless $twos_compliment is set to true, at which point, they're
      * saved as two's compliment.
      */
-    public function toBits(bool $twos_compliment = \false) : string
+    public function toBits(bool $twos_compliment = \false): string
     {
         $hex = $this->toHex($twos_compliment);
-        $bits = \strlen($hex) ? \gmp_strval(\gmp_init($hex, 16), 2) : '';
+        $bits = strlen($hex) ? gmp_strval(gmp_init($hex, 16), 2) : '';
         if ($this->precision > 0) {
-            $bits = \substr($bits, -$this->precision);
+            $bits = substr($bits, -$this->precision);
         }
         if ($twos_compliment && $this->compare(new static()) > 0 && $this->precision <= 0) {
             return '0' . $bits;
@@ -119,21 +118,21 @@ class GMP extends Engine
     /**
      * Converts a BigInteger to a byte string (eg. base-256).
      */
-    public function toBytes(bool $twos_compliment = \false) : string
+    public function toBytes(bool $twos_compliment = \false): string
     {
         if ($twos_compliment) {
             return $this->toBytesHelper();
         }
-        if (\gmp_cmp($this->value, \gmp_init(0)) == 0) {
-            return $this->precision > 0 ? \str_repeat(\chr(0), $this->precision + 1 >> 3) : '';
+        if (gmp_cmp($this->value, gmp_init(0)) == 0) {
+            return $this->precision > 0 ? str_repeat(chr(0), $this->precision + 1 >> 3) : '';
         }
-        $temp = \gmp_export($this->value);
-        return $this->precision > 0 ? \substr(\str_pad($temp, $this->precision >> 3, \chr(0), \STR_PAD_LEFT), -($this->precision >> 3)) : \ltrim($temp, \chr(0));
+        $temp = gmp_export($this->value);
+        return $this->precision > 0 ? substr(str_pad($temp, $this->precision >> 3, chr(0), \STR_PAD_LEFT), -($this->precision >> 3)) : ltrim($temp, chr(0));
     }
     /**
      * Adds two BigIntegers.
      */
-    public function add(GMP $y) : GMP
+    public function add(GMP $y): GMP
     {
         $temp = new self();
         $temp->value = $this->value + $y->value;
@@ -142,7 +141,7 @@ class GMP extends Engine
     /**
      * Subtracts two BigIntegers.
      */
-    public function subtract(GMP $y) : GMP
+    public function subtract(GMP $y): GMP
     {
         $temp = new self();
         $temp->value = $this->value - $y->value;
@@ -151,7 +150,7 @@ class GMP extends Engine
     /**
      * Multiplies two BigIntegers.
      */
-    public function multiply(GMP $x) : GMP
+    public function multiply(GMP $x): GMP
     {
         $temp = new self();
         $temp->value = $this->value * $x->value;
@@ -167,16 +166,16 @@ class GMP extends Engine
      *
      * @return array{GMP, GMP}
      */
-    public function divide(GMP $y) : array
+    public function divide(GMP $y): array
     {
-        if (!\gmp_sign($y->value)) {
+        if (!gmp_sign($y->value)) {
             throw new DivisionByZeroException('Division by zero');
         }
         $quotient = new self();
         $remainder = new self();
-        [$quotient->value, $remainder->value] = \gmp_div_qr($this->value, $y->value);
-        if (\gmp_sign($remainder->value) < 0) {
-            $remainder->value = $remainder->value + \gmp_abs($y->value);
+        [$quotient->value, $remainder->value] = gmp_div_qr($this->value, $y->value);
+        if (gmp_sign($remainder->value) < 0) {
+            $remainder->value = $remainder->value + gmp_abs($y->value);
         }
         return [$this->normalize($quotient), $this->normalize($remainder)];
     }
@@ -197,19 +196,19 @@ class GMP extends Engine
      * @return int in case < 0 if $this is less than $y; > 0 if $this is greater than $y, and 0 if they are equal.
      * @see self::equals()
      */
-    public function compare(GMP $y) : int
+    public function compare(GMP $y): int
     {
         // On PHP < 8.5 with MPIR (Windows builds), GMP's <=> / gmp_cmp() can return
         // values other than -1/0/1 (e.g. gmp_init(1) <=> gmp_init(-1) === 2).
         // See https://bugs.php.net/bug.php?id=75192 and php/php-src#16685.
-        return \gmp_cmp($this->value, $y->value) <=> 0;
+        return gmp_cmp($this->value, $y->value) <=> 0;
     }
     /**
      * Tests the equality of two numbers.
      *
      * If you need to see if one number is greater than or less than another number, use BigInteger::compare()
      */
-    public function equals(GMP $x) : bool
+    public function equals(GMP $x): bool
     {
         return $this->value == $x->value;
     }
@@ -218,9 +217,9 @@ class GMP extends Engine
      *
      * Say you have (30 mod 17 * x mod 17) mod 17 == 1.  x can be found using modular inverses.
      */
-    public function modInverse(GMP $n) : ?GMP
+    public function modInverse(GMP $n): ?GMP
     {
-        $result = \gmp_invert($this->value, $n->value);
+        $result = gmp_invert($this->value, $n->value);
         if ($result === \false) {
             return null;
         }
@@ -238,9 +237,9 @@ class GMP extends Engine
      *
      * @return GMP[]
      */
-    public function extendedGCD(GMP $n) : array
+    public function extendedGCD(GMP $n): array
     {
-        ['g' => $g, 's' => $s, 't' => $t] = \gmp_gcdext($this->value, $n->value);
+        ['g' => $g, 's' => $s, 't' => $t] = gmp_gcdext($this->value, $n->value);
         return ['gcd' => $this->normalize(new self($g)), 'x' => $this->normalize(new self($s)), 'y' => $this->normalize(new self($t))];
     }
     /**
@@ -248,24 +247,24 @@ class GMP extends Engine
      *
      * Say you have 693 and 609.  The GCD is 21.
      */
-    public function gcd(GMP $n) : GMP
+    public function gcd(GMP $n): GMP
     {
-        $r = \gmp_gcd($this->value, $n->value);
+        $r = gmp_gcd($this->value, $n->value);
         return $this->normalize(new self($r));
     }
     /**
      * Absolute value.
      */
-    public function abs() : GMP
+    public function abs(): GMP
     {
         $temp = new self();
-        $temp->value = \gmp_abs($this->value);
+        $temp->value = gmp_abs($this->value);
         return $temp;
     }
     /**
      * Logical And
      */
-    public function bitwise_and(GMP $x) : GMP
+    public function bitwise_and(GMP $x): GMP
     {
         $temp = new self();
         $temp->value = $this->value & $x->value;
@@ -274,7 +273,7 @@ class GMP extends Engine
     /**
      * Logical Or
      */
-    public function bitwise_or(GMP $x) : GMP
+    public function bitwise_or(GMP $x): GMP
     {
         $temp = new self();
         $temp->value = $this->value | $x->value;
@@ -283,7 +282,7 @@ class GMP extends Engine
     /**
      * Logical Exclusive Or
      */
-    public function bitwise_xor(GMP $x) : GMP
+    public function bitwise_xor(GMP $x): GMP
     {
         $temp = new self();
         $temp->value = $this->value ^ $x->value;
@@ -294,7 +293,7 @@ class GMP extends Engine
      *
      * Shifts BigInteger's by $shift bits, effectively dividing by 2**$shift.
      */
-    public function bitwise_rightShift(int $shift) : GMP
+    public function bitwise_rightShift(int $shift): GMP
     {
         // 0xFFFFFFFF >> 2 == -1 (on 32-bit systems)
         // gmp_init('0xFFFFFFFF') >> 2 == gmp_init('0x3FFFFFFF')
@@ -307,7 +306,7 @@ class GMP extends Engine
      *
      * Shifts BigInteger's by $shift bits, effectively multiplying by 2**$shift.
      */
-    public function bitwise_leftShift(int $shift) : GMP
+    public function bitwise_leftShift(int $shift): GMP
     {
         $temp = new self();
         $temp->value = $this->value << $shift;
@@ -316,7 +315,7 @@ class GMP extends Engine
     /**
      * Performs modular exponentiation.
      */
-    public function modPow(GMP $e, GMP $n) : ?GMP
+    public function modPow(GMP $e, GMP $n): ?GMP
     {
         // @phpstan-ignore return.type (The shared Engine helper loses the GMP operand/provider family; null is preserved.)
         return $this->powModOuter($e, $n);
@@ -326,7 +325,7 @@ class GMP extends Engine
      *
      * Alias for modPow().
      */
-    public function powMod(GMP $e, GMP $n) : ?GMP
+    public function powMod(GMP $e, GMP $n): ?GMP
     {
         // @phpstan-ignore return.type (The shared Engine helper loses the GMP operand/provider family; null is preserved.)
         return $this->powModOuter($e, $n);
@@ -334,7 +333,7 @@ class GMP extends Engine
     /**
      * Performs modular exponentiation.
      */
-    protected function powModInner(GMP $e, GMP $n) : GMP
+    protected function powModInner(GMP $e, GMP $n): GMP
     {
         $class = static::$modexpEngine[static::class];
         return $class::powModHelper($this, $e, $n);
@@ -344,7 +343,7 @@ class GMP extends Engine
      *
      * Removes leading zeros and truncates (if necessary) to maintain the appropriate precision
      */
-    protected function normalize(GMP $result) : GMP
+    protected function normalize(GMP $result): GMP
     {
         $result->precision = $this->precision;
         $result->bitmask = $this->bitmask;
@@ -363,9 +362,9 @@ class GMP extends Engine
     /**
      * Performs some post-processing for randomRangePrime
      */
-    protected static function randomRangePrimeInner(Engine $x, Engine $min, Engine $max) : ?GMP
+    protected static function randomRangePrimeInner(Engine $x, Engine $min, Engine $max): ?GMP
     {
-        $p = \gmp_nextprime($x->value);
+        $p = gmp_nextprime($x->value);
         if ($p <= $max->value) {
             return new self($p);
         }
@@ -380,7 +379,7 @@ class GMP extends Engine
      *
      * If there's not a prime within the given range, false will be returned.
      */
-    public static function randomRangePrime(GMP $min, GMP $max) : ?GMP
+    public static function randomRangePrime(GMP $min, GMP $max): ?GMP
     {
         // @phpstan-ignore return.type (The shared Engine helper loses the GMP bounds/candidate family; null is preserved.)
         return self::randomRangePrimeOuter($min, $max);
@@ -394,7 +393,7 @@ class GMP extends Engine
      * BigInteger::randomRange($min, $max)
      * BigInteger::randomRange($max, $min)
      */
-    public static function randomRange(GMP $min, GMP $max) : GMP
+    public static function randomRange(GMP $min, GMP $max): GMP
     {
         // @phpstan-ignore return.type (The shared Engine helper loses the GMP bound/constructed-result family.)
         return self::randomRangeHelper($min, $max);
@@ -406,32 +405,32 @@ class GMP extends Engine
      *
      * @see self::randomPrime()
      */
-    protected function make_odd() : void
+    protected function make_odd(): void
     {
-        \gmp_setbit($this->value, 0);
+        gmp_setbit($this->value, 0);
     }
     /**
      * Tests Primality
      */
-    protected function testPrimality(int $t) : bool
+    protected function testPrimality(int $t): bool
     {
-        return \gmp_prob_prime($this->value, $t) != 0;
+        return gmp_prob_prime($this->value, $t) != 0;
     }
     /**
      * Calculates the nth root of a biginteger.
      *
      * Returns the nth root of a positive biginteger, where n defaults to 2
      */
-    protected function rootInner(int $n) : GMP
+    protected function rootInner(int $n): GMP
     {
         $root = new self();
-        $root->value = \gmp_root($this->value, $n);
+        $root->value = gmp_root($this->value, $n);
         return $this->normalize($root);
     }
     /**
      * Performs exponentiation.
      */
-    public function pow(GMP $n) : GMP
+    public function pow(GMP $n): GMP
     {
         $temp = new self();
         $temp->value = $this->value ** $n->value;
@@ -440,21 +439,21 @@ class GMP extends Engine
     /**
      * Return the minimum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function min(GMP ...$nums) : GMP
+    public static function min(GMP ...$nums): GMP
     {
         return self::minHelper($nums);
     }
     /**
      * Return the maximum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function max(GMP ...$nums) : GMP
+    public static function max(GMP ...$nums): GMP
     {
         return self::maxHelper($nums);
     }
     /**
      * Tests BigInteger to see if it is between two integers, inclusive
      */
-    public function between(GMP $min, GMP $max) : bool
+    public function between(GMP $min, GMP $max): bool
     {
         return $this->compare($min) >= 0 && $this->compare($max) <= 0;
     }
@@ -464,7 +463,7 @@ class GMP extends Engine
      * Sometimes it may be desirable to do repeated modulos with the same number outside of
      * modular exponentiation
      */
-    public function createRecurringModuloFunction() : \Closure
+    public function createRecurringModuloFunction(): \Closure
     {
         $temp = $this->value;
         return fn(GMP $x): GMP => new GMP($x->value % $temp);
@@ -474,42 +473,42 @@ class GMP extends Engine
      *
      * ie. $s = gmp_scan1($n, 0) and $r = gmp_div_q($n, gmp_pow(gmp_init('2'), $s));
      */
-    public static function scan1divide(GMP $r) : int
+    public static function scan1divide(GMP $r): int
     {
-        if (!\gmp_sign($r->value)) {
+        if (!gmp_sign($r->value)) {
             throw new InvalidArgumentException('Zero has no set bits');
         }
-        $s = \gmp_scan1($r->value, 0);
+        $s = gmp_scan1($r->value, 0);
         $r->value >>= $s;
         return $s;
     }
     /**
      * Is Odd?
      */
-    public function isOdd() : bool
+    public function isOdd(): bool
     {
-        return \gmp_testbit($this->value, 0);
+        return gmp_testbit($this->value, 0);
     }
     /**
      * Tests if a bit is set
      */
-    public function testBit($x) : bool
+    public function testBit($x): bool
     {
-        return \gmp_testbit($this->value, $x);
+        return gmp_testbit($this->value, $x);
     }
     /**
      * Is Negative?
      */
-    public function isNegative() : bool
+    public function isNegative(): bool
     {
-        return \gmp_sign($this->value) == -1;
+        return gmp_sign($this->value) == -1;
     }
     /**
      * Negate
      *
      * Given $k, returns -$k
      */
-    public function negate() : GMP
+    public function negate(): GMP
     {
         $temp = clone $this;
         $temp->value = -$this->value;

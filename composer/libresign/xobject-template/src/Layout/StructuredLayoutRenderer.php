@@ -24,14 +24,14 @@ final readonly class StructuredLayoutRenderer
     /**
      * @param list<\LibreSign\XObjectTemplate\Html\Node> $nodes
      */
-    public function layout(array $nodes, float $width, float $height) : LayoutResult
+    public function layout(array $nodes, float $width, float $height): LayoutResult
     {
         $lines = [];
         $images = [];
         $decorations = [];
         $imageCount = 0;
         $zero = $this->styleResolver->toPoints('0');
-        $this->layoutNodes(nodes: $nodes, container: ['x' => 0.0, 'y' => 0.0, 'width' => \max($width, $zero), 'height' => \max($height, $zero)], canvasHeight: \max($height, $zero), lines: $lines, images: $images, decorations: $decorations, imageCount: $imageCount, activeClipBox: null);
+        $this->layoutNodes(nodes: $nodes, container: ['x' => 0.0, 'y' => 0.0, 'width' => max($width, $zero), 'height' => max($height, $zero)], canvasHeight: max($height, $zero), lines: $lines, images: $images, decorations: $decorations, imageCount: $imageCount, activeClipBox: null);
         return new LayoutResult(lines: $lines, images: $images, decorations: $decorations);
     }
     /**
@@ -42,7 +42,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function layoutNodes(array $nodes, array $container, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : float
+    private function layoutNodes(array $nodes, array $container, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): float
     {
         $consumedHeight = 0.0;
         $zero = $this->styleResolver->toPoints('0');
@@ -52,7 +52,7 @@ final readonly class StructuredLayoutRenderer
                 $this->layoutAbsoluteNode($node, $style, $container, $canvasHeight, $lines, $images, $decorations, $imageCount, $activeClipBox);
                 continue;
             }
-            $availableBox = ['x' => $container['x'], 'y' => $container['y'] + $consumedHeight, 'width' => $container['width'], 'height' => \max($container['height'] - $consumedHeight, $zero)];
+            $availableBox = ['x' => $container['x'], 'y' => $container['y'] + $consumedHeight, 'width' => $container['width'], 'height' => max($container['height'] - $consumedHeight, $zero)];
             $consumedHeight += $this->layoutFlowNode($node, $style, $availableBox, $canvasHeight, $lines, $images, $decorations, $imageCount, $activeClipBox);
         }
         return $consumedHeight;
@@ -64,7 +64,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function layoutFlowNode(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $availableBox, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : float
+    private function layoutFlowNode(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $availableBox, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): float
     {
         ['margin' => $margin, 'box' => $box] = $this->boxResolver->resolveFlowPlacement($node, $style, $availableBox);
         $renderedHeight = $this->renderResolvedNode($node, $style, $box, $canvasHeight, $lines, $images, $decorations, $imageCount, $activeClipBox);
@@ -77,7 +77,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function layoutAbsoluteNode(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $container, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : void
+    private function layoutAbsoluteNode(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $container, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): void
     {
         $this->renderResolvedNode($node, $style, $this->boxResolver->resolveAbsoluteBox($node, $style, $container), $canvasHeight, $lines, $images, $decorations, $imageCount, $activeClipBox);
     }
@@ -88,7 +88,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function renderResolvedNode(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : float
+    private function renderResolvedNode(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): float
     {
         if ($node->tag === 'br') {
             return 12.0;
@@ -96,7 +96,7 @@ final readonly class StructuredLayoutRenderer
         if ($node->tag === 'img') {
             return $this->renderImage($node, $box, $canvasHeight, $images, $imageCount, $activeClipBox);
         }
-        if (\strtolower($this->styleResolver->styleValue($style, 'display', '')) === 'flex') {
+        if (strtolower($this->styleResolver->styleValue($style, 'display', '')) === 'flex') {
             return $this->renderFlexContainer($node, $style, $box, $canvasHeight, $lines, $images, $decorations, $imageCount, $activeClipBox);
         }
         return $this->renderBlockContainer($node, $style, $box, $canvasHeight, $lines, $images, $decorations, $imageCount, $activeClipBox);
@@ -108,7 +108,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function renderBlockContainer(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : float
+    private function renderBlockContainer(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): float
     {
         ['padding' => $padding, 'contentBox' => $contentBox] = $this->boxResolver->resolveContentBox($style, $box);
         $localClipBox = $this->resolveClipBox($style, $box, $activeClipBox);
@@ -125,13 +125,13 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function renderFlexContainer(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : float
+    private function renderFlexContainer(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): float
     {
         ['padding' => $padding, 'contentBox' => $contentBox] = $this->boxResolver->resolveContentBox($style, $box);
         $localClipBox = $this->resolveClipBox($style, $box, $activeClipBox);
         $direction = $this->flexPlanner->normalizeDirection($this->styleResolver->styleValue($style, 'flex-direction', 'row'));
-        $justifyContent = \strtolower($this->styleResolver->styleValue($style, 'justify-content', 'flex-start'));
-        $alignItems = \strtolower($this->styleResolver->styleValue($style, 'align-items', 'flex-start'));
+        $justifyContent = strtolower($this->styleResolver->styleValue($style, 'justify-content', 'flex-start'));
+        $alignItems = strtolower($this->styleResolver->styleValue($style, 'align-items', 'flex-start'));
         $gap = $this->flexPlanner->resolveGap($style, $direction, $contentBox);
         $items = $this->collectFlexItems($node, $box, $contentBox, $canvasHeight, $lines, $images, $decorations, $imageCount, $localClipBox);
         if ($items === []) {
@@ -152,7 +152,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutDecoration> $decorations
      * @param array{x: float, y: float, width: float, height: float}|null $localClipBox
      */
-    private function finalizeContainerRendering(StyleMap $style, array $box, array $padding, float $contentHeight, ?array $localClipBox, float $canvasHeight, array &$decorations) : float
+    private function finalizeContainerRendering(StyleMap $style, array $box, array $padding, float $contentHeight, ?array $localClipBox, float $canvasHeight, array &$decorations): float
     {
         $renderedHeight = $localClipBox === null ? $this->boxResolver->resolveAutoContainerHeight($box['height'], $padding, $contentHeight) : $this->boxResolver->resolveFixedContainerHeight($box['height'], $padding, $contentHeight);
         $this->appendDecoration($style, $box, $renderedHeight, $canvasHeight, $decorations);
@@ -163,7 +163,7 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutLine> $lines
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function renderTextLine(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, ?array $activeClipBox) : float
+    private function renderTextLine(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, StyleMap $style, array $box, float $canvasHeight, array &$lines, ?array $activeClipBox): float
     {
         $result = $this->textLayouter->layout($node->text, $style, $box, $canvasHeight, $activeClipBox);
         foreach ($result['lines'] as $line) {
@@ -176,11 +176,11 @@ final readonly class StructuredLayoutRenderer
      * @param list<LayoutImage> $images
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      */
-    private function renderImage(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, array $box, float $canvasHeight, array &$images, int &$imageCount, ?array $activeClipBox) : float
+    private function renderImage(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, array $box, float $canvasHeight, array &$images, int &$imageCount, ?array $activeClipBox): float
     {
         $width = $box['width'];
         $height = $box['height'];
-        $images[] = new LayoutImage(alias: 'Im' . $imageCount, x: $box['x'], y: \max($canvasHeight - ($box['y'] + $height), 0.0), width: $width, height: $height, source: $node->attributes['src'] ?? '', clipBox: $this->toPdfClipBox($activeClipBox, $canvasHeight));
+        $images[] = new LayoutImage(alias: 'Im' . $imageCount, x: $box['x'], y: max($canvasHeight - ($box['y'] + $height), 0.0), width: $width, height: $height, source: $node->attributes['src'] ?? '', clipBox: $this->toPdfClipBox($activeClipBox, $canvasHeight));
         ++$imageCount;
         return $height;
     }
@@ -197,7 +197,7 @@ final readonly class StructuredLayoutRenderer
      *     size: array{width: float, height: float}
      * }>
      */
-    private function collectFlexItems(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, array $box, array $contentBox, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox) : array
+    private function collectFlexItems(\OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node $node, array $box, array $contentBox, float $canvasHeight, array &$lines, array &$images, array &$decorations, int &$imageCount, ?array $activeClipBox): array
     {
         $items = [];
         foreach ($node->children as $child) {
@@ -214,7 +214,7 @@ final readonly class StructuredLayoutRenderer
      * @param array{x: float, y: float, width: float, height: float} $box
      * @param list<LayoutDecoration> $decorations
      */
-    private function appendDecoration(StyleMap $style, array $box, float $renderedHeight, float $canvasHeight, array &$decorations) : void
+    private function appendDecoration(StyleMap $style, array $box, float $renderedHeight, float $canvasHeight, array &$decorations): void
     {
         $fillColor = $this->styleResolver->styleValue($style, 'background-color', '');
         $strokeColor = $this->styleResolver->styleValue($style, 'border-color', '');
@@ -225,21 +225,21 @@ final readonly class StructuredLayoutRenderer
         if (!$hasFill && !$hasVisibleStroke) {
             return;
         }
-        $height = \max($renderedHeight, $box['height']);
+        $height = max($renderedHeight, $box['height']);
         if ($box['width'] <= 0.0 || $height <= 0.0) {
             return;
         }
-        $decorations[] = new LayoutDecoration(x: $box['x'], y: \max($canvasHeight - ($box['y'] + $height), 0.0), width: $box['width'], height: $height, fillColor: $hasFill ? $fillColor : null, strokeColor: $strokeColor !== '' ? $strokeColor : null, strokeWidth: $strokeWidth, borderRadius: $borderRadius);
+        $decorations[] = new LayoutDecoration(x: $box['x'], y: max($canvasHeight - ($box['y'] + $height), 0.0), width: $box['width'], height: $height, fillColor: $hasFill ? $fillColor : null, strokeColor: $strokeColor !== '' ? $strokeColor : null, strokeWidth: $strokeWidth, borderRadius: $borderRadius);
     }
     /**
      * @param array{x: float, y: float, width: float, height: float} $box
      * @param array{x: float, y: float, width: float, height: float}|null $activeClipBox
      * @return array{x: float, y: float, width: float, height: float}|null
      */
-    private function resolveClipBox(StyleMap $style, array $box, ?array $activeClipBox) : ?array
+    private function resolveClipBox(StyleMap $style, array $box, ?array $activeClipBox): ?array
     {
         $currentClipBox = $activeClipBox;
-        if (\strtolower($this->styleResolver->styleValue($style, 'overflow', 'visible')) === 'hidden' && $box['width'] > 0.0 && $box['height'] > 0.0) {
+        if (strtolower($this->styleResolver->styleValue($style, 'overflow', 'visible')) === 'hidden' && $box['width'] > 0.0 && $box['height'] > 0.0) {
             $currentClipBox = $activeClipBox === null ? $box : $this->intersectBoxes($activeClipBox, $box);
         }
         return $currentClipBox;
@@ -249,23 +249,23 @@ final readonly class StructuredLayoutRenderer
      * @param array{x: float, y: float, width: float, height: float} $second
      * @return array{x: float, y: float, width: float, height: float}
      */
-    private function intersectBoxes(array $first, array $second) : array
+    private function intersectBoxes(array $first, array $second): array
     {
-        $x = \max($first['x'], $second['x']);
-        $y = \max($first['y'], $second['y']);
-        $right = \min($first['x'] + $first['width'], $second['x'] + $second['width']);
-        $bottom = \min($first['y'] + $first['height'], $second['y'] + $second['height']);
-        return ['x' => $x, 'y' => $y, 'width' => \max($right - $x, 0.0), 'height' => \max($bottom - $y, 0.0)];
+        $x = max($first['x'], $second['x']);
+        $y = max($first['y'], $second['y']);
+        $right = min($first['x'] + $first['width'], $second['x'] + $second['width']);
+        $bottom = min($first['y'] + $first['height'], $second['y'] + $second['height']);
+        return ['x' => $x, 'y' => $y, 'width' => max($right - $x, 0.0), 'height' => max($bottom - $y, 0.0)];
     }
     /**
      * @param array{x: float, y: float, width: float, height: float}|null $clipBox
      * @return array{x: float, y: float, width: float, height: float}|null
      */
-    private function toPdfClipBox(?array $clipBox, float $canvasHeight) : ?array
+    private function toPdfClipBox(?array $clipBox, float $canvasHeight): ?array
     {
         if ($clipBox === null) {
             return null;
         }
-        return ['x' => $clipBox['x'], 'y' => \max($canvasHeight - ($clipBox['y'] + $clipBox['height']), 0.0), 'width' => $clipBox['width'], 'height' => $clipBox['height']];
+        return ['x' => $clipBox['x'], 'y' => max($canvasHeight - ($clipBox['y'] + $clipBox['height']), 0.0), 'width' => $clipBox['width'], 'height' => $clipBox['height']];
     }
 }

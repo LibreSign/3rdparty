@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a block call node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class BlockReferenceNode extends Node implements NodeOutputInterface
@@ -26,7 +25,7 @@ class BlockReferenceNode extends Node implements NodeOutputInterface
     {
         parent::__construct([], ['name' => $name], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this)->write(\sprintf("yield from \$this->unwrap()->yieldBlock('%s', \$context, \$blocks);\n", $this->getAttribute('name')));
     }

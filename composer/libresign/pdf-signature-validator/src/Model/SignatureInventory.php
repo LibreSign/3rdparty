@@ -15,7 +15,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model;
  * When the structure cannot be read, $isConclusive is false and the counts
  * and permission carry no information. The activeSignatures collection is empty. Callers should then fall back to
  * their most restrictive behavior.
- * @internal
  */
 final class SignatureInventory
 {

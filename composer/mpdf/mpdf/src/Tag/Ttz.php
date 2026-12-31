@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
-/** @internal */
 class Ttz extends SubstituteTag
 {
     public function open($attr, &$ahtml, &$ihtml)

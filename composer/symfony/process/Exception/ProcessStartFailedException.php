@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\Symfony\Component\Process\Exception;
 use OCA\Libresign\Vendor\Symfony\Component\Process\Process;
 /**
  * Exception for processes failed during startup.
- * @internal
  */
 class ProcessStartFailedException extends ProcessFailedException
 {
@@ -26,7 +25,7 @@ class ProcessStartFailedException extends ProcessFailedException
         // Skip parent constructor
         RuntimeException::__construct($error);
     }
-    public function getProcess() : Process
+    public function getProcess(): Process
     {
         return $this->process;
     }

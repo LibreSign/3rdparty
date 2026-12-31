@@ -3,13 +3,12 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO;
 
-/** @internal */
 enum CertificationLevel : int
 {
     case NoChangesAllowed = 1;
     case FormFillAndSignatures = 2;
     case FormFillSignaturesAndAnnotations = 3;
-    public static function fromInt(int $level) : ?self
+    public static function fromInt(int $level): ?self
     {
         return match ($level) {
             1 => self::NoChangesAllowed,

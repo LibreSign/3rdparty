@@ -28,7 +28,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class ApplyTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $lineno = $token->getLine();
         $ref = new LocalVariable(null, $lineno);
@@ -46,11 +46,11 @@ final class ApplyTokenParser extends AbstractTokenParser
         $this->parser->getStream()->expect(Token::BLOCK_END_TYPE);
         return new Nodes([new SetNode(\true, $ref, $body, $lineno), new PrintNode($filter, $lineno)], $lineno);
     }
-    public function decideApplyEnd(Token $token) : bool
+    public function decideApplyEnd(Token $token): bool
     {
         return $token->test('endapply');
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'apply';
     }

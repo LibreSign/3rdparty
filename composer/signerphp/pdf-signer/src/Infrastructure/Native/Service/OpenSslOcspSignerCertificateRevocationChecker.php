@@ -33,7 +33,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Ocsp\
  *
  * The request, the response parsing and the verification are native PHP (ext-openssl);
  * no OpenSSL CLI is involved.
- * @internal
  */
 final readonly class OpenSslOcspSignerCertificateRevocationChecker implements SignerCertificateRevocationCheckerInterface
 {
@@ -52,10 +51,10 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
     public function __construct(private X509ExtensionUrlExtractor $urlExtractor = new X509ExtensionUrlExtractor(), private ProcessRunnerInterface $processRunner = new ShellProcessRunner(), private HttpClientInterface $httpClient = new CurlHttpClient())
     {
     }
-    public function assertNotRevoked(string $certificatePem, array $chainPem) : void
+    public function assertNotRevoked(string $certificatePem, array $chainPem): void
     {
-        $certificate = $certificatePem === '' ? \false : @\openssl_x509_parse($certificatePem);
-        if (!\is_array($certificate)) {
+        $certificate = $certificatePem === '' ? \false : @openssl_x509_parse($certificatePem);
+        if (!is_array($certificate)) {
             return;
         }
         $urls = $this->urlExtractor->ocspUrls($certificate);
@@ -67,7 +66,7 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
         foreach ($urls as $url) {
             $revocation = $this->verifiedRevocation($url, $certificatePem, $issuerPem, $chainPem);
             if ($revocation !== null) {
-                throw new SignProcessException(\sprintf('The signing certificate "%s" is revoked according to the OCSP responder %s%s.', $this->subject($certificate), $url, $revocation));
+                throw new SignProcessException(sprintf('The signing certificate "%s" is revoked according to the OCSP responder %s%s.', $this->subject($certificate), $url, $revocation));
             }
         }
     }
@@ -75,19 +74,19 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      * @param  list<string>  $chainPem
      * @return ?string revocation details when the responder returned a verified, current "revoked"
      */
-    private function verifiedRevocation(string $url, string $certificatePem, string $issuerPem, array $chainPem) : ?string
+    private function verifiedRevocation(string $url, string $certificatePem, string $issuerPem, array $chainPem): ?string
     {
-        $request = OcspRequest::forCertificate($this->pemToDer($certificatePem), $this->pemToDer($issuerPem), \random_bytes(16));
+        $request = OcspRequest::forCertificate($this->pemToDer($certificatePem), $this->pemToDer($issuerPem), random_bytes(16));
         $body = $request?->send($this->httpClient, $url, self::OCSP_NETWORK_TIMEOUT_SECONDS);
         $response = $body === null ? null : OcspResponse::parse($body);
-        if ($request === null || $response === null || $response->nonce !== null && !\hash_equals((string) $request->nonce, $response->nonce) || !$this->signedByAuthorizedResponder($response, $issuerPem, $chainPem)) {
+        if ($request === null || $response === null || $response->nonce !== null && !hash_equals((string) $request->nonce, $response->nonce) || !$this->signedByAuthorizedResponder($response, $issuerPem, $chainPem)) {
             return null;
         }
         $status = $request->findStatus($response);
-        if ($status === null || $status->status !== OcspSingleResponse::REVOKED || !$status->isCurrent(\time(), self::CLOCK_SKEW_SECONDS, self::MAX_STATUS_AGE_SECONDS)) {
+        if ($status === null || $status->status !== OcspSingleResponse::REVOKED || !$status->isCurrent(time(), self::CLOCK_SKEW_SECONDS, self::MAX_STATUS_AGE_SECONDS)) {
             return null;
         }
-        $revokedAt = $status->revocationTime === null ? '' : ' at ' . \gmdate('M j H:i:s Y \\G\\M\\T', $status->revocationTime);
+        $revokedAt = $status->revocationTime === null ? '' : ' at ' . gmdate('M j H:i:s Y \G\M\T', $status->revocationTime);
         $reason = $status->revocationReasonName();
         return $revokedAt . ($reason === null ? '' : ' (' . $reason . ')');
     }
@@ -98,16 +97,16 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      *
      * @param  list<string>  $chainPem
      */
-    private function signedByAuthorizedResponder(OcspResponse $response, string $issuerPem, array $chainPem) : bool
+    private function signedByAuthorizedResponder(OcspResponse $response, string $issuerPem, array $chainPem): bool
     {
         if ($response->signatureDigest === null) {
             return \false;
         }
-        $candidates = [$issuerPem, ...\array_map($this->derToPem(...), $response->certificates), ...$chainPem];
+        $candidates = [$issuerPem, ...array_map($this->derToPem(...), $response->certificates), ...$chainPem];
         foreach ($candidates as $candidatePem) {
             $candidate = OcspCertificate::fromPem($candidatePem);
-            $publicKey = $candidate !== null && $response->identifies($candidate) ? @\openssl_pkey_get_public($candidatePem) : \false;
-            if ($publicKey === \false || \openssl_verify($response->tbsResponseData, $response->signature, $publicKey, $response->signatureDigest) !== 1) {
+            $publicKey = $candidate !== null && $response->identifies($candidate) ? @openssl_pkey_get_public($candidatePem) : \false;
+            if ($publicKey === \false || openssl_verify($response->tbsResponseData, $response->signature, $publicKey, $response->signatureDigest) !== 1) {
                 continue;
             }
             if ($this->pemToDer($candidatePem) === $this->pemToDer($issuerPem) || $this->isDelegatedResponder($candidatePem, $issuerPem)) {
@@ -116,12 +115,12 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
         }
         return \false;
     }
-    private function isDelegatedResponder(string $responderPem, string $issuerPem) : bool
+    private function isDelegatedResponder(string $responderPem, string $issuerPem): bool
     {
-        $responder = @\openssl_x509_parse($responderPem);
-        $issuer = @\openssl_x509_parse($issuerPem);
-        $extendedKeyUsage = \is_array($responder) ? $responder['extensions']['extendedKeyUsage'] ?? '' : '';
-        return \is_array($responder) && \is_array($issuer) && ($responder['issuer'] ?? null) === ($issuer['subject'] ?? \false) && \is_string($extendedKeyUsage) && \in_array('OCSP Signing', \array_map(\trim(...), \explode(',', $extendedKeyUsage)), \true) && $this->isWithinValidity($responder) && \openssl_x509_verify($responderPem, $issuerPem) === 1;
+        $responder = @openssl_x509_parse($responderPem);
+        $issuer = @openssl_x509_parse($issuerPem);
+        $extendedKeyUsage = is_array($responder) ? $responder['extensions']['extendedKeyUsage'] ?? '' : '';
+        return is_array($responder) && is_array($issuer) && ($responder['issuer'] ?? null) === ($issuer['subject'] ?? \false) && is_string($extendedKeyUsage) && in_array('OCSP Signing', array_map(trim(...), explode(',', $extendedKeyUsage)), \true) && $this->isWithinValidity($responder) && openssl_x509_verify($responderPem, $issuerPem) === 1;
     }
     /**
      * The first certificate of the chain that issued $certificatePem (signature verified) and
@@ -131,7 +130,7 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      * @param  list<string>  $chainPem
      * @param  list<string>  $trustAnchors
      */
-    private function trustedIssuer(string $certificatePem, array $certificate, array $chainPem, array $trustAnchors) : ?string
+    private function trustedIssuer(string $certificatePem, array $certificate, array $chainPem, array $trustAnchors): ?string
     {
         $budget = self::MAX_SIGNATURE_CHECKS;
         foreach ($this->findIssuers($certificatePem, $certificate, $chainPem, $budget) as $issuerPem) {
@@ -151,10 +150,10 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      * @param  list<string>  $chainPem
      * @param  list<string>  $trustAnchors
      */
-    private function chainsToTrustAnchor(string $certificatePem, array $chainPem, array $trustAnchors) : bool
+    private function chainsToTrustAnchor(string $certificatePem, array $chainPem, array $trustAnchors): bool
     {
-        $anchors = \array_map($this->pemToDer(...), $trustAnchors);
-        $others = \array_filter($chainPem, fn(string $pem): bool => !\in_array($this->pemToDer($pem), $anchors, \true));
+        $anchors = array_map($this->pemToDer(...), $trustAnchors);
+        $others = array_filter($chainPem, fn(string $pem): bool => !in_array($this->pemToDer($pem), $anchors, \true));
         $budget = self::MAX_SIGNATURE_CHECKS;
         return $this->reachesTrustAnchor($certificatePem, [...$trustAnchors, ...$others], $anchors, 0, $budget);
     }
@@ -162,13 +161,13 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      * @param  list<string>  $candidatesPem
      * @param  list<string>  $anchorsDer
      */
-    private function reachesTrustAnchor(string $certificatePem, array $candidatesPem, array $anchorsDer, int $depth, int &$budget) : bool
+    private function reachesTrustAnchor(string $certificatePem, array $candidatesPem, array $anchorsDer, int $depth, int &$budget): bool
     {
-        $parsed = @\openssl_x509_parse($certificatePem);
-        if (!\is_array($parsed) || !$this->isWithinValidity($parsed) || !$this->isCa($parsed)) {
+        $parsed = @openssl_x509_parse($certificatePem);
+        if (!is_array($parsed) || !$this->isWithinValidity($parsed) || !$this->isCa($parsed)) {
             return \false;
         }
-        if (\in_array($this->pemToDer($certificatePem), $anchorsDer, \true)) {
+        if (in_array($this->pemToDer($certificatePem), $anchorsDer, \true)) {
             return \true;
         }
         if ($depth + 1 >= self::MAX_CHAIN_DEPTH) {
@@ -184,9 +183,9 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
     /**
      * @param  array<string, mixed>  $certificate
      */
-    private function isWithinValidity(array $certificate) : bool
+    private function isWithinValidity(array $certificate): bool
     {
-        $now = \time();
+        $now = time();
         return (int) ($certificate['validFrom_time_t'] ?? \PHP_INT_MAX) <= $now && (int) ($certificate['validTo_time_t'] ?? 0) >= $now;
     }
     /**
@@ -194,11 +193,11 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      *
      * @param  array<string, mixed>  $certificate
      */
-    private function isCa(array $certificate) : bool
+    private function isCa(array $certificate): bool
     {
-        $extensions = \is_array($certificate['extensions'] ?? null) ? $certificate['extensions'] : [];
+        $extensions = is_array($certificate['extensions'] ?? null) ? $certificate['extensions'] : [];
         $basicConstraints = $extensions['basicConstraints'] ?? null;
-        return \is_string($basicConstraints) ? \str_contains($basicConstraints, 'CA:TRUE') : ($certificate['subject'] ?? null) === ($certificate['issuer'] ?? \false);
+        return is_string($basicConstraints) ? str_contains($basicConstraints, 'CA:TRUE') : ($certificate['subject'] ?? null) === ($certificate['issuer'] ?? \false);
     }
     /**
      * Every certificate of $chainPem whose subject is the issuer of $certificate and whose key
@@ -209,19 +208,19 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      * @param  list<string>  $chainPem
      * @return list<string>
      */
-    private function findIssuers(string $certificatePem, array $certificate, array $chainPem, int &$budget) : array
+    private function findIssuers(string $certificatePem, array $certificate, array $chainPem, int &$budget): array
     {
         $issuers = [];
         foreach ($chainPem as $candidatePem) {
-            $candidate = @\openssl_x509_parse($candidatePem);
-            if (!\is_array($candidate) || ($candidate['subject'] ?? null) !== ($certificate['issuer'] ?? \false)) {
+            $candidate = @openssl_x509_parse($candidatePem);
+            if (!is_array($candidate) || ($candidate['subject'] ?? null) !== ($certificate['issuer'] ?? \false)) {
                 continue;
             }
             if ($budget <= 0) {
                 break;
             }
             $budget--;
-            if (\openssl_x509_verify($certificatePem, $candidatePem) === 1) {
+            if (openssl_x509_verify($certificatePem, $candidatePem) === 1) {
                 $issuers[] = $candidatePem;
             }
         }
@@ -231,12 +230,12 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
      * @param  list<string>  $chainPem
      * @return list<string>
      */
-    private function selfSignedRoots(array $chainPem) : array
+    private function selfSignedRoots(array $chainPem): array
     {
         $roots = [];
         foreach ($chainPem as $candidatePem) {
-            $candidate = @\openssl_x509_parse($candidatePem);
-            if (\is_array($candidate) && ($candidate['subject'] ?? null) === ($candidate['issuer'] ?? \false) && \openssl_x509_verify($candidatePem, $candidatePem) === 1) {
+            $candidate = @openssl_x509_parse($candidatePem);
+            if (is_array($candidate) && ($candidate['subject'] ?? null) === ($candidate['issuer'] ?? \false) && openssl_x509_verify($candidatePem, $candidatePem) === 1) {
                 $roots[] = $candidatePem;
             }
         }
@@ -245,17 +244,17 @@ final readonly class OpenSslOcspSignerCertificateRevocationChecker implements Si
     /**
      * @param  array<string, mixed>  $certificate
      */
-    private function subject(array $certificate) : string
+    private function subject(array $certificate): string
     {
         $subject = $certificate['subject'] ?? [];
-        return \is_array($subject) && isset($subject['CN']) && \is_string($subject['CN']) ? $subject['CN'] : (string) ($certificate['name'] ?? 'unknown');
+        return is_array($subject) && isset($subject['CN']) && is_string($subject['CN']) ? $subject['CN'] : (string) ($certificate['name'] ?? 'unknown');
     }
-    private function pemToDer(string $pem) : string
+    private function pemToDer(string $pem): string
     {
-        return \base64_decode(\preg_replace('/-----[^-]+-----|\\s+/', '', $pem) ?? '');
+        return base64_decode(preg_replace('/-----[^-]+-----|\s+/', '', $pem) ?? '');
     }
-    private function derToPem(string $der) : string
+    private function derToPem(string $der): string
     {
-        return "-----BEGIN CERTIFICATE-----\n" . \chunk_split(\base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
+        return "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
     }
 }

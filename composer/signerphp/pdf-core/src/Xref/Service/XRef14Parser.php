@@ -9,16 +9,15 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfDocument;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValue;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Trailer;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Xref\XrefParseResult;
-/** @internal */
 final class XRef14Parser
 {
     /**
      * @throws PdfCoreParsingException
      * @throws PdfCoreStructureException
      */
-    public function parse(string $buffer, int $xrefPosition, array $visitedPositions = []) : XrefParseResult
+    public function parse(string $buffer, int $xrefPosition, array $visitedPositions = []): XrefParseResult
     {
-        if ($xrefPosition > \strlen($buffer)) {
+        if ($xrefPosition > strlen($buffer)) {
             // Reported offset is beyond EOF (stale/wrong startxref value).
             // Scan backward from the end of the file for the last standalone 'xref' table.
             $fallback = $this->findLastXrefByScanning($buffer);
@@ -27,7 +26,7 @@ final class XRef14Parser
             }
             $xrefPosition = $fallback;
         }
-        $trailerPosition = \strpos($buffer, 'trailer', $xrefPosition);
+        $trailerPosition = strpos($buffer, 'trailer', $xrefPosition);
         if ($trailerPosition === \false) {
             throw new PdfCoreParsingException('Trailer tag not found after xref at position ' . $xrefPosition);
         }
@@ -36,8 +35,8 @@ final class XRef14Parser
         // that emit a startxref offset pointing into the middle of the xref table
         // (e.g. past the 'xref' keyword line). The parseEntries scanner strips everything
         // before the first 'xref' keyword it finds, so the extra prefix is harmless.
-        $expandedStart = \max(0, $xrefPosition - 512);
-        $xrefText = \substr($buffer, $expandedStart, $trailerPosition - $expandedStart);
+        $expandedStart = max(0, $xrefPosition - 512);
+        $xrefText = substr($buffer, $expandedStart, $trailerPosition - $expandedStart);
         $xrefKeywordOffset = $this->findStandaloneXrefKeywordOffset($xrefText);
         // Some malformed PDFs point startxref deep inside a long xref body, beyond the
         // 512-byte backward expansion window. If this window has no standalone xref
@@ -46,7 +45,7 @@ final class XRef14Parser
             $fallbackPosition = $this->findLastStandaloneXrefBefore($buffer, $trailerPosition);
             if ($fallbackPosition !== null && $fallbackPosition !== $xrefPosition) {
                 $xrefPosition = $fallbackPosition;
-                $xrefText = \substr($buffer, $xrefPosition, $trailerPosition - $xrefPosition);
+                $xrefText = substr($buffer, $xrefPosition, $trailerPosition - $xrefPosition);
                 $xrefKeywordOffset = $this->findStandaloneXrefKeywordOffset($xrefText);
             }
         }
@@ -67,7 +66,7 @@ final class XRef14Parser
      * @throws PdfCoreParsingException
      * @throws PdfCoreStructureException
      */
-    private function parseEntries(string $xrefText, int $xrefPosition, ?int $xrefKeywordOffset = null) : array
+    private function parseEntries(string $xrefText, int $xrefPosition, ?int $xrefKeywordOffset = null): array
     {
         if ($xrefKeywordOffset === null) {
             $xrefKeywordOffset = $this->findStandaloneXrefKeywordOffset($xrefText);
@@ -76,15 +75,15 @@ final class XRef14Parser
             throw new PdfCoreParsingException('Xref tag not found at position ' . $xrefPosition);
         }
         // Use only the part of xrefText starting after the 'xref' keyword.
-        $xrefText = \substr($xrefText, $xrefKeywordOffset + 4);
+        $xrefText = substr($xrefText, $xrefKeywordOffset + 4);
         $lineSeparator = "\r\n";
         $currentObjectId = 0;
         $remainingObjectsInSection = 0;
         $xrefTable = [];
         $sawSectionHeader = \false;
         // Initialize strtok; use a for-loop pattern to avoid strtok re-initialization issues.
-        for ($line = \strtok($xrefText, $lineSeparator); $line !== \false; $line = \strtok($lineSeparator)) {
-            if (\preg_match('/^\\s*(\\d+)\\s+(\\d+)\\s*$/', $line, $matches) === 1) {
+        for ($line = strtok($xrefText, $lineSeparator); $line !== \false; $line = strtok($lineSeparator)) {
+            if (preg_match('/^\s*(\d+)\s+(\d+)\s*$/', $line, $matches) === 1) {
                 // Start a new section. If the previous section still had declared entries
                 // outstanding, accept the mismatch (common in non-conforming generators).
                 $sawSectionHeader = \true;
@@ -92,7 +91,7 @@ final class XRef14Parser
                 $remainingObjectsInSection = (int) $matches[2];
                 continue;
             }
-            if (\preg_match('/^(\\d+) (\\d+) (.)\\s*/', $line, $matches) !== 1) {
+            if (preg_match('/^(\d+) (\d+) (.)\s*/', $line, $matches) !== 1) {
                 continue;
             }
             if ($remainingObjectsInSection === 0) {
@@ -114,7 +113,7 @@ final class XRef14Parser
      *
      * @throws PdfCoreStructureException
      */
-    private function applyEntry(array &$xrefTable, int $objectId, int $offset, int $generation, string $operation) : void
+    private function applyEntry(array &$xrefTable, int $objectId, int $offset, int $generation, string $operation): void
     {
         if ($offset === 0) {
             return;
@@ -134,10 +133,10 @@ final class XRef14Parser
      * (preceded by a newline). Used when the startxref offset is stale/beyond EOF.
      * Returns the byte offset of the `x` in `xref`, or null if not found.
      */
-    private function findLastXrefByScanning(string $buffer) : ?int
+    private function findLastXrefByScanning(string $buffer): ?int
     {
         foreach (["\nxref\n", "\nxref\r\n", "\r\nxref\n", "\r\nxref\r\n"] as $needle) {
-            $pos = \strrpos($buffer, $needle);
+            $pos = strrpos($buffer, $needle);
             if ($pos !== \false) {
                 return $pos + 1;
                 // skip the leading newline; point at 'x'
@@ -145,7 +144,7 @@ final class XRef14Parser
         }
         // Also handle 'xref' at the very start of the buffer (no preceding newline).
         foreach (["xref\n", "xref\r\n"] as $needle) {
-            if (\str_starts_with($buffer, $needle)) {
+            if (str_starts_with($buffer, $needle)) {
                 return 0;
             }
         }
@@ -154,12 +153,12 @@ final class XRef14Parser
     /**
      * Return the last standalone `xref` keyword strictly before the given buffer offset.
      */
-    private function findLastStandaloneXrefBefore(string $buffer, int $beforeOffset) : ?int
+    private function findLastStandaloneXrefBefore(string $buffer, int $beforeOffset): ?int
     {
         if ($beforeOffset <= 0) {
             return null;
         }
-        $window = \substr($buffer, 0, $beforeOffset);
+        $window = substr($buffer, 0, $beforeOffset);
         return $this->findLastXrefByScanning($window);
     }
     /**
@@ -167,12 +166,12 @@ final class XRef14Parser
      *
      * A standalone match is followed by whitespace or end-of-string.
      */
-    private function findStandaloneXrefKeywordOffset(string $text) : ?int
+    private function findStandaloneXrefKeywordOffset(string $text): ?int
     {
         $searchOffset = 0;
-        while (($pos = \strpos($text, 'xref', $searchOffset)) !== \false) {
+        while (($pos = strpos($text, 'xref', $searchOffset)) !== \false) {
             $after = $pos + 4;
-            if ($after >= \strlen($text) || \ctype_space($text[$after])) {
+            if ($after >= strlen($text) || ctype_space($text[$after])) {
                 return $pos;
             }
             $searchOffset = $pos + 1;
@@ -193,7 +192,7 @@ final class XRef14Parser
      * @throws PdfCoreParsingException
      * @throws PdfCoreStructureException
      */
-    private function mergeHybridXRefStream(string $buffer, PDFValue $trailer, array $currentTable, array $visitedPositions) : array
+    private function mergeHybridXRefStream(string $buffer, PDFValue $trailer, array $currentTable, array $visitedPositions): array
     {
         $xrefStmPosition = $trailer['XRefStm']->asIntOrNull();
         if ($xrefStmPosition === null) {
@@ -219,11 +218,11 @@ final class XRef14Parser
      * @throws PdfCoreParsingException
      * @throws PdfCoreStructureException
      */
-    private function mergePreviousTables(string $buffer, PDFValue $trailer, string $version, array $currentTable, array $visitedPositions = []) : array
+    private function mergePreviousTables(string $buffer, PDFValue $trailer, string $version, array $currentTable, array $visitedPositions = []): array
     {
         $prev = $trailer['Prev'] ?? null;
         $prevPosition = $prev->val();
-        if (!\is_numeric($prevPosition)) {
+        if (!is_numeric($prevPosition)) {
             throw new PdfCoreStructureException('Invalid trailer: Prev must be numeric.');
         }
         if (isset($visitedPositions[(int) $prevPosition])) {
@@ -238,7 +237,7 @@ final class XRef14Parser
         }
         return $currentTable;
     }
-    private function parsePreviousSection(string $buffer, int $prevPosition, array $visitedPositions) : XrefParseResult
+    private function parsePreviousSection(string $buffer, int $prevPosition, array $visitedPositions): XrefParseResult
     {
         if ($this->previousSectionLooksLikeXrefStream($buffer, $prevPosition)) {
             $document = new PdfDocument();
@@ -247,15 +246,15 @@ final class XRef14Parser
         }
         return $this->parse($buffer, $prevPosition, $visitedPositions);
     }
-    private function previousSectionLooksLikeXrefStream(string $buffer, int $prevPosition) : bool
+    private function previousSectionLooksLikeXrefStream(string $buffer, int $prevPosition): bool
     {
-        $snippet = \ltrim(\substr($buffer, $prevPosition, 512));
+        $snippet = ltrim(substr($buffer, $prevPosition, 512));
         if ($snippet === '') {
             return \false;
         }
-        if (\preg_match('/^\\d+\\s+\\d+\\s+obj\\b/', $snippet) !== 1) {
+        if (preg_match('/^\d+\s+\d+\s+obj\b/', $snippet) !== 1) {
             return \false;
         }
-        return \preg_match('/\\/Type\\s*\\/XRef\\b/', $snippet) === 1;
+        return preg_match('/\/Type\s*\/XRef\b/', $snippet) === 1;
     }
 }

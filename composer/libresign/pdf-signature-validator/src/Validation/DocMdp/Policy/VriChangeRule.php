@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
  *
  * @psalm-import-type PdfObject from DocMdpRevisionState
  * @phpstan-import-type PdfObject from DocMdpRevisionState
- * @internal
  */
 final class VriChangeRule
 {
@@ -25,14 +24,14 @@ final class VriChangeRule
      * @param array<int,PdfObject> $objects
      * @param array<int,int> $introducedAt
      */
-    public function allowsVri(string $vriValue, array $objects, array $introducedAt, int $revision) : bool
+    public function allowsVri(string $vriValue, array $objects, array $introducedAt, int $revision): bool
     {
         $entries = $this->entriesFor($vriValue, $objects, $introducedAt, $revision);
         if ($entries === null || $entries === []) {
             return \false;
         }
         foreach ($entries as $hash => $entryRef) {
-            if (!\preg_match('/^\\/[A-Fa-f0-9]{40}$/', $hash) || !$this->allowsVriEntry($entryRef, $objects, $introducedAt, $revision)) {
+            if (!preg_match('/^\/[A-Fa-f0-9]{40}$/', $hash) || !$this->allowsVriEntry($entryRef, $objects, $introducedAt, $revision)) {
                 return \false;
             }
         }
@@ -44,7 +43,7 @@ final class VriChangeRule
      * @param array<int,PdfObject> $objects
      * @param array<int,int> $introducedAt
      */
-    public function preservesEvidence(string $previous, string $current, array $objects, array $introducedAt, int $revision) : bool
+    public function preservesEvidence(string $previous, string $current, array $objects, array $introducedAt, int $revision): bool
     {
         $old = $this->entriesFor($previous, $objects, $introducedAt, $revision);
         $new = $this->entriesFor($current, $objects, $introducedAt, $revision);
@@ -65,10 +64,10 @@ final class VriChangeRule
     }
     /** @param array<string,string> $before
      *  @param array<string,string> $after */
-    private function preservesVriEntry(array $before, array $after) : bool
+    private function preservesVriEntry(array $before, array $after): bool
     {
         foreach ($before as $key => $value) {
-            if (!\in_array($key, ['/Cert', '/CRL', '/OCSP'], \true)) {
+            if (!in_array($key, ['/Cert', '/CRL', '/OCSP'], \true)) {
                 if (($after[$key] ?? null) !== $value) {
                     return \false;
                 }
@@ -79,9 +78,9 @@ final class VriChangeRule
             if ($old === null || $new === null) {
                 return \false;
             }
-            $current = \array_column($new, 0);
+            $current = array_column($new, 0);
             foreach ($old as $reference) {
-                if (!\in_array($reference[0], $current, \true)) {
+                if (!in_array($reference[0], $current, \true)) {
                     return \false;
                 }
             }
@@ -93,12 +92,12 @@ final class VriChangeRule
      * @param array<int,int> $introducedAt
      * @return array<string,string>|null
      */
-    private function entriesFor(string $value, array $objects, array $introducedAt, int $revision) : ?array
+    private function entriesFor(string $value, array $objects, array $introducedAt, int $revision): ?array
     {
-        if (\str_starts_with($value, '<<')) {
+        if (str_starts_with($value, '<<')) {
             return $this->syntax->parseDictionaryEntries($value);
         }
-        if (!\preg_match('/^(\\d+) (\\d+) R$/', $value, $ref)) {
+        if (!preg_match('/^(\d+) (\d+) R$/', $value, $ref)) {
             return null;
         }
         $number = (int) $ref[1];
@@ -112,14 +111,14 @@ final class VriChangeRule
      * @param array<int,PdfObject> $objects
      * @param array<int,int> $introducedAt
      */
-    private function allowsVriEntry(string $value, array $objects, array $introducedAt, int $revision) : bool
+    private function allowsVriEntry(string $value, array $objects, array $introducedAt, int $revision): bool
     {
         $data = $this->entriesFor($value, $objects, $introducedAt, $revision);
         if ($data === null || ($data['/Type'] ?? '/VRI') !== '/VRI') {
             return \false;
         }
-        foreach (\array_keys($data) as $key) {
-            if (!\in_array($key, ['/Type', '/TU', '/TS', '/Cert', '/CRL', '/OCSP'], \true)) {
+        foreach (array_keys($data) as $key) {
+            if (!in_array($key, ['/Type', '/TU', '/TS', '/Cert', '/CRL', '/OCSP'], \true)) {
                 return \false;
             }
         }
@@ -144,12 +143,12 @@ final class VriChangeRule
     /**
      * @return list<array{0:string,1:string,2:string}>|null
      */
-    private function streamReferences(string $value) : ?array
+    private function streamReferences(string $value): ?array
     {
-        if (!\preg_match('/^\\[((?:\\d+ \\d+ R ?)*)\\]$/', $value, $array)) {
+        if (!preg_match('/^\[((?:\d+ \d+ R ?)*)\]$/', $value, $array)) {
             return null;
         }
-        \preg_match_all('/(\\d+) (\\d+) R/', $array[1], $matches, \PREG_SET_ORDER);
+        preg_match_all('/(\d+) (\d+) R/', $array[1], $matches, \PREG_SET_ORDER);
         $refs = [];
         foreach ($matches as $match) {
             $refs[] = [$match[0], $match[1], $match[2]];
@@ -161,7 +160,7 @@ final class VriChangeRule
      * @param array<int,PdfObject> $objects
      * @param array<int,int> $introducedAt
      */
-    private function isAvailableStream(array $reference, array $objects, array $introducedAt, int $revision) : bool
+    private function isAvailableStream(array $reference, array $objects, array $introducedAt, int $revision): bool
     {
         $number = (int) $reference[1];
         $object = $objects[$number] ?? null;

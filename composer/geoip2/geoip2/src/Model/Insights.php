@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\GeoIp2\Record\Anonymizer;
  * more details.
  *
  * @final
- * @internal
  */
 class Insights extends City
 {
@@ -35,7 +34,7 @@ class Insights extends City
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = parent::jsonSerialize();
         $anonymizer = $this->anonymizer->jsonSerialize();

@@ -3,13 +3,12 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\Pagerfanta\View\Template;
 
-/** @internal */
 class TwitterBootstrap3Template extends TwitterBootstrapTemplate
 {
     /**
      * @return array<string, string>
      */
-    protected function getDefaultOptions() : array
+    protected function getDefaultOptions(): array
     {
         return [...parent::getDefaultOptions(), ...['active_suffix' => '<span class="sr-only">(current)</span>', 'container_template' => '<ul class="%s">%%pages%%</ul>']];
     }

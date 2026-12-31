@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Mpdf\Pdf\Protection;
 use OCA\Libresign\Vendor\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
 use OCA\Libresign\Vendor\Mpdf\Utils\PdfDate;
 use OCA\Libresign\Vendor\Psr\Log\LoggerInterface;
-/** @internal */
 class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
 {
     use Strict;
@@ -42,20 +41,20 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     {
         $this->writer->object();
         $this->mpdf->MetadataRoot = $this->mpdf->n;
-        $z = \date('O');
+        $z = date('O');
         // +0200
-        $offset = \substr($z, 0, 3) . ':' . \substr($z, 3, 2);
-        $CreationDate = \date('Y-m-d\\TH:i:s') . $offset;
+        $offset = substr($z, 0, 3) . ':' . substr($z, 3, 2);
+        $CreationDate = date('Y-m-d\\TH:i:s') . $offset;
         // 2006-03-10T10:47:26-05:00 2006-06-19T09:05:17Z
-        $uuid = \sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x', \random_int(0, 0xffff), \random_int(0, 0xffff), \random_int(0, 0xffff), \random_int(0, 0xfff) | 0x4000, \random_int(0, 0x3fff) | 0x8000, \random_int(0, 0xffff), \random_int(0, 0xffff), \random_int(0, 0xffff));
-        $m = '<?xpacket begin="' . \chr(239) . \chr(187) . \chr(191) . '" id="W5M0MpCehiHzreSzNTczkc9d"?>' . "\n";
+        $uuid = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x', random_int(0, 0xffff), random_int(0, 0xffff), random_int(0, 0xffff), random_int(0, 0xfff) | 0x4000, random_int(0, 0x3fff) | 0x8000, random_int(0, 0xffff), random_int(0, 0xffff), random_int(0, 0xffff));
+        $m = '<?xpacket begin="' . chr(239) . chr(187) . chr(191) . '" id="W5M0MpCehiHzreSzNTczkc9d"?>' . "\n";
         // begin = FEFF BOM
         $m .= ' <x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="3.1-701">' . "\n";
         $m .= '  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' . "\n";
         $m .= '   <rdf:Description rdf:about="uuid:' . $uuid . '" xmlns:pdf="http://ns.adobe.com/pdf/1.3/">' . "\n";
-        $m .= '    <pdf:Producer>' . \htmlspecialchars($this->getProducerString(), \ENT_QUOTES | \ENT_XML1) . '</pdf:Producer>' . "\n";
+        $m .= '    <pdf:Producer>' . htmlspecialchars($this->getProducerString(), \ENT_QUOTES | \ENT_XML1) . '</pdf:Producer>' . "\n";
         if (!empty($this->mpdf->keywords)) {
-            $m .= '    <pdf:Keywords>' . \htmlspecialchars($this->mpdf->keywords, \ENT_QUOTES | \ENT_XML1) . '</pdf:Keywords>' . "\n";
+            $m .= '    <pdf:Keywords>' . htmlspecialchars($this->mpdf->keywords, \ENT_QUOTES | \ENT_XML1) . '</pdf:Keywords>' . "\n";
         }
         $m .= '   </rdf:Description>' . "\n";
         $m .= '   <rdf:Description rdf:about="uuid:' . $uuid . '" xmlns:xmp="http://ns.adobe.com/xap/1.0/">' . "\n";
@@ -63,7 +62,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         $m .= '    <xmp:ModifyDate>' . $CreationDate . '</xmp:ModifyDate>' . "\n";
         $m .= '    <xmp:MetadataDate>' . $CreationDate . '</xmp:MetadataDate>' . "\n";
         if (!empty($this->mpdf->creator)) {
-            $m .= '    <xmp:CreatorTool>' . \htmlspecialchars($this->mpdf->creator, \ENT_QUOTES | \ENT_XML1) . '</xmp:CreatorTool>' . "\n";
+            $m .= '    <xmp:CreatorTool>' . htmlspecialchars($this->mpdf->creator, \ENT_QUOTES | \ENT_XML1) . '</xmp:CreatorTool>' . "\n";
         }
         $m .= '   </rdf:Description>' . "\n";
         // DC elements
@@ -72,28 +71,28 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         if (!empty($this->mpdf->title)) {
             $m .= '    <dc:title>
 	 <rdf:Alt>
-	  <rdf:li xml:lang="x-default">' . \htmlspecialchars($this->mpdf->title, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
+	  <rdf:li xml:lang="x-default">' . htmlspecialchars($this->mpdf->title, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
 	 </rdf:Alt>
 	</dc:title>' . "\n";
         }
         if (!empty($this->mpdf->keywords)) {
             $m .= '    <dc:subject>
 	 <rdf:Bag>
-	  <rdf:li>' . \htmlspecialchars($this->mpdf->keywords, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
+	  <rdf:li>' . htmlspecialchars($this->mpdf->keywords, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
 	 </rdf:Bag>
 	</dc:subject>' . "\n";
         }
         if (!empty($this->mpdf->subject)) {
             $m .= '    <dc:description>
 	 <rdf:Alt>
-	  <rdf:li xml:lang="x-default">' . \htmlspecialchars($this->mpdf->subject, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
+	  <rdf:li xml:lang="x-default">' . htmlspecialchars($this->mpdf->subject, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
 	 </rdf:Alt>
 	</dc:description>' . "\n";
         }
         if (!empty($this->mpdf->author)) {
             $m .= '    <dc:creator>
 	 <rdf:Seq>
-	  <rdf:li>' . \htmlspecialchars($this->mpdf->author, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
+	  <rdf:li>' . htmlspecialchars($this->mpdf->author, \ENT_QUOTES | \ENT_XML1) . '</rdf:li>
 	 </rdf:Seq>
 	</dc:creator>' . "\n";
         }
@@ -105,10 +104,10 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         if ($this->mpdf->PDFX) {
             $m .= '   <rdf:Description rdf:about="uuid:' . $uuid . '" xmlns:pdfx="http://ns.adobe.com/pdfx/1.3/" pdfx:Apag_PDFX_Checkup="1.3" pdfx:GTS_PDFXConformance="PDF/X-1a:2003" pdfx:GTS_PDFXVersion="PDF/X-1:2003"/>' . "\n";
         } elseif ($this->mpdf->PDFA) {
-            if (\strpos($this->mpdf->PDFAversion, '-') === \false) {
-                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(\sprintf('PDFA version (%s) is not valid. (Use: 1-B, 3-B, etc.)', $this->mpdf->PDFAversion));
+            if (strpos($this->mpdf->PDFAversion, '-') === \false) {
+                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(sprintf('PDFA version (%s) is not valid. (Use: 1-B, 3-B, etc.)', $this->mpdf->PDFAversion));
             }
-            list($part, $conformance) = \explode('-', \strtoupper($this->mpdf->PDFAversion));
+            list($part, $conformance) = explode('-', strtoupper($this->mpdf->PDFAversion));
             $m .= '   <rdf:Description rdf:about="uuid:' . $uuid . '" xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/" >' . "\n";
             $m .= '    <pdfaid:part>' . $part . '</pdfaid:part>' . "\n";
             $m .= '    <pdfaid:conformance>' . $conformance . '</pdfaid:conformance>' . "\n";
@@ -122,11 +121,11 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         $m .= '   </rdf:Description>' . "\n";
         $m .= '  </rdf:RDF>' . "\n";
         $m .= ' </x:xmpmeta>' . "\n";
-        $m .= \str_repeat(\str_repeat(' ', 100) . "\n", 20);
+        $m .= str_repeat(str_repeat(' ', 100) . "\n", 20);
         // 2-4kB whitespace padding required
         $m .= '<?xpacket end="w"?>';
         // "r" read only
-        $this->writer->write('<</Type/Metadata/Subtype/XML/Length ' . \strlen($m) . '>>');
+        $this->writer->write('<</Type/Metadata/Subtype/XML/Length ' . strlen($m) . '>>');
         $this->writer->stream($m);
         $this->writer->write('endobj');
     }
@@ -151,7 +150,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         foreach ($this->mpdf->customProperties as $key => $value) {
             $this->writer->write('/' . $key . ' ' . $this->writer->utf16BigEndianTextString($value));
         }
-        $now = PdfDate::format(\time());
+        $now = PdfDate::format(time());
         $this->writer->write('/CreationDate ' . $this->writer->string('D:' . $now));
         $this->writer->write('/ModDate ' . $this->writer->string('D:' . $now));
         if ($this->mpdf->PDFX) {
@@ -164,7 +163,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         $this->writer->object();
         $this->mpdf->OutputIntentRoot = $this->mpdf->n;
         $this->writer->write('<</Type /OutputIntent');
-        $ICCProfile = \str_replace('_', ' ', \basename($this->mpdf->ICCProfile, '.icc'));
+        $ICCProfile = str_replace('_', ' ', basename($this->mpdf->ICCProfile, '.icc'));
         if ($this->mpdf->PDFA) {
             $this->writer->write('/S /GTS_PDFA1');
             if ($this->mpdf->ICCProfile) {
@@ -199,15 +198,15 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         }
         $this->writer->object();
         if ($this->mpdf->ICCProfile) {
-            if (!\file_exists($this->mpdf->ICCProfile)) {
-                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(\sprintf('Unable to find ICC profile "%s"', $this->mpdf->ICCProfile));
+            if (!file_exists($this->mpdf->ICCProfile)) {
+                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(sprintf('Unable to find ICC profile "%s"', $this->mpdf->ICCProfile));
             }
-            $s = \file_get_contents($this->mpdf->ICCProfile);
+            $s = file_get_contents($this->mpdf->ICCProfile);
         } else {
-            $s = \file_get_contents(__DIR__ . '/../../data/iccprofiles/sRGB_IEC61966-2-1.icc');
+            $s = file_get_contents(__DIR__ . '/../../data/iccprofiles/sRGB_IEC61966-2-1.icc');
         }
         if ($this->mpdf->compress) {
-            $s = \gzcompress($s);
+            $s = gzcompress($s);
         }
         $this->writer->write('<<');
         if ($this->mpdf->PDFX || $this->mpdf->PDFA && $this->mpdf->restrictColorSpace === 3) {
@@ -218,13 +217,13 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         if ($this->mpdf->compress) {
             $this->writer->write('/Filter /FlateDecode ');
         }
-        $this->writer->write('/Length ' . \strlen($s) . '>>');
+        $this->writer->write('/Length ' . strlen($s) . '>>');
         $this->writer->stream($s);
         $this->writer->write('endobj');
     }
     public function writeAssociatedFiles()
     {
-        if (!\function_exists('gzcompress')) {
+        if (!function_exists('gzcompress')) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('ext-zlib is required for compression of associated files');
         }
         // for each file, we create the spec object + the stream object
@@ -250,25 +249,25 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             $this->writer->write('endobj');
             $fileContent = null;
             if (isset($file['path'])) {
-                $fileContent = @\file_get_contents($file['path']);
+                $fileContent = @file_get_contents($file['path']);
             } elseif (isset($file['content'])) {
                 $fileContent = $file['content'];
             }
             if (!$fileContent) {
-                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(\sprintf('Cannot access associated file - %s', $file['path']));
+                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(sprintf('Cannot access associated file - %s', $file['path']));
             }
-            $filestream = \gzcompress($fileContent);
+            $filestream = gzcompress($fileContent);
             $this->writer->object();
             $this->writer->write('<</Type /EmbeddedFile');
             if ($file['mime']) {
                 $this->writer->write('/Subtype /' . $this->writer->escapeSlashes($file['mime']));
             }
-            $this->writer->write('/Length ' . \strlen($filestream));
+            $this->writer->write('/Length ' . strlen($filestream));
             $this->writer->write('/Filter /FlateDecode');
             if (isset($file['path'])) {
-                $this->writer->write('/Params <</ModDate ' . $this->writer->string('D:' . PdfDate::format(\filemtime($file['path']))) . ' >>');
+                $this->writer->write('/Params <</ModDate ' . $this->writer->string('D:' . PdfDate::format(filemtime($file['path']))) . ' >>');
             } else {
-                $this->writer->write('/Params <</ModDate ' . $this->writer->string('D:' . PdfDate::format(\time())) . ' >>');
+                $this->writer->write('/Params <</ModDate ' . $this->writer->string('D:' . PdfDate::format(time())) . ' >>');
             }
             $this->writer->write('>>');
             $this->writer->stream($filestream);
@@ -280,7 +279,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         foreach ($this->mpdf->associatedFiles as $file) {
             $refs[] = '' . $file['_root'] . ' 0 R';
         }
-        $this->writer->write('[' . \implode(' ', $refs) . ']');
+        $this->writer->write('[' . implode(' ', $refs) . ']');
         $this->writer->write('endobj');
         $this->mpdf->associatedFilesRoot = $this->mpdf->n;
     }
@@ -289,16 +288,16 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         $this->writer->write('/Type /Catalog');
         // PDF/A-2 and PDF/A-3 are based on PDF 1.7 (ISO 32000-1).
         // The /Version entry in the catalog overrides the header version.
-        if ($this->mpdf->PDFA && \strpos($this->mpdf->PDFAversion, '-') !== \false) {
-            list($part) = \explode('-', $this->mpdf->PDFAversion);
+        if ($this->mpdf->PDFA && strpos($this->mpdf->PDFAversion, '-') !== \false) {
+            list($part) = explode('-', $this->mpdf->PDFAversion);
             if ((int) $part >= 2) {
                 $this->writer->write('/Version /1.7');
             }
         }
         $this->writer->write('/Pages 1 0 R');
-        if (\is_string($this->mpdf->currentLang)) {
+        if (is_string($this->mpdf->currentLang)) {
             $this->writer->write('/Lang ' . $this->writer->string($this->mpdf->currentLang));
-        } elseif (\is_string($this->mpdf->default_lang)) {
+        } elseif (is_string($this->mpdf->default_lang)) {
             $this->writer->write('/Lang ' . $this->writer->string($this->mpdf->default_lang));
         }
         if ($this->mpdf->ZoomMode === 'fullpage') {
@@ -307,7 +306,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             $this->writer->write('/OpenAction [3 0 R /FitH null]');
         } elseif ($this->mpdf->ZoomMode === 'real') {
             $this->writer->write('/OpenAction [3 0 R /XYZ null null 1]');
-        } elseif (!\is_string($this->mpdf->ZoomMode)) {
+        } elseif (!is_string($this->mpdf->ZoomMode)) {
             $this->writer->write('/OpenAction [3 0 R /XYZ null null ' . $this->mpdf->ZoomMode / 100 . ']');
         } elseif ($this->mpdf->ZoomMode === 'none') {
             // do not write any zoom mode / OpenAction
@@ -330,12 +329,12 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             }
         }
         // Bookmarks
-        if (\count($this->mpdf->BMoutlines) > 0) {
+        if (count($this->mpdf->BMoutlines) > 0) {
             $this->writer->write('/Outlines ' . $this->mpdf->OutlineRoot . ' 0 R');
             $this->writer->write('/PageMode /UseOutlines');
         }
         // Fullscreen
-        if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'FullScreen'))) {
+        if (is_int(strpos($this->mpdf->DisplayPreferences, 'FullScreen'))) {
             $this->writer->write('/PageMode /FullScreen');
         }
         // Metadata
@@ -353,10 +352,10 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             foreach ($this->mpdf->associatedFiles as $file) {
                 $names[] = $this->writer->string($file['name']) . ' ' . $file['_root'] . ' 0 R';
             }
-            $this->writer->write('/Names << /EmbeddedFiles << /Names [' . \implode(' ', $names) . '] >> >>');
+            $this->writer->write('/Names << /EmbeddedFiles << /Names [' . implode(' ', $names) . '] >> >>');
         }
         // Forms
-        if (\count($this->form->forms) > 0) {
+        if (count($this->form->forms) > 0) {
             $this->form->_putFormsCatalog();
         }
         if ($this->mpdf->js !== null) {
@@ -364,26 +363,26 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         }
         if ($this->mpdf->DisplayPreferences || $this->mpdf->directionality === 'rtl' || $this->mpdf->mirrorMargins) {
             $this->writer->write('/ViewerPreferences<<');
-            if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'HideMenubar'))) {
+            if (is_int(strpos($this->mpdf->DisplayPreferences, 'HideMenubar'))) {
                 $this->writer->write('/HideMenubar true');
             }
-            if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'HideToolbar'))) {
+            if (is_int(strpos($this->mpdf->DisplayPreferences, 'HideToolbar'))) {
                 $this->writer->write('/HideToolbar true');
             }
-            if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'HideWindowUI'))) {
+            if (is_int(strpos($this->mpdf->DisplayPreferences, 'HideWindowUI'))) {
                 $this->writer->write('/HideWindowUI true');
             }
-            if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'DisplayDocTitle'))) {
+            if (is_int(strpos($this->mpdf->DisplayPreferences, 'DisplayDocTitle'))) {
                 $this->writer->write('/DisplayDocTitle true');
             }
-            if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'CenterWindow'))) {
+            if (is_int(strpos($this->mpdf->DisplayPreferences, 'CenterWindow'))) {
                 $this->writer->write('/CenterWindow true');
             }
-            if (\is_int(\strpos($this->mpdf->DisplayPreferences, 'FitWindow'))) {
+            if (is_int(strpos($this->mpdf->DisplayPreferences, 'FitWindow'))) {
                 $this->writer->write('/FitWindow true');
             }
             // PrintScaling is PDF 1.6 spec.
-            if (!$this->mpdf->PDFA && !$this->mpdf->PDFX && \is_int(\strpos($this->mpdf->DisplayPreferences, 'NoPrintScaling'))) {
+            if (!$this->mpdf->PDFA && !$this->mpdf->PDFX && is_int(strpos($this->mpdf->DisplayPreferences, 'NoPrintScaling'))) {
                 $this->writer->write('/PrintScaling /None');
             }
             if ($this->mpdf->directionality === 'rtl') {
@@ -397,10 +396,10 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             }
             $this->writer->write('>>');
         }
-        if ($this->mpdf->open_layer_pane && ($this->mpdf->hasOC || \count($this->mpdf->layers))) {
+        if ($this->mpdf->open_layer_pane && ($this->mpdf->hasOC || count($this->mpdf->layers))) {
             $this->writer->write('/PageMode /UseOC');
         }
-        if ($this->mpdf->hasOC || \count($this->mpdf->layers)) {
+        if ($this->mpdf->hasOC || count($this->mpdf->layers)) {
             $p = $v = $h = $l = $loff = $lall = $as = '';
             if ($this->mpdf->hasOC) {
                 if (($this->mpdf->hasOC & 1) === 1) {
@@ -414,9 +413,9 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 }
                 $as = "<</Event /Print /OCGs [{$p} {$v} {$h}] /Category [/Print]>> <</Event /View /OCGs [{$p} {$v} {$h}] /Category [/View]>>";
             }
-            if (\count($this->mpdf->layers)) {
+            if (count($this->mpdf->layers)) {
                 foreach ($this->mpdf->layers as $k => $layer) {
-                    if (isset($this->mpdf->layerDetails[$k]) && \strtolower($this->mpdf->layerDetails[$k]['state']) === 'hidden') {
+                    if (isset($this->mpdf->layerDetails[$k]) && strtolower($this->mpdf->layerDetails[$k]['state']) === 'hidden') {
                         $loff .= $layer['n'] . ' 0 R ';
                     } else {
                         $l .= $layer['n'] . ' 0 R ';
@@ -439,19 +438,19 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     {
         $nb = $this->mpdf->page;
         for ($n = 1; $n <= $nb; $n++) {
-            if (isset($this->mpdf->PageLinks[$n]) || isset($this->mpdf->PageAnnots[$n]) || \count($this->form->forms) > 0) {
+            if (isset($this->mpdf->PageLinks[$n]) || isset($this->mpdf->PageAnnots[$n]) || count($this->form->forms) > 0) {
                 $wPt = $this->mpdf->pageDim[$n]['w'] * Mpdf::SCALE;
                 $hPt = $this->mpdf->pageDim[$n]['h'] * Mpdf::SCALE;
                 // Links
                 if (isset($this->mpdf->PageLinks[$n])) {
                     foreach ($this->mpdf->PageLinks[$n] as $key => $pl) {
                         $this->writer->object();
-                        $rect = \sprintf('%.3F %.3F %.3F %.3F', $pl[0], $pl[1], $pl[0] + $pl[2], $pl[1] - $pl[3]);
+                        $rect = sprintf('%.3F %.3F %.3F %.3F', $pl[0], $pl[1], $pl[0] + $pl[2], $pl[1] - $pl[3]);
                         $this->writer->write('<</Type /Annot /Subtype /Link /Rect [' . $rect . ']', \false);
                         // Removed as causing undesired effects in Chrome PDF viewer https://github.com/mpdf/mpdf/issues/283
                         // $this->writer->write(' /Contents ' . $this->writer->utf16BigEndianTextString($pl[4]);
-                        $this->writer->write(' /NM ' . $this->writer->string(\sprintf('%04u-%04u', $n, $key)), \false);
-                        $this->writer->write(' /M ' . $this->writer->string('D:' . \date('YmdHis')), \false);
+                        $this->writer->write(' /NM ' . $this->writer->string(sprintf('%04u-%04u', $n, $key)), \false);
+                        $this->writer->write(' /M ' . $this->writer->string('D:' . date('YmdHis')), \false);
                         // Use this (instead of /Border) to specify border around link
                         // $this->writer->write(' /BS <</W 1');	// Width on points; 0 = no line
                         // $this->writer->write(' /S /D');		// style - [S]olid, [D]ashed, [B]eveled, [I]nset, [U]nderline
@@ -461,12 +460,12 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         if ($this->mpdf->PDFA || $this->mpdf->PDFX) {
                             $this->writer->write(' /F 28', \false);
                         }
-                        if (\strpos($pl[4], '@') === 0) {
-                            $p = \substr($pl[4], 1);
+                        if (strpos($pl[4], '@') === 0) {
+                            $p = substr($pl[4], 1);
                             // $h=isset($this->mpdf->OrientationChanges[$p]) ? $wPt : $hPt;
                             $htarg = $this->mpdf->pageDim[$p]['h'] * Mpdf::SCALE;
-                            $this->writer->write(\sprintf(' /Border [0 0 0] /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $p, $htarg));
-                        } elseif (\is_string($pl[4])) {
+                            $this->writer->write(sprintf(' /Border [0 0 0] /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $p, $htarg));
+                        } elseif (is_string($pl[4])) {
                             /**
                              * This block is from the FPDI library
                              * @copyright Copyright (c) 2024 Setasign GmbH & Co. KG (https://www.setasign.com)
@@ -482,7 +481,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                 if (isset($pl['quadPoints'])) {
                                     $s = '/QuadPoints[';
                                     foreach ($pl['quadPoints'] as $value) {
-                                        $s .= \sprintf('%.3F ', $value);
+                                        $s .= sprintf('%.3F ', $value);
                                     }
                                     $s .= ']';
                                     $this->writer->write($s);
@@ -501,7 +500,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                 $htarg = $this->mpdf->h * Mpdf::SCALE;
                             }
                             // doesn't really matter
-                            $this->writer->write(\sprintf(' /Border [0 0 0] /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $l[0], $htarg - $l[1] * Mpdf::SCALE));
+                            $this->writer->write(sprintf(' /Border [0 0 0] /Dest [%d 0 R /XYZ 0 %.3F null]>>', 1 + 2 * $l[0], $htarg - $l[1] * Mpdf::SCALE));
                         }
                         $this->writer->write('endobj');
                     }
@@ -516,7 +515,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         }
                         $this->writer->object();
                         $annot = '';
-                        $pl['opt'] = \array_change_key_case($pl['opt'], \CASE_LOWER);
+                        $pl['opt'] = array_change_key_case($pl['opt'], \CASE_LOWER);
                         $x = $pl['x'];
                         if ($this->mpdf->annotMargin != 0 || $x == 0 || $x < 0) {
                             // Odd page, intentional non-strict comparison
@@ -544,8 +543,8 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                             }
                             // PushPin
                             $f = $pl['opt']['file'];
-                            $f = \preg_replace('/^.*\\//', '', $f);
-                            $f = \preg_replace('/[^a-zA-Z0-9._]/', '', $f);
+                            $f = preg_replace('/^.*\\//', '', $f);
+                            $f = preg_replace('/[^a-zA-Z0-9._]/', '', $f);
                             $annot .= '/FS <</Type /Filespec /F (' . $f . ')';
                             $annot .= '/EF <</F ' . ($this->mpdf->n + 1) . ' 0 R>>';
                             $annot .= '>>';
@@ -555,29 +554,29 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                             $h = 20;
                             // mPDF 6
                         }
-                        $rect = \sprintf('%.3F %.3F %.3F %.3F', $a, $b - $h, $a + $w, $b);
+                        $rect = sprintf('%.3F %.3F %.3F %.3F', $a, $b - $h, $a + $w, $b);
                         $annot .= ' /Rect [' . $rect . ']';
                         // contents = description of file in free text
                         $annot .= ' /Contents ' . $this->writer->utf16BigEndianTextString($pl['txt']);
-                        $annot .= ' /NM ' . $this->writer->string(\sprintf('%04u-%04u', $n, 2000 + $key));
-                        $annot .= ' /M ' . $this->writer->string('D:' . \date('YmdHis'));
-                        $annot .= ' /CreationDate ' . $this->writer->string('D:' . \date('YmdHis'));
+                        $annot .= ' /NM ' . $this->writer->string(sprintf('%04u-%04u', $n, 2000 + $key));
+                        $annot .= ' /M ' . $this->writer->string('D:' . date('YmdHis'));
+                        $annot .= ' /CreationDate ' . $this->writer->string('D:' . date('YmdHis'));
                         $annot .= ' /Border [0 0 0]';
                         if ($this->mpdf->PDFA || $this->mpdf->PDFX) {
                             $annot .= ' /F 28';
                             $annot .= ' /CA 1';
                         } elseif ($pl['opt']['ca'] > 0) {
-                            $annot .= \sprintf(' /CA %.3F', $pl['opt']['ca']);
+                            $annot .= sprintf(' /CA %.3F', $pl['opt']['ca']);
                         }
                         $annotcolor = ' /C [';
                         if (isset($pl['opt']['c']) && $pl['opt']['c']) {
                             $col = $pl['opt']['c'];
                             if ($col[0] == 3 || $col[0] == 5) {
-                                $annotcolor .= \sprintf('%.3F %.3F %.3F', \ord($col[1]) / 255, \ord($col[2]) / 255, \ord($col[3]) / 255);
+                                $annotcolor .= sprintf('%.3F %.3F %.3F', ord($col[1]) / 255, ord($col[2]) / 255, ord($col[3]) / 255);
                             } elseif ($col[0] == 1) {
-                                $annotcolor .= \sprintf('%.3F', \ord($col[1]) / 255);
+                                $annotcolor .= sprintf('%.3F', ord($col[1]) / 255);
                             } elseif ($col[0] == 4 || $col[0] == 6) {
-                                $annotcolor .= \sprintf('%.3F %.3F %.3F %.3F', \ord($col[1]) / 100, \ord($col[2]) / 100, \ord($col[3]) / 100, \ord($col[4]) / 100);
+                                $annotcolor .= sprintf('%.3F %.3F %.3F %.3F', ord($col[1]) / 100, ord($col[2]) / 100, ord($col[3]) / 100, ord($col[4]) / 100);
                             } else {
                                 $annotcolor .= '1 1 0';
                             }
@@ -588,7 +587,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         $annot .= $annotcolor;
                         // Usually Author
                         // Use as Title for fileattachment
-                        if (isset($pl['opt']['t']) && \is_string($pl['opt']['t'])) {
+                        if (isset($pl['opt']['t']) && is_string($pl['opt']['t'])) {
                             $annot .= ' /T ' . $this->writer->utf16BigEndianTextString($pl['opt']['t']);
                         }
                         if ($fileAttachment) {
@@ -596,7 +595,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         } else {
                             $iconsapp = ['Comment', 'Help', 'Insert', 'Key', 'NewParagraph', 'Note', 'Paragraph'];
                         }
-                        if (isset($pl['opt']['icon']) && \in_array($pl['opt']['icon'], $iconsapp)) {
+                        if (isset($pl['opt']['icon']) && in_array($pl['opt']['icon'], $iconsapp)) {
                             $annot .= ' /Name /' . $pl['opt']['icon'];
                         } elseif ($fileAttachment) {
                             $annot .= ' /Name /PushPin';
@@ -620,14 +619,14 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         $this->writer->write($annot);
                         $this->writer->write('endobj');
                         if ($fileAttachment) {
-                            $file = @\file_get_contents($pl['opt']['file']);
+                            $file = @file_get_contents($pl['opt']['file']);
                             if (!$file) {
                                 throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('mPDF Error: Cannot access file attachment - ' . $pl['opt']['file']);
                             }
-                            $filestream = \gzcompress($file);
+                            $filestream = gzcompress($file);
                             $this->writer->object();
                             $this->writer->write('<</Type /EmbeddedFile');
-                            $this->writer->write('/Length ' . \strlen($filestream));
+                            $this->writer->write('/Length ' . strlen($filestream));
                             $this->writer->write('/Filter /FlateDecode');
                             $this->writer->write('>>');
                             $this->writer->stream($filestream);
@@ -635,29 +634,29 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         } elseif (!empty($pl['opt']['popup'])) {
                             $this->writer->object();
                             $annot = '';
-                            if (\is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][0])) {
+                            if (is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][0])) {
                                 $x = $pl['opt']['popup'][0] * Mpdf::SCALE;
                             } else {
                                 $x = $pl['x'] * Mpdf::SCALE;
                             }
-                            if (\is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][1])) {
+                            if (is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][1])) {
                                 $y = $hPt - $pl['opt']['popup'][1] * Mpdf::SCALE;
                             } else {
                                 $y = $hPt - $pl['y'] * Mpdf::SCALE;
                             }
-                            if (\is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][2])) {
+                            if (is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][2])) {
                                 $w = $pl['opt']['popup'][2] * Mpdf::SCALE;
                             } else {
                                 $w = 180;
                             }
-                            if (\is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][3])) {
+                            if (is_array($pl['opt']['popup']) && isset($pl['opt']['popup'][3])) {
                                 $h = $pl['opt']['popup'][3] * Mpdf::SCALE;
                             } else {
                                 $h = 120;
                             }
-                            $rect = \sprintf('%.3F %.3F %.3F %.3F', $x, $y - $h, $x + $w, $y);
+                            $rect = sprintf('%.3F %.3F %.3F %.3F', $x, $y - $h, $x + $w, $y);
                             $annot .= '<</Type /Annot /Subtype /Popup /Rect [' . $rect . ']';
-                            $annot .= ' /M ' . $this->writer->string('D:' . \date('YmdHis'));
+                            $annot .= ' /M ' . $this->writer->string('D:' . date('YmdHis'));
                             if ($this->mpdf->PDFA || $this->mpdf->PDFX) {
                                 $annot .= ' /F 28';
                             }
@@ -669,14 +668,14 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                     }
                 }
                 // Active Forms
-                if (\count($this->form->forms) > 0) {
+                if (count($this->form->forms) > 0) {
                     $this->form->_putFormItems($n, $hPt);
                 }
             }
         }
         // Active Forms - Radio Button Group entries
         // Output Radio Button Group form entries (radio_on_obj_id already determined)
-        if (\count($this->form->form_radio_groups)) {
+        if (count($this->form->form_radio_groups)) {
             $this->form->_putRadioItems($n);
         }
     }
@@ -704,7 +703,7 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             $this->writer->write('/Encrypt ' . $this->mpdf->enc_obj_id . ' 0 R');
             $this->writer->write('/ID [<' . $this->protection->getUniqid() . '> <' . $this->protection->getUniqid() . '>]');
         } else {
-            $uniqid = \md5(\time() . $this->mpdf->buffer->getHash());
+            $uniqid = md5(time() . $this->mpdf->buffer->getHash());
             $this->writer->write('/ID [<' . $uniqid . '> <' . $uniqid . '>]');
         }
     }
@@ -712,14 +711,14 @@ class MetadataWriter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     {
         $return = Mpdf::VERSION;
         $headFile = __DIR__ . '/../../.git/HEAD';
-        if (\file_exists($headFile)) {
-            $ref = \file($headFile);
-            $path = \explode('/', $ref[0], 3);
-            $branch = isset($path[2]) ? \trim($path[2]) : '';
+        if (file_exists($headFile)) {
+            $ref = file($headFile);
+            $path = explode('/', $ref[0], 3);
+            $branch = isset($path[2]) ? trim($path[2]) : '';
             $revFile = __DIR__ . '/../../.git/refs/heads/' . $branch;
-            if ($branch && \file_exists($revFile)) {
-                $rev = \file($revFile);
-                $rev = \substr($rev[0], 0, 7);
+            if ($branch && file_exists($revFile)) {
+                $rev = file($revFile);
+                $rev = substr($rev[0], 0, 7);
                 $return .= ' (' . $rev . ')';
             }
         }

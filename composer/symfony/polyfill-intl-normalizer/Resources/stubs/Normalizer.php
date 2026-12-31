@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor;
 
-/** @internal */
 class Normalizer extends Symfony\Polyfill\Intl\Normalizer\Normalizer
 {
     /**
@@ -18,5 +17,4 @@ class Normalizer extends Symfony\Polyfill\Intl\Normalizer\Normalizer
     public const NFC = 16;
     public const NFKC = 32;
 }
-/** @internal */
-\class_alias('OCA\\Libresign\\Vendor\\Normalizer', 'Normalizer', \false);
+\class_alias('OCA\Libresign\Vendor\Normalizer', 'Normalizer', \false);

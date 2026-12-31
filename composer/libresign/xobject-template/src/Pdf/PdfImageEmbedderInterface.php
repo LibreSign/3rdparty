@@ -5,8 +5,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 
-/** @internal */
 interface PdfImageEmbedderInterface
 {
-    public function embed(string $source) : EmbeddedPdfImage;
+    public function embed(string $source): EmbeddedPdfImage;
 }

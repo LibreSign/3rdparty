@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Css;
 
-/** @internal */
 final readonly class StyleMap
 {
     /**
@@ -14,7 +13,7 @@ final readonly class StyleMap
     public function __construct(public array $properties)
     {
     }
-    public function get(string $property, ?string $default = null) : ?string
+    public function get(string $property, ?string $default = null): ?string
     {
         return $this->properties[$property] ?? $default;
     }

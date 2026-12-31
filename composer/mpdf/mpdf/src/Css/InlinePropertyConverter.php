@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Css;
 
 use OCA\Libresign\Vendor\Mpdf\Color\ColorConverter;
-/** @internal */
 class InlinePropertyConverter
 {
     /**
@@ -128,35 +127,35 @@ class InlinePropertyConverter
         if (!empty($properties['OTLtags'])) {
             $fontFeature = [];
             if (!empty($properties['OTLtags']['Minus'])) {
-                $f = \preg_split('/\\s+/', \trim($properties['OTLtags']['Minus']));
+                $f = preg_split('/\\s+/', trim($properties['OTLtags']['Minus']));
                 foreach ($f as $ff) {
                     $fontFeature[] = "'" . $ff . "' 0";
                 }
             }
             if (!empty($properties['OTLtags']['FFMinus'])) {
-                $f = \preg_split('/\\s+/', \trim($properties['OTLtags']['FFMinus']));
+                $f = preg_split('/\\s+/', trim($properties['OTLtags']['FFMinus']));
                 foreach ($f as $ff) {
                     $fontFeature[] = "'" . $ff . "' 0";
                 }
             }
             if (!empty($properties['OTLtags']['Plus'])) {
-                $f = \preg_split('/\\s+/', \trim($properties['OTLtags']['Plus']));
+                $f = preg_split('/\\s+/', trim($properties['OTLtags']['Plus']));
                 foreach ($f as $ff) {
                     $fontFeature[] = "'" . $ff . "' 1";
                 }
             }
             if (!empty($properties['OTLtags']['FFPlus'])) {
                 // May contain numeric value e.g. salt4
-                $f = \preg_split('/\\s+/', \trim($properties['OTLtags']['FFPlus']));
+                $f = preg_split('/\\s+/', trim($properties['OTLtags']['FFPlus']));
                 foreach ($f as $ff) {
-                    if (\strlen($ff) > 4) {
-                        $fontFeature[] = "'" . \substr($ff, 0, 4) . "' " . \substr($ff, 4);
+                    if (strlen($ff) > 4) {
+                        $fontFeature[] = "'" . substr($ff, 0, 4) . "' " . substr($ff, 4);
                     } else {
                         $fontFeature[] = "'" . $ff . "' 1";
                     }
                 }
             }
-            $css['FONT-FEATURE-SETTINGS'] = \implode(', ', $fontFeature);
+            $css['FONT-FEATURE-SETTINGS'] = implode(', ', $fontFeature);
         }
         return $css;
     }

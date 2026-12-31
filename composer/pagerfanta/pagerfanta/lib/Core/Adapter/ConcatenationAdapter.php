@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidArgumentException;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class ConcatenationAdapter implements AdapterInterface
 {
@@ -41,13 +40,13 @@ class ConcatenationAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         if (null === $this->adaptersNbResultsCache) {
             $this->refreshAdaptersNbResults();
         }
         \assert(null !== $this->adaptersNbResultsCache);
-        return \array_sum($this->adaptersNbResultsCache);
+        return array_sum($this->adaptersNbResultsCache);
     }
     /**
      * @param int<0, max> $offset
@@ -55,7 +54,7 @@ class ConcatenationAdapter implements AdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         if (null === $this->adaptersNbResultsCache) {
             $this->refreshAdaptersNbResults();
@@ -105,7 +104,7 @@ class ConcatenationAdapter implements AdapterInterface
     /**
      * Refreshes the cache of the numbers of results of the adapters.
      */
-    protected function refreshAdaptersNbResults() : void
+    protected function refreshAdaptersNbResults(): void
     {
         if (null === $this->adaptersNbResultsCache) {
             $this->adaptersNbResultsCache = [];

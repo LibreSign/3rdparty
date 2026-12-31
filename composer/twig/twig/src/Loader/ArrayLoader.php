@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\Twig\Source;
  * This loader should only be used for unit testing.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class ArrayLoader implements LoaderInterface
 {
@@ -33,29 +32,29 @@ final class ArrayLoader implements LoaderInterface
     public function __construct(private array $templates = [])
     {
     }
-    public function setTemplate(string $name, string $template) : void
+    public function setTemplate(string $name, string $template): void
     {
         $this->templates[$name] = $template;
     }
-    public function getSourceContext(string $name) : Source
+    public function getSourceContext(string $name): Source
     {
         if (!isset($this->templates[$name])) {
             throw new LoaderError(\sprintf('Template "%s" is not defined.', $name));
         }
         return new Source($this->templates[$name], $name);
     }
-    public function exists(string $name) : bool
+    public function exists(string $name): bool
     {
         return isset($this->templates[$name]);
     }
-    public function getCacheKey(string $name) : string
+    public function getCacheKey(string $name): string
     {
         if (!isset($this->templates[$name])) {
             throw new LoaderError(\sprintf('Template "%s" is not defined.', $name));
         }
         return $name . ':' . $this->templates[$name];
     }
-    public function isFresh(string $name, int $time) : bool
+    public function isFresh(string $name, int $time): bool
     {
         if (!isset($this->templates[$name])) {
             throw new LoaderError(\sprintf('Template "%s" is not defined.', $name));

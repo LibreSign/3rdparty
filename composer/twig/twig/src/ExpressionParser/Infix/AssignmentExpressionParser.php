@@ -35,7 +35,7 @@ class AssignmentExpressionParser extends BinaryOperatorExpressionParser
     /**
      * @return AbstractBinary
      */
-    public function parse(Parser $parser, AbstractExpression $left, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $left, Token $token): AbstractExpression
     {
         if (!$left instanceof ContextVariable && !$left instanceof ArrayExpression) {
             throw new SyntaxError(\sprintf('Cannot assign to "%s", only variables can be assigned.', $left::class), $token->getLine(), $parser->getStream()->getSourceContext());
@@ -48,7 +48,7 @@ class AssignmentExpressionParser extends BinaryOperatorExpressionParser
         if ($left instanceof ArrayExpression) {
             $pairs = $left->getKeyValuePairs();
             $isSequence = $left->isSequence();
-            if (!$pairs || $isSequence && !\array_filter($pairs, static fn(array $pair): bool => !$pair['value'] instanceof EmptyExpression)) {
+            if (!$pairs || $isSequence && !array_filter($pairs, static fn(array $pair): bool => !$pair['value'] instanceof EmptyExpression)) {
                 throw new SyntaxError('Cannot destructure to an empty list of variables.', $token->getLine(), $parser->getStream()->getSourceContext());
             }
             foreach ($pairs as $i => $pair) {
@@ -63,7 +63,7 @@ class AssignmentExpressionParser extends BinaryOperatorExpressionParser
         }
         return new SetBinary($left, $right, $token->getLine());
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Assignment operator';
     }

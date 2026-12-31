@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\RouteGeneratorInterface;
  * @method void   setPositionRouteGenerator(PositionRouteGeneratorInterface $routeGenerator)
  * @method string previousEnabledForPosition(Position $position)
  * @method string nextEnabledForPosition(Position $position)
- * @internal
  */
 interface TemplateInterface
 {
@@ -27,61 +26,61 @@ interface TemplateInterface
      *
      * @phpstan-param callable(int $page): string|RouteGeneratorInterface $routeGenerator
      */
-    public function setRouteGenerator(callable $routeGenerator) : void;
+    public function setRouteGenerator(callable $routeGenerator): void;
     /**
      * Sets the options for the template, overwriting keys that were previously set.
      *
      * @param array<string, mixed> $options
      */
-    public function setOptions(array $options) : void;
+    public function setOptions(array $options): void;
     /**
      * Renders the container for the pagination.
      *
      * The %pages% placeholder will be replaced by the rendering of pages.
      */
-    public function container() : string;
+    public function container(): string;
     /**
      * Renders a given page.
      */
-    public function page(int $page) : string;
+    public function page(int $page): string;
     /**
      * Renders a given page with a specified text.
      */
-    public function pageWithText(int $page, string $text, ?string $rel = null) : string;
+    public function pageWithText(int $page, string $text, ?string $rel = null): string;
     /**
      * Renders the disabled state of the previous page.
      */
-    public function previousDisabled() : string;
+    public function previousDisabled(): string;
     /**
      * Renders the enabled state of the previous page.
      *
      * @deprecated since Pagerfanta 4.10, to be removed in 5.0. Implement {@see SequentialTemplateInterface::previousEnabledForPosition()} instead.
      */
-    public function previousEnabled(int $page) : string;
+    public function previousEnabled(int $page): string;
     /**
      * Renders the disabled state of the next page.
      */
-    public function nextDisabled() : string;
+    public function nextDisabled(): string;
     /**
      * Renders the enabled state of the next page.
      *
      * @deprecated since Pagerfanta 4.10, to be removed in 5.0. Implement {@see SequentialTemplateInterface::nextEnabledForPosition()} instead.
      */
-    public function nextEnabled(int $page) : string;
+    public function nextEnabled(int $page): string;
     /**
      * Renders the first page.
      */
-    public function first() : string;
+    public function first(): string;
     /**
      * Renders the last page.
      */
-    public function last(int $page) : string;
+    public function last(int $page): string;
     /**
      * Renders the current page.
      */
-    public function current(int $page) : string;
+    public function current(int $page): string;
     /**
      * Renders the separator between pages.
      */
-    public function separator() : string;
+    public function separator(): string;
 }

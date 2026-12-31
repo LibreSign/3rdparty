@@ -10,9 +10,9 @@ use InvalidArgumentException;
 final readonly class UnicodeScalarCodec
 {
     /** @return list<int> */
-    public function decode(string $value) : array
+    public function decode(string $value): array
     {
-        $characters = \preg_split('//u', $value, -1, \PREG_SPLIT_NO_EMPTY);
+        $characters = preg_split('//u', $value, -1, \PREG_SPLIT_NO_EMPTY);
         if ($characters === \false) {
             throw new InvalidArgumentException('Text must be valid UTF-8.');
         }
@@ -22,25 +22,25 @@ final readonly class UnicodeScalarCodec
         }
         return $codepoints;
     }
-    private function decodeCharacter(string $character) : int
+    private function decodeCharacter(string $character): int
     {
-        $first = \ord($character[0]);
-        return match (\strlen($character)) {
+        $first = ord($character[0]);
+        return match (strlen($character)) {
             1 => $first,
-            2 => ($first & 31) << 6 | \ord($character[1]) & 63,
-            3 => ($first & 15) << 12 | (\ord($character[1]) & 63) << 6 | \ord($character[2]) & 63,
-            4 => ($first & 7) << 18 | (\ord($character[1]) & 63) << 12 | (\ord($character[2]) & 63) << 6 | \ord($character[3]) & 63,
+            2 => ($first & 31) << 6 | ord($character[1]) & 63,
+            3 => ($first & 15) << 12 | (ord($character[1]) & 63) << 6 | ord($character[2]) & 63,
+            4 => ($first & 7) << 18 | (ord($character[1]) & 63) << 12 | (ord($character[2]) & 63) << 6 | ord($character[3]) & 63,
         };
     }
-    public function encodeUtf16Hex(int $codepoint) : string
+    public function encodeUtf16Hex(int $codepoint): string
     {
         if ($codepoint < 0 || $codepoint > 0x10ffff || $codepoint >= 0xd800 && $codepoint <= 0xdfff) {
             throw new InvalidArgumentException('Invalid Unicode scalar.');
         }
         if ($codepoint <= 0xffff) {
-            return \sprintf('%04X', $codepoint);
+            return sprintf('%04X', $codepoint);
         }
         $scalar = $codepoint - 0x10000;
-        return \sprintf('%04X%04X', 0xd800 | $scalar >> 10, 0xdc00 | $scalar & 1023);
+        return sprintf('%04X%04X', 0xd800 | $scalar >> 10, 0xdc00 | $scalar & 1023);
     }
 }

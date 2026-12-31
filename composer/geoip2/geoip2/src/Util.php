@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\GeoIp2;
 
 /**
  * @final
- * @internal
  */
 class Util
 {
@@ -17,10 +16,10 @@ class Util
      *
      * @ignore
      */
-    public static function cidr(string $ipAddress, int $prefixLen) : string
+    public static function cidr(string $ipAddress, int $prefixLen): string
     {
-        $ipBytes = \inet_pton($ipAddress);
-        $networkBytes = \str_repeat("\x00", \strlen($ipBytes));
+        $ipBytes = inet_pton($ipAddress);
+        $networkBytes = str_repeat("\x00", \strlen($ipBytes));
         $curPrefix = $prefixLen;
         for ($i = 0; $i < \strlen($ipBytes) && $curPrefix > 0; $i++) {
             $b = $ipBytes[$i];
@@ -31,7 +30,7 @@ class Util
             $networkBytes[$i] = $b;
             $curPrefix -= 8;
         }
-        $network = \inet_ntop($networkBytes);
+        $network = inet_ntop($networkBytes);
         return "{$network}/{$prefixLen}";
     }
 }

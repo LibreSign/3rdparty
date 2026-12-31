@@ -21,7 +21,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\StreamReader;
 use OCA\Libresign\Vendor\setasign\FpdiPdfParser\PdfParser\Filter\Predictor;
 /**
  * Class representing a PDF stream object
- * @internal
  */
 class PdfStream extends PdfType
 {

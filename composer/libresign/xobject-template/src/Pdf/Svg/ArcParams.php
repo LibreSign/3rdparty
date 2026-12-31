@@ -18,7 +18,7 @@ final readonly class ArcParams
     public function __construct(public float $fromX, public float $fromY, public float $toX, public float $toY, public float $radiusX, public float $radiusY, public float $cosTh, public float $sinTh, public int $largeArc, public int $sweep)
     {
     }
-    public function withRadii(float $radiusX, float $radiusY) : self
+    public function withRadii(float $radiusX, float $radiusY): self
     {
         return new self($this->fromX, $this->fromY, $this->toX, $this->toY, $radiusX, $radiusY, $this->cosTh, $this->sinTh, $this->largeArc, $this->sweep);
     }

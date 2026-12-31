@@ -13,18 +13,17 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
  *
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpValidationReferencePolicy
 {
     public function __construct(private readonly PdfReferencePaths $reader = new PdfReferencePaths())
     {
     }
-    public function allows(PdfRevisionObjects $live, DocMdpValidationOwnership $roles, int &$budget) : bool
+    public function allows(PdfRevisionObjects $live, DocMdpValidationOwnership $roles, int &$budget): bool
     {
         $pageOwners = [];
         foreach ($live->objects as $owner => $object) {
-            $budget -= \strlen($object['value']);
+            $budget -= strlen($object['value']);
             if ($budget < 0) {
                 return \false;
             }
@@ -52,7 +51,7 @@ final class DocMdpValidationReferencePolicy
      * @param PdfObject $target
      * @param array<int,int> $pageOwners
      */
-    private function allowsReference(DocMdpValidationOwnership $roles, int $owner, array $object, array $target, string $path, array &$pageOwners) : bool
+    private function allowsReference(DocMdpValidationOwnership $roles, int $owner, array $object, array $target, string $path, array &$pageOwners): bool
     {
         $number = $target['num'];
         if ($number === $roles->info && $number >= $roles->originalSize) {
@@ -66,7 +65,7 @@ final class DocMdpValidationReferencePolicy
         }
         return $this->allowsSignatureReference($roles, $owner, $target, $path);
     }
-    private function allowsDssReference(DocMdpValidationOwnership $roles, int $owner, int $number, string $path) : bool
+    private function allowsDssReference(DocMdpValidationOwnership $roles, int $owner, int $number, string $path): bool
     {
         if (isset($roles->historicalDss[$number]) && !isset($roles->historicalDss[$owner])) {
             return $owner === $roles->root && $path === '/DSS';
@@ -78,7 +77,7 @@ final class DocMdpValidationReferencePolicy
      * @param PdfObject $target
      * @param array<int,int> $pageOwners
      */
-    private function allowsTimestampReference(DocMdpValidationOwnership $roles, int $owner, array $object, array $target, string $path, array &$pageOwners) : bool
+    private function allowsTimestampReference(DocMdpValidationOwnership $roles, int $owner, array $object, array $target, string $path, array &$pageOwners): bool
     {
         $fromForm = $owner === $roles->formOwner && $path === $roles->fieldPath;
         $fromPage = ($object['entries']['/Type'] ?? null) === '/Page' && $path === '/Annots[]';
@@ -93,7 +92,7 @@ final class DocMdpValidationReferencePolicy
         return \true;
     }
     /** @param PdfObject $target */
-    private function allowsSignatureReference(DocMdpValidationOwnership $roles, int $owner, array $target, string $path) : bool
+    private function allowsSignatureReference(DocMdpValidationOwnership $roles, int $owner, array $target, string $path): bool
     {
         $number = $target['num'];
         if (isset($roles->values[$number]) && ($owner !== $roles->values[$number] || $path !== '/V')) {

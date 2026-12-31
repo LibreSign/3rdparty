@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\DeepCopy\TypeMatcher;
 
-/** @internal */
 class TypeMatcher
 {
     /**
@@ -23,6 +22,6 @@ class TypeMatcher
      */
     public function matches($element)
     {
-        return \is_object($element) ? \is_a($element, $this->type) : \gettype($element) === $this->type;
+        return is_object($element) ? is_a($element, $this->type) : gettype($element) === $this->type;
     }
 }

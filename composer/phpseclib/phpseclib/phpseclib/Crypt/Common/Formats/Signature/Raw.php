@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Raw Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Raw
 {
@@ -32,7 +31,7 @@ abstract class Raw
      *     s: BigInteger,
      * }
      */
-    public static function load(array $sig) : array
+    public static function load(array $sig): array
     {
         return match (\true) {
             !isset($sig['r']) || !isset($sig['s']), !$sig['r'] instanceof BigInteger, !$sig['s'] instanceof BigInteger => [],
@@ -47,7 +46,7 @@ abstract class Raw
      *     s: BigInteger,
      * }
      */
-    public static function save(BigInteger $r, BigInteger $s) : array
+    public static function save(BigInteger $r, BigInteger $s): array
     {
         return ['r' => $r, 's' => $s];
     }

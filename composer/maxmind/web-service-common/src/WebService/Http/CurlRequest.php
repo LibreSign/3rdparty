@@ -49,11 +49,11 @@ class CurlRequest implements Request
      *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
-    public function post(string $body) : array
+    public function post(string $body): array
     {
         $curl = $this->createCurl();
-        \curl_setopt($curl, \CURLOPT_POST, \true);
-        \curl_setopt($curl, \CURLOPT_POSTFIELDS, $body);
+        curl_setopt($curl, \CURLOPT_POST, \true);
+        curl_setopt($curl, \CURLOPT_POSTFIELDS, $body);
         return $this->execute($curl);
     }
     /**
@@ -61,19 +61,19 @@ class CurlRequest implements Request
      *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
-    public function get() : array
+    public function get(): array
     {
         $curl = $this->createCurl();
-        \curl_setopt($curl, \CURLOPT_HTTPGET, \true);
+        curl_setopt($curl, \CURLOPT_HTTPGET, \true);
         return $this->execute($curl);
     }
-    private function createCurl() : \CurlHandle
+    private function createCurl(): \CurlHandle
     {
-        \curl_reset($this->ch);
+        curl_reset($this->ch);
         $opts = [];
         $opts[\CURLOPT_URL] = $this->url;
         if (!empty($this->options['caBundle'])) {
-            if (\is_dir($this->options['caBundle'])) {
+            if (is_dir($this->options['caBundle'])) {
                 $opts[\CURLOPT_CAPATH] = $this->options['caBundle'];
             } else {
                 $opts[\CURLOPT_CAINFO] = $this->options['caBundle'];
@@ -90,11 +90,11 @@ class CurlRequest implements Request
             $opts[\CURLOPT_PROXY] = $this->options['proxy'];
         }
         $connectTimeout = $this->options['connectTimeout'];
-        $opts[\CURLOPT_CONNECTTIMEOUT_MS] = (int) \ceil($connectTimeout * 1000);
+        $opts[\CURLOPT_CONNECTTIMEOUT_MS] = (int) ceil($connectTimeout * 1000);
         $timeout = $this->options['timeout'];
-        $opts[\CURLOPT_TIMEOUT_MS] = (int) \ceil($timeout * 1000);
+        $opts[\CURLOPT_TIMEOUT_MS] = (int) ceil($timeout * 1000);
         // @phpstan-ignore argument.type (PHPStan's curl stubs require non-empty-string for URL/userAgent)
-        \curl_setopt_array($this->ch, $opts);
+        curl_setopt_array($this->ch, $opts);
         return $this->ch;
     }
     /**
@@ -102,15 +102,15 @@ class CurlRequest implements Request
      *
      * @return array{0:int, 1:string|null, 2:string|null}
      */
-    private function execute(\CurlHandle $curl) : array
+    private function execute(\CurlHandle $curl): array
     {
-        $body = \curl_exec($curl);
-        if ($errno = \curl_errno($curl)) {
-            $errorMessage = \curl_error($curl);
+        $body = curl_exec($curl);
+        if ($errno = curl_errno($curl)) {
+            $errorMessage = curl_error($curl);
             throw new HttpException("cURL error ({$errno}): {$errorMessage}", 0, $this->url);
         }
-        $statusCode = \curl_getinfo($curl, \CURLINFO_HTTP_CODE);
-        $contentType = \curl_getinfo($curl, \CURLINFO_CONTENT_TYPE);
+        $statusCode = curl_getinfo($curl, \CURLINFO_HTTP_CODE);
+        $contentType = curl_getinfo($curl, \CURLINFO_CONTENT_TYPE);
         return [
             $statusCode,
             // The PHP docs say "Content-Type: of the requested document. NULL

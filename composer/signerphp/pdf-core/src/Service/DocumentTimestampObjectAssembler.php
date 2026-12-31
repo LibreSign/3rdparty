@@ -19,11 +19,10 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils\Str;
  * the /DocTimeStamp dictionary is the /V of a signature field listed in /AcroForm /Fields.
  * When the document has a page, the field is merged with an invisible widget annotation
  * on the first page; without pages it is a plain field dictionary (no widget).
- * @internal
  */
 final class DocumentTimestampObjectAssembler
 {
-    public function assemble(PdfDocument $pdfDocument) : DocumentTimestampObject
+    public function assemble(PdfDocument $pdfDocument): DocumentTimestampObject
     {
         $rootObject = $this->resolveRootObject($pdfDocument);
         $pageObject = $pdfDocument->getPageInfo()->getPage(0);
@@ -35,7 +34,7 @@ final class DocumentTimestampObjectAssembler
         $acroFormObject = $this->resolveOrCreateAcroForm($pdfDocument, $rootObject);
         $fields = $this->resolveListValue($pdfDocument, $acroFormObject['Fields'] ?? new PDFValueList(), 'AcroForm fields');
         $timestampObject = $pdfDocument->createObject([], DocumentTimestampObject::class, \false);
-        \assert($timestampObject instanceof DocumentTimestampObject);
+        assert($timestampObject instanceof DocumentTimestampObject);
         $field = ['FT' => '/Sig', 'T' => new PDFValueString('DocTimeStamp' . Str::random()), 'V' => new PDFValueReference($timestampObject->getOid())];
         if ($pageObject !== null) {
             $field += ['Type' => '/Annot', 'Subtype' => '/Widget', 'P' => new PDFValueReference($pageObject->getOid()), 'Rect' => [0, 0, 0, 0], 'F' => 132];
@@ -52,10 +51,10 @@ final class DocumentTimestampObjectAssembler
         $pdfDocument->addObject($acroFormObject instanceof PDFObject ? $acroFormObject : $rootObject);
         return $timestampObject;
     }
-    private function resolveRootObject(PdfDocument $pdfDocument) : PDFObject
+    private function resolveRootObject(PdfDocument $pdfDocument): PDFObject
     {
         $root = $pdfDocument->getTrailerObject()['Root'] ?? null;
-        if ($root === null || ($root = $root->asObjectReferenceOrNull()) === null || \is_array($root)) {
+        if ($root === null || ($root = $root->asObjectReferenceOrNull()) === null || is_array($root)) {
             throw new PdfCoreStructureException('Could not resolve root object to attach document timestamp.');
         }
         $rootObject = $pdfDocument->getObject($root);
@@ -64,7 +63,7 @@ final class DocumentTimestampObjectAssembler
         }
         return $rootObject;
     }
-    private function resolveOrCreateAcroForm(PdfDocument $pdfDocument, PDFObject $rootObject) : PDFObject|PDFValueObject
+    private function resolveOrCreateAcroForm(PdfDocument $pdfDocument, PDFObject $rootObject): PDFObject|PDFValueObject
     {
         if (!isset($rootObject['AcroForm']) || $this->isPdfNull($rootObject['AcroForm'])) {
             $acroFormObject = $pdfDocument->createObject(['Fields' => new PDFValueList()]);
@@ -77,7 +76,7 @@ final class DocumentTimestampObjectAssembler
             return $acroForm;
         }
         $reference = $acroForm->asObjectReferenceOrNull();
-        if (\is_int($reference)) {
+        if (is_int($reference)) {
             $acroFormObject = $pdfDocument->getObject($reference);
             if ($acroFormObject === null) {
                 throw new PdfCoreStructureException('Could not resolve AcroForm object while attaching document timestamp.');
@@ -88,7 +87,7 @@ final class DocumentTimestampObjectAssembler
         }
         throw new PdfCoreStructureException('Invalid AcroForm dictionary while attaching document timestamp.');
     }
-    private function resolveListValue(PdfDocument $pdfDocument, PDFValue $value, string $context) : PDFValueList
+    private function resolveListValue(PdfDocument $pdfDocument, PDFValue $value, string $context): PDFValueList
     {
         if ($this->isPdfNull($value)) {
             return new PDFValueList();
@@ -98,7 +97,7 @@ final class DocumentTimestampObjectAssembler
         } else {
             $list = null;
             $reference = $value->asObjectReferenceOrNull();
-            if (\is_int($reference)) {
+            if (is_int($reference)) {
                 $listObject = $pdfDocument->getObject($reference);
                 if ($listObject === null) {
                     throw new PdfCoreStructureException('Could not resolve ' . $context . ' object while attaching document timestamp.');
@@ -112,13 +111,13 @@ final class DocumentTimestampObjectAssembler
         // The parser can group successive indirect references into a single
         // simple value. Validate the complete sequence, not a partial match.
         foreach ($list->val() as $entry) {
-            if (!$entry instanceof PDFValueSimple || \preg_match('/\\A[ \\t\\r\\n\\f\\x00]*(?:[0-9]++[ \\t\\r\\n\\f\\x00]++[0-9]++[ \\t\\r\\n\\f\\x00]++R(?:[ \\t\\r\\n\\f\\x00]++|\\z))++\\z/', (string) $entry) !== 1) {
+            if (!$entry instanceof PDFValueSimple || preg_match('/\A[ \t\r\n\f\x00]*(?:[0-9]++[ \t\r\n\f\x00]++[0-9]++[ \t\r\n\f\x00]++R(?:[ \t\r\n\f\x00]++|\z))++\z/', (string) $entry) !== 1) {
                 throw new PdfCoreStructureException('Invalid ' . $context . ' while attaching document timestamp.');
             }
         }
         return $list;
     }
-    private function isPdfNull(PDFValue $value) : bool
+    private function isPdfNull(PDFValue $value): bool
     {
         return $value instanceof PDFValueSimple && (string) $value === 'null';
     }

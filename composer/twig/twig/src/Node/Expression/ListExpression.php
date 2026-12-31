@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\AssignContextVariable;
-/** @internal */
 class ListExpression extends AbstractExpression
 {
     /**
@@ -22,7 +21,7 @@ class ListExpression extends AbstractExpression
     {
         parent::__construct($items, [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         foreach ($this as $i => $name) {
             if ($i) {

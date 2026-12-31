@@ -15,7 +15,6 @@ use function array_map;
  * SVG attributes, styles, and CSS class definitions. It handles cascading
  * color resolution with support for inline attributes, style properties,
  * and ancestor inheritance.
- * @internal
  */
 final class SvgColorResolver
 {
@@ -29,7 +28,7 @@ final class SvgColorResolver
      * @param array<string, string> $classFills Map of CSS class names to fill colors
      * @return ?string The resolved fill color, or null if no fill
      */
-    public function resolveFillColor(DOMElement $element, array $classFills) : ?string
+    public function resolveFillColor(DOMElement $element, array $classFills): ?string
     {
         return $this->resolveColorAttribute($element, 'fill', $classFills, '#000000');
     }
@@ -43,7 +42,7 @@ final class SvgColorResolver
      * @param array<string, string> $classStrokes Map of CSS class names to stroke colors
      * @return ?string The resolved stroke color, or null if no stroke
      */
-    public function resolveStrokeColor(DOMElement $element, array $classStrokes) : ?string
+    public function resolveStrokeColor(DOMElement $element, array $classStrokes): ?string
     {
         return $this->resolveColorAttribute($element, 'stroke', $classStrokes, null);
     }
@@ -63,7 +62,7 @@ final class SvgColorResolver
      * @param ?string $defaultFallback Default color if no other source found
      * @return ?string The resolved color, or null
      */
-    public function resolveColorAttribute(DOMElement $element, string $attributeName, array $classColors, ?string $defaultFallback) : ?string
+    public function resolveColorAttribute(DOMElement $element, string $attributeName, array $classColors, ?string $defaultFallback): ?string
     {
         // Check inline style attribute
         $inlineStyle = $this->extractColorFromStyleAttribute($element->getAttribute('style'), $attributeName);
@@ -93,7 +92,7 @@ final class SvgColorResolver
     /**
      * Walk ancestor elements looking for an inherited color value.
      */
-    private function checkAncestorForColor(DOMElement $element, string $attributeName, ?string $defaultFallback) : ?string
+    private function checkAncestorForColor(DOMElement $element, string $attributeName, ?string $defaultFallback): ?string
     {
         $ancestor = $element->parentNode;
         while ($ancestor instanceof DOMElement) {
@@ -118,7 +117,7 @@ final class SvgColorResolver
      * @param string $property The property name to extract (fill/stroke)
      * @return ?string The color value or null if not found
      */
-    public function extractColorFromStyleAttribute(string $style, string $property) : ?string
+    public function extractColorFromStyleAttribute(string $style, string $property): ?string
     {
         return $this->extractValueFromStyleAttribute($style, $property);
     }
@@ -131,28 +130,28 @@ final class SvgColorResolver
      * @param string $property The property name to extract
      * @return ?string The property value or null if not found
      */
-    public function extractValueFromStyleAttribute(string $style, string $property) : ?string
+    public function extractValueFromStyleAttribute(string $style, string $property): ?string
     {
         if ($style === '') {
             return null;
         }
-        $declarations = \preg_split('/;/', $style);
-        if (!\is_array($declarations)) {
+        $declarations = preg_split('/;/', $style);
+        if (!is_array($declarations)) {
             return null;
         }
         foreach ($declarations as $declaration) {
             if ($declaration === '') {
                 continue;
             }
-            if (\ctype_space($declaration)) {
+            if (ctype_space($declaration)) {
                 continue;
             }
-            $parts = \explode(':', $declaration, 2);
-            if (\count($parts) !== 2) {
+            $parts = explode(':', $declaration, 2);
+            if (count($parts) !== 2) {
                 continue;
             }
-            [$candidateProperty, $candidateValue] = array_map(\trim(...), $parts);
-            if (\strcasecmp($candidateProperty, $property) === 0) {
+            [$candidateProperty, $candidateValue] = array_map(trim(...), $parts);
+            if (strcasecmp($candidateProperty, $property) === 0) {
                 return $candidateValue;
             }
         }
@@ -167,9 +166,9 @@ final class SvgColorResolver
      * @param string $color The color value to normalize
      * @return ?string The normalized color or null/special 'none' sentinel
      */
-    public function normalizeColor(string $color) : ?string
+    public function normalizeColor(string $color): ?string
     {
-        $trimmed = \strtolower(\trim($color));
+        $trimmed = strtolower(trim($color));
         if ($trimmed === '') {
             return null;
         }
@@ -181,7 +180,7 @@ final class SvgColorResolver
         }
         $rgb = $this->parseRgbColor($trimmed);
         if ($rgb !== null) {
-            return \sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
+            return sprintf('#%02x%02x%02x', $rgb[0], $rgb[1], $rgb[2]);
         }
         return match ($trimmed) {
             'black' => '#000000',
@@ -197,45 +196,45 @@ final class SvgColorResolver
     /**
      * @return list<string>
      */
-    private function extractClasses(string $classAttribute) : array
+    private function extractClasses(string $classAttribute): array
     {
-        $parts = \preg_split('/\\s+/', $classAttribute, -1, \PREG_SPLIT_NO_EMPTY);
-        if (!\is_array($parts)) {
+        $parts = preg_split('/\s+/', $classAttribute, -1, \PREG_SPLIT_NO_EMPTY);
+        if (!is_array($parts)) {
             return [];
         }
         return $parts;
     }
-    private function isHexColor(string $color) : bool
+    private function isHexColor(string $color): bool
     {
-        if (!\str_starts_with($color, '#')) {
+        if (!str_starts_with($color, '#')) {
             return \false;
         }
-        $hex = \substr($color, 1);
-        $length = \strlen($hex);
-        return ($length === 3 || $length === 6) && \ctype_xdigit($hex);
+        $hex = substr($color, 1);
+        $length = strlen($hex);
+        return ($length === 3 || $length === 6) && ctype_xdigit($hex);
     }
     /**
      * @return array{0: int, 1: int, 2: int}|null
      */
-    private function parseRgbColor(string $color) : ?array
+    private function parseRgbColor(string $color): ?array
     {
-        if (!\str_starts_with($color, 'rgb(') || !\str_ends_with($color, ')')) {
+        if (!str_starts_with($color, 'rgb(') || !str_ends_with($color, ')')) {
             return null;
         }
-        $parts = array_map(static fn(string $part): string => \trim($part), \explode(',', \substr($color, 4, -1)));
-        if (\count($parts) !== 3) {
+        $parts = array_map(static fn(string $part): string => trim($part), explode(',', substr($color, 4, -1)));
+        if (count($parts) !== 3) {
             return null;
         }
         $channels = [];
         foreach ($parts as $part) {
-            if ($part === '' || !\ctype_digit($part)) {
+            if ($part === '' || !ctype_digit($part)) {
                 return null;
             }
-            $channel = \filter_var($part, \FILTER_VALIDATE_INT);
-            if (!\is_int($channel) || $channel < 0) {
+            $channel = filter_var($part, \FILTER_VALIDATE_INT);
+            if (!is_int($channel) || $channel < 0) {
                 return null;
             }
-            $channels[] = \min(255, $channel);
+            $channels[] = min(255, $channel);
         }
         return [$channels[0], $channels[1], $channels[2]];
     }

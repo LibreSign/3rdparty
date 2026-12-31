@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
 use OCA\Libresign\Vendor\Twig\Node\Expression\OperatorEscapeInterface;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Test\TrueTest;
 use OCA\Libresign\Vendor\Twig\Node\Node;
-/** @internal */
 final class ElvisBinary extends AbstractBinary implements OperatorEscapeInterface
 {
     /**
@@ -28,15 +27,15 @@ final class ElvisBinary extends AbstractBinary implements OperatorEscapeInterfac
         $this->setNode('test', TrueTest::wrap(clone $left));
         $left->setAttribute('always_defined', \true);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('((')->subcompile($this->getNode('test'))->raw(') ? (')->subcompile($this->getNode('left'))->raw(') : (')->subcompile($this->getNode('right'))->raw('))');
     }
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('?:');
     }
-    public function getOperandNamesToEscape() : array
+    public function getOperandNamesToEscape(): array
     {
         return ['left', 'right'];
     }

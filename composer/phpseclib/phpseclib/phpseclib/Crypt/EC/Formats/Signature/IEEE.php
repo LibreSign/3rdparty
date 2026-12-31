@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * ASN1 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class IEEE
 {
@@ -36,9 +35,9 @@ abstract class IEEE
      *     s: BigInteger,
      * }
      */
-    public static function load(string $sig, ?BaseCurve $curve = null) : array
+    public static function load(string $sig, ?BaseCurve $curve = null): array
     {
-        $len = \strlen($sig);
+        $len = strlen($sig);
         if ($len & 1) {
             throw new UnexpectedValueException('String length should be an even number');
         }
@@ -48,18 +47,18 @@ abstract class IEEE
         if (isset($curve) && $len != 2 * $curve->getLengthInBytes()) {
             throw new UnexpectedValueException('String length should be twice the curve length in bytes');
         }
-        $r = new BigInteger(\substr($sig, 0, $len >> 1), 256);
-        $s = new BigInteger(\substr($sig, $len >> 1), 256);
+        $r = new BigInteger(substr($sig, 0, $len >> 1), 256);
+        $s = new BigInteger(substr($sig, $len >> 1), 256);
         return ['r' => $r, 's' => $s];
     }
     /**
      * Returns a signature in the appropriate format
      */
-    public static function save(BigInteger $r, BigInteger $s, string $curve, int $length) : string
+    public static function save(BigInteger $r, BigInteger $s, string $curve, int $length): string
     {
         $r = $r->toBytes();
         $s = $s->toBytes();
-        $length = (int) \ceil($length / 8);
-        return \str_pad($r, $length, "\x00", \STR_PAD_LEFT) . \str_pad($s, $length, "\x00", \STR_PAD_LEFT);
+        $length = (int) ceil($length / 8);
+        return str_pad($r, $length, "\x00", \STR_PAD_LEFT) . str_pad($s, $length, "\x00", \STR_PAD_LEFT);
     }
 }

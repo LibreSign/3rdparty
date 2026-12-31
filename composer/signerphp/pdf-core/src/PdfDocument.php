@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\Service\TrailerObjectResolver;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils\Date;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  **/
 class PdfDocument
 {
@@ -36,38 +35,38 @@ class PdfDocument
     private ?DocumentMetadataUpdater $documentMetadataUpdater = null;
     private ?PdfObjectReader $objectReader = null;
     private ?ObjectStreamResolver $objectStreamResolver = null;
-    public function getPdfVersion() : string
+    public function getPdfVersion(): string
     {
         return $this->pdfVersion;
     }
-    public function setPdfVersion(string $pdfVersion) : void
+    public function setPdfVersion(string $pdfVersion): void
     {
         $this->pdfVersion = $pdfVersion;
     }
-    public function getTrailerObject() : PDFValue
+    public function getTrailerObject(): PDFValue
     {
         return $this->trailerObject;
     }
-    public function setTrailerObject(PDFValue $trailerObject) : void
+    public function setTrailerObject(PDFValue $trailerObject): void
     {
         $this->trailerObject = $trailerObject;
     }
-    public function getXrefPosition() : int
+    public function getXrefPosition(): int
     {
         return $this->xrefPosition;
     }
-    public function setXrefPosition(int $xrefPosition) : void
+    public function setXrefPosition(int $xrefPosition): void
     {
         $this->xrefPosition = $xrefPosition;
     }
-    public function getXrefTable() : array
+    public function getXrefTable(): array
     {
         return $this->xrefTable;
     }
     /**
      * @param  array<int, int|array{stmoid:int,pos:int}|null>  $xrefTable
      */
-    public function setXrefTable(array $xrefTable) : void
+    public function setXrefTable(array $xrefTable): void
     {
         $this->xrefTable = $xrefTable;
         $this->xrefEntries = [];
@@ -78,60 +77,60 @@ class PdfDocument
     /**
      * @return array<int, XrefEntry>
      */
-    public function getXrefEntries() : array
+    public function getXrefEntries(): array
     {
         return $this->xrefEntries;
     }
-    public function getXrefTableVersion() : string
+    public function getXrefTableVersion(): string
     {
         return $this->xrefTableVersion;
     }
-    public function setXrefTableVersion(string $xrefTableVersion) : void
+    public function setXrefTableVersion(string $xrefTableVersion): void
     {
         $this->xrefTableVersion = $xrefTableVersion;
     }
-    public function getRevisions() : array
+    public function getRevisions(): array
     {
         return $this->revisions;
     }
-    public function setRevisions(array $revisions) : void
+    public function setRevisions(array $revisions): void
     {
         $this->revisions = $revisions;
     }
-    public function getBuffer() : Buffer
+    public function getBuffer(): Buffer
     {
         return $this->buffer;
     }
-    public function setBufferFromString(string $buffer) : void
+    public function setBufferFromString(string $buffer): void
     {
         $this->buffer = new Buffer($buffer);
     }
-    public function hasBuffer() : bool
+    public function hasBuffer(): bool
     {
         return isset($this->buffer);
     }
-    public function getPdfObjects() : array
+    public function getPdfObjects(): array
     {
         return $this->pdfObjects;
     }
-    public function setPdfObjects(array $pdfObjects) : void
+    public function setPdfObjects(array $pdfObjects): void
     {
         $this->pdfObjects = $pdfObjects;
     }
-    public function getMaxOid() : int
+    public function getMaxOid(): int
     {
         return $this->maxOid;
     }
-    public function setMaxOid(int $maxOid) : void
+    public function setMaxOid(int $maxOid): void
     {
         $this->maxOid = $maxOid;
     }
-    protected function getNewOid() : int
+    protected function getNewOid(): int
     {
         $this->maxOid++;
         return $this->maxOid;
     }
-    public function createObject($value = [], $class = PDFObject::class, $autoAdd = \true) : PDFObject
+    public function createObject($value = [], $class = PDFObject::class, $autoAdd = \true): PDFObject
     {
         $classPdfObject = new $class($this->getNewOid(), $value);
         if ($autoAdd === \true) {
@@ -139,7 +138,7 @@ class PdfDocument
         }
         return $classPdfObject;
     }
-    public function addObject(PDFObject $pdfObject) : bool
+    public function addObject(PDFObject $pdfObject): bool
     {
         $oid = $pdfObject->getOid();
         if (isset($this->pdfObjects[$oid]) && $this->pdfObjects[$oid]->getGeneration() > $pdfObject->getGeneration()) {
@@ -151,14 +150,14 @@ class PdfDocument
         }
         return \true;
     }
-    public function getObject(int $oid, bool $originalVersion = \false) : ?PDFObject
+    public function getObject(int $oid, bool $originalVersion = \false): ?PDFObject
     {
         if ($originalVersion) {
             return $this->findObject($oid) ?? $this->pdfObjects[$oid] ?? null;
         }
         return $this->pdfObjects[$oid] ?? $this->findObject($oid);
     }
-    public function findObject(int $oid) : ?PDFObject
+    public function findObject(int $oid): ?PDFObject
     {
         if ($oid === 0) {
             return null;
@@ -175,11 +174,11 @@ class PdfDocument
         }
         return $this->findObjectInObjStm((int) $entry->objectStreamId(), (int) $entry->objectStreamPosition(), $oid);
     }
-    public function findObjectInObjStm(int $objstmOid, int $objpos, int $oid) : PDFObject
+    public function findObjectInObjStm(int $objstmOid, int $objpos, int $oid): PDFObject
     {
         return $this->objectStreamResolver()->resolveFromObjectStream($this, $objstmOid, $objpos, $oid);
     }
-    public function findObjectAtOffset(int $objectOffset, ?int $expectedOid = null) : PDFObject
+    public function findObjectAtOffset(int $objectOffset, ?int $expectedOid = null): PDFObject
     {
         $offsetEnd = 0;
         $object = $this->objectFromString($expectedOid, $objectOffset, $offsetEnd);
@@ -187,21 +186,21 @@ class PdfDocument
         $this->objectStreamResolver()->attachObjectStreamIfPresent($this, $object, $offsetEnd, $objectOid);
         return $object;
     }
-    public function objectFromString(int|string|null $expectedObjId, int $offset = 0, int &$offsetEnd = 0) : PDFObject
+    public function objectFromString(int|string|null $expectedObjId, int $offset = 0, int &$offsetEnd = 0): PDFObject
     {
         return $this->objectReader()->objectFromBuffer((string) $this->buffer, $expectedObjId, $offset, $offsetEnd);
     }
-    public function parseObjectDefinitionString(string $objectDefinition, int $expectedOid) : PDFObject
+    public function parseObjectDefinitionString(string $objectDefinition, int $expectedOid): PDFObject
     {
         return $this->objectReader()->parseObjectDefinitionString($objectDefinition, $expectedOid);
     }
-    public function updateModifyDate(?DateTime $date = null) : bool
+    public function updateModifyDate(?DateTime $date = null): bool
     {
         $rootObj = $this->trailerObjectResolver()->resolveRootObject($this);
         $date ??= new DateTime();
         if (isset($rootObj['Metadata'])) {
             $metadata = $rootObj['Metadata'];
-            if (($referenced = $metadata->asObjectReferenceOrNull()) !== null && !\is_array($referenced)) {
+            if (($referenced = $metadata->asObjectReferenceOrNull()) !== null && !is_array($referenced)) {
                 $metadata = $this->getObject($referenced);
                 if ($metadata === null) {
                     throw new PdfCoreStructureException('Invalid metadata object');
@@ -223,30 +222,30 @@ class PdfDocument
         $this->addObject($infoObj);
         return \true;
     }
-    public function acquirePagesInfo() : void
+    public function acquirePagesInfo(): void
     {
         $this->pageInfo = PageInfo::new()->withPdfDocument($this)->acquirePagesInfo();
     }
-    public function getPageInfo() : PageInfo
+    public function getPageInfo(): PageInfo
     {
         return $this->pageInfo;
     }
-    private function trailerObjectResolver() : TrailerObjectResolver
+    private function trailerObjectResolver(): TrailerObjectResolver
     {
         $this->trailerObjectResolver ??= new TrailerObjectResolver();
         return $this->trailerObjectResolver;
     }
-    private function documentMetadataUpdater() : DocumentMetadataUpdater
+    private function documentMetadataUpdater(): DocumentMetadataUpdater
     {
         $this->documentMetadataUpdater ??= new DocumentMetadataUpdater();
         return $this->documentMetadataUpdater;
     }
-    private function objectReader() : PdfObjectReader
+    private function objectReader(): PdfObjectReader
     {
         $this->objectReader ??= new PdfObjectReader();
         return $this->objectReader;
     }
-    private function objectStreamResolver() : ObjectStreamResolver
+    private function objectStreamResolver(): ObjectStreamResolver
     {
         $this->objectStreamResolver ??= new ObjectStreamResolver();
         return $this->objectStreamResolver;

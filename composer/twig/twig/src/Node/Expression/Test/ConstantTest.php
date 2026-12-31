@@ -20,11 +20,10 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
  *    {% endif %}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class ConstantTest extends TestExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('(')->subcompile($this->getNode('node'))->raw(' === constant(');
         if ($this->getNode('arguments')->hasNode('1')) {
@@ -32,7 +31,7 @@ class ConstantTest extends TestExpression
         }
         $compiler->subcompile($this->getNode('arguments')->getNode('0'))->raw('))');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         return ['arguments'];
     }

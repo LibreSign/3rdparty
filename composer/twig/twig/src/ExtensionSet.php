@@ -28,7 +28,7 @@ use OCA\Libresign\Vendor\Twig\TokenParser\TokenParserInterface;
 use OCA\Libresign\Vendor\Twig\Util\ReflectionCallable;
 // Help opcache.preload discover always-needed symbols
 // @see https://github.com/php/php-src/issues/10131
-\class_exists(BinaryOperatorExpressionParser::class);
+class_exists(BinaryOperatorExpressionParser::class);
 /**
  * @author Fabien Potencier <fabien@symfony.com>
  *
@@ -72,17 +72,17 @@ final class ExtensionSet
     {
         $this->staging = new StagingExtension();
     }
-    public function initRuntime() : void
+    public function initRuntime(): void
     {
         $this->runtimeInitialized = \true;
     }
-    public function hasExtension(string $class) : bool
+    public function hasExtension(string $class): bool
     {
-        return isset($this->extensions[\ltrim($class, '\\')]);
+        return isset($this->extensions[ltrim($class, '\\')]);
     }
-    public function getExtension(string $class) : ExtensionInterface
+    public function getExtension(string $class): ExtensionInterface
     {
-        $class = \ltrim($class, '\\');
+        $class = ltrim($class, '\\');
         if (!isset($this->extensions[$class])) {
             throw new RuntimeError(\sprintf('The "%s" extension is not enabled.', $class));
         }
@@ -91,7 +91,7 @@ final class ExtensionSet
     /**
      * @param ExtensionInterface[] $extensions
      */
-    public function setExtensions(array $extensions) : void
+    public function setExtensions(array $extensions): void
     {
         foreach ($extensions as $extension) {
             $this->addExtension($extension);
@@ -100,21 +100,21 @@ final class ExtensionSet
     /**
      * @return ExtensionInterface[]
      */
-    public function getExtensions() : array
+    public function getExtensions(): array
     {
         return $this->extensions;
     }
-    public function getSignature() : string
+    public function getSignature(): string
     {
         return $this->signature ??= $this->computeSignature();
     }
-    private function computeSignature() : string
+    private function computeSignature(): string
     {
         $signature = [];
         foreach ($this->extensions as $class => $extension) {
             $signature[] = $class === $extension::class ? $class : [$class, $extension::class];
         }
-        $signature = \serialize($signature);
+        $signature = serialize($signature);
         // like the classes of extensions, the definitions added to the environment change the compiled code
         $staging = [];
         foreach (['filters' => $this->staging->getFilters(), 'functions' => $this->staging->getFunctions(), 'tests' => $this->staging->getTests()] as $type => $callables) {
@@ -131,9 +131,9 @@ final class ExtensionSet
         if (!$staging) {
             return $signature;
         }
-        return $signature . ':' . \hash('sha256', \serialize($staging));
+        return $signature . ':' . hash('sha256', serialize($staging));
     }
-    private static function getCompiledCallableSignature(AbstractTwigCallable $callable) : array
+    private static function getCompiledCallableSignature(AbstractTwigCallable $callable): array
     {
         $signature = [$callable::class, self::normalizeSignatureValue(\Closure::bind(static fn(AbstractTwigCallable $callable): array => $callable->options, null, AbstractTwigCallable::class)($callable))];
         $target = $callable->getCallable();
@@ -153,7 +153,7 @@ final class ExtensionSet
             default => $target,
         };
         // the sandbox and the named arguments compile differently depending on the parameters
-        $precision = \function_exists('ini_set') ? \ini_set('precision', '-1') : \false;
+        $precision = \function_exists('ini_set') ? ini_set('precision', '-1') : \false;
         try {
             $parameters = [];
             foreach ($reflection->getReflector()->getParameters() as $parameter) {
@@ -162,58 +162,58 @@ final class ExtensionSet
             }
         } finally {
             if (\false !== $precision) {
-                \ini_set('precision', $precision);
+                ini_set('precision', $precision);
             }
         }
         return [...$signature, $parameters];
     }
-    private static function normalizeSignatureValue(mixed $value) : mixed
+    private static function normalizeSignatureValue(mixed $value): mixed
     {
         return match (\true) {
-            \is_array($value) => \array_map(self::normalizeSignatureValue(...), $value),
+            \is_array($value) => array_map(self::normalizeSignatureValue(...), $value),
             $value instanceof \UnitEnum => $value::class . '::' . $value->name,
             \is_object($value) => $value::class,
-            \is_resource($value) => \get_resource_type($value),
+            \is_resource($value) => get_resource_type($value),
             default => $value,
         };
     }
-    public function getSandboxSignature() : string
+    public function getSandboxSignature(): string
     {
         if (null !== $this->sandboxSignature) {
             return $this->sandboxSignature;
         }
         $signature = ['tags' => [], 'filters' => [], 'functions' => [], 'tests' => []];
         foreach ($this->getTokenParsers() as $name => $parser) {
-            if (\method_exists($parser, 'isAlwaysAllowedInSandbox') && $parser->isAlwaysAllowedInSandbox()) {
+            if (method_exists($parser, 'isAlwaysAllowedInSandbox') && $parser->isAlwaysAllowedInSandbox()) {
                 $signature['tags'][] = $name;
             }
         }
         foreach ($this->getFilters() as $name => $filter) {
-            if (\method_exists($filter, 'isAlwaysAllowedInSandbox') && $filter->isAlwaysAllowedInSandbox()) {
+            if (method_exists($filter, 'isAlwaysAllowedInSandbox') && $filter->isAlwaysAllowedInSandbox()) {
                 $signature['filters'][] = $name;
             }
         }
         foreach ($this->getFunctions() as $name => $function) {
-            if (\method_exists($function, 'isAlwaysAllowedInSandbox') && $function->isAlwaysAllowedInSandbox()) {
+            if (method_exists($function, 'isAlwaysAllowedInSandbox') && $function->isAlwaysAllowedInSandbox()) {
                 $signature['functions'][] = $name;
             }
         }
         foreach ($this->getTests() as $name => $test) {
-            if (\method_exists($test, 'isAlwaysAllowedInSandbox') && $test->isAlwaysAllowedInSandbox()) {
+            if (method_exists($test, 'isAlwaysAllowedInSandbox') && $test->isAlwaysAllowedInSandbox()) {
                 $signature['tests'][] = $name;
             }
         }
-        \sort($signature['tags'], \SORT_STRING);
-        \sort($signature['filters'], \SORT_STRING);
-        \sort($signature['functions'], \SORT_STRING);
-        \sort($signature['tests'], \SORT_STRING);
-        return $this->sandboxSignature = \hash('sha256', \serialize($signature));
+        sort($signature['tags'], \SORT_STRING);
+        sort($signature['filters'], \SORT_STRING);
+        sort($signature['functions'], \SORT_STRING);
+        sort($signature['tests'], \SORT_STRING);
+        return $this->sandboxSignature = hash('sha256', serialize($signature));
     }
-    public function isInitialized() : bool
+    public function isInitialized(): bool
     {
         return $this->initialized || $this->runtimeInitialized;
     }
-    public function getLastModified() : int
+    public function getLastModified(): int
     {
         if (0 !== $this->lastModified) {
             return $this->lastModified;
@@ -221,17 +221,17 @@ final class ExtensionSet
         $lastModified = 0;
         foreach ($this->extensions as $extension) {
             if ($extension instanceof LastModifiedExtensionInterface) {
-                $lastModified = \max($extension->getLastModified(), $lastModified);
+                $lastModified = max($extension->getLastModified(), $lastModified);
             } else {
                 $r = new \ReflectionObject($extension);
-                if (\is_file($r->getFileName())) {
-                    $lastModified = \max(\filemtime($r->getFileName()), $lastModified);
+                if (is_file($r->getFileName())) {
+                    $lastModified = max(filemtime($r->getFileName()), $lastModified);
                 }
             }
         }
         return $this->lastModified = $lastModified;
     }
-    public function addExtension(ExtensionInterface $extension) : void
+    public function addExtension(ExtensionInterface $extension): void
     {
         if ($extension instanceof AttributeExtension) {
             $class = $extension->getClass();
@@ -247,7 +247,7 @@ final class ExtensionSet
         $this->extensions[$class] = $extension;
         $this->signature = null;
     }
-    public function addFunction(TwigFunction $function) : void
+    public function addFunction(TwigFunction $function): void
     {
         if ($this->initialized) {
             throw new \LogicException(\sprintf('Unable to add function "%s" as extensions have already been initialized.', $function->getName()));
@@ -258,14 +258,14 @@ final class ExtensionSet
     /**
      * @return TwigFunction[]
      */
-    public function getFunctions() : array
+    public function getFunctions(): array
     {
         if (!$this->initialized) {
             $this->initExtensions();
         }
         return $this->functions;
     }
-    public function getFunction(string $name) : ?TwigFunction
+    public function getFunction(string $name): ?TwigFunction
     {
         if (!$this->initialized) {
             $this->initExtensions();
@@ -274,13 +274,13 @@ final class ExtensionSet
             return $this->functions[$name];
         }
         foreach ($this->dynamicFunctions as $pattern => $function) {
-            if (\preg_match($pattern, $name, $matches)) {
-                \array_shift($matches);
+            if (preg_match($pattern, $name, $matches)) {
+                array_shift($matches);
                 return $function->withDynamicArguments($name, $function->getName(), $matches);
             }
         }
         foreach ($this->functionCallbacks as $callback) {
-            if (\false !== ($function = $callback($name))) {
+            if (\false !== $function = $callback($name)) {
                 return $function;
             }
         }
@@ -289,11 +289,11 @@ final class ExtensionSet
     /**
      * @param callable(string): (TwigFunction|false) $callable
      */
-    public function registerUndefinedFunctionCallback(callable $callable) : void
+    public function registerUndefinedFunctionCallback(callable $callable): void
     {
         $this->functionCallbacks[] = $callable;
     }
-    public function addFilter(TwigFilter $filter) : void
+    public function addFilter(TwigFilter $filter): void
     {
         if ($this->initialized) {
             throw new \LogicException(\sprintf('Unable to add filter "%s" as extensions have already been initialized.', $filter->getName()));
@@ -304,14 +304,14 @@ final class ExtensionSet
     /**
      * @return TwigFilter[]
      */
-    public function getFilters() : array
+    public function getFilters(): array
     {
         if (!$this->initialized) {
             $this->initExtensions();
         }
         return $this->filters;
     }
-    public function getFilter(string $name) : ?TwigFilter
+    public function getFilter(string $name): ?TwigFilter
     {
         if (!$this->initialized) {
             $this->initExtensions();
@@ -320,13 +320,13 @@ final class ExtensionSet
             return $this->filters[$name];
         }
         foreach ($this->dynamicFilters as $pattern => $filter) {
-            if (\preg_match($pattern, $name, $matches)) {
-                \array_shift($matches);
+            if (preg_match($pattern, $name, $matches)) {
+                array_shift($matches);
                 return $filter->withDynamicArguments($name, $filter->getName(), $matches);
             }
         }
         foreach ($this->filterCallbacks as $callback) {
-            if (\false !== ($filter = $callback($name))) {
+            if (\false !== $filter = $callback($name)) {
                 return $filter;
             }
         }
@@ -335,11 +335,11 @@ final class ExtensionSet
     /**
      * @param callable(string): (TwigFilter|false) $callable
      */
-    public function registerUndefinedFilterCallback(callable $callable) : void
+    public function registerUndefinedFilterCallback(callable $callable): void
     {
         $this->filterCallbacks[] = $callable;
     }
-    public function addNodeVisitor(NodeVisitorInterface $visitor) : void
+    public function addNodeVisitor(NodeVisitorInterface $visitor): void
     {
         if ($this->initialized) {
             throw new \LogicException('Unable to add a node visitor as extensions have already been initialized.');
@@ -350,14 +350,14 @@ final class ExtensionSet
     /**
      * @return NodeVisitorInterface[]
      */
-    public function getNodeVisitors() : array
+    public function getNodeVisitors(): array
     {
         if (!$this->initialized) {
             $this->initExtensions();
         }
         return $this->visitors;
     }
-    public function addTokenParser(TokenParserInterface $parser) : void
+    public function addTokenParser(TokenParserInterface $parser): void
     {
         if ($this->initialized) {
             throw new \LogicException('Unable to add a token parser as extensions have already been initialized.');
@@ -368,14 +368,14 @@ final class ExtensionSet
     /**
      * @return TokenParserInterface[]
      */
-    public function getTokenParsers() : array
+    public function getTokenParsers(): array
     {
         if (!$this->initialized) {
             $this->initExtensions();
         }
         return $this->parsers;
     }
-    public function getTokenParser(string $name) : ?TokenParserInterface
+    public function getTokenParser(string $name): ?TokenParserInterface
     {
         if (!$this->initialized) {
             $this->initExtensions();
@@ -384,7 +384,7 @@ final class ExtensionSet
             return $this->parsers[$name];
         }
         foreach ($this->parserCallbacks as $callback) {
-            if (\false !== ($parser = $callback($name))) {
+            if (\false !== $parser = $callback($name)) {
                 return $parser;
             }
         }
@@ -393,14 +393,14 @@ final class ExtensionSet
     /**
      * @param callable(string): (TokenParserInterface|false) $callable
      */
-    public function registerUndefinedTokenParserCallback(callable $callable) : void
+    public function registerUndefinedTokenParserCallback(callable $callable): void
     {
         $this->parserCallbacks[] = $callable;
     }
     /**
      * @return array<string, mixed>
      */
-    public function getGlobals() : array
+    public function getGlobals(): array
     {
         if (null !== $this->globals) {
             return $this->globals;
@@ -413,21 +413,21 @@ final class ExtensionSet
             $extensionGlobals = $extension->getGlobals();
             foreach ($extensionGlobals as $name => $value) {
                 if (\is_int($name)) {
-                    trigger_deprecation('twig/twig', '3.32', 'Using the integer name "%s" for a global in extension "%s" is deprecated as Twig might reindex it; Twig 4.0 will preserve it. Use a non-integer name instead.', $name, \get_debug_type($extension));
+                    trigger_deprecation('twig/twig', '3.32', 'Using the integer name "%s" for a global in extension "%s" is deprecated as Twig might reindex it; Twig 4.0 will preserve it. Use a non-integer name instead.', $name, get_debug_type($extension));
                 }
             }
-            $globals = \array_merge($globals, $extensionGlobals);
+            $globals = array_merge($globals, $extensionGlobals);
         }
         if ($this->initialized) {
             $this->globals = $globals;
         }
         return $globals;
     }
-    public function resetGlobals() : void
+    public function resetGlobals(): void
     {
         $this->globals = null;
     }
-    public function addTest(TwigTest $test) : void
+    public function addTest(TwigTest $test): void
     {
         if ($this->initialized) {
             throw new \LogicException(\sprintf('Unable to add test "%s" as extensions have already been initialized.', $test->getName()));
@@ -438,14 +438,14 @@ final class ExtensionSet
     /**
      * @return TwigTest[]
      */
-    public function getTests() : array
+    public function getTests(): array
     {
         if (!$this->initialized) {
             $this->initExtensions();
         }
         return $this->tests;
     }
-    public function getTest(string $name) : ?TwigTest
+    public function getTest(string $name): ?TwigTest
     {
         if (!$this->initialized) {
             $this->initExtensions();
@@ -454,13 +454,13 @@ final class ExtensionSet
             return $this->tests[$name];
         }
         foreach ($this->dynamicTests as $pattern => $test) {
-            if (\preg_match($pattern, $name, $matches)) {
-                \array_shift($matches);
+            if (preg_match($pattern, $name, $matches)) {
+                array_shift($matches);
                 return $test->withDynamicArguments($name, $test->getName(), $matches);
             }
         }
         foreach ($this->testCallbacks as $callback) {
-            if (\false !== ($test = $callback($name))) {
+            if (\false !== $test = $callback($name)) {
                 return $test;
             }
         }
@@ -469,18 +469,18 @@ final class ExtensionSet
     /**
      * @param callable(string): (TwigTest|false) $callable
      */
-    public function registerUndefinedTestCallback(callable $callable) : void
+    public function registerUndefinedTestCallback(callable $callable): void
     {
         $this->testCallbacks[] = $callable;
     }
-    public function getExpressionParsers() : ExpressionParsers
+    public function getExpressionParsers(): ExpressionParsers
     {
         if (!$this->initialized) {
             $this->initExtensions();
         }
         return $this->expressionParsers;
     }
-    private function initExtensions() : void
+    private function initExtensions(): void
     {
         $this->parsers = [];
         $this->filters = [];
@@ -498,27 +498,27 @@ final class ExtensionSet
         // Done at the end only, so that an exception during initialization does not mark the environment as initialized when catching the exception
         $this->initialized = \true;
     }
-    private function initExtension(ExtensionInterface $extension) : void
+    private function initExtension(ExtensionInterface $extension): void
     {
         // filters
         foreach ($extension->getFilters() as $filter) {
             $this->filters[$name = $filter->getName()] = $filter;
-            if (\str_contains($name, '*')) {
-                $this->dynamicFilters['#^' . \str_replace('\\*', '(.*?)', \preg_quote($name, '#')) . '$#'] = $filter;
+            if (str_contains($name, '*')) {
+                $this->dynamicFilters['#^' . str_replace('\\*', '(.*?)', preg_quote($name, '#')) . '$#'] = $filter;
             }
         }
         // functions
         foreach ($extension->getFunctions() as $function) {
             $this->functions[$name = $function->getName()] = $function;
-            if (\str_contains($name, '*')) {
-                $this->dynamicFunctions['#^' . \str_replace('\\*', '(.*?)', \preg_quote($name, '#')) . '$#'] = $function;
+            if (str_contains($name, '*')) {
+                $this->dynamicFunctions['#^' . str_replace('\\*', '(.*?)', preg_quote($name, '#')) . '$#'] = $function;
             }
         }
         // tests
         foreach ($extension->getTests() as $test) {
             $this->tests[$name = $test->getName()] = $test;
-            if (\str_contains($name, '*')) {
-                $this->dynamicTests['#^' . \str_replace('\\*', '(.*?)', \preg_quote($name, '#')) . '$#'] = $test;
+            if (str_contains($name, '*')) {
+                $this->dynamicTests['#^' . str_replace('\\*', '(.*?)', preg_quote($name, '#')) . '$#'] = $test;
             }
         }
         // token parsers
@@ -533,12 +533,12 @@ final class ExtensionSet
             $this->visitors[] = $visitor;
         }
         // expression parsers
-        if (\method_exists($extension, 'getExpressionParsers')) {
+        if (method_exists($extension, 'getExpressionParsers')) {
             $this->expressionParsers->add($extension->getExpressionParsers());
         }
         $operators = $extension->getOperators();
         if (!\is_array($operators)) {
-            throw new \InvalidArgumentException(\sprintf('"%s::getOperators()" must return an array with operators, got "%s".', $extension::class, \get_debug_type($operators) . (\is_resource($operators) ? '' : '#' . $operators)));
+            throw new \InvalidArgumentException(\sprintf('"%s::getOperators()" must return an array with operators, got "%s".', $extension::class, get_debug_type($operators) . (\is_resource($operators) ? '' : '#' . $operators)));
         }
         if (2 !== \count($operators)) {
             throw new \InvalidArgumentException(\sprintf('"%s::getOperators()" must return an array of 2 elements, got %d.', $extension::class, \count($operators)));
@@ -564,7 +564,7 @@ final class ExtensionSet
             $this->expressionParsers->add($expressionParsers);
         }
     }
-    private function convertInfixExpressionParser(string $nodeClass, string $operator, int $precedence, InfixAssociativity $associativity, ?PrecedenceChange $precedenceChange, array $aliases, callable $callable) : InfixExpressionParserInterface
+    private function convertInfixExpressionParser(string $nodeClass, string $operator, int $precedence, InfixAssociativity $associativity, ?PrecedenceChange $precedenceChange, array $aliases, callable $callable): InfixExpressionParserInterface
     {
         trigger_deprecation('twig/twig', '3.21', \sprintf('Using a non-ExpressionParserInterface object to define the "%s" binary operator is deprecated.', $operator));
         return new class($nodeClass, $operator, $precedence, $associativity, $precedenceChange, $aliases, $callable) extends BinaryOperatorExpressionParser
@@ -573,7 +573,7 @@ final class ExtensionSet
             {
                 parent::__construct($nodeClass, $operator, $precedence, $associativity, $precedenceChange, $aliases);
             }
-            public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+            public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
             {
                 return ($this->callable)($parser, $expr);
             }

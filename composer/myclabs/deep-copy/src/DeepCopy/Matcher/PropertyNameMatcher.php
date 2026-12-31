@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\DeepCopy\Matcher;
 
 /**
  * @final
- * @internal
  */
 class PropertyNameMatcher implements Matcher
 {

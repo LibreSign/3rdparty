@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Solarium\QueryType\Select\Result\Result;
  * Adapter which calculates pagination from a Solarium Query.
  *
  * @implements AdapterInterface<DocumentInterface>
- * @internal
  */
 class SolariumAdapter implements AdapterInterface
 {
@@ -33,11 +32,11 @@ class SolariumAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->getResultSet()->getNumFound();
     }
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         return $this->getResultSet($offset, $length);
     }
@@ -45,7 +44,7 @@ class SolariumAdapter implements AdapterInterface
      * @param int<0, max>|null $start
      * @param int<0, max>|null $rows
      */
-    public function getResultSet(?int $start = null, ?int $rows = null) : Result
+    public function getResultSet(?int $start = null, ?int $rows = null): Result
     {
         if ($this->resultSetStartAndRowsAreNotNullAndChange($start, $rows)) {
             $this->resultSetStart = $start;
@@ -65,7 +64,7 @@ class SolariumAdapter implements AdapterInterface
      * @phpstan-assert-if-true int<0, max> $start
      * @phpstan-assert-if-true int<0, max> $rows
      */
-    private function resultSetStartAndRowsAreNotNullAndChange(?int $start, ?int $rows) : bool
+    private function resultSetStartAndRowsAreNotNullAndChange(?int $start, ?int $rows): bool
     {
         return $this->resultSetStartAndRowsAreNotNull($start, $rows) && $this->resultSetStartAndRowsChange($start, $rows);
     }
@@ -76,7 +75,7 @@ class SolariumAdapter implements AdapterInterface
      * @phpstan-assert-if-true int<0, max> $start
      * @phpstan-assert-if-true int<0, max> $rows
      */
-    private function resultSetStartAndRowsAreNotNull(?int $start, ?int $rows) : bool
+    private function resultSetStartAndRowsAreNotNull(?int $start, ?int $rows): bool
     {
         return null !== $start && null !== $rows;
     }
@@ -84,21 +83,21 @@ class SolariumAdapter implements AdapterInterface
      * @param int<0, max> $start
      * @param int<0, max> $rows
      */
-    private function resultSetStartAndRowsChange(int $start, int $rows) : bool
+    private function resultSetStartAndRowsChange(int $start, int $rows): bool
     {
         return $start !== $this->resultSetStart || $rows !== $this->resultSetRows;
     }
-    private function modifyQuery() : void
+    private function modifyQuery(): void
     {
         \assert(null !== $this->resultSetStart);
         \assert(null !== $this->resultSetRows);
         $this->query->setStart($this->resultSetStart)->setRows($this->resultSetRows);
     }
-    private function createResultSet() : Result
+    private function createResultSet(): Result
     {
         return $this->client->select($this->query, $this->endpoint);
     }
-    public function setEndpoint(Endpoint|string|null $endpoint) : static
+    public function setEndpoint(Endpoint|string|null $endpoint): static
     {
         $this->endpoint = $endpoint;
         return $this;

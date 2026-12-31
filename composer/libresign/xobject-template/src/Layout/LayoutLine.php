@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Layout;
 
-/** @internal */
 final readonly class LayoutLine
 {
     /**

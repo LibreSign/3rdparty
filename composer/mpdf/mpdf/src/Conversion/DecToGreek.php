@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Conversion;
 
-/** @internal */
 class DecToGreek
 {
     private static $alphabet = ['α', 'β', 'γ', 'δ', 'ε', 'ζ', 'η', 'θ', 'ι', 'κ', 'λ', 'μ', 'ν', 'ξ', 'ο', 'π', 'ρ', 'σ', 'τ', 'υ', 'φ', 'χ', 'ψ', 'ω'];

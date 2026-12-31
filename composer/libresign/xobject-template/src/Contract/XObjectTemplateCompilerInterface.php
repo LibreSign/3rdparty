@@ -8,7 +8,6 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Contract;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto\CompileRequest;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto\CompileResult;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Exception\UnsupportedSubsetException;
-/** @internal */
 interface XObjectTemplateCompilerInterface
 {
     /**
@@ -16,5 +15,5 @@ interface XObjectTemplateCompilerInterface
      *
      * @throws UnsupportedSubsetException If the HTML fragment contains an unsupported element.
      */
-    public function compile(CompileRequest $request) : CompileResult;
+    public function compile(CompileRequest $request): CompileResult;
 }

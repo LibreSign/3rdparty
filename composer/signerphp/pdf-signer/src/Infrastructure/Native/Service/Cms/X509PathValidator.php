@@ -18,7 +18,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
  * Not done here: revocation, policy processing with a required explicit policy, and purpose
  * (extKeyUsage) checks, which callers make for their own purpose. Error messages follow
  * OpenSSL's wording ("certificate has expired", ...).
- * @internal
  */
 final readonly class X509PathValidator
 {
@@ -37,7 +36,7 @@ final readonly class X509PathValidator
      * @param  array<array-key, string>  $trustedDer  trust anchors
      * @return string|null null when a valid path exists, otherwise the reason it does not
      */
-    public function validate(string $leafDer, array $untrustedDer, array $trustedDer, \DateTimeImmutable $validationTime) : ?string
+    public function validate(string $leafDer, array $untrustedDer, array $trustedDer, \DateTimeImmutable $validationTime): ?string
     {
         $leaf = X509PathCertificate::fromDer($leafDer);
         if ($leaf === null) {
@@ -81,14 +80,14 @@ final readonly class X509PathValidator
      *
      * @return list<string>
      */
-    public static function certificatesFromBundle(string $contents) : array
+    public static function certificatesFromBundle(string $contents): array
     {
-        if (\preg_match_all('/-----BEGIN (?:X509 )?CERTIFICATE-----(.*?)-----END (?:X509 )?CERTIFICATE-----/s', $contents, $matches) < 1) {
-            return \str_starts_with($contents, "0") ? [$contents] : [];
+        if (preg_match_all('/-----BEGIN (?:X509 )?CERTIFICATE-----(.*?)-----END (?:X509 )?CERTIFICATE-----/s', $contents, $matches) < 1) {
+            return str_starts_with($contents, "0") ? [$contents] : [];
         }
         $certificates = [];
         foreach ($matches[1] as $body) {
-            $der = \base64_decode((string) \preg_replace('/\\s+/', '', $body), \true);
+            $der = base64_decode((string) preg_replace('/\s+/', '', $body), \true);
             if ($der === \false || $der === '') {
                 continue;
             }
@@ -106,9 +105,9 @@ final readonly class X509PathValidator
      * @param  list<X509PathCertificate>  $untrusted
      * @param  list<array{0:string,1:int,2:X509PathCertificate}>  $errors
      */
-    private function extend(array $path, array $trusted, array $untrusted, int $time, array &$errors, int &$signatureChecks) : bool
+    private function extend(array $path, array $trusted, array $untrusted, int $time, array &$errors, int &$signatureChecks): bool
     {
-        $depth = \count($path) - 1;
+        $depth = count($path) - 1;
         $current = $path[$depth];
         $candidates = $this->issuerCandidates($current, $path, $trusted, $untrusted);
         if ($candidates === []) {
@@ -120,7 +119,7 @@ final readonly class X509PathValidator
             if (++$signatureChecks > $this->maxSignatureChecks) {
                 return \false;
             }
-            if (\openssl_x509_verify($current->pem, $issuer->pem) !== 1) {
+            if (openssl_x509_verify($current->pem, $issuer->pem) !== 1) {
                 $errors[] = ['certificate signature failure', $depth, $current];
                 continue;
             }
@@ -160,7 +159,7 @@ final readonly class X509PathValidator
      * @param  list<X509PathCertificate>  $untrusted
      * @return list<array{0:X509PathCertificate,1:bool}> candidate, is trust anchor
      */
-    private function issuerCandidates(X509PathCertificate $certificate, array $path, array $trusted, array $untrusted) : array
+    private function issuerCandidates(X509PathCertificate $certificate, array $path, array $trusted, array $untrusted): array
     {
         $candidates = [];
         foreach ([[$trusted, \true], [$untrusted, \false]] as [$pool, $isAnchor]) {
@@ -188,7 +187,7 @@ final readonly class X509PathValidator
      *
      * @param  non-empty-list<X509PathCertificate>  $path
      */
-    private function issuerProblem(X509PathCertificate $issuer, array $path) : ?string
+    private function issuerProblem(X509PathCertificate $issuer, array $path): ?string
     {
         // As OpenSSL: without basicConstraints, only a v1 self-signed root or a keyCertSign key usage makes a CA.
         $isCa = $issuer->isCa ?? $issuer->version === 1 && $issuer->isSelfIssued() || $issuer->keyCertSign === \true;
@@ -203,7 +202,7 @@ final readonly class X509PathValidator
         }
         if ($issuer->pathLength !== null) {
             $intermediates = 0;
-            foreach (\array_slice($path, 1) as $certificate) {
+            foreach (array_slice($path, 1) as $certificate) {
                 $intermediates += $certificate->isSelfIssued() ? 0 : 1;
             }
             if ($intermediates > $issuer->pathLength) {
@@ -212,7 +211,7 @@ final readonly class X509PathValidator
         }
         return null;
     }
-    private function certificateProblem(X509PathCertificate $certificate, int $time) : ?string
+    private function certificateProblem(X509PathCertificate $certificate, int $time): ?string
     {
         if ($time < $certificate->notBefore) {
             return 'certificate is not yet valid';
@@ -224,7 +223,7 @@ final readonly class X509PathValidator
             return 'unhandled critical extension';
         }
         if ($certificate->unsupportedConstraints !== []) {
-            return 'unsupported ' . \implode(', ', $certificate->unsupportedConstraints) . ' extension';
+            return 'unsupported ' . implode(', ', $certificate->unsupportedConstraints) . ' extension';
         }
         return null;
     }
@@ -232,7 +231,7 @@ final readonly class X509PathValidator
      * @param  array<array-key, string>  $certificatesDer
      * @return list<X509PathCertificate>
      */
-    private static function decodeAll(array $certificatesDer) : array
+    private static function decodeAll(array $certificatesDer): array
     {
         $certificates = [];
         foreach ($certificatesDer as $der) {
@@ -243,8 +242,8 @@ final readonly class X509PathValidator
         }
         return $certificates;
     }
-    private static function describe(string $message, int $depth, X509PathCertificate $certificate) : string
+    private static function describe(string $message, int $depth, X509PathCertificate $certificate): string
     {
-        return \sprintf('%s (depth %d: %s)', $message, $depth, $certificate->subjectName());
+        return sprintf('%s (depth %d: %s)', $message, $depth, $certificate->subjectName());
     }
 }

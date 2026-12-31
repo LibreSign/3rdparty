@@ -2,15 +2,13 @@
 
 
 
-if (!\function_exists('str_starts_with')) {
-    /** @internal */
+if (!\function_exists('str_starts_with') && !\function_exists('OCA\\Libresign\\Vendor\\str_starts_with')) {
     function str_starts_with($haystack, $needle)
     {
         return 0 === \strncmp($haystack, $needle, \strlen($needle));
     }
 }
-if (!\function_exists('str_ends_with')) {
-    /** @internal */
+if (!\function_exists('str_ends_with') && !\function_exists('OCA\\Libresign\\Vendor\\str_ends_with')) {
     function str_ends_with($haystack, $needle)
     {
         if ('' === $needle || $needle === $haystack) {

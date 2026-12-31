@@ -21,7 +21,6 @@ use OCA\Libresign\Vendor\Twig\TwigTest;
  * Define Twig filters, functions, and tests with PHP attributes.
  *
  * @author Jérôme Tamarelle <jerome@tamarelle.net>
- * @internal
  */
 class AttributeExtension extends AbstractExtension
 {
@@ -47,57 +46,57 @@ class AttributeExtension extends AbstractExtension
     /**
      * @return class-string
      */
-    public final function getClass() : string
+    final public function getClass(): string
     {
         return $this->class ?? static::class;
     }
-    public final function getTokenParsers() : array
+    final public function getTokenParsers(): array
     {
         return [];
     }
-    public final function getNodeVisitors() : array
+    final public function getNodeVisitors(): array
     {
         return [];
     }
-    public final function getOperators() : array
+    final public function getOperators(): array
     {
         return [[], []];
     }
-    public final function getExpressionParsers() : array
+    final public function getExpressionParsers(): array
     {
         return [];
     }
-    public final function getFilters() : array
+    final public function getFilters(): array
     {
         if (!isset($this->filters)) {
             $this->initFromAttributes();
         }
         return $this->filters;
     }
-    public final function getFunctions() : array
+    final public function getFunctions(): array
     {
         if (!isset($this->functions)) {
             $this->initFromAttributes();
         }
         return $this->functions;
     }
-    public final function getTests() : array
+    final public function getTests(): array
     {
         if (!isset($this->tests)) {
             $this->initFromAttributes();
         }
         return $this->tests;
     }
-    public final function getLastModified() : int
+    final public function getLastModified(): int
     {
-        return \max(\filemtime(__FILE__), \is_file($filename = (new \ReflectionClass($this->getClass()))->getFileName()) ? \filemtime($filename) : 0);
+        return max(filemtime(__FILE__), is_file($filename = (new \ReflectionClass($this->getClass()))->getFileName()) ? filemtime($filename) : 0);
     }
     /** @internal Implementing {@see GlobalsInterface} is not supported */
-    protected final function getGlobals() : array
+    final protected function getGlobals(): array
     {
         return [];
     }
-    private function initFromAttributes() : void
+    private function initFromAttributes(): void
     {
         $filters = $functions = $tests = [];
         $reflectionClass = new \ReflectionClass($this->getClass());
@@ -131,16 +130,16 @@ class AttributeExtension extends AbstractExtension
             }
         }
         // Assign all at the end to avoid inconsistent state in case of exception
-        $this->filters = \array_values($filters);
-        $this->functions = \array_values($functions);
-        $this->tests = \array_values($tests);
+        $this->filters = array_values($filters);
+        $this->functions = array_values($functions);
+        $this->tests = array_values($tests);
     }
     /**
      * Detect if the first argument of the method is the environment.
      */
-    private function needsEnvironment(\ReflectionFunctionAbstract $function) : bool
+    private function needsEnvironment(\ReflectionFunctionAbstract $function): bool
     {
-        if (!($parameters = $function->getParameters())) {
+        if (!$parameters = $function->getParameters()) {
             return \false;
         }
         return $parameters[0]->getType() instanceof \ReflectionNamedType && Environment::class === $parameters[0]->getType()->getName() && !$parameters[0]->isVariadic();

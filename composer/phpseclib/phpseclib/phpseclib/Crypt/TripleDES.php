@@ -41,7 +41,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
  * Pure-PHP implementation of Triple DES.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class TripleDES extends DES
 {
@@ -104,7 +103,7 @@ class TripleDES extends DES
      */
     public function __construct(string $mode)
     {
-        switch (\strtolower($mode)) {
+        switch (strtolower($mode)) {
             // In case of self::MODE_3CBC, we init as CRYPT_DES_MODE_CBC
             // and additional flag us internally as 3CBC
             case '3cbc':
@@ -132,7 +131,7 @@ class TripleDES extends DES
      *
      * @see Common\SymmetricKey::__construct()
      */
-    protected function isValidEngineHelper(int $engine) : bool
+    protected function isValidEngineHelper(int $engine): bool
     {
         if ($engine == self::ENGINE_OPENSSL) {
             $this->cipher_name_openssl_ecb = 'des-ede3';
@@ -148,7 +147,7 @@ class TripleDES extends DES
      *
      * @see Common\SymmetricKey::setIV()
      */
-    public function setIV(string $iv) : void
+    public function setIV(string $iv): void
     {
         parent::setIV($iv);
         if ($this->mode_3cbc) {
@@ -166,7 +165,7 @@ class TripleDES extends DES
      *
      * @see Common\SymmetricKey:setKeyLength()
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         switch ($length) {
             case 128:
@@ -187,29 +186,32 @@ class TripleDES extends DES
      * @see DES::setKey()
      * @see Common\SymmetricKey::setKey()
      */
-    public function setKey(#[\SensitiveParameter] string $key) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key
+    ): void
     {
-        if (isset($this->explicit_key_length) && \strlen($key) != $this->explicit_key_length) {
-            throw new LengthException('Key length has already been set to ' . $this->explicit_key_length . ' bytes and this key is ' . \strlen($key) . ' bytes');
+        if (isset($this->explicit_key_length) && strlen($key) != $this->explicit_key_length) {
+            throw new LengthException('Key length has already been set to ' . $this->explicit_key_length . ' bytes and this key is ' . strlen($key) . ' bytes');
         }
-        switch (\strlen($key)) {
+        switch (strlen($key)) {
             case 16:
-                $key .= \substr($key, 0, 8);
+                $key .= substr($key, 0, 8);
                 break;
             case 24:
                 break;
             default:
-                throw new LengthException('Key of size ' . \strlen($key) . ' not supported by this algorithm. Only keys of sizes 16 or 24 are supported');
+                throw new LengthException('Key of size ' . strlen($key) . ' not supported by this algorithm. Only keys of sizes 16 or 24 are supported');
         }
         // copied from self::setKey()
         $this->key = $key;
-        $this->key_length = \strlen($key);
+        $this->key_length = strlen($key);
         $this->changed = $this->nonIVChanged = \true;
         $this->setEngine();
         if ($this->mode_3cbc) {
-            $this->des[0]->setKey(\substr($key, 0, 8));
-            $this->des[1]->setKey(\substr($key, 8, 8));
-            $this->des[2]->setKey(\substr($key, 16, 8));
+            $this->des[0]->setKey(substr($key, 0, 8));
+            $this->des[1]->setKey(substr($key, 8, 8));
+            $this->des[2]->setKey(substr($key, 16, 8));
         }
     }
     /**
@@ -217,12 +219,15 @@ class TripleDES extends DES
      *
      * @see Common\SymmetricKey::encrypt()
      */
-    public function encrypt(#[\SensitiveParameter] string $plaintext) : string
+    public function encrypt(
+        #[\SensitiveParameter]
+        string $plaintext
+    ): string
     {
         // parent::en/decrypt() is able to do all the work for all modes and keylengths,
         // except for: self::MODE_3CBC (inner chaining CBC) with a key > 64bits
         // if the key is smaller then 8, do what we'd normally do
-        if ($this->mode_3cbc && isset($this->key) && \strlen($this->key) > 8) {
+        if ($this->mode_3cbc && isset($this->key) && strlen($this->key) > 8) {
             return $this->des[2]->encrypt($this->des[1]->decrypt($this->des[0]->encrypt($this->pad($plaintext))));
         }
         return parent::encrypt($plaintext);
@@ -232,10 +237,10 @@ class TripleDES extends DES
      *
      * @see Common\SymmetricKey::decrypt()
      */
-    public function decrypt(string $ciphertext) : string
+    public function decrypt(string $ciphertext): string
     {
-        if ($this->mode_3cbc && isset($this->key) && \strlen($this->key) > 8) {
-            return $this->unpad($this->des[0]->decrypt($this->des[1]->encrypt($this->des[2]->decrypt(\str_pad($ciphertext, \strlen($ciphertext) + 7 & 0xfffffff8, "\x00")))));
+        if ($this->mode_3cbc && isset($this->key) && strlen($this->key) > 8) {
+            return $this->unpad($this->des[0]->decrypt($this->des[1]->encrypt($this->des[2]->decrypt(str_pad($ciphertext, strlen($ciphertext) + 7 & 0xfffffff8, "\x00")))));
         }
         return parent::decrypt($ciphertext);
     }
@@ -276,7 +281,7 @@ class TripleDES extends DES
      * @see Common\SymmetricKey::enableContinuousBuffer()
      * @see self::disableContinuousBuffer()
      */
-    public function enableContinuousBuffer() : void
+    public function enableContinuousBuffer(): void
     {
         parent::enableContinuousBuffer();
         if ($this->mode_3cbc) {
@@ -293,7 +298,7 @@ class TripleDES extends DES
      * @see Common\SymmetricKey::disableContinuousBuffer()
      * @see self::enableContinuousBuffer()
      */
-    public function disableContinuousBuffer() : void
+    public function disableContinuousBuffer(): void
     {
         parent::disableContinuousBuffer();
         if ($this->mode_3cbc) {
@@ -308,12 +313,12 @@ class TripleDES extends DES
      * @see DES::setupKey()
      * @see Common\SymmetricKey::setupKey()
      */
-    protected function setupKey() : void
+    protected function setupKey(): void
     {
         switch (\true) {
             // if $key <= 64bits we configure our internal pure-php cipher engine
             // to act as regular [1]DES, not as 3DES. mcrypt.so::tripledes does the same.
-            case \strlen($this->key) <= 8:
+            case strlen($this->key) <= 8:
                 $this->des_rounds = 1;
                 break;
             // otherwise, if $key > 64bits, we configure our engine to work as 3DES.
@@ -338,7 +343,7 @@ class TripleDES extends DES
      * @see Common\SymmetricKey::setPreferredEngine()
      * @see Common\SymmetricKey::__construct()
      */
-    public function setPreferredEngine(string $engine) : void
+    public function setPreferredEngine(string $engine): void
     {
         if ($this->mode_3cbc) {
             $this->des[0]->setPreferredEngine($engine);

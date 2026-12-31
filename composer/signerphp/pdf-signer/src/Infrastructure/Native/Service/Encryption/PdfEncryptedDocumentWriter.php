@@ -9,14 +9,13 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
  *
  * Not encrypted: the /Encrypt dictionary itself, the trailer /ID, the /Contents of signature
  * dictionaries and, when /EncryptMetadata is false, metadata streams.
- * @internal
  */
 final class PdfEncryptedDocumentWriter
 {
     /**
      * @param  array{0: string, 1: string}  $documentId
      */
-    public function write(PdfObjectGraph $graph, StandardSecurityHandlerInterface $handler, array $documentId, bool $encryptMetadata) : string
+    public function write(PdfObjectGraph $graph, StandardSecurityHandlerInterface $handler, array $documentId, bool $encryptMetadata): string
     {
         $objects = $graph->objects;
         $rootNumber = self::referencedObjectNumber($graph->trailer->rawToken('Root'));
@@ -24,18 +23,18 @@ final class PdfEncryptedDocumentWriter
         if ($extensionLevel !== null && $rootNumber !== null && isset($objects[$rootNumber])) {
             $objects[$rootNumber] = self::withAdobeExtension($objects[$rootNumber], $extensionLevel);
         }
-        $version = \version_compare($graph->version, $handler->minimumPdfVersion(), '<') ? $handler->minimumPdfVersion() : $graph->version;
+        $version = version_compare($graph->version, $handler->minimumPdfVersion(), '<') ? $handler->minimumPdfVersion() : $graph->version;
         $output = "%PDF-{$version}\n%\xe2\xe3\xcf\xd3\n";
         /** @var array<int, array{0: int, 1: int}> $offsets */
         $offsets = [];
         foreach ($objects as $object) {
-            $offsets[$object->objectNumber] = [\strlen($output), $object->generation];
+            $offsets[$object->objectNumber] = [strlen($output), $object->generation];
             $output .= PdfObjectSerializer::writeObject($object, $handler, $encryptMetadata);
         }
-        $encryptNumber = ($objects === [] ? 0 : \max(\array_keys($objects))) + 1;
-        $offsets[$encryptNumber] = [\strlen($output), 0];
+        $encryptNumber = ($objects === [] ? 0 : max(array_keys($objects))) + 1;
+        $offsets[$encryptNumber] = [strlen($output), 0];
         $output .= $encryptNumber . " 0 obj\n" . PdfObjectSerializer::serialize($handler->encryptionDictionary(), null) . "\nendobj\n";
-        $xrefOffset = \strlen($output);
+        $xrefOffset = strlen($output);
         $output .= PdfCrossReferenceTable::complete($offsets);
         $trailer = new PdfDictionaryNode([['Size', new PdfRawNode((string) ($encryptNumber + 1))], ['Root', new PdfRawNode((string) $graph->trailer->rawToken('Root'))]]);
         $info = $graph->trailer->rawToken('Info');
@@ -46,7 +45,7 @@ final class PdfEncryptedDocumentWriter
         $trailer->set('Encrypt', new PdfRawNode($encryptNumber . ' 0 R'));
         return $output . 'trailer' . "\n" . PdfObjectSerializer::serialize($trailer, null) . "\nstartxref\n" . $xrefOffset . "\n%%EOF\n";
     }
-    private static function withAdobeExtension(PdfIndirectObject $catalog, int $level) : PdfIndirectObject
+    private static function withAdobeExtension(PdfIndirectObject $catalog, int $level): PdfIndirectObject
     {
         if (!$catalog->value instanceof PdfDictionaryNode) {
             return $catalog;
@@ -60,7 +59,7 @@ final class PdfEncryptedDocumentWriter
             }
             // A level the document already declares is kept when it covers the encryption; a lower one is raised.
             $existingLevel = $existing?->rawToken('ExtensionLevel');
-            if ($existingLevel !== null && \ctype_digit($existingLevel) && (int) $existingLevel >= $level) {
+            if ($existingLevel !== null && ctype_digit($existingLevel) && (int) $existingLevel >= $level) {
                 return $catalog;
             }
             $extensions = (clone $extensions)->set('ADBE', $adobe);
@@ -72,9 +71,9 @@ final class PdfEncryptedDocumentWriter
         $value = (clone $catalog->value)->set('Extensions', $extensions);
         return new PdfIndirectObject($catalog->objectNumber, $catalog->generation, $value, $catalog->stream);
     }
-    private static function referencedObjectNumber(?string $reference) : ?int
+    private static function referencedObjectNumber(?string $reference): ?int
     {
-        if ($reference === null || \preg_match('/^(\\d+) \\d+ R$/', $reference, $matches) !== 1) {
+        if ($reference === null || preg_match('/^(\d+) \d+ R$/', $reference, $matches) !== 1) {
             return null;
         }
         return (int) $matches[1];

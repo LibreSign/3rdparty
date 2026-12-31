@@ -8,5 +8,5 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Png;
 /** @internal */
 interface PngScanlineCompressorInterface
 {
-    public function compress(string $scanlines) : string|false;
+    public function compress(string $scanlines): string|false;
 }

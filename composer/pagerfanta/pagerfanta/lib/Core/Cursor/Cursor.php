@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Cursor;
 use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidArgumentException;
 /**
  * A cursor holds the sort key values of the item to paginate from and the direction to paginate in.
- * @internal
  */
 final class Cursor
 {
@@ -22,10 +21,10 @@ final class Cursor
         }
         foreach ($fields as $key => $value) {
             if (!\is_string($key)) {
-                throw new InvalidArgumentException(\sprintf('The fields of a cursor must be keyed by their sort key, "%s" given as a key.', \get_debug_type($key)));
+                throw new InvalidArgumentException(\sprintf('The fields of a cursor must be keyed by their sort key, "%s" given as a key.', get_debug_type($key)));
             }
             if (null !== $value && !\is_scalar($value)) {
-                throw new InvalidArgumentException(\sprintf('The value of the "%s" cursor field must be a scalar or null, "%s" given.', $key, \get_debug_type($value)));
+                throw new InvalidArgumentException(\sprintf('The value of the "%s" cursor field must be a scalar or null, "%s" given.', $key, get_debug_type($value)));
             }
         }
     }

@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Shaper;
 
 use OCA\Libresign\Vendor\Mpdf\Ucdn;
-/** @internal */
 class Indic
 {
     /* FROM hb-ot-shape-complex-indic-private.hh */
@@ -194,33 +193,33 @@ class Indic
         $ptr = 0;
         $syllable_serial = 1;
         $broken_syllables = \false;
-        while ($ptr < \strlen($s)) {
+        while ($ptr < strlen($s)) {
             $match = '';
             $syllable_length = 1;
             $syllable_type = self::NON_INDIC_CLUSTER;
             // CONSONANT_SYLLABLE Consonant syllable
             // From OT spec:
-            if (\preg_match('/^([CR]m*[N]?(H[ZJ]?|[ZJ]H))*[CR]m*[N]?[A]?(H[ZJ]?|[M]*[N]?[H]?)?[S]?[v]{0,2}/', \substr($s, $ptr), $ma)) {
+            if (preg_match('/^([CR]m*[N]?(H[ZJ]?|[ZJ]H))*[CR]m*[N]?[A]?(H[ZJ]?|[M]*[N]?[H]?)?[S]?[v]{0,2}/', substr($s, $ptr), $ma)) {
                 // From HarfBuzz:
                 //if (preg_match('/^r?([CR]J?(Z?[N]{0,2})?[ZJ]?H(J[N]?)?){0,4}[CR]J?(Z?[N]{0,2})?A?((([ZJ]?H(J[N]?)?)|HZ)|(HJ)?([ZJ]{0,3}M[N]?(H|JHJR)?){0,4})?(S[Z]?)?[v]{0,2}/', substr($s,$ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::CONSONANT_SYLLABLE;
-            } elseif (\preg_match('/^(RH|r)?V[N]?([ZJ]?H[CR]m*|J[CR]m*)?([M]*[N]?[H]?)?[S]?[v]{0,2}/', \substr($s, $ptr), $ma)) {
+            } elseif (preg_match('/^(RH|r)?V[N]?([ZJ]?H[CR]m*|J[CR]m*)?([M]*[N]?[H]?)?[S]?[v]{0,2}/', substr($s, $ptr), $ma)) {
                 // From HarfBuzz:
                 //else if (preg_match('/^(RH|r)?V(Z?[N]{0,2})?(J|([ZJ]?H(J[N]?)?[CR]J?(Z?[N]{0,2})?){0,4}((([ZJ]?H(J[N]?)?)|HZ)|(HJ)?([ZJ]{0,3}M[N]?(H|JHJR)?){0,4})?(S[Z]?)?[v]{0,2})/', substr($s,$ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::VOWEL_SYLLABLE;
-            } elseif (($ptr == 0 || $o[$ptr - 1]['general_category'] < Ucdn::UNICODE_GENERAL_CATEGORY_LOWERCASE_LETTER || $o[$ptr - 1]['general_category'] > Ucdn::UNICODE_GENERAL_CATEGORY_NON_SPACING_MARK) && \preg_match('/^(RH|r)?[sD][N]?([ZJ]?H[CR]m*)?([M]*[N]?[H]?)?[S]?[v]{0,2}/', \substr($s, $ptr), $ma)) {
+            } elseif (($ptr == 0 || $o[$ptr - 1]['general_category'] < Ucdn::UNICODE_GENERAL_CATEGORY_LOWERCASE_LETTER || $o[$ptr - 1]['general_category'] > Ucdn::UNICODE_GENERAL_CATEGORY_NON_SPACING_MARK) && preg_match('/^(RH|r)?[sD][N]?([ZJ]?H[CR]m*)?([M]*[N]?[H]?)?[S]?[v]{0,2}/', substr($s, $ptr), $ma)) {
                 // From HarfBuzz:
                 // && (preg_match('/^(RH|r)?[sD](Z?[N]{0,2})?(([ZJ]?H(J[N]?)?)[CR]J?(Z?[N]{0,2})?){0,4}((([ZJ]?H(J[N]?)?)|HZ)|(HJ)?([ZJ]{0,3}M[N]?(H|JHJR)?){0,4})?(S[Z]?)?[v]{0,2}/', substr($s,$ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::STANDALONE_CLUSTER;
-            } elseif (\preg_match('/^(RH|r)?[N]?([ZJ]?H[CR])?([M]*[N]?[H]?)?[S]?[v]{0,2}/', \substr($s, $ptr), $ma)) {
+            } elseif (preg_match('/^(RH|r)?[N]?([ZJ]?H[CR])?([M]*[N]?[H]?)?[S]?[v]{0,2}/', substr($s, $ptr), $ma)) {
                 // From HarfBuzz:
                 //else if (preg_match('/^(RH|r)?(Z?[N]{0,2})?(([ZJ]?H(J[N]?)?)[CR]J?(Z?[N]{0,2})?){0,4}((([ZJ]?H(J[N]?)?)|HZ)|(HJ)?([ZJ]{0,3}M[N]?(H|JHJR)?){0,4})(S[Z]?)?[v]{0,2}/', substr($s,$ptr), $ma)) {
-                if (\strlen($ma[0])) {
+                if (strlen($ma[0])) {
                     // May match blank
-                    $syllable_length = \strlen($ma[0]);
+                    $syllable_length = strlen($ma[0]);
                     $syllable_type = self::BROKEN_CLUSTER;
                     $broken_syllables = \true;
                 }
@@ -240,17 +239,17 @@ class Indic
         $ptr = 0;
         $syllable_serial = 1;
         $broken_syllables = \false;
-        while ($ptr < \strlen($s)) {
+        while ($ptr < strlen($s)) {
             $match = '';
             $syllable_length = 1;
             $syllable_type = self::NON_INDIC_CLUSTER;
             // CONSONANT_SYLLABLE Consonant syllable
             // From OT spec:
-            if (\preg_match('/^([CR]HJ|[CR]JH){0,8}[CR][HM]{0,3}[S]{0,1}/', \substr($s, $ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+            if (preg_match('/^([CR]HJ|[CR]JH){0,8}[CR][HM]{0,3}[S]{0,1}/', substr($s, $ptr), $ma)) {
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::CONSONANT_SYLLABLE;
-            } elseif (\preg_match('/^V[S]{0,1}/', \substr($s, $ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+            } elseif (preg_match('/^V[S]{0,1}/', substr($s, $ptr), $ma)) {
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::VOWEL_SYLLABLE;
             }
             for ($i = $ptr; $i < $ptr + $syllable_length; $i++) {
@@ -268,21 +267,21 @@ class Indic
         $ptr = 0;
         $syllable_serial = 1;
         $broken_syllables = \false;
-        while ($ptr < \strlen($s)) {
+        while ($ptr < strlen($s)) {
             $match = '';
             $syllable_length = 1;
             $syllable_type = self::NON_INDIC_CLUSTER;
             // CONSONANT_SYLLABLE Consonant syllable
-            if (\preg_match('/^r?([CR]J?((Z?F)?[N]{0,2})?[ZJ]?G(JN?)?){0,4}[CR]J?((Z?F)?[N]{0,2})?A?((([ZJ]?G(JN?)?)|GZ)|(GJ)?([ZJ]{0,3}MN?(H|JHJR)?){0,4})?(G([CR]J?((Z?F)?[N]{0,2})?|V))?(SZ?)?[v]{0,2}/', \substr($s, $ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+            if (preg_match('/^r?([CR]J?((Z?F)?[N]{0,2})?[ZJ]?G(JN?)?){0,4}[CR]J?((Z?F)?[N]{0,2})?A?((([ZJ]?G(JN?)?)|GZ)|(GJ)?([ZJ]{0,3}MN?(H|JHJR)?){0,4})?(G([CR]J?((Z?F)?[N]{0,2})?|V))?(SZ?)?[v]{0,2}/', substr($s, $ptr), $ma)) {
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::CONSONANT_SYLLABLE;
-            } elseif (\preg_match('/^(RH|r)?V((Z?F)?[N]{0,2})?(J|([ZJ]?G(JN?)?[CR]J?((Z?F)?[N]{0,2})?){0,4}((([ZJ]?G(JN?)?)|GZ)|(GJ)?([ZJ]{0,3}MN?(H|JHJR)?){0,4})?(G([CR]J?((Z?F)?[N]{0,2})?|V))?(SZ?)?[v]{0,2})/', \substr($s, $ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+            } elseif (preg_match('/^(RH|r)?V((Z?F)?[N]{0,2})?(J|([ZJ]?G(JN?)?[CR]J?((Z?F)?[N]{0,2})?){0,4}((([ZJ]?G(JN?)?)|GZ)|(GJ)?([ZJ]{0,3}MN?(H|JHJR)?){0,4})?(G([CR]J?((Z?F)?[N]{0,2})?|V))?(SZ?)?[v]{0,2})/', substr($s, $ptr), $ma)) {
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::VOWEL_SYLLABLE;
-            } elseif (\preg_match('/^(RH|r)?((Z?F)?[N]{0,2})?(([ZJ]?G(JN?)?)[CR]J?((Z?F)?[N]{0,2})?){0,4}((([ZJ]?G(JN?)?)|GZ)|(GJ)?([ZJ]{0,3}MN?(H|JHJR)?){0,4})(G([CR]J?((Z?F)?[N]{0,2})?|V))?(SZ?)?[v]{0,2}/', \substr($s, $ptr), $ma)) {
-                if (\strlen($ma[0])) {
+            } elseif (preg_match('/^(RH|r)?((Z?F)?[N]{0,2})?(([ZJ]?G(JN?)?)[CR]J?((Z?F)?[N]{0,2})?){0,4}((([ZJ]?G(JN?)?)|GZ)|(GJ)?([ZJ]{0,3}MN?(H|JHJR)?){0,4})(G([CR]J?((Z?F)?[N]{0,2})?|V))?(SZ?)?[v]{0,2}/', substr($s, $ptr), $ma)) {
+                if (strlen($ma[0])) {
                     // May match blank
-                    $syllable_length = \strlen($ma[0]);
+                    $syllable_length = strlen($ma[0]);
                     $syllable_type = self::BROKEN_CLUSTER;
                     $broken_syllables = \true;
                 }
@@ -303,7 +302,7 @@ class Indic
         if ($broken_syllables && $dottedcircle) {
             self::insert_dotted_circles($info, $dottedcircle);
         }
-        $count = \count($info);
+        $count = count($info);
         if (!$count) {
             return;
         }
@@ -320,7 +319,7 @@ class Indic
     }
     public static function update_consonant_positions(&$info, $GSUBdata)
     {
-        $count = \count($info);
+        $count = count($info);
         for ($i = 0; $i < $count; $i++) {
             if ($info[$i]['indic_position'] == self::POS_BASE_C) {
                 $c = $info[$i]['uni'];
@@ -339,17 +338,17 @@ class Indic
     {
         $idx = 0;
         $last_syllable = 0;
-        while ($idx < \count($info)) {
+        while ($idx < count($info)) {
             $syllable = $info[$idx]['syllable'];
             $syllable_type = $syllable & 0xf;
             if ($last_syllable != $syllable && $syllable_type == self::BROKEN_CLUSTER) {
                 $last_syllable = $syllable;
                 $dottedcircle[0]['syllable'] = $info[$idx]['syllable'];
                 /* Insert dottedcircle after possible Repha. */
-                while ($idx < \count($info) && $last_syllable == $info[$idx]['syllable'] && $info[$idx]['indic_category'] == self::OT_REPHA) {
+                while ($idx < count($info) && $last_syllable == $info[$idx]['syllable'] && $info[$idx]['indic_category'] == self::OT_REPHA) {
                     $idx++;
                 }
-                \array_splice($info, $idx, 0, $dottedcircle);
+                array_splice($info, $idx, 0, $dottedcircle);
             } else {
                 $idx++;
             }
@@ -407,7 +406,7 @@ class Indic
             /* -> If the syllable starts with Ra + Halant (in a script that has Reph)
              * 	and has more than one consonant, Ra is excluded from candidates for
              * 	base consonants. */
-            if (\count($GSUBdata['rphf']) && $start + 3 <= $end && ($indic_config[4] == self::REPH_MODE_IMPLICIT && !self::is_joiner($info[$start + 2]) || $indic_config[4] == self::REPH_MODE_EXPLICIT && $info[$start + 2]['indic_category'] == self::OT_ZWJ)) {
+            if (count($GSUBdata['rphf']) && $start + 3 <= $end && ($indic_config[4] == self::REPH_MODE_IMPLICIT && !self::is_joiner($info[$start + 2]) || $indic_config[4] == self::REPH_MODE_EXPLICIT && $info[$start + 2]['indic_category'] == self::OT_ZWJ)) {
                 /* See if it matches the 'rphf' feature. */
                 //$glyphs = array($info[$start]['uni'], $info[$start + 1]['uni']);
                 //if ($indic_plan->rphf->would_substitute ($glyphs, count($glyphs), true, face)) {
@@ -464,7 +463,7 @@ class Indic
                          * search continues. This is particularly important for Bengali
                          * sequence Ra,H,Ya that should form Ya-Phalaa by subjoining Ya] */
                         if ($start < $i && $info[$i]['indic_category'] == self::OT_ZWJ && $info[$i - 1]['indic_category'] == self::OT_H) {
-                            if (!\defined("OMIT_INDIC_FIX_1") || OMIT_INDIC_FIX_1 != 1) {
+                            if (!defined("OMIT_INDIC_FIX_1") || OMIT_INDIC_FIX_1 != 1) {
                                 $base = $i;
                             }
                             // INDIC_FIX_1
@@ -542,7 +541,7 @@ class Indic
          */
         /* Reorder characters */
         for ($i = $start; $i < $base; $i++) {
-            $info[$i]['indic_position'] = \min(self::POS_PRE_C, $info[$i]['indic_position']);
+            $info[$i]['indic_position'] = min(self::POS_PRE_C, $info[$i]['indic_position']);
         }
         if ($base < $end) {
             $info[$base]['indic_position'] = self::POS_BASE_C;
@@ -701,7 +700,7 @@ class Indic
             $info[$i]['mask'] |= $mask;
         }
         if ($scriptblock != Ucdn::SCRIPT_KHMER) {
-            if (!\defined("OMIT_INDIC_FIX_3") || OMIT_INDIC_FIX_3 != 1) {
+            if (!defined("OMIT_INDIC_FIX_3") || OMIT_INDIC_FIX_3 != 1) {
                 /* INDIC_FIX_3 */
                 /* Find a (pre-base) Consonant, Halant,Ra sequence and mark Halant|Ra for below-base BLWF processing. */
                 // TEST CASE &#x995;&#x9cd;&#x9b0;&#x9cd;&#x995; in FreeSans versus Vrinda
@@ -749,7 +748,7 @@ class Indic
             }
         }
         if ($scriptblock != Ucdn::SCRIPT_KHMER) {
-            if (\count($GSUBdata['pref']) && $base + 2 < $end) {
+            if (count($GSUBdata['pref']) && $base + 2 < $end) {
                 /* Find a Halant,Ra sequence and mark it for pre-base processing. */
                 for ($i = $base + 1; $i + 1 < $end; $i++) {
                     // If old_spec find Ra-Halant...
@@ -767,7 +766,7 @@ class Indic
                 $non_joiner = $info[$i]['indic_category'] == self::OT_ZWNJ;
                 $j = $i;
                 while ($j > $start) {
-                    if (\defined("OMIT_INDIC_FIX_4") && OMIT_INDIC_FIX_4 == 1) {
+                    if (defined("OMIT_INDIC_FIX_4") && OMIT_INDIC_FIX_4 == 1) {
                         // INDIC_FIX_4 = do nothing - carry on //
                         // ZWNJ should block H C from forming blwf post-base - need to unmask backwards beyond first consonant arrived at //
                         if (!self::is_consonant($info[$j])) {
@@ -788,7 +787,7 @@ class Indic
     }
     public static function final_reordering(&$info, $GSUBdata, $indic_config, $scriptblock, $is_old_spec)
     {
-        $count = \count($info);
+        $count = count($info);
         if (!$count) {
             return;
         }
@@ -1007,7 +1006,7 @@ class Indic
          * 	If a pre-base reordering consonant is found, reorder it according to
          * 	the following rules:
          */
-        if (\count($GSUBdata['pref']) && $base + 1 < $end) {
+        if (count($GSUBdata['pref']) && $base + 1 < $end) {
             /* Otherwise there can't be any pre-base reordering Ra. */
             for ($i = $base + 1; $i < $end; $i++) {
                 if ($info[$i]['mask'] & self::FLAG(self::PREF)) {
@@ -1074,11 +1073,11 @@ class Indic
         $t = [];
         $t[0] = $info[$from];
         if ($from > $to) {
-            \array_splice($info, $from, 1);
-            \array_splice($info, $to, 0, $t);
+            array_splice($info, $from, 1);
+            array_splice($info, $to, 0, $t);
         } else {
-            \array_splice($info, $to, 0, $t);
-            \array_splice($info, $from, 1);
+            array_splice($info, $to, 0, $t);
+            array_splice($info, $from, 1);
         }
     }
     public static $ra_chars = [

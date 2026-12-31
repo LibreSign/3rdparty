@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * FileSystemException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class FileSystemException extends UnexpectedValueException
 {

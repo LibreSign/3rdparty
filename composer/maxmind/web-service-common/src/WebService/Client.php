@@ -60,7 +60,7 @@ class Client
         $this->httpRequestFactory = $options['httpRequestFactory'] ?? new RequestFactory();
         $this->host = $options['host'] ?? 'api.maxmind.com';
         $this->useHttps = $options['useHttps'] ?? \true;
-        $curlVersion = \curl_version();
+        $curlVersion = curl_version();
         if ($curlVersion === \false) {
             throw new WebServiceException('curl_version() returned false');
         }
@@ -93,9 +93,9 @@ class Client
      *
      * @return array<mixed>|null The decoded content of a successful response
      */
-    public function post(string $service, string $path, array $input) : ?array
+    public function post(string $service, string $path, array $input): ?array
     {
-        $requestBody = \json_encode($input);
+        $requestBody = json_encode($input);
         if ($requestBody === \false) {
             throw new InvalidInputException('Error encoding input as JSON: ' . $this->jsonErrorDescription());
         }
@@ -115,7 +115,7 @@ class Client
      *
      * @return array<mixed>|null The decoded content of a successful response
      */
-    public function get(string $service, string $path) : ?array
+    public function get(string $service, string $path): ?array
     {
         $request = $this->createRequest($path);
         [$statusCode, $contentType, $responseBody] = $request->get();
@@ -126,9 +126,9 @@ class Client
      *
      * @throws WebServiceException if the cURL handle cannot be initialized
      */
-    private function createRequest(string $path, array $headers = []) : Http\Request
+    private function createRequest(string $path, array $headers = []): Http\Request
     {
-        $headers = [...$headers, 'Authorization: Basic ' . \base64_encode($this->accountId . ':' . $this->licenseKey), 'Accept: application/json'];
+        $headers = [...$headers, 'Authorization: Basic ' . base64_encode($this->accountId . ':' . $this->licenseKey), 'Accept: application/json'];
         try {
             return $this->httpRequestFactory->request($this->urlFor($path), ['caBundle' => $this->caBundle, 'connectTimeout' => $this->connectTimeout, 'headers' => $headers, 'proxy' => $this->proxy, 'timeout' => $this->timeout, 'userAgent' => $this->userAgent]);
         } catch (\RuntimeException $ex) {
@@ -153,7 +153,7 @@ class Client
      *
      * @return array<mixed>|null The decoded content of a successful response
      */
-    private function handleResponse(int $statusCode, ?string $contentType, ?string $responseBody, string $service, string $path) : ?array
+    private function handleResponse(int $statusCode, ?string $contentType, ?string $responseBody, string $service, string $path): ?array
     {
         if ($statusCode >= 400 && $statusCode <= 499) {
             $this->handle4xx($statusCode, $contentType, $responseBody, $service, $path);
@@ -167,9 +167,9 @@ class Client
     /**
      * @return string describing the JSON error
      */
-    private function jsonErrorDescription() : string
+    private function jsonErrorDescription(): string
     {
-        $errno = \json_last_error();
+        $errno = json_last_error();
         switch ($errno) {
             case \JSON_ERROR_DEPTH:
                 return 'The maximum stack depth has been exceeded.';
@@ -190,7 +190,7 @@ class Client
      *
      * @return string the constructed URL
      */
-    private function urlFor(string $path) : string
+    private function urlFor(string $path): string
     {
         return ($this->useHttps ? 'https://' : 'http://') . $this->host . $path;
     }
@@ -206,15 +206,15 @@ class Client
      * @throws InsufficientFundsException
      * @throws InvalidRequestException
      */
-    private function handle4xx(int $statusCode, ?string $contentType, ?string $body, string $service, string $path) : void
+    private function handle4xx(int $statusCode, ?string $contentType, ?string $body, string $service, string $path): void
     {
         if ($body === null || $body === '') {
             throw new HttpException("Received a {$statusCode} error for {$service} with no body", $statusCode, $this->urlFor($path));
         }
-        if ($contentType === null || !\str_contains($contentType, 'json')) {
+        if ($contentType === null || !str_contains($contentType, 'json')) {
             throw new HttpException("Received a {$statusCode} error for {$service} with " . 'the following body: ' . $body, $statusCode, $this->urlFor($path));
         }
-        $message = \json_decode($body, \true);
+        $message = json_decode($body, \true);
         if ($message === null) {
             throw new HttpException("Received a {$statusCode} error for {$service} but could " . 'not decode the response as JSON: ' . $this->jsonErrorDescription() . ' Body: ' . $body, $statusCode, $this->urlFor($path));
         }
@@ -233,7 +233,7 @@ class Client
      * @throws InvalidRequestException
      * @throws InsufficientFundsException
      */
-    private function handleWebServiceError(string $message, string $code, int $statusCode, string $path) : void
+    private function handleWebServiceError(string $message, string $code, int $statusCode, string $path): void
     {
         switch ($code) {
             case 'IP_ADDRESS_NOT_FOUND':
@@ -262,7 +262,7 @@ class Client
      *
      * @throws HttpException
      */
-    private function handle5xx(int $statusCode, string $service, string $path) : void
+    private function handle5xx(int $statusCode, string $service, string $path): void
     {
         throw new HttpException("Received a server error ({$statusCode}) for {$service}", $statusCode, $this->urlFor($path));
     }
@@ -273,7 +273,7 @@ class Client
      *
      * @throws HttpException
      */
-    private function handleUnexpectedStatus(int $statusCode, string $service, string $path) : void
+    private function handleUnexpectedStatus(int $statusCode, string $service, string $path): void
     {
         throw new HttpException('Received an unexpected HTTP status ' . "({$statusCode}) for {$service}", $statusCode, $this->urlFor($path));
     }
@@ -288,7 +288,7 @@ class Client
      *
      * @return array<mixed>|null the decoded request body
      */
-    private function handleSuccess(int $statusCode, ?string $body, string $service) : ?array
+    private function handleSuccess(int $statusCode, ?string $body, string $service): ?array
     {
         // A 204 should have no response body
         if ($statusCode === 204) {
@@ -301,7 +301,7 @@ class Client
         if ($body === null || $body === '') {
             throw new WebServiceException("Received a 200 response for {$service} but did not " . 'receive a HTTP body.');
         }
-        $decodedContent = \json_decode($body, \true);
+        $decodedContent = json_decode($body, \true);
         if ($decodedContent === null) {
             throw new WebServiceException("Received a 200 response for {$service} but could " . 'not decode the response as JSON: ' . $this->jsonErrorDescription() . ' Body: ' . $body);
         }
@@ -314,7 +314,7 @@ class Client
      * @throws \RuntimeException if the CA bundle cannot be found or copied out
      *                           of a phar archive
      */
-    private function getCaBundle(string $sslVersion) : ?string
+    private function getCaBundle(string $sslVersion): ?string
     {
         // On OS X, when the SSL version is "SecureTransport", the system's
         // keychain will be used.
@@ -324,10 +324,10 @@ class Client
         $cert = CaBundle::getSystemCaRootBundlePath();
         // Check if the cert is inside a phar. If so, we need to copy the cert
         // to a temp file so that curl can see it.
-        if (\str_starts_with($cert, 'phar://')) {
+        if (str_starts_with($cert, 'phar://')) {
             $cert = $this->extractCaBundle($cert);
         }
-        if (!\file_exists($cert)) {
+        if (!file_exists($cert)) {
             throw new \RuntimeException("CA cert does not exist at {$cert}");
         }
         return $cert;
@@ -335,26 +335,26 @@ class Client
     /**
      * @throws \RuntimeException if the CA bundle cannot be copied out of the archive
      */
-    private function extractCaBundle(string $cert) : string
+    private function extractCaBundle(string $cert): string
     {
-        if (isset(self::$pharCaBundles[$cert]) && \is_file(self::$pharCaBundles[$cert])) {
+        if (isset(self::$pharCaBundles[$cert]) && is_file(self::$pharCaBundles[$cert])) {
             return self::$pharCaBundles[$cert];
         }
-        $tempDir = \sys_get_temp_dir();
-        $newCert = \tempnam($tempDir, 'geoip2-');
+        $tempDir = sys_get_temp_dir();
+        $newCert = tempnam($tempDir, 'geoip2-');
         if ($newCert === \false) {
             throw new \RuntimeException("Unable to create temporary file in {$tempDir}");
         }
-        if (!\copy($cert, $newCert)) {
-            $error = \error_get_last();
-            \unlink($newCert);
-            throw new \RuntimeException("Could not copy {$cert} to {$newCert}: " . \var_export($error, \true));
+        if (!copy($cert, $newCert)) {
+            $error = error_get_last();
+            unlink($newCert);
+            throw new \RuntimeException("Could not copy {$cert} to {$newCert}: " . var_export($error, \true));
         }
         if (!isset(self::$pharCaBundles[$cert])) {
-            \register_shutdown_function(static function () use($cert) {
+            register_shutdown_function(static function () use ($cert) {
                 $path = self::$pharCaBundles[$cert];
-                if (\is_file($path)) {
-                    \unlink($path);
+                if (is_file($path)) {
+                    unlink($path);
                 }
             });
         }

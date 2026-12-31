@@ -12,14 +12,13 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression\Variable;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
-/** @internal */
 class AssignMacroVariable extends AbstractExpression
 {
     public function __construct(MacroVariable $var, bool $global = \true)
     {
         parent::__construct(['var' => $var], ['global' => $global], $var->getTemplateLine());
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         /** @var MacroVariable $var */
         $var = $this->nodes['var'];

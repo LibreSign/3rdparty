@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class TextArea extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
@@ -28,13 +27,13 @@ class TextArea extends Tag
         if (isset($attr['REQUIRED'])) {
             $objattr['required'] = \true;
         }
-        if (isset($attr['SPELLCHECK']) && \strtolower($attr['SPELLCHECK']) === 'true') {
+        if (isset($attr['SPELLCHECK']) && strtolower($attr['SPELLCHECK']) === 'true') {
             $objattr['spellcheck'] = \true;
         }
         if (isset($attr['TITLE'])) {
             $objattr['title'] = $attr['TITLE'];
             if ($this->mpdf->onlyCoreFonts) {
-                $objattr['title'] = \mb_convert_encoding($objattr['title'], $this->mpdf->mb_enc, 'UTF-8');
+                $objattr['title'] = mb_convert_encoding($objattr['title'], $this->mpdf->mb_enc, 'UTF-8');
             }
         }
         if ($this->mpdf->useActiveForms) {
@@ -78,7 +77,7 @@ class TextArea extends Tag
             } elseif (isset($attr['ALIGN'])) {
                 $objattr['text_align'] = $this->getAlign($attr['ALIGN']);
             }
-            if (isset($properties['OVERFLOW']) && \strtolower($properties['OVERFLOW']) === 'hidden') {
+            if (isset($properties['OVERFLOW']) && strtolower($properties['OVERFLOW']) === 'hidden') {
                 $objattr['donotscroll'] = \true;
             }
             if (isset($properties['BORDER-TOP-COLOR'])) {
@@ -112,10 +111,10 @@ class TextArea extends Tag
         }
         $charsize = $this->mpdf->GetCharWidth('w', \false);
         if ($w) {
-            $colsize = \round(($w - $this->form->form_element_spacing['textarea']['outer']['h'] * 2 - $this->form->form_element_spacing['textarea']['inner']['h'] * 2) / $charsize);
+            $colsize = round(($w - $this->form->form_element_spacing['textarea']['outer']['h'] * 2 - $this->form->form_element_spacing['textarea']['inner']['h'] * 2) / $charsize);
         }
         if ($h) {
-            $rowsize = \round(($h - $this->form->form_element_spacing['textarea']['outer']['v'] * 2 - $this->form->form_element_spacing['textarea']['inner']['v'] * 2) / $this->mpdf->lineheight);
+            $rowsize = round(($h - $this->form->form_element_spacing['textarea']['outer']['v'] * 2 - $this->form->form_element_spacing['textarea']['inner']['v'] * 2) / $this->mpdf->lineheight);
         }
         $objattr['type'] = 'textarea';
         $objattr['width'] = $colsize * $charsize + $this->form->form_element_spacing['textarea']['outer']['h'] * 2 + $this->form->form_element_spacing['textarea']['inner']['h'] * 2;
@@ -125,7 +124,7 @@ class TextArea extends Tag
         if ($properties['FONT-SIZE'] === 'auto' && $this->mpdf->useActiveForms) {
             $objattr['use_auto_fontsize'] = \true;
         }
-        $this->mpdf->specialcontent = \serialize($objattr);
+        $this->mpdf->specialcontent = serialize($objattr);
         if ($this->mpdf->tableLevel) {
             // *TABLES*
             $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['s'] += $objattr['width'];

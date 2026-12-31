@@ -10,12 +10,11 @@ use UnexpectedValueException;
 /**
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpProjectedDictionary
 {
     /** @param array<string,string> $entries */
-    public function setEntry(array &$entries, string $key, ?string $value) : void
+    public function setEntry(array &$entries, string $key, ?string $value): void
     {
         if ($value === null) {
             unset($entries[$key]);
@@ -28,7 +27,7 @@ final class DocMdpProjectedDictionary
      * @param array<string,string> $entries
      * @return PdfObject
      */
-    public function withEntries(array $object, array $entries) : array
+    public function withEntries(array $object, array $entries): array
     {
         if ($object['entries'] === null || $object['stream'] !== null) {
             throw new UnexpectedValueException('Invalid projected dictionary');

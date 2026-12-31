@@ -26,7 +26,7 @@ final readonly class PngPdfImageFactory implements PngPdfImageFactoryInterface
         $this->scanlineUnfilterer = $scanlineUnfilterer ?? new PngScanlineUnfilterer();
         $this->scanlineCompressor = $scanlineCompressor ?? new PhpPngScanlineCompressor();
     }
-    public function create(string $contents) : EmbeddedPdfImage
+    public function create(string $contents): EmbeddedPdfImage
     {
         $png = $this->parser->parse($contents);
         $colorType = $this->describeColorType($png->colorType);
@@ -36,20 +36,20 @@ final readonly class PngPdfImageFactory implements PngPdfImageFactoryInterface
         [$colorScanlines, $alphaScanlines] = $this->splitAlphaScanlines($png, $colorType);
         return new EmbeddedPdfImage(dictionary: $this->createImageDictionary($png->width, $png->height, $colorType->colorSpace, $colorType->colorCount), stream: $this->compressScanlines($colorScanlines), softMask: new EmbeddedPdfImage(dictionary: $this->createImageDictionary($png->width, $png->height, '/DeviceGray', 1), stream: $this->compressScanlines($alphaScanlines)));
     }
-    private function describeColorType(int $colorType) : PngColorTypeDescription
+    private function describeColorType(int $colorType): PngColorTypeDescription
     {
         return match ($colorType) {
             0 => new PngColorTypeDescription('/DeviceGray', 1, 1, \false),
             2 => new PngColorTypeDescription('/DeviceRGB', 3, 3, \false),
             4 => new PngColorTypeDescription('/DeviceGray', 1, 2, \true),
             6 => new PngColorTypeDescription('/DeviceRGB', 3, 4, \true),
-            default => throw new InvalidArgumentException(\sprintf('Unsupported PNG color type %d.', $colorType)),
+            default => throw new InvalidArgumentException(sprintf('Unsupported PNG color type %d.', $colorType)),
         };
     }
     /**
      * @return array{0: string, 1: string}
      */
-    private function splitAlphaScanlines(ParsedPngImage $png, PngColorTypeDescription $colorType) : array
+    private function splitAlphaScanlines(ParsedPngImage $png, PngColorTypeDescription $colorType): array
     {
         $colorCount = $colorType->colorCount;
         $bytesPerPixel = $colorType->bytesPerPixel;
@@ -60,11 +60,11 @@ final readonly class PngPdfImageFactory implements PngPdfImageFactoryInterface
         foreach ($unfilteredRows as $row) {
             $colorRow = '';
             $alphaRow = '';
-            foreach (\str_split($row, $bytesPerPixel) as $pixel) {
-                if (\strlen($pixel) !== $bytesPerPixel) {
+            foreach (str_split($row, $bytesPerPixel) as $pixel) {
+                if (strlen($pixel) !== $bytesPerPixel) {
                     throw new InvalidArgumentException('PNG row data is truncated.');
                 }
-                $colorRow .= \substr($pixel, 0, $colorCount);
+                $colorRow .= substr($pixel, 0, $colorCount);
                 $alphaRow .= $pixel[$bytesPerPixel - 1];
             }
             $colorScanlines .= "\x00" . $colorRow;
@@ -75,14 +75,14 @@ final readonly class PngPdfImageFactory implements PngPdfImageFactoryInterface
     /**
      * @return array<string, mixed>
      */
-    private function createImageDictionary(int $width, int $height, string $colorSpace, int $colorCount) : array
+    private function createImageDictionary(int $width, int $height, string $colorSpace, int $colorCount): array
     {
         return ['Type' => '/XObject', 'Subtype' => '/Image', 'Width' => $width, 'Height' => $height, 'ColorSpace' => $colorSpace, 'BitsPerComponent' => 8, 'Filter' => '/FlateDecode', 'DecodeParms' => ['Predictor' => 15, 'Colors' => $colorCount, 'BitsPerComponent' => 8, 'Columns' => $width]];
     }
-    private function compressScanlines(string $scanlines) : string
+    private function compressScanlines(string $scanlines): string
     {
         $compressed = $this->scanlineCompressor->compress($scanlines);
-        if (!\is_string($compressed)) {
+        if (!is_string($compressed)) {
             throw new InvalidArgumentException('PNG scanlines could not be compressed.');
         }
         return $compressed;

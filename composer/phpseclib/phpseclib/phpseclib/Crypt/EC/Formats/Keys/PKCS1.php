@@ -40,7 +40,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * "PKCS1" (RFC5915) Formatted EC Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS1 extends Progenitor
 {
@@ -48,10 +47,15 @@ abstract class PKCS1 extends Progenitor
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         self::initialize_static_variables();
-        if (\str_contains($key, 'BEGIN EC PARAMETERS') && \str_contains($key, 'BEGIN EC PRIVATE KEY')) {
+        if (str_contains($key, 'BEGIN EC PARAMETERS') && str_contains($key, 'BEGIN EC PRIVATE KEY')) {
             $components = [];
             $decoded = parent::loadHelper(self::extractPEM($key, 'EC PRIVATE KEY'), $password);
             $decoded = ASN1::decodeBER($decoded);
@@ -82,7 +86,7 @@ abstract class PKCS1 extends Progenitor
         } catch (\Exception) {
             $key = null;
         }
-        if (\is_array($key)) {
+        if (is_array($key)) {
             return ['curve' => self::loadCurveByParam($key)];
         }
         $key = ASN1::map($decoded, Maps\ECPrivateKey::MAP)->toArray();
@@ -102,41 +106,55 @@ abstract class PKCS1 extends Progenitor
      *
      * This used to be done with a regex but certain inputs made the regex take quadratic time
      */
-    private static function extractPEM(#[\SensitiveParameter] string $key, string $label) : string
+    private static function extractPEM(
+        #[\SensitiveParameter]
+        string $key,
+        string $label
+    ): string
     {
-        $start = \strpos($key, "BEGIN {$label}");
+        $start = strpos($key, "BEGIN {$label}");
         if ($start === \false) {
             throw new UnexpectedValueException("Unable to find {$label}");
         }
-        $end = \strpos($key, "END {$label}", $start);
+        $end = strpos($key, "END {$label}", $start);
         if ($end === \false) {
             throw new UnexpectedValueException("Unable to find {$label}");
         }
-        $end += \strlen("END {$label}");
+        $end += strlen("END {$label}");
         while ($start > 0 && $key[$start - 1] == '-') {
             $start--;
         }
-        $end += \strspn($key, '-', $end);
-        return \substr($key, $start, $end - $start);
+        $end += strspn($key, '-', $end);
+        return substr($key, $start, $end - $start);
     }
     /**
      * Convert EC parameters to the appropriate format
      */
-    public static function saveParameters(BaseCurve $curve, array $options = []) : string
+    public static function saveParameters(BaseCurve $curve, array $options = []): string
     {
         self::initialize_static_variables();
         if ($curve instanceof TwistedEdwardsCurve || $curve instanceof MontgomeryCurve) {
             throw new UnsupportedCurveException('TwistedEdwards and Montgomery Curves are not supported');
         }
         $key = self::encodeParameters($curve, \false, $options);
-        return "-----BEGIN EC PARAMETERS-----\r\n" . \chunk_split(Strings::base64_encode($key), 64) . "-----END EC PARAMETERS-----\r\n";
+        return "-----BEGIN EC PARAMETERS-----\r\n" . chunk_split(Strings::base64_encode($key), 64) . "-----END EC PARAMETERS-----\r\n";
     }
     /**
     * Convert a private key to the appropriate format.
     ?     *
     * @param Integer[] $publicKey
     */
-    public static function savePrivateKey(#[\SensitiveParameter] BigInteger $privateKey, BaseCurve $curve, array $publicKey, #[\SensitiveParameter] ?string $secret = null, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        #[\SensitiveParameter]
+        BigInteger $privateKey,
+        BaseCurve $curve,
+        array $publicKey,
+        #[\SensitiveParameter]
+        ?string $secret = null,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         self::initialize_static_variables();
         if ($curve instanceof TwistedEdwardsCurve || $curve instanceof MontgomeryCurve) {

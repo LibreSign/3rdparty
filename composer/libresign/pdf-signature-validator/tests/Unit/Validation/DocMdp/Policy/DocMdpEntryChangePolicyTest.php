@@ -9,22 +9,21 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Policy\DocMdpEntryChangePolicy;
 use OCA\Libresign\Vendor\PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
-/** @internal */
 final class DocMdpEntryChangePolicyTest extends TestCase
 {
     /** @return iterable<string,array{int,array<string,string>,array<string,string>,bool}> */
-    public static function changeCases() : iterable
+    public static function changeCases(): iterable
     {
-        (yield 'catalog adds DSS' => [1, ['/Type' => '/Catalog', '/Pages' => '2 0 R'], ['/Type' => '/Catalog', '/Pages' => '2 0 R', '/DSS' => '8 0 R'], \true]);
-        (yield 'catalog changes page tree' => [1, ['/Type' => '/Catalog', '/Pages' => '2 0 R'], ['/Type' => '/Catalog', '/Pages' => '99 0 R', '/DSS' => '8 0 R'], \false]);
-        (yield 'catalog adds OpenAction' => [1, ['/Type' => '/Catalog', '/Pages' => '2 0 R'], ['/Type' => '/Catalog', '/Pages' => '2 0 R', '/OpenAction' => '5 0 R'], \false]);
-        (yield 'page only appends timestamp annotation' => [3, ['/Type' => '/Page', '/Annots' => '[4 0 R]'], ['/Type' => '/Page', '/Annots' => '[4 0 R 8 0 R]'], \true]);
-        (yield 'page replaces existing annotation' => [3, ['/Type' => '/Page', '/Annots' => '[4 0 R]'], ['/Type' => '/Page', '/Annots' => '[8 0 R]'], \false]);
-        (yield 'page appends unrelated annotation' => [3, ['/Type' => '/Page', '/Annots' => '[4 0 R]'], ['/Type' => '/Page', '/Annots' => '[4 0 R 9 0 R]'], \false]);
-        (yield 'unrecognized object cannot be rewritten' => [2, ['/Type' => '/Pages', '/Count' => '1'], ['/Type' => '/Pages', '/Count' => '2'], \false]);
+        yield 'catalog adds DSS' => [1, ['/Type' => '/Catalog', '/Pages' => '2 0 R'], ['/Type' => '/Catalog', '/Pages' => '2 0 R', '/DSS' => '8 0 R'], \true];
+        yield 'catalog changes page tree' => [1, ['/Type' => '/Catalog', '/Pages' => '2 0 R'], ['/Type' => '/Catalog', '/Pages' => '99 0 R', '/DSS' => '8 0 R'], \false];
+        yield 'catalog adds OpenAction' => [1, ['/Type' => '/Catalog', '/Pages' => '2 0 R'], ['/Type' => '/Catalog', '/Pages' => '2 0 R', '/OpenAction' => '5 0 R'], \false];
+        yield 'page only appends timestamp annotation' => [3, ['/Type' => '/Page', '/Annots' => '[4 0 R]'], ['/Type' => '/Page', '/Annots' => '[4 0 R 8 0 R]'], \true];
+        yield 'page replaces existing annotation' => [3, ['/Type' => '/Page', '/Annots' => '[4 0 R]'], ['/Type' => '/Page', '/Annots' => '[8 0 R]'], \false];
+        yield 'page appends unrelated annotation' => [3, ['/Type' => '/Page', '/Annots' => '[4 0 R]'], ['/Type' => '/Page', '/Annots' => '[4 0 R 9 0 R]'], \false];
+        yield 'unrecognized object cannot be rewritten' => [2, ['/Type' => '/Pages', '/Count' => '1'], ['/Type' => '/Pages', '/Count' => '2'], \false];
     }
     #[DataProvider('changeCases')]
-    public function testOnlyAllowsWhitelistedExistingObjectChanges(int $number, array $before, array $after, bool $allowed) : void
+    public function testOnlyAllowsWhitelistedExistingObjectChanges(int $number, array $before, array $after, bool $allowed): void
     {
         $state = new DocMdpRevisionState(1, null, null, null);
         $timestamps = ['8 0 R' => \true];

@@ -18,13 +18,12 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\PdfSi
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Pkcs7Signer;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\SignedBufferBuilder;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\XrefContentResolver;
-/** @internal */
 final readonly class NativePdfSigningEngine implements PdfSigningEngineInterface
 {
     public function __construct(private PdfDocumentPreparerInterface $documentPreparer = new PdfDocumentPreparer(), private SignatureFactoryInterface $signatureFactory = new PdfSignatureFactory(), private SignedBufferBuilderInterface $signedBufferBuilder = new SignedBufferBuilder(new XrefContentResolver(), new Pkcs7Signer()), private SignatureProviderFactoryInterface $signatureProviderFactory = new LocalPrivateKeySignatureProviderFactory())
     {
     }
-    public function sign(LocalSigningContextDto $context) : string
+    public function sign(LocalSigningContextDto $context): string
     {
         try {
             $signingContext = $context->signingContext;
@@ -43,7 +42,7 @@ final readonly class NativePdfSigningEngine implements PdfSigningEngineInterface
             $signatureProvider = $this->signatureProviderFactory->create($context->verifiedCertificate);
             return (string) $this->signedBufferBuilder->build($pdfDocument, $signature, $signingContext, $signatureProvider);
         } catch (\Throwable $throwable) {
-            throw new SignProcessException(\sprintf('Could not sign PDF using native v1 engine. Root cause: %s', $throwable->getMessage()), previous: $throwable);
+            throw new SignProcessException(sprintf('Could not sign PDF using native v1 engine. Root cause: %s', $throwable->getMessage()), previous: $throwable);
         }
     }
 }

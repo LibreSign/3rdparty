@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\X509;
  * PublicKeyLoader
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PublicKeyLoader
 {
@@ -32,7 +31,12 @@ abstract class PublicKeyLoader
      *
      * @throws NoKeyLoadedException if key is not valid
      */
-    public static function load(#[\SensitiveParameter] string|array $key, #[\SensitiveParameter] ?string $password = null) : AsymmetricKey
+    public static function load(
+        #[\SensitiveParameter]
+        string|array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): AsymmetricKey
     {
         // use ASN1::EXCEPTIONS_EVERY_TIME here because without it a valid RSAPublicKey
         // will be recognized as an invalid RSAPrivateKey
@@ -78,7 +82,12 @@ abstract class PublicKeyLoader
     /**
      * Loads a private key
      */
-    public static function loadPrivateKey(#[\SensitiveParameter] string|array $key, #[\SensitiveParameter] ?string $password = null) : PrivateKey
+    public static function loadPrivateKey(
+        #[\SensitiveParameter]
+        string|array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): PrivateKey
     {
         $key = self::load($key, $password);
         if (!$key instanceof PrivateKey) {
@@ -89,7 +98,7 @@ abstract class PublicKeyLoader
     /**
      * Loads a public key
      */
-    public static function loadPublicKey(string|array $key) : PublicKey
+    public static function loadPublicKey(string|array $key): PublicKey
     {
         $key = self::load($key);
         if (!$key instanceof PublicKey) {
@@ -100,7 +109,7 @@ abstract class PublicKeyLoader
     /**
      * Loads parameters
      */
-    public static function loadParameters(string $key) : AsymmetricKey
+    public static function loadParameters(string $key): AsymmetricKey
     {
         $key = self::load($key);
         if ($key instanceof PrivateKey || $key instanceof PublicKey) {

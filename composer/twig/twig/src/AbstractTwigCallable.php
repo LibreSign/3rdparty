@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig;
 
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 abstract class AbstractTwigCallable implements TwigCallableInterface
 {
@@ -26,7 +25,7 @@ abstract class AbstractTwigCallable implements TwigCallableInterface
         $this->name = $this->dynamicName = $name;
         $this->callable = $callable;
         $this->arguments = [];
-        $this->options = \array_merge(['needs_environment' => \false, 'needs_context' => \false, 'needs_charset' => \false, 'needs_is_sandboxed' => \false, 'is_variadic' => \false, 'always_allowed_in_sandbox' => \false, 'deprecation_info' => null, 'deprecated' => \false, 'deprecating_package' => '', 'alternative' => null], $options);
+        $this->options = array_merge(['needs_environment' => \false, 'needs_context' => \false, 'needs_charset' => \false, 'needs_is_sandboxed' => \false, 'is_variadic' => \false, 'always_allowed_in_sandbox' => \false, 'deprecation_info' => null, 'deprecated' => \false, 'deprecating_package' => '', 'alternative' => null], $options);
         if ($this->options['deprecation_info'] && !$this->options['deprecation_info'] instanceof DeprecatedCallableInfo) {
             throw new \LogicException(\sprintf('The "deprecation_info" option must be an instance of "%s".', DeprecatedCallableInfo::class));
         }
@@ -42,15 +41,15 @@ abstract class AbstractTwigCallable implements TwigCallableInterface
             $this->options['deprecation_info']->setType($this->getType());
         }
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return \sprintf('%s(%s)', static::class, $this->name);
     }
-    public function getName() : string
+    public function getName(): string
     {
         return $this->name;
     }
-    public function getDynamicName() : string
+    public function getDynamicName(): string
     {
         return $this->dynamicName;
     }
@@ -61,36 +60,36 @@ abstract class AbstractTwigCallable implements TwigCallableInterface
     {
         return $this->callable;
     }
-    public function getNodeClass() : string
+    public function getNodeClass(): string
     {
         return $this->options['node_class'];
     }
-    public function needsCharset() : bool
+    public function needsCharset(): bool
     {
         return $this->options['needs_charset'];
     }
-    public function needsEnvironment() : bool
+    public function needsEnvironment(): bool
     {
         return $this->options['needs_environment'];
     }
-    public function needsContext() : bool
+    public function needsContext(): bool
     {
         return $this->options['needs_context'];
     }
-    public function needsIsSandboxed() : bool
+    public function needsIsSandboxed(): bool
     {
         return $this->options['needs_is_sandboxed'];
     }
-    public function isAlwaysAllowedInSandbox() : bool
+    public function isAlwaysAllowedInSandbox(): bool
     {
         return $this->options['always_allowed_in_sandbox'];
     }
     /**
      * @return static
      */
-    public function withDynamicArguments(string $name, string $dynamicName, array $arguments) : self
+    public function withDynamicArguments(string $name, string $dynamicName, array $arguments): self
     {
-        $expected = \substr_count($dynamicName, '*');
+        $expected = substr_count($dynamicName, '*');
         if ($expected !== \count($arguments)) {
             trigger_deprecation('twig/twig', '3.32', 'Passing a dynamic argument count that does not match the wildcard count for %s "%s" is deprecated: expected %d, got %d.', $this->getType(), $dynamicName, $expected, \count($arguments));
         }
@@ -103,31 +102,31 @@ abstract class AbstractTwigCallable implements TwigCallableInterface
     /**
      * @deprecated since Twig 3.12, use withDynamicArguments() instead
      */
-    public function setArguments(array $arguments) : void
+    public function setArguments(array $arguments): void
     {
         trigger_deprecation('twig/twig', '3.12', 'The "%s::setArguments()" method is deprecated, use "%s::withDynamicArguments()" instead.', static::class, static::class);
         $this->arguments = $arguments;
     }
-    public function getArguments() : array
+    public function getArguments(): array
     {
         return $this->arguments;
     }
-    public function isVariadic() : bool
+    public function isVariadic(): bool
     {
         return $this->options['is_variadic'];
     }
-    public function isDeprecated() : bool
+    public function isDeprecated(): bool
     {
         return (bool) $this->options['deprecation_info'];
     }
-    public function triggerDeprecation(?string $file = null, ?int $line = null) : void
+    public function triggerDeprecation(?string $file = null, ?int $line = null): void
     {
         $this->options['deprecation_info']->triggerDeprecation($file, $line);
     }
     /**
      * @deprecated since Twig 3.15
      */
-    public function getDeprecatingPackage() : string
+    public function getDeprecatingPackage(): string
     {
         trigger_deprecation('twig/twig', '3.15', 'The "%s" method is deprecated, use "%s::triggerDeprecation()" instead.', __METHOD__, static::class);
         return $this->options['deprecating_package'];
@@ -135,7 +134,7 @@ abstract class AbstractTwigCallable implements TwigCallableInterface
     /**
      * @deprecated since Twig 3.15
      */
-    public function getDeprecatedVersion() : string
+    public function getDeprecatedVersion(): string
     {
         trigger_deprecation('twig/twig', '3.15', 'The "%s" method is deprecated, use "%s::triggerDeprecation()" instead.', __METHOD__, static::class);
         return \is_bool($this->options['deprecated']) ? '' : $this->options['deprecated'];
@@ -143,12 +142,12 @@ abstract class AbstractTwigCallable implements TwigCallableInterface
     /**
      * @deprecated since Twig 3.15
      */
-    public function getAlternative() : ?string
+    public function getAlternative(): ?string
     {
         trigger_deprecation('twig/twig', '3.15', 'The "%s" method is deprecated, use "%s::triggerDeprecation()" instead.', __METHOD__, static::class);
         return $this->options['alternative'];
     }
-    public function getMinimalNumberOfRequiredArguments() : int
+    public function getMinimalNumberOfRequiredArguments(): int
     {
         return ($this->options['needs_charset'] ? 1 : 0) + ($this->options['needs_environment'] ? 1 : 0) + ($this->options['needs_context'] ? 1 : 0) + ($this->options['needs_is_sandboxed'] ? 1 : 0) + \count($this->arguments);
     }

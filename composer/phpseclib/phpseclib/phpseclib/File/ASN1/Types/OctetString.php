@@ -17,13 +17,12 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Octet String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class OctetString extends BaseString
 {
     public const TYPE = 4;
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
-        return ['value' => \bin2hex($this->value)];
+        return ['value' => bin2hex($this->value)];
     }
 }

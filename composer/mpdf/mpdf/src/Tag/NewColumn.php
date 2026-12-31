@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
-/** @internal */
 class NewColumn extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)

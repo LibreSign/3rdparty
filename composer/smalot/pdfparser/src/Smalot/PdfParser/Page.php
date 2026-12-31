@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementArray;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementMissing;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementNull;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementXRef;
-/** @internal */
 class Page extends PDFObject
 {
     /**
@@ -70,7 +69,7 @@ class Page extends PDFObject
             return $this->fonts;
         }
         $resources = $this->get('Resources');
-        if (\method_exists($resources, 'has') && $resources->has('Font')) {
+        if (method_exists($resources, 'has') && $resources->has('Font')) {
             if ($resources->get('Font') instanceof ElementMissing) {
                 return [];
             }
@@ -84,7 +83,7 @@ class Page extends PDFObject
                 if ($font instanceof Font) {
                     $table[$id] = $font;
                     // Store too on cleaned id value (only numeric)
-                    $id = \preg_replace('/[^0-9\\.\\-_]/', '', $id);
+                    $id = preg_replace('/[^0-9\\.\\-_]/', '', $id);
                     if ('' != $id) {
                         $table[$id] = $font;
                     }
@@ -94,7 +93,7 @@ class Page extends PDFObject
         }
         return [];
     }
-    public function getFont(string $id) : ?Font
+    public function getFont(string $id): ?Font
     {
         $fonts = $this->getFonts();
         if (isset($fonts[$id])) {
@@ -106,7 +105,7 @@ class Page extends PDFObject
         if (isset($fonts[$id])) {
             return $fonts[$id];
         } else {
-            $id = \preg_replace('/[^0-9\\.\\-_]/', '', $id);
+            $id = preg_replace('/[^0-9\\.\\-_]/', '', $id);
             if (isset($fonts[$id])) {
                 return $fonts[$id];
             }
@@ -124,7 +123,7 @@ class Page extends PDFObject
             return $this->xobjects;
         }
         $resources = $this->get('Resources');
-        if (\method_exists($resources, 'has') && $resources->has('XObject')) {
+        if (method_exists($resources, 'has') && $resources->has('XObject')) {
             if ($resources->get('XObject') instanceof Header) {
                 $xobjects = $resources->get('XObject')->getElements();
             } else {
@@ -134,7 +133,7 @@ class Page extends PDFObject
             foreach ($xobjects as $id => $xobject) {
                 $table[$id] = $xobject;
                 // Store too on cleaned id value (only numeric)
-                $id = \preg_replace('/[^0-9\\.\\-_]/', '', $id);
+                $id = preg_replace('/[^0-9\\.\\-_]/', '', $id);
                 if ('' != $id) {
                     $table[$id] = $xobject;
                 }
@@ -143,7 +142,7 @@ class Page extends PDFObject
         }
         return [];
     }
-    public function getXObject(string $id) : ?PDFObject
+    public function getXObject(string $id): ?PDFObject
     {
         $xobjects = $this->getXObjects();
         if (isset($xobjects[$id])) {
@@ -158,7 +157,7 @@ class Page extends PDFObject
                     return null;
                 }*/
     }
-    public function getText(?self $page = null) : string
+    public function getText(?self $page = null): string
     {
         if ($contents = $this->get('Contents')) {
             if ($contents instanceof ElementMissing) {
@@ -167,7 +166,7 @@ class Page extends PDFObject
                 return '';
             } elseif ($contents instanceof PDFObject) {
                 $elements = $contents->getHeader()->getElements();
-                if (\is_numeric(\key($elements))) {
+                if (is_numeric(key($elements))) {
                     $new_content = '';
                     foreach ($elements as $element) {
                         if ($element instanceof ElementXRef) {
@@ -203,9 +202,9 @@ class Page extends PDFObject
      *
      * @return bool true is the current page is a FPDI/FPDF document
      */
-    public function isFpdf() : bool
+    public function isFpdf(): bool
     {
-        if (\array_key_exists('Producer', $this->document->getDetails()) && \is_string($this->document->getDetails()['Producer']) && 0 === \strncmp($this->document->getDetails()['Producer'], 'FPDF', 4)) {
+        if (\array_key_exists('Producer', $this->document->getDetails()) && \is_string($this->document->getDetails()['Producer']) && 0 === strncmp($this->document->getDetails()['Producer'], 'FPDF', 4)) {
             return \true;
         }
         return \false;
@@ -215,7 +214,7 @@ class Page extends PDFObject
      *
      * @return int the page number
      */
-    public function getPageNumber() : int
+    public function getPageNumber(): int
     {
         $pages = $this->document->getPages();
         $numOfPages = \count($pages);
@@ -234,7 +233,7 @@ class Page extends PDFObject
      *
      * @return PDFObject The PDFObject for the page
      */
-    public function getPDFObjectForFpdf() : PDFObject
+    public function getPDFObjectForFpdf(): PDFObject
     {
         $pageNum = $this->getPageNumber();
         $xObjects = $this->getXObjects();
@@ -248,7 +247,7 @@ class Page extends PDFObject
      *
      * @return PDFObject The PDFObject
      */
-    public function createPDFObjectForFpdf() : PDFObject
+    public function createPDFObjectForFpdf(): PDFObject
     {
         $pdfObject = $this->getPDFObjectForFpdf();
         $new_content = $pdfObject->getContent();
@@ -261,7 +260,7 @@ class Page extends PDFObject
      *
      * @return Page The page
      */
-    public function createPageForFpdf() : self
+    public function createPageForFpdf(): self
     {
         $pdfObject = $this->getPDFObjectForFpdf();
         $new_content = $pdfObject->getContent();
@@ -269,7 +268,7 @@ class Page extends PDFObject
         $config = $pdfObject->config;
         return new self($pdfObject->document, $header, $new_content, $config);
     }
-    public function getTextArray(?self $page = null) : array
+    public function getTextArray(?self $page = null): array
     {
         if ($this->isFpdf()) {
             $pdfObject = $this->getPDFObjectForFpdf();
@@ -283,7 +282,7 @@ class Page extends PDFObject
                     return [];
                 } elseif ($contents instanceof PDFObject) {
                     $elements = $contents->getHeader()->getElements();
-                    if (\is_numeric(\key($elements))) {
+                    if (is_numeric(key($elements))) {
                         $new_content = '';
                         /** @var PDFObject $element */
                         foreach ($elements as $element) {
@@ -322,7 +321,7 @@ class Page extends PDFObject
      *
      * Returns an array with the data and the internal representation
      */
-    public function extractRawData() : array
+    public function extractRawData(): array
     {
         /*
          * Now you can get the complete content of the object with the text on it
@@ -364,7 +363,7 @@ class Page extends PDFObject
      *
      * @return array An array with the data and the internal representation
      */
-    public function extractDecodedRawData(?array $extractedRawData = null) : array
+    public function extractDecodedRawData(?array $extractedRawData = null): array
     {
         if (!isset($extractedRawData) || !$extractedRawData) {
             $extractedRawData = $this->extractRawData();
@@ -385,8 +384,8 @@ class Page extends PDFObject
                         $tmpText = $currentFont->decodeOctal($data);
                         // $tmpText = $currentFont->decodeHexadecimal($tmpText, false);
                     }
-                    $tmpText = \str_replace(['\\\\', '\\(', '\\)', '\\n', '\\r', '\\t', '\\ '], ['\\', '(', ')', "\n", "\r", "\t", ' '], $tmpText);
-                    $tmpText = \mb_convert_encoding($tmpText, 'UTF-8', 'ISO-8859-1');
+                    $tmpText = str_replace(['\\\\', '\\(', '\\)', '\\n', '\\r', '\\t', '\\ '], ['\\', '(', ')', "\n", "\r", "\t", ' '], $tmpText);
+                    $tmpText = mb_convert_encoding($tmpText, 'UTF-8', 'ISO-8859-1');
                     if (isset($currentFont)) {
                         $tmpText = $currentFont->decodeContent($tmpText);
                     }
@@ -400,8 +399,8 @@ class Page extends PDFObject
                     }
                     $tmpText = $data[$i]['c'];
                     $decodedText = isset($currentFont) ? $currentFont->decodeOctal($tmpText) : $tmpText;
-                    $decodedText = \str_replace(['\\\\', '\\(', '\\)', '\\n', '\\r', '\\t', '\\ '], ['\\', '(', ')', "\n", "\r", "\t", ' '], $decodedText);
-                    $decodedText = \mb_convert_encoding($decodedText, 'UTF-8', 'ISO-8859-1');
+                    $decodedText = str_replace(['\\\\', '\\(', '\\)', '\\n', '\\r', '\\t', '\\ '], ['\\', '(', ')', "\n", "\r", "\t", ' '], $decodedText);
+                    $decodedText = mb_convert_encoding($decodedText, 'UTF-8', 'ISO-8859-1');
                     if (isset($currentFont)) {
                         $decodedText = $currentFont->decodeContent($decodedText);
                     }
@@ -409,7 +408,7 @@ class Page extends PDFObject
                     continue;
                 }
             } elseif ('Tf' == $command['o'] || 'TF' == $command['o']) {
-                $fontId = \explode(' ', $command['c'])[0];
+                $fontId = explode(' ', $command['c'])[0];
                 // If document is a FPDI/FPDF the $page has the correct font
                 $currentFont = isset($fpdfPage) ? $fpdfPage->getFont($fontId) : $this->getFont($fontId);
                 continue;
@@ -433,7 +432,7 @@ class Page extends PDFObject
      *
      * @return array An array with the text command of the page
      */
-    public function getDataCommands(?array $extractedDecodedRawData = null) : array
+    public function getDataCommands(?array $extractedDecodedRawData = null): array
     {
         if (!isset($extractedDecodedRawData) || !$extractedDecodedRawData) {
             $extractedDecodedRawData = $this->extractDecodedRawData();
@@ -590,7 +589,7 @@ class Page extends PDFObject
      * @return array an array with the data of the page including the Tm information
      *               of any text in the page
      */
-    public function getDataTm(?array $dataCommands = null) : array
+    public function getDataTm(?array $dataCommands = null): array
     {
         if (!isset($dataCommands) || !$dataCommands) {
             $dataCommands = $this->getDataCommands();
@@ -656,7 +655,7 @@ class Page extends PDFObject
                     $Ty = 0;
                     break;
                 case 'cm':
-                    $newConcatTm = (array) \explode(' ', $command['c']);
+                    $newConcatTm = (array) explode(' ', $command['c']);
                     $TempMatrix = [];
                     // Multiply with previous concatTm
                     $TempMatrix[0] = (float) $concatTm[0] * (float) $newConcatTm[0] + (float) $concatTm[1] * (float) $newConcatTm[2];
@@ -688,7 +687,7 @@ class Page extends PDFObject
                  * current line by tx, ty.
                  */
                 case 'Td':
-                    $coord = \explode(' ', $command['c']);
+                    $coord = explode(' ', $command['c']);
                     $Tx += (float) $coord[0] * (float) $Tm[$hSc];
                     $Ty += (float) $coord[1] * (float) $Tm[$vSc];
                     $Tm[$x] = (string) $Tx;
@@ -704,7 +703,7 @@ class Page extends PDFObject
                  * tx ty Td
                  */
                 case 'TD':
-                    $coord = \explode(' ', $command['c']);
+                    $coord = explode(' ', $command['c']);
                     $Tl = -((float) $coord[1] * (float) $Tm[$vSc]);
                     $Tx += (float) $coord[0] * (float) $Tm[$hSc];
                     $Ty += (float) $coord[1] * (float) $Tm[$vSc];
@@ -718,7 +717,7 @@ class Page extends PDFObject
                  * [1 0 0 1 0 0]
                  */
                 case 'Tm':
-                    $Tm = \explode(' ', $command['c']);
+                    $Tm = explode(' ', $command['c']);
                     $TempMatrix = [];
                     $TempMatrix[0] = (float) $Tm[0] * (float) $concatTm[0] + (float) $Tm[1] * (float) $concatTm[2];
                     $TempMatrix[1] = (float) $Tm[0] * (float) $concatTm[1] + (float) $Tm[1] * (float) $concatTm[3];
@@ -777,7 +776,7 @@ class Page extends PDFObject
                  * Tc Set the character spacing, Tc, to charsSpace.
                  */
                 case '"':
-                    $data = \explode(' ', $currentText);
+                    $data = explode(' ', $currentText);
                     $Ty -= $Tl;
                     $Tm[$y] = (string) $Ty;
                     $extractedData[] = [$Tm, $data[2]];
@@ -794,7 +793,7 @@ class Page extends PDFObject
                      * Source: https://ia902503.us.archive.org/10/items/pdfy-0vt8s-egqFwDl7L2/PDF%20Reference%201.0.pdf
                      * Introduced with https://github.com/smalot/pdfparser/pull/516
                      */
-                    list($fontId, $fontSize) = \explode(' ', $command['c'], 2);
+                    list($fontId, $fontSize) = explode(' ', $command['c'], 2);
                     break;
                 /*
                  * array TJ
@@ -828,7 +827,7 @@ class Page extends PDFObject
                  * Load last saved graphics state from stack
                  */
                 case 'Q':
-                    $concatTm = \array_pop($graphicsStatesStack);
+                    $concatTm = array_pop($graphicsStatesStack);
                     break;
                 default:
             }
@@ -854,7 +853,7 @@ class Page extends PDFObject
      *               "near" the x,y coordinate, an empty array is returned. If Both, x
      *               and y coordinates are null, null is returned.
      */
-    public function getTextXY(?float $x = null, ?float $y = null, float $xError = 0, float $yError = 0) : array
+    public function getTextXY(?float $x = null, ?float $y = null, float $xError = 0, float $yError = 0): array
     {
         if (!isset($this->dataTm) || !$this->dataTm) {
             $this->getDataTm();

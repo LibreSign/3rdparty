@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Filter;
 
 /**
  * Interface for filters
- * @internal
  */
 interface FilterInterface
 {

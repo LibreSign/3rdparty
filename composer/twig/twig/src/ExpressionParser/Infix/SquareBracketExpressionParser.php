@@ -27,7 +27,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class SquareBracketExpressionParser extends AbstractExpressionParser implements InfixExpressionParserInterface, ExpressionParserDescriptionInterface
 {
-    public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
     {
         $stream = $parser->getStream();
         $lineno = $token->getLine();
@@ -58,19 +58,19 @@ final class SquareBracketExpressionParser extends AbstractExpressionParser imple
         $stream->expect(Token::PUNCTUATION_TYPE, ']');
         return new GetAttrExpression($expr, $attribute, $arguments, Template::ARRAY_CALL, $lineno);
     }
-    public function getName() : string
+    public function getName(): string
     {
         return '[';
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Array access';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 512;
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return InfixAssociativity::Left;
     }

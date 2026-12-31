@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Psr\Log;
 
 /**
  * Basic Implementation of LoggerAwareInterface.
- * @internal
  */
 trait LoggerAwareTrait
 {
@@ -15,7 +14,7 @@ trait LoggerAwareTrait
     /**
      * Sets a logger.
      */
-    public function setLogger(LoggerInterface $logger) : void
+    public function setLogger(LoggerInterface $logger): void
     {
         $this->logger = $logger;
     }

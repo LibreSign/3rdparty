@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Fonts;
 
 use OCA\Libresign\Vendor\Mpdf\Cache;
-/** @internal */
 class FontCache
 {
     private $memoryCache = [];
@@ -33,7 +32,7 @@ class FontCache
         if (isset($this->memoryCache[$filename])) {
             return $this->memoryCache[$filename];
         }
-        $this->memoryCache[$filename] = \json_decode($this->load($filename), \true);
+        $this->memoryCache[$filename] = json_decode($this->load($filename), \true);
         return $this->memoryCache[$filename];
     }
     public function write($filename, $data)
@@ -46,7 +45,7 @@ class FontCache
     }
     public function jsonWrite($filename, $data)
     {
-        return $this->cache->write($filename, \json_encode($data));
+        return $this->cache->write($filename, json_encode($data));
     }
     public function remove($filename)
     {

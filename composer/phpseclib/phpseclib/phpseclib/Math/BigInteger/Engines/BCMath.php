@@ -21,7 +21,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
  * BCMath Engine.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class BCMath extends Engine
 {
@@ -47,9 +46,9 @@ class BCMath extends Engine
      *
      * @see parent::__construct()
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
-        return \extension_loaded('bcmath');
+        return extension_loaded('bcmath');
     }
     /**
      * Default constructor
@@ -71,26 +70,26 @@ class BCMath extends Engine
      *
      * @see parent::__construct()
      */
-    protected function initialize(int $base) : void
+    protected function initialize(int $base): void
     {
-        switch (\abs($base)) {
+        switch (abs($base)) {
             case 256:
                 // round $len to the nearest 4
-                $len = \strlen($this->value) + 3 & ~3;
-                $x = \str_pad($this->value, $len, \chr(0), \STR_PAD_LEFT);
+                $len = strlen($this->value) + 3 & ~3;
+                $x = str_pad($this->value, $len, chr(0), \STR_PAD_LEFT);
                 $this->value = '0';
                 for ($i = 0; $i < $len; $i += 4) {
-                    $this->value = \bcmul($this->value, '4294967296', 0);
+                    $this->value = bcmul($this->value, '4294967296', 0);
                     // 4294967296 == 2**32
-                    $temp = \sprintf('%u', \unpack('N', \substr($x, $i, 4))[1]);
-                    $this->value = \bcadd($this->value, $temp, 0);
+                    $temp = sprintf('%u', unpack('N', substr($x, $i, 4))[1]);
+                    $this->value = bcadd($this->value, $temp, 0);
                 }
                 if ($this->is_negative) {
                     $this->value = '-' . $this->value;
                 }
                 break;
             case 16:
-                $x = \strlen($this->value) & 1 ? '0' . $this->value : $this->value;
+                $x = strlen($this->value) & 1 ? '0' . $this->value : $this->value;
                 $temp = new static(Strings::hex2bin($x), 256);
                 $this->value = $this->is_negative ? '-' . $temp->value : $temp->value;
                 $this->is_negative = \false;
@@ -104,17 +103,17 @@ class BCMath extends Engine
     /**
      * Converts a BigInteger to a base-10 number.
      */
-    public function toString() : string
+    public function toString(): string
     {
         if ($this->value === '0') {
             return '0';
         }
-        return \ltrim($this->value, '0');
+        return ltrim($this->value, '0');
     }
     /**
      * Converts a BigInteger to a byte string (eg. base-256).
      */
-    public function toBytes(bool $twos_compliment = \false) : string
+    public function toBytes(bool $twos_compliment = \false): string
     {
         if ($twos_compliment) {
             return $this->toBytesHelper();
@@ -122,43 +121,43 @@ class BCMath extends Engine
         $value = '';
         $current = $this->value;
         if ($current[0] == '-') {
-            $current = \substr($current, 1);
+            $current = substr($current, 1);
         }
-        while (\bccomp($current, '0', 0) > 0) {
-            $quotient = \bcdiv($current, '4294967296', 0);
-            $remainder = \bcsub($current, \bcmul($quotient, '4294967296', 0), 0);
+        while (bccomp($current, '0', 0) > 0) {
+            $quotient = bcdiv($current, '4294967296', 0);
+            $remainder = bcsub($current, bcmul($quotient, '4294967296', 0), 0);
             $temp = (int) ($remainder / 256);
             // ie. >> 8
-            $value = \chr($temp >> 16) . \chr($temp >> 8 & 0xff) . \chr($temp & 0xff) . \chr((int) \fmod(\floatval($remainder), 256)) . $value;
+            $value = chr($temp >> 16) . chr($temp >> 8 & 0xff) . chr($temp & 0xff) . chr((int) fmod(floatval($remainder), 256)) . $value;
             $current = $quotient;
         }
-        return $this->precision > 0 ? \substr(\str_pad($value, $this->precision >> 3, \chr(0), \STR_PAD_LEFT), -($this->precision >> 3)) : \ltrim($value, \chr(0));
+        return $this->precision > 0 ? substr(str_pad($value, $this->precision >> 3, chr(0), \STR_PAD_LEFT), -($this->precision >> 3)) : ltrim($value, chr(0));
     }
     /**
      * Adds two BigIntegers.
      */
-    public function add(BCMath $y) : static
+    public function add(BCMath $y): static
     {
         $temp = new static();
-        $temp->value = \bcadd($this->value, $y->value, 0);
+        $temp->value = bcadd($this->value, $y->value, 0);
         return $this->normalize($temp);
     }
     /**
      * Subtracts two BigIntegers.
      */
-    public function subtract(BCMath $y) : static
+    public function subtract(BCMath $y): static
     {
         $temp = new static();
-        $temp->value = \bcsub($this->value, $y->value, 0);
+        $temp->value = bcsub($this->value, $y->value, 0);
         return $this->normalize($temp);
     }
     /**
      * Multiplies two BigIntegers.
      */
-    public function multiply(BCMath $x) : static
+    public function multiply(BCMath $x): static
     {
         $temp = new static();
-        $temp->value = \bcmul($this->value, $x->value, 0);
+        $temp->value = bcmul($this->value, $x->value, 0);
         return $this->normalize($temp);
     }
     /**
@@ -171,17 +170,17 @@ class BCMath extends Engine
      *
      * @return array{static, static}
      */
-    public function divide(BCMath $y) : array
+    public function divide(BCMath $y): array
     {
         if ($y->value === '0') {
             throw new DivisionByZeroException('Division by zero');
         }
         $quotient = new static();
         $remainder = new static();
-        $quotient->value = \bcdiv($this->value, $y->value, 0);
-        $remainder->value = \bcmod($this->value, $y->value, 0);
+        $quotient->value = bcdiv($this->value, $y->value, 0);
+        $remainder->value = bcmod($this->value, $y->value, 0);
         if ($remainder->value[0] == '-') {
-            $remainder->value = \bcadd($remainder->value, $y->value[0] == '-' ? \substr($y->value, 1) : $y->value, 0);
+            $remainder->value = bcadd($remainder->value, $y->value[0] == '-' ? substr($y->value, 1) : $y->value, 0);
         }
         return [$this->normalize($quotient), $this->normalize($remainder)];
     }
@@ -190,7 +189,7 @@ class BCMath extends Engine
      *
      * Say you have (30 mod 17 * x mod 17) mod 17 == 1.  x can be found using modular inverses.
      */
-    public function modInverse(BCMath $n) : ?BCMath
+    public function modInverse(BCMath $n): ?BCMath
     {
         // @phpstan-ignore return.type (The shared Engine helper loses the BCMath operand/result family; null is preserved.)
         return $this->modInverseHelper($n);
@@ -205,7 +204,7 @@ class BCMath extends Engine
      *
      * @return array{gcd: static, x: static, y: static}
      */
-    public function extendedGCD(BCMath $n) : array
+    public function extendedGCD(BCMath $n): array
     {
         // it might be faster to use the binary xGCD algorithm here, as well, but (1) that algorithm works
         // best when the base is a power of 2 and (2) i don't think it'd make much difference, anyway.  as is,
@@ -216,23 +215,23 @@ class BCMath extends Engine
         $b = '0';
         $c = '0';
         $d = '1';
-        while (\bccomp($v, '0', 0) != 0) {
-            $q = \bcdiv($u, $v, 0);
+        while (bccomp($v, '0', 0) != 0) {
+            $q = bcdiv($u, $v, 0);
             $temp = $u;
             $u = $v;
-            $v = \bcsub($temp, \bcmul($v, $q, 0), 0);
+            $v = bcsub($temp, bcmul($v, $q, 0), 0);
             $temp = $a;
             $a = $c;
-            $c = \bcsub($temp, \bcmul($a, $q, 0), 0);
+            $c = bcsub($temp, bcmul($a, $q, 0), 0);
             $temp = $b;
             $b = $d;
-            $d = \bcsub($temp, \bcmul($b, $q, 0), 0);
+            $d = bcsub($temp, bcmul($b, $q, 0), 0);
         }
         // the remainders take the sign of the numbers, but the gcd is positive
         if ($u[0] === '-') {
-            $u = \substr($u, 1);
-            $a = \bcsub('0', $a, 0);
-            $b = \bcsub('0', $b, 0);
+            $u = substr($u, 1);
+            $a = bcsub('0', $a, 0);
+            $b = bcsub('0', $b, 0);
         }
         return ['gcd' => $this->normalize(new static($u)), 'x' => $this->normalize(new static($a)), 'y' => $this->normalize(new static($b))];
     }
@@ -241,7 +240,7 @@ class BCMath extends Engine
      *
      * Say you have 693 and 609.  The GCD is 21.
      */
-    public function gcd(BCMath $n) : static
+    public function gcd(BCMath $n): static
     {
         ['gcd' => $gcd] = $this->extendedGCD($n);
         return $gcd;
@@ -249,30 +248,30 @@ class BCMath extends Engine
     /**
      * Absolute value.
      */
-    public function abs() : static
+    public function abs(): static
     {
         $temp = new static();
-        $temp->value = \strlen($this->value) && $this->value[0] == '-' ? \substr($this->value, 1) : $this->value;
+        $temp->value = strlen($this->value) && $this->value[0] == '-' ? substr($this->value, 1) : $this->value;
         return $temp;
     }
     /**
      * Logical And
      */
-    public function bitwise_and(BCMath $x) : static
+    public function bitwise_and(BCMath $x): static
     {
         return $this->bitwiseAndHelper($x);
     }
     /**
      * Logical Or
      */
-    public function bitwise_or(BCMath $x) : static
+    public function bitwise_or(BCMath $x): static
     {
         return $this->bitwiseOrHelper($x);
     }
     /**
      * Logical Exclusive Or
      */
-    public function bitwise_xor(BCMath $x) : static
+    public function bitwise_xor(BCMath $x): static
     {
         return $this->bitwiseXorHelper($x);
     }
@@ -281,10 +280,10 @@ class BCMath extends Engine
      *
      * Shifts BigInteger's by $shift bits, effectively dividing by 2**$shift.
      */
-    public function bitwise_rightShift(int $shift) : static
+    public function bitwise_rightShift(int $shift): static
     {
         $temp = new static();
-        $temp->value = \bcdiv($this->value, \bcpow('2', (string) $shift, 0), 0);
+        $temp->value = bcdiv($this->value, bcpow('2', (string) $shift, 0), 0);
         return $this->normalize($temp);
     }
     /**
@@ -292,10 +291,10 @@ class BCMath extends Engine
      *
      * Shifts BigInteger's by $shift bits, effectively multiplying by 2**$shift.
      */
-    public function bitwise_leftShift(int $shift) : static
+    public function bitwise_leftShift(int $shift): static
     {
         $temp = new static();
-        $temp->value = \bcmul($this->value, \bcpow('2', (string) $shift, 0), 0);
+        $temp->value = bcmul($this->value, bcpow('2', (string) $shift, 0), 0);
         return $this->normalize($temp);
     }
     /**
@@ -315,23 +314,23 @@ class BCMath extends Engine
      * @return int in case < 0 if $this is less than $y; > 0 if $this is greater than $y, and 0 if they are equal.
      * @see self::equals()
      */
-    public function compare(BCMath $y) : int
+    public function compare(BCMath $y): int
     {
-        return \bccomp($this->value, $y->value, 0);
+        return bccomp($this->value, $y->value, 0);
     }
     /**
      * Tests the equality of two numbers.
      *
      * If you need to see if one number is greater than or less than another number, use BigInteger::compare()
      */
-    public function equals(BCMath $x) : bool
+    public function equals(BCMath $x): bool
     {
         return $this->value == $x->value;
     }
     /**
      * Performs modular exponentiation.
      */
-    public function modPow(BCMath $e, BCMath $n) : ?BCMath
+    public function modPow(BCMath $e, BCMath $n): ?BCMath
     {
         // @phpstan-ignore return.type (Shared preprocessing loses the BCMath operand/provider family; null is preserved.)
         return $this->powModOuter($e, $n);
@@ -341,7 +340,7 @@ class BCMath extends Engine
      *
      * Alias for modPow().
      */
-    public function powMod(BCMath $e, BCMath $n) : ?BCMath
+    public function powMod(BCMath $e, BCMath $n): ?BCMath
     {
         // @phpstan-ignore return.type (Shared preprocessing loses the BCMath operand/provider family; null is preserved.)
         return $this->powModOuter($e, $n);
@@ -349,7 +348,7 @@ class BCMath extends Engine
     /**
      * Performs modular exponentiation.
      */
-    protected function powModInner(BCMath $e, BCMath $n) : static
+    protected function powModInner(BCMath $e, BCMath $n): static
     {
         try {
             $class = static::$modexpEngine[static::class];
@@ -363,13 +362,13 @@ class BCMath extends Engine
      *
      * Removes leading zeros and truncates (if necessary) to maintain the appropriate precision
      */
-    protected function normalize(BCMath $result) : static
+    protected function normalize(BCMath $result): static
     {
         $result = self::toStatic($result);
         $result->precision = $this->precision;
         $result->bitmask = $this->bitmask;
         if (isset($result->bitmask)) {
-            $result->value = \bcmod($result->value, $result->bitmask->value, 0);
+            $result->value = bcmod($result->value, $result->bitmask->value, 0);
         }
         return $result;
     }
@@ -380,7 +379,7 @@ class BCMath extends Engine
      * passed where the other is expected, but a static return type requires the
      * result to be an instance of the called class.
      */
-    private static function toStatic(BCMath $x) : static
+    private static function toStatic(BCMath $x): static
     {
         if ($x instanceof static) {
             return $x;
@@ -397,7 +396,7 @@ class BCMath extends Engine
      *
      * If there's not a prime within the given range, null will be returned.
      */
-    public static function randomRangePrime(BCMath $min, BCMath $max) : ?BCMath
+    public static function randomRangePrime(BCMath $min, BCMath $max): ?BCMath
     {
         // @phpstan-ignore return.type (The shared Engine helper loses the BCMath bounds/candidate family; null is preserved.)
         return self::randomRangePrimeOuter($min, $max);
@@ -411,7 +410,7 @@ class BCMath extends Engine
      * BigInteger::randomRange($min, $max)
      * BigInteger::randomRange($max, $min)
      */
-    public static function randomRange(BCMath $min, BCMath $max) : static
+    public static function randomRange(BCMath $min, BCMath $max): static
     {
         // @phpstan-ignore argument.type (randomRangeHelper() returns a BCMath bound or a value derived from the bounds.)
         return self::toStatic(self::randomRangeHelper($min, $max));
@@ -423,10 +422,10 @@ class BCMath extends Engine
      *
      * @see self::randomPrime()
      */
-    protected function make_odd() : void
+    protected function make_odd(): void
     {
         if (!$this->isOdd()) {
-            $this->value = \bcadd($this->value, '1', 0);
+            $this->value = bcadd($this->value, '1', 0);
         }
     }
     /**
@@ -434,7 +433,7 @@ class BCMath extends Engine
      *
      * @see self::isPrime()
      */
-    protected function testSmallPrimes() : bool
+    protected function testSmallPrimes(): bool
     {
         if ($this->value === '1') {
             return \false;
@@ -447,7 +446,7 @@ class BCMath extends Engine
             return \false;
         }
         foreach (self::PRIMES as $prime) {
-            $r = \bcmod($this->value, (string) $prime, 0);
+            $r = bcmod($this->value, (string) $prime, 0);
             if ($r == '0') {
                 return $this->value == $prime;
             }
@@ -461,7 +460,7 @@ class BCMath extends Engine
      *
      * @see self::isPrime()
      */
-    public static function scan1divide(BCMath $r) : int
+    public static function scan1divide(BCMath $r): int
     {
         if ($r->value === '0') {
             throw new InvalidArgumentException('Zero has no set bits');
@@ -471,7 +470,7 @@ class BCMath extends Engine
         // if $n was 1, $r would be 0 and this would be an infinite loop, hence our $this->equals(static::$one[static::class]) check earlier
         // @phpstan-ignore binaryOp.invalid (The last character of the normalized decimal integer is one digit, 0-9; its modulo is safe on 32-bit and 64-bit PHP.)
         while ($r_value[-1] % 2 == 0) {
-            $r_value = \bcdiv($r_value, '2', 0);
+            $r_value = bcdiv($r_value, '2', 0);
             ++$s;
         }
         return $s;
@@ -479,30 +478,30 @@ class BCMath extends Engine
     /**
      * Performs exponentiation.
      */
-    public function pow(BCMath $n) : static
+    public function pow(BCMath $n): static
     {
         $temp = new static();
-        $temp->value = \bcpow($this->value, $n->value, 0);
+        $temp->value = bcpow($this->value, $n->value, 0);
         return $this->normalize($temp);
     }
     /**
      * Return the minimum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function min(BCMath ...$nums) : static
+    public static function min(BCMath ...$nums): static
     {
         return self::toStatic(self::minHelper($nums));
     }
     /**
      * Return the maximum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function max(BCMath ...$nums) : static
+    public static function max(BCMath ...$nums): static
     {
         return self::toStatic(self::maxHelper($nums));
     }
     /**
      * Tests BigInteger to see if it is between two integers, inclusive
      */
-    public function between(BCMath $min, BCMath $max) : bool
+    public function between(BCMath $min, BCMath $max): bool
     {
         return $this->compare($min) >= 0 && $this->compare($max) <= 0;
     }
@@ -511,7 +510,7 @@ class BCMath extends Engine
      *
      * @see self::setPrecision()
      */
-    protected static function setBitmask(int $bits) : static
+    protected static function setBitmask(int $bits): static
     {
         $temp = parent::setBitmask($bits);
         return $temp->add(static::$one[static::class]);
@@ -519,7 +518,7 @@ class BCMath extends Engine
     /**
      * Is Odd?
      */
-    public function isOdd() : bool
+    public function isOdd(): bool
     {
         // @phpstan-ignore binaryOp.invalid (The last character of the normalized decimal integer is one digit, 0-9; its modulo is safe on 32-bit and 64-bit PHP.)
         return $this->value[-1] % 2 == 1;
@@ -527,30 +526,30 @@ class BCMath extends Engine
     /**
      * Tests if a bit is set
      */
-    public function testBit($x) : bool
+    public function testBit($x): bool
     {
-        $divisor = \bcpow('2', (string) ($x + 1), 0);
-        return \bccomp(\bcmod($this->value, $divisor, 0), \bcpow('2', "{$x}", 0), 0) >= 0;
+        $divisor = bcpow('2', (string) ($x + 1), 0);
+        return bccomp(bcmod($this->value, $divisor, 0), bcpow('2', "{$x}", 0), 0) >= 0;
     }
     /**
      * Is Negative?
      */
-    public function isNegative() : bool
+    public function isNegative(): bool
     {
-        return \strlen($this->value) && $this->value[0] == '-';
+        return strlen($this->value) && $this->value[0] == '-';
     }
     /**
      * Negate
      *
      * Given $k, returns -$k
      */
-    public function negate() : static
+    public function negate(): static
     {
         $temp = clone $this;
-        if (!\strlen($temp->value) || $temp->value === '0') {
+        if (!strlen($temp->value) || $temp->value === '0') {
             return $temp;
         }
-        $temp->value = $temp->value[0] == '-' ? \substr($this->value, 1) : '-' . $this->value;
+        $temp->value = $temp->value[0] == '-' ? substr($this->value, 1) : '-' . $this->value;
         return $temp;
     }
 }

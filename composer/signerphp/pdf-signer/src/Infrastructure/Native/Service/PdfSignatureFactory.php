@@ -12,13 +12,12 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignatureProfile;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SigningContextDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\DefaultSignatureAppearanceProviderInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\SignatureFactoryInterface;
-/** @internal */
 final class PdfSignatureFactory implements SignatureFactoryInterface
 {
     public function __construct(private readonly DefaultSignatureAppearanceProviderInterface $defaultAppearanceProvider = new DefaultSignatureAppearanceProvider())
     {
     }
-    public function create(SigningContextDto $context, PdfDocument $pdfDocument) : SignatureHandler
+    public function create(SigningContextDto $context, PdfDocument $pdfDocument): SignatureHandler
     {
         $signature = SignatureHandler::new()->withPdfDocument($pdfDocument)->withCertificate(['cert' => $context->certificate->certificatePem, 'extracerts' => $context->certificate->chainPem])->withMetadata($this->toMetadata($context))->withSubFilter($this->resolveSubFilter($context))->withCertificationLevel($context->options->certificationLevel)->withSignatureFieldName($context->options->signatureFieldName);
         $appearance = $this->resolveAppearance($context);
@@ -27,7 +26,7 @@ final class PdfSignatureFactory implements SignatureFactoryInterface
         }
         return $signature;
     }
-    private function resolveAppearance(SigningContextDto $context) : ?SignatureAppearanceDto
+    private function resolveAppearance(SigningContextDto $context): ?SignatureAppearanceDto
     {
         $appearance = $context->options->appearance;
         if ($appearance !== null) {
@@ -38,12 +37,12 @@ final class PdfSignatureFactory implements SignatureFactoryInterface
         }
         return $this->defaultAppearanceProvider->makeDefault();
     }
-    private function toMetadata(SigningContextDto $context) : Metadata
+    private function toMetadata(SigningContextDto $context): Metadata
     {
         $metadata = $context->options->metadata;
         return Metadata::new()->withName($metadata?->actor?->name)->withReason($metadata?->reason)->withLocation($metadata?->location)->withContactInfo($metadata?->actor?->contactInfo);
     }
-    private function resolveSubFilter(SigningContextDto $context) : string
+    private function resolveSubFilter(SigningContextDto $context): string
     {
         return match ($context->options->signatureProfile) {
             SignatureProfile::PadesBaselineB, SignatureProfile::PadesBaselineT, SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA => SignatureObject::SUBFILTER_ETSI_CADES_DETACHED,

@@ -30,7 +30,7 @@ class IsExpressionParser extends AbstractExpressionParser implements InfixExpres
 {
     use ArgumentsTrait;
     private $readyNodes = [];
-    public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
     {
         $stream = $parser->getStream();
         $test = $parser->getTest($token->getLine());
@@ -41,7 +41,7 @@ class IsExpressionParser extends AbstractExpressionParser implements InfixExpres
             $arguments = new Nodes([0 => $parser->parseExpression($this->getPrecedence())]);
         }
         if ('defined' === $test->getName()) {
-            if ($expr instanceof NameExpression && null !== ($alias = $parser->getImportedSymbol('function', $expr->getAttribute('name')))) {
+            if ($expr instanceof NameExpression && null !== $alias = $parser->getImportedSymbol('function', $expr->getAttribute('name'))) {
                 $expr = new MacroReferenceExpression($alias['node']->getNode('var'), $alias['name'], new ArrayExpression([], $expr->getTemplateLine()), $expr->getTemplateLine());
                 $expr->setHasCallParentheses(\false);
             }
@@ -53,24 +53,24 @@ class IsExpressionParser extends AbstractExpressionParser implements InfixExpres
         if (!isset($this->readyNodes[$class = $test->getNodeClass()])) {
             $this->readyNodes[$class] = (bool) (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class);
         }
-        if (!($ready = $this->readyNodes[$class])) {
+        if (!$ready = $this->readyNodes[$class]) {
             trigger_deprecation('twig/twig', '3.12', 'Twig node "%s" is not marked as ready for passing a "TwigTest" in the constructor instead of its name; please update your code and then add #[FirstClassTwigCallableReady] attribute to the constructor.', $class);
         }
         return new $class($expr, $ready ? $test : $test->getName(), $arguments, $stream->getCurrent()->getLine());
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 100;
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'is';
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Twig tests';
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return InfixAssociativity::Left;
     }

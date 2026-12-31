@@ -20,10 +20,9 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\LocalVariable;
 use OCA\Libresign\Vendor\Twig\Node\Nodes;
 use OCA\Libresign\Vendor\Twig\Parser;
 use OCA\Libresign\Vendor\Twig\Token;
-/** @internal */
 trait ArgumentsTrait
 {
-    private function parseCallableArguments(Parser $parser, int $line, bool $parseOpenParenthesis = \true, bool $preserveNames = \false) : ArrayExpression
+    private function parseCallableArguments(Parser $parser, int $line, bool $parseOpenParenthesis = \true, bool $preserveNames = \false): ArrayExpression
     {
         $arguments = new ArrayExpression([], $line);
         foreach ($this->parseNamedArguments($parser, $parseOpenParenthesis) as $k => $n) {
@@ -31,7 +30,7 @@ trait ArgumentsTrait
         }
         return $arguments;
     }
-    private function parseNamedArguments(Parser $parser, bool $parseOpenParenthesis = \true) : Nodes
+    private function parseNamedArguments(Parser $parser, bool $parseOpenParenthesis = \true): Nodes
     {
         $args = [];
         $stream = $parser->getStream();
@@ -60,7 +59,7 @@ trait ArgumentsTrait
             if ($value instanceof SetBinary) {
                 $name = $value->getNode('left')->getAttribute('name');
                 $value = $value->getNode('right');
-            } elseif (($token = $stream->nextIf(Token::OPERATOR_TYPE, '=')) || ($token = $stream->nextIf(Token::PUNCTUATION_TYPE, ':'))) {
+            } elseif (($token = $stream->nextIf(Token::OPERATOR_TYPE, '=')) || $token = $stream->nextIf(Token::PUNCTUATION_TYPE, ':')) {
                 if (!$value instanceof ContextVariable) {
                     throw new SyntaxError(\sprintf('A parameter name must be a string, "%s" given.', $value::class), $token->getLine(), $stream->getSourceContext());
                 }

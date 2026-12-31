@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
  * DSA Public Key
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 final class PublicKey extends DSA implements Common\PublicKey
 {
@@ -30,21 +29,21 @@ final class PublicKey extends DSA implements Common\PublicKey
      *
      * @see self::verify()
      */
-    public function verify(string $message, string|array $signature) : bool
+    public function verify(string $message, string|array $signature): bool
     {
         if (self::$forcedEngine === 'libsodium') {
             throw new BadConfigurationException('Engine libsodium is forced but unsupported for DSA');
         }
-        if (self::$forcedEngine === 'OpenSSL' && !\function_exists('openssl_get_md_methods')) {
+        if (self::$forcedEngine === 'OpenSSL' && !function_exists('openssl_get_md_methods')) {
             throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for DSA');
         }
         $shortFormat = $this->shortFormat;
         $format = $this->sigFormat;
         if ($shortFormat == 'Raw') {
-            if (\is_string($signature)) {
+            if (is_string($signature)) {
                 throw new UnexpectedValueException('Raw signatures must be arrays');
             }
-        } elseif (\is_array($signature)) {
+        } elseif (is_array($signature)) {
             throw new UnexpectedValueException('The only signature format that takes in arrays is the Raw format');
         }
         try {
@@ -52,10 +51,10 @@ final class PublicKey extends DSA implements Common\PublicKey
         } catch (\Exception) {
             return \false;
         }
-        if (\function_exists('openssl_get_md_methods') && self::$forcedEngine !== 'PHP') {
-            if (\in_array($this->hash->getHash(), \openssl_get_md_methods())) {
+        if (function_exists('openssl_get_md_methods') && self::$forcedEngine !== 'PHP') {
+            if (in_array($this->hash->getHash(), openssl_get_md_methods())) {
                 $sig = $format != 'ASN1' ? ASN1Signature::save($r, $s) : $signature;
-                $result = \openssl_verify($message, $sig, $this->toString('PKCS8'), $this->hash->getHash());
+                $result = openssl_verify($message, $sig, $this->toString('PKCS8'), $this->hash->getHash());
                 if ($result != -1) {
                     return (bool) $result;
                 }
@@ -81,12 +80,12 @@ final class PublicKey extends DSA implements Common\PublicKey
     /**
      * Returns the public key
      */
-    public function toString(string $type, array $options = []) : string
+    public function toString(string $type, array $options = []): string
     {
         $type = self::validatePlugin('Keys', $type, 'savePublicKey');
         return $type::savePublicKey($this->p, $this->q, $this->g, $this->y, $options);
     }
-    public function toArray() : array
+    public function toArray(): array
     {
         return ['p' => clone $this->p, 'q' => clone $this->q, 'g' => clone $this->g, 'y' => clone $this->y];
     }

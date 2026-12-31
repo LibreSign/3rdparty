@@ -8,9 +8,8 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\S
 /**
  * Trust verifier able to validate a certificate chain at a given instant instead of now,
  * e.g. a TSA chain at the genTime of the timestamp it issued.
- * @internal
  */
 interface TimeAwareSignatureTrustVerifierInterface extends SignatureTrustVerifierInterface
 {
-    public function verifyAt(string $signatureHex, SignatureValidationOptionsDto $options, \DateTimeImmutable $validationTime) : SignatureTrustVerification;
+    public function verifyAt(string $signatureHex, SignatureValidationOptionsDto $options, \DateTimeImmutable $validationTime): SignatureTrustVerification;
 }

@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\EncryptedData;
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
  * @phpstan-consistent-constructor
- * @internal
  */
 abstract class Recipient implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
@@ -40,14 +39,14 @@ abstract class Recipient implements \ArrayAccess, \Countable, \Iterator, \String
     /**
      * Decodes a recipient of this type
      */
-    protected static abstract function loadString(string $encoded) : Constructed;
-    public static function load(string|array|Constructed $encoded) : static
+    abstract protected static function loadString(string $encoded): Constructed;
+    public static function load(string|array|Constructed $encoded): static
     {
         $recipient = new static();
-        $recipient->recipient = \is_string($encoded) ? static::loadString($encoded) : $encoded;
+        $recipient->recipient = is_string($encoded) ? static::loadString($encoded) : $encoded;
         return $recipient;
     }
-    public function compile() : void
+    public function compile(): void
     {
         if (!$this->recipient instanceof Constructed) {
             $temp = self::load("{$this}");
@@ -62,72 +61,72 @@ abstract class Recipient implements \ArrayAccess, \Countable, \Iterator, \String
         $this->recipient = $temp->recipient;
         $this->recipient->parent = $oldParent;
     }
-    public function getEncoded() : string
+    public function getEncoded(): string
     {
         $this->compile();
         return $this->recipient->getEncoded();
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         $this->compile();
         return $this->recipient[$offset];
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->recipient[$offset]);
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->recipient[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->recipient[$offset]);
     }
-    public function count() : int
+    public function count(): int
     {
-        return \is_array($this->recipient) ? \count($this->recipient) : $this->recipient->count();
+        return is_array($this->recipient) ? count($this->recipient) : $this->recipient->count();
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->compile();
         $this->recipient->rewind();
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->compile();
         return $this->recipient->current();
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->compile();
         return $this->recipient->key();
     }
-    public function next() : void
+    public function next(): void
     {
         $this->compile();
         $this->recipient->next();
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->compile();
         return $this->recipient->valid();
     }
-    public function keys() : array
+    public function keys(): array
     {
-        return $this->recipient instanceof Constructed ? $this->recipient->keys() : \array_keys($this->recipient);
+        return $this->recipient instanceof Constructed ? $this->recipient->keys() : array_keys($this->recipient);
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         // @phpstan-ignore method.notFound (BI-032: all internal concrete Recipient subclasses implement toString())
         return $this->toString();
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         $this->compile();
         return $this->recipient->__debugInfo();
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         $this->compile();
         return $this->recipient instanceof Constructed ? $this->recipient->toArray($convertPrimitives) : $this->recipient;

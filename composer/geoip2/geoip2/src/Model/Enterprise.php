@@ -10,7 +10,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
  * details.
  *
  * @final
- * @internal
  */
 // phpcs:disable
 class Enterprise extends City

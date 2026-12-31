@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Twig\NodeVisitor\NodeVisitorInterface;
  * It visits all nodes and their children and calls the given visitor for each.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class NodeTraverser
 {
@@ -34,16 +33,16 @@ final class NodeTraverser
             $this->addVisitor($visitor);
         }
     }
-    public function addVisitor(NodeVisitorInterface $visitor) : void
+    public function addVisitor(NodeVisitorInterface $visitor): void
     {
         $this->visitors[$visitor->getPriority()][] = $visitor;
     }
     /**
      * Traverses a node and calls the registered visitors.
      */
-    public function traverse(Node $node) : Node
+    public function traverse(Node $node): Node
     {
-        \ksort($this->visitors);
+        ksort($this->visitors);
         foreach ($this->visitors as $visitors) {
             foreach ($visitors as $visitor) {
                 $node = $this->traverseForVisitor($visitor, $node);
@@ -51,11 +50,11 @@ final class NodeTraverser
         }
         return $node;
     }
-    private function traverseForVisitor(NodeVisitorInterface $visitor, Node $node) : ?Node
+    private function traverseForVisitor(NodeVisitorInterface $visitor, Node $node): ?Node
     {
         $node = $visitor->enterNode($node, $this->env);
         foreach ($node->getNodes() as $k => $n) {
-            if (null !== ($m = $this->traverseForVisitor($visitor, $n))) {
+            if (null !== $m = $this->traverseForVisitor($visitor, $n)) {
                 if ($m !== $n) {
                     $node->setNode($k, $m);
                 }

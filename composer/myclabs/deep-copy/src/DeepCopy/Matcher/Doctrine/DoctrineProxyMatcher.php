@@ -6,7 +6,6 @@ use OCA\Libresign\Vendor\DeepCopy\Matcher\Matcher;
 use OCA\Libresign\Vendor\Doctrine\Persistence\Proxy;
 /**
  * @final
- * @internal
  */
 class DoctrineProxyMatcher implements Matcher
 {

@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Exception\RuntimeException;
  *     print $p->getOutput()."\n";
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class PhpProcess extends Process
 {
@@ -36,15 +35,15 @@ class PhpProcess extends Process
         if (null === $php) {
             $executableFinder = new PhpExecutableFinder();
             $php = $executableFinder->find(\false);
-            $php = \false === $php ? null : \array_merge([$php], $executableFinder->findArguments());
+            $php = \false === $php ? null : array_merge([$php], $executableFinder->findArguments());
         }
         if ('phpdbg' === \PHP_SAPI) {
-            $file = \tempnam(\sys_get_temp_dir(), 'dbg');
-            \file_put_contents($file, $script);
-            $pid = \getmypid();
-            \register_shutdown_function(static function () use($file, $pid) {
-                if ($pid === \getmypid()) {
-                    \unlink($file);
+            $file = tempnam(sys_get_temp_dir(), 'dbg');
+            file_put_contents($file, $script);
+            $pid = getmypid();
+            register_shutdown_function(static function () use ($file, $pid) {
+                if ($pid === getmypid()) {
+                    unlink($file);
                 }
             });
             $php[] = $file;
@@ -52,14 +51,14 @@ class PhpProcess extends Process
         }
         parent::__construct($php, $cwd, $env, $script, $timeout);
     }
-    public static function fromShellCommandline(string $command, ?string $cwd = null, ?array $env = null, mixed $input = null, ?float $timeout = 60) : static
+    public static function fromShellCommandline(string $command, ?string $cwd = null, ?array $env = null, mixed $input = null, ?float $timeout = 60): static
     {
         throw new LogicException(\sprintf('The "%s()" method cannot be called when using "%s".', __METHOD__, self::class));
     }
     /**
      * @param (callable('out'|'err', string):void)|null $callback
      */
-    public function start(?callable $callback = null, array $env = []) : void
+    public function start(?callable $callback = null, array $env = []): void
     {
         if (null === $this->getCommandLine()) {
             throw new RuntimeException('Unable to find the PHP executable.');

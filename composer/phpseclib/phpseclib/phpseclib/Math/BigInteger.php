@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\Engine;
  *
  * @author  Jim Wigginton <terrafrost@php.net>
  * @phpstan-consistent-constructor
- * @internal
  */
 class BigInteger implements \JsonSerializable, \Stringable
 {
@@ -62,11 +61,11 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @param list<string> $modexps optional
      */
-    public static function setEngine(string $main, array $modexps = ['DefaultEngine']) : void
+    public static function setEngine(string $main, array $modexps = ['DefaultEngine']): void
     {
         self::$engines = [];
         $fqmain = 'OCA\\Libresign\\Vendor\\phpseclib4\\Math\\BigInteger\\Engines\\' . $main;
-        if (!\class_exists($fqmain) || !\method_exists($fqmain, 'isValidEngine')) {
+        if (!class_exists($fqmain) || !method_exists($fqmain, 'isValidEngine')) {
             throw new BadConfigurationException("{$main} is not a valid engine");
         }
         if (!$fqmain::isValidEngine()) {
@@ -93,7 +92,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @return string[]
      */
-    public static function getEngine() : array
+    public static function getEngine(): array
     {
         self::initialize_static_variables();
         return self::$engines;
@@ -101,7 +100,7 @@ class BigInteger implements \JsonSerializable, \Stringable
     /**
      * Initialize static variables
      */
-    private static function initialize_static_variables() : void
+    private static function initialize_static_variables(): void
     {
         if (!isset(self::$mainEngine)) {
             $engines = [['GMP', ['DefaultEngine']], ['PHP64', ['OpenSSL']], ['BCMath64', ['OpenSSL']], ['BCMath', ['OpenSSL']], ['PHP32', ['OpenSSL']], ['PHP64', ['DefaultEngine']], ['PHP32', ['DefaultEngine']]];
@@ -142,14 +141,14 @@ class BigInteger implements \JsonSerializable, \Stringable
     /**
      * Converts a BigInteger to a base-10 number.
      */
-    public function toString() : string
+    public function toString(): string
     {
         return $this->value->toString();
     }
     /**
      *  __toString() magic method
      */
-    public function __toString() : string
+    public function __toString(): string
     {
         return (string) $this->value;
     }
@@ -158,21 +157,21 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Will be called, automatically, when print_r() or var_dump() are called
      */
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         return $this->value->__debugInfo();
     }
     /**
      * Converts a BigInteger to a byte string (eg. base-256).
      */
-    public function toBytes(bool $twos_compliment = \false) : string
+    public function toBytes(bool $twos_compliment = \false): string
     {
         return $this->value->toBytes($twos_compliment);
     }
     /**
      * Converts a BigInteger to a hex string (eg. base-16).
      */
-    public function toHex(bool $twos_compliment = \false) : string
+    public function toHex(bool $twos_compliment = \false): string
     {
         return $this->value->toHex($twos_compliment);
     }
@@ -182,28 +181,28 @@ class BigInteger implements \JsonSerializable, \Stringable
      * Negative numbers are saved as positive numbers, unless $twos_compliment is set to true, at which point, they're
      * saved as two's compliment.
      */
-    public function toBits(bool $twos_compliment = \false) : string
+    public function toBits(bool $twos_compliment = \false): string
     {
         return $this->value->toBits($twos_compliment);
     }
     /**
      * Adds two BigIntegers.
      */
-    public function add(BigInteger $y) : BigInteger
+    public function add(BigInteger $y): BigInteger
     {
         return new static($this->value->add($y->value));
     }
     /**
      * Subtracts two BigIntegers.
      */
-    public function subtract(BigInteger $y) : BigInteger
+    public function subtract(BigInteger $y): BigInteger
     {
         return new static($this->value->subtract($y->value));
     }
     /**
      * Multiplies two BigIntegers
      */
-    public function multiply(BigInteger $x) : BigInteger
+    public function multiply(BigInteger $x): BigInteger
     {
         return new static($this->value->multiply($x->value));
     }
@@ -231,7 +230,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @return BigInteger[]
      */
-    public function divide(BigInteger $y) : array
+    public function divide(BigInteger $y): array
     {
         [$q, $r] = $this->value->divide($y->value);
         return [new static($q), new static($r)];
@@ -241,7 +240,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Say you have (30 mod 17 * x mod 17) mod 17 == 1.  x can be found using modular inverses.
      */
-    public function modInverse(BigInteger $n) : ?BigInteger
+    public function modInverse(BigInteger $n): ?BigInteger
     {
         $value = $this->value->modInverse($n->value);
         return $value ? new static($value) : null;
@@ -253,7 +252,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @return array{gcd: static, x: static, y: static}
      */
-    public function extendedGCD(BigInteger $n) : array
+    public function extendedGCD(BigInteger $n): array
     {
         ['gcd' => $gcd, 'x' => $x, 'y' => $y] = $this->value->extendedGCD($n->value);
         return ['gcd' => new static($gcd), 'x' => new static($x), 'y' => new static($y)];
@@ -263,14 +262,14 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Say you have 693 and 609.  The GCD is 21.
      */
-    public function gcd(BigInteger $n) : BigInteger
+    public function gcd(BigInteger $n): BigInteger
     {
         return new static($this->value->gcd($n->value));
     }
     /**
      * Absolute value.
      */
-    public function abs() : BigInteger
+    public function abs(): BigInteger
     {
         return new static($this->value->abs());
     }
@@ -280,7 +279,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      * Some bitwise operations give different results depending on the precision being used.  Examples include left
      * shift, not, and rotates.
      */
-    public function setPrecision(int $bits) : void
+    public function setPrecision(int $bits): void
     {
         $this->value->setPrecision($bits);
     }
@@ -289,7 +288,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Returns the precision if it exists, -1 if it doesn't
      */
-    public function getPrecision() : int
+    public function getPrecision(): int
     {
         return $this->value->getPrecision();
     }
@@ -298,7 +297,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @see self::__unserialize()
      */
-    public function __serialize() : array
+    public function __serialize(): array
     {
         $result = ['hex' => $this->toHex(\true)];
         if ($this->getPrecision() > 0) {
@@ -311,7 +310,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @see self::__serialize()
      */
-    public function __unserialize(array $data) : void
+    public function __unserialize(array $data): void
     {
         $temp = new static($data['hex'], -16);
         $this->value = $temp->value;
@@ -327,7 +326,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @return array{hex: string, precision?: int}
      */
-    public function jsonSerialize() : mixed
+    public function jsonSerialize(): mixed
     {
         $result = ['hex' => $this->toHex(\true)];
         if ($this->getPrecision() > 0) {
@@ -338,14 +337,14 @@ class BigInteger implements \JsonSerializable, \Stringable
     /**
      * Performs modular exponentiation.
      */
-    public function powMod(BigInteger $e, BigInteger $n) : BigInteger
+    public function powMod(BigInteger $e, BigInteger $n): BigInteger
     {
         return new static($this->value->powMod($e->value, $n->value));
     }
     /**
      * Performs modular exponentiation.
      */
-    public function modPow(BigInteger $e, BigInteger $n) : BigInteger
+    public function modPow(BigInteger $e, BigInteger $n): BigInteger
     {
         return new static($this->value->modPow($e->value, $n->value));
     }
@@ -366,7 +365,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      * @return int in case < 0 if $this is less than $y; > 0 if $this is greater than $y, and 0 if they are equal.
      * @see self::equals()
      */
-    public function compare(BigInteger $y) : int
+    public function compare(BigInteger $y): int
     {
         return $this->value->compare($y->value);
     }
@@ -375,35 +374,35 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * If you need to see if one number is greater than or less than another number, use BigInteger::compare()
      */
-    public function equals(BigInteger $x) : bool
+    public function equals(BigInteger $x): bool
     {
         return $this->value->equals($x->value);
     }
     /**
      * Logical Not
      */
-    public function bitwise_not() : BigInteger
+    public function bitwise_not(): BigInteger
     {
         return new static($this->value->bitwise_not());
     }
     /**
      * Logical And
      */
-    public function bitwise_and(BigInteger $x) : BigInteger
+    public function bitwise_and(BigInteger $x): BigInteger
     {
         return new static($this->value->bitwise_and($x->value));
     }
     /**
      * Logical Or
      */
-    public function bitwise_or(BigInteger $x) : BigInteger
+    public function bitwise_or(BigInteger $x): BigInteger
     {
         return new static($this->value->bitwise_or($x->value));
     }
     /**
      * Logical Exclusive Or
      */
-    public function bitwise_xor(BigInteger $x) : BigInteger
+    public function bitwise_xor(BigInteger $x): BigInteger
     {
         return new static($this->value->bitwise_xor($x->value));
     }
@@ -412,7 +411,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Shifts BigInteger's by $shift bits, effectively dividing by 2**$shift.
      */
-    public function bitwise_rightShift(int $shift) : BigInteger
+    public function bitwise_rightShift(int $shift): BigInteger
     {
         return new static($this->value->bitwise_rightShift($shift));
     }
@@ -421,7 +420,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Shifts BigInteger's by $shift bits, effectively multiplying by 2**$shift.
      */
-    public function bitwise_leftShift(int $shift) : BigInteger
+    public function bitwise_leftShift(int $shift): BigInteger
     {
         return new static($this->value->bitwise_leftShift($shift));
     }
@@ -430,7 +429,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Instead of the top x bits being dropped they're appended to the shifted bit string.
      */
-    public function bitwise_leftRotate(int $shift) : BigInteger
+    public function bitwise_leftRotate(int $shift): BigInteger
     {
         return new static($this->value->bitwise_leftRotate($shift));
     }
@@ -439,7 +438,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Instead of the bottom x bits being dropped they're prepended to the shifted bit string.
      */
-    public function bitwise_rightRotate(int $shift) : BigInteger
+    public function bitwise_rightRotate(int $shift): BigInteger
     {
         return new static($this->value->bitwise_rightRotate($shift));
     }
@@ -448,7 +447,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @return BigInteger[]
      */
-    public static function minMaxBits(int $bits) : array
+    public static function minMaxBits(int $bits): array
     {
         self::initialize_static_variables();
         $class = self::$mainEngine;
@@ -458,14 +457,14 @@ class BigInteger implements \JsonSerializable, \Stringable
     /**
      * Return the size of a BigInteger in bits
      */
-    public function getLength() : int
+    public function getLength(): int
     {
         return $this->value->getLength();
     }
     /**
      * Return the size of a BigInteger in bytes
      */
-    public function getLengthInBytes() : int
+    public function getLengthInBytes(): int
     {
         return $this->value->getLengthInBytes();
     }
@@ -474,7 +473,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Bit length is equal to $size
      */
-    public static function random(int $size) : BigInteger
+    public static function random(int $size): BigInteger
     {
         self::initialize_static_variables();
         $class = self::$mainEngine;
@@ -485,7 +484,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Bit length is equal to $size
      */
-    public static function randomPrime(int $size) : BigInteger
+    public static function randomPrime(int $size): BigInteger
     {
         self::initialize_static_variables();
         $class = self::$mainEngine;
@@ -496,7 +495,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * If there's not a prime within the given range, false will be returned.
      */
-    public static function randomRangePrime(BigInteger $min, BigInteger $max) : ?BigInteger
+    public static function randomRangePrime(BigInteger $min, BigInteger $max): ?BigInteger
     {
         $class = self::$mainEngine;
         $result = $class::randomRangePrime($min->value, $max->value);
@@ -514,7 +513,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      * BigInteger::randomRange($min, $max)
      * BigInteger::randomRange($max, $min)
      */
-    public static function randomRange(BigInteger $min, BigInteger $max) : BigInteger
+    public static function randomRange(BigInteger $min, BigInteger $max): BigInteger
     {
         $class = self::$mainEngine;
         return new static($class::randomRange($min->value, $max->value));
@@ -526,7 +525,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      * $t parameter is distributability.  BigInteger::randomPrime() can be distributed across multiple pageloads
      * on a website instead of just one.
      */
-    public function isPrime(?int $t = null) : bool
+    public function isPrime(?int $t = null): bool
     {
         return $this->value->isPrime($t);
     }
@@ -535,41 +534,41 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Returns the nth root of a positive biginteger, where n defaults to 2
      */
-    public function root(int $n = 2) : BigInteger
+    public function root(int $n = 2): BigInteger
     {
         return new static($this->value->root($n));
     }
     /**
      * Performs exponentiation.
      */
-    public function pow(BigInteger $n) : BigInteger
+    public function pow(BigInteger $n): BigInteger
     {
         return new static($this->value->pow($n->value));
     }
     /**
      * Return the minimum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function min(BigInteger ...$nums) : BigInteger
+    public static function min(BigInteger ...$nums): BigInteger
     {
         self::initialize_static_variables();
         $class = self::$mainEngine;
-        $nums = \array_map(fn($num) => $num->value, $nums);
+        $nums = array_map(fn($num) => $num->value, $nums);
         return new static($class::min(...$nums));
     }
     /**
      * Return the maximum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function max(BigInteger ...$nums) : BigInteger
+    public static function max(BigInteger ...$nums): BigInteger
     {
         self::initialize_static_variables();
         $class = self::$mainEngine;
-        $nums = \array_map(fn($num) => $num->value, $nums);
+        $nums = array_map(fn($num) => $num->value, $nums);
         return new static($class::max(...$nums));
     }
     /**
      * Tests BigInteger to see if it is between two integers, inclusive
      */
-    public function between(BigInteger $min, BigInteger $max) : bool
+    public function between(BigInteger $min, BigInteger $max): bool
     {
         return $this->value->between($min->value, $max->value);
     }
@@ -583,21 +582,21 @@ class BigInteger implements \JsonSerializable, \Stringable
     /**
      * Is Odd?
      */
-    public function isOdd() : bool
+    public function isOdd(): bool
     {
         return $this->value->isOdd();
     }
     /**
      * Tests if a bit is set
      */
-    public function testBit(int $x) : bool
+    public function testBit(int $x): bool
     {
         return $this->value->testBit($x);
     }
     /**
      * Is Negative?
      */
-    public function isNegative() : bool
+    public function isNegative(): bool
     {
         return $this->value->isNegative();
     }
@@ -606,7 +605,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * Given $k, returns -$k
      */
-    public function negate() : BigInteger
+    public function negate(): BigInteger
     {
         return new static($this->value->negate());
     }
@@ -615,7 +614,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * ie. $s = gmp_scan1($n, 0) and $r = gmp_div_q($n, gmp_pow(gmp_init('2'), $s));
      */
-    public static function scan1divide(BigInteger $r) : int
+    public static function scan1divide(BigInteger $r): int
     {
         $class = self::$mainEngine;
         return $class::scan1divide($r->value);
@@ -626,7 +625,7 @@ class BigInteger implements \JsonSerializable, \Stringable
      * Sometimes it may be desirable to do repeated modulos with the same number outside of
      * modular exponentiation
      */
-    public function createRecurringModuloFunction() : \Closure
+    public function createRecurringModuloFunction(): \Closure
     {
         $func = $this->value->createRecurringModuloFunction();
         return fn(BigInteger $x): static => new static($func($x->value));
@@ -638,8 +637,8 @@ class BigInteger implements \JsonSerializable, \Stringable
      *
      * @return BigInteger[]
      */
-    public function bitwise_split(int $split) : array
+    public function bitwise_split(int $split): array
     {
-        return \array_map(fn($val): static => new static($val), $this->value->bitwise_split($split));
+        return array_map(fn($val): static => new static($val), $this->value->bitwise_split($split));
     }
 }

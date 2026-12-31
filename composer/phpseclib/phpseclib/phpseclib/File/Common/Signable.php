@@ -17,12 +17,14 @@ use OCA\Libresign\Vendor\phpseclib4\File\X509;
  * Signable interface
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 interface Signable
 {
-    public function getSignableSection() : string;
-    public function setSignature(string $signature) : void;
-    public function identifySignatureAlgorithm(#[\SensitiveParameter] PrivateKey $key) : void;
-    public function copySigningX509Attributes(X509 $x509) : void;
+    public function getSignableSection(): string;
+    public function setSignature(string $signature): void;
+    public function identifySignatureAlgorithm(
+        #[\SensitiveParameter]
+        PrivateKey $key
+    ): void;
+    public function copySigningX509Attributes(X509 $x509): void;
 }

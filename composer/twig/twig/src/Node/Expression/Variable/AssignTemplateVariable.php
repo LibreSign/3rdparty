@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression\Variable;
 
 /**
  * @deprecated since Twig 3.29, use AssignMacroVariable instead
- * @internal
  */
 final class AssignTemplateVariable extends AssignMacroVariable
 {

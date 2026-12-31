@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\Psr\Http\Message\UriInterface;
  * PSR-7 URI implementation ported from nyholm/psr7 and adapted for PHP 5.6
  *
  * @link https://github.com/Nyholm/psr7/blob/master/src/Uri.php
- * @internal
  */
 class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
 {
@@ -51,7 +50,7 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
             $this->stream = Stream::create($body);
         }
     }
-    public function getRequestTarget() : string
+    public function getRequestTarget(): string
     {
         if ($this->requestTarget !== null) {
             return $this->requestTarget;
@@ -65,30 +64,30 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
         }
         return $target;
     }
-    public function withRequestTarget(string $requestTarget) : RequestInterface
+    public function withRequestTarget(string $requestTarget): RequestInterface
     {
-        if (\preg_match('#\\s#', $requestTarget)) {
+        if (preg_match('#\s#', $requestTarget)) {
             throw new \InvalidArgumentException('Invalid request target provided; cannot contain whitespace');
         }
         $new = clone $this;
         $new->requestTarget = $requestTarget;
         return $new;
     }
-    public function getMethod() : string
+    public function getMethod(): string
     {
         return $this->method;
     }
-    public function withMethod(string $method) : RequestInterface
+    public function withMethod(string $method): RequestInterface
     {
         $new = clone $this;
         $new->method = $method;
         return $new;
     }
-    public function getUri() : UriInterface
+    public function getUri(): UriInterface
     {
         return $this->uri;
     }
-    public function withUri(UriInterface $uri, bool $preserveHost = \false) : RequestInterface
+    public function withUri(UriInterface $uri, bool $preserveHost = \false): RequestInterface
     {
         if ($uri === $this->uri) {
             return $this;
@@ -119,11 +118,11 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
         // See: http://tools.ietf.org/html/rfc7230#section-5.4
         $this->headers = [$header => [$host]] + $this->headers;
     }
-    public function getProtocolVersion() : string
+    public function getProtocolVersion(): string
     {
         return $this->protocol;
     }
-    public function withProtocolVersion(string $version) : MessageInterface
+    public function withProtocolVersion(string $version): MessageInterface
     {
         if ($this->protocol === $version) {
             return $this;
@@ -132,34 +131,34 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
         $new->protocol = $version;
         return $new;
     }
-    public function getHeaders() : array
+    public function getHeaders(): array
     {
         return $this->headers;
     }
-    public function hasHeader(string $header) : bool
+    public function hasHeader(string $header): bool
     {
-        return isset($this->headerNames[\strtolower($header)]);
+        return isset($this->headerNames[strtolower($header)]);
     }
-    public function getHeader(string $header) : array
+    public function getHeader(string $header): array
     {
-        $header = \strtolower($header);
+        $header = strtolower($header);
         if (!isset($this->headerNames[$header])) {
             return [];
         }
         $header = $this->headerNames[$header];
         return $this->headers[$header];
     }
-    public function getHeaderLine(string $header) : string
+    public function getHeaderLine(string $header): string
     {
-        return \implode(', ', $this->getHeader($header));
+        return implode(', ', $this->getHeader($header));
     }
-    public function withHeader(string $header, $value) : MessageInterface
+    public function withHeader(string $header, $value): MessageInterface
     {
-        if (!\is_array($value)) {
+        if (!is_array($value)) {
             $value = [$value];
         }
         $value = $this->trimHeaderValues($value);
-        $normalized = \strtolower($header);
+        $normalized = strtolower($header);
         $new = clone $this;
         if (isset($new->headerNames[$normalized])) {
             unset($new->headers[$new->headerNames[$normalized]]);
@@ -168,26 +167,26 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
         $new->headers[$header] = $value;
         return $new;
     }
-    public function withAddedHeader(string $header, $value) : MessageInterface
+    public function withAddedHeader(string $header, $value): MessageInterface
     {
-        if (!\is_array($value)) {
+        if (!is_array($value)) {
             $value = [$value];
         }
         $value = $this->trimHeaderValues($value);
-        $normalized = \strtolower($header);
+        $normalized = strtolower($header);
         $new = clone $this;
         if (isset($new->headerNames[$normalized])) {
             $header = $this->headerNames[$normalized];
-            $new->headers[$header] = \array_merge($this->headers[$header], $value);
+            $new->headers[$header] = array_merge($this->headers[$header], $value);
         } else {
             $new->headerNames[$normalized] = $header;
             $new->headers[$header] = $value;
         }
         return $new;
     }
-    public function withoutHeader(string $header) : MessageInterface
+    public function withoutHeader(string $header): MessageInterface
     {
-        $normalized = \strtolower($header);
+        $normalized = strtolower($header);
         if (!isset($this->headerNames[$normalized])) {
             return $this;
         }
@@ -196,7 +195,7 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
         unset($new->headers[$header], $new->headerNames[$normalized]);
         return $new;
     }
-    public function getBody() : StreamInterface
+    public function getBody(): StreamInterface
     {
         if (!$this->stream) {
             $this->stream = Stream::create('');
@@ -204,7 +203,7 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
         }
         return $this->stream;
     }
-    public function withBody(StreamInterface $body) : MessageInterface
+    public function withBody(StreamInterface $body): MessageInterface
     {
         if ($body === $this->stream) {
             return $this;
@@ -217,14 +216,14 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
     {
         $this->headerNames = $this->headers = [];
         foreach ($headers as $header => $value) {
-            if (!\is_array($value)) {
+            if (!is_array($value)) {
                 $value = [$value];
             }
             $value = $this->trimHeaderValues($value);
-            $normalized = \strtolower($header);
+            $normalized = strtolower($header);
             if (isset($this->headerNames[$normalized])) {
                 $header = $this->headerNames[$normalized];
-                $this->headers[$header] = \array_merge($this->headers[$header], $value);
+                $this->headers[$header] = array_merge($this->headers[$header], $value);
             } else {
                 $this->headerNames[$normalized] = $header;
                 $this->headers[$header] = $value;
@@ -247,8 +246,8 @@ class Request implements \OCA\Libresign\Vendor\Psr\Http\Message\RequestInterface
      */
     private function trimHeaderValues(array $values)
     {
-        return \array_map(function ($value) {
-            return \trim($value, " \t");
+        return array_map(function ($value) {
+            return trim($value, " \t");
         }, $values);
     }
 }

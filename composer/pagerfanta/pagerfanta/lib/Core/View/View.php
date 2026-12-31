@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\View;
 use OCA\Libresign\Vendor\Pagerfanta\PagerfantaInterface;
 use OCA\Libresign\Vendor\Pagerfanta\PagerInterface;
 use OCA\Libresign\Vendor\Pagerfanta\Position\Position;
-/** @internal */
 abstract class View implements ViewInterface
 {
     /**
@@ -35,14 +34,14 @@ abstract class View implements ViewInterface
      *
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager
      */
-    public function supports(PagerfantaInterface|PagerInterface $pager) : bool
+    public function supports(PagerfantaInterface|PagerInterface $pager): bool
     {
         return $pager instanceof PagerfantaInterface;
     }
     /**
      * @param PagerfantaInterface<mixed> $pagerfanta
      */
-    protected function initializePagerfanta(PagerfantaInterface $pagerfanta) : void
+    protected function initializePagerfanta(PagerfantaInterface $pagerfanta): void
     {
         $this->pagerfanta = $pagerfanta;
         $this->currentPage = $pagerfanta->getCurrentPage();
@@ -51,15 +50,15 @@ abstract class View implements ViewInterface
     /**
      * @param array<string, mixed> $options
      */
-    protected function initializeOptions(array $options) : void
+    protected function initializeOptions(array $options): void
     {
         $this->proximity = isset($options['proximity']) ? (int) $options['proximity'] : $this->getDefaultProximity();
     }
-    protected function getDefaultProximity() : int
+    protected function getDefaultProximity(): int
     {
         return 2;
     }
-    protected function calculateStartAndEndPage() : void
+    protected function calculateStartAndEndPage(): void
     {
         \assert(null !== $this->currentPage);
         \assert(null !== $this->proximity);
@@ -78,30 +77,30 @@ abstract class View implements ViewInterface
         $this->startPage = $startPage;
         $this->endPage = $endPage;
     }
-    protected function startPageUnderflow(int $startPage) : bool
+    protected function startPageUnderflow(int $startPage): bool
     {
         return $startPage < 1;
     }
-    protected function endPageOverflow(int $endPage) : bool
+    protected function endPageOverflow(int $endPage): bool
     {
         return $endPage > $this->nbPages;
     }
     /**
      * @return positive-int
      */
-    protected function calculateEndPageForStartPageUnderflow(int $startPage, int $endPage) : int
+    protected function calculateEndPageForStartPageUnderflow(int $startPage, int $endPage): int
     {
         \assert(null !== $this->nbPages);
-        return \min($endPage + (1 - $startPage), $this->nbPages);
+        return min($endPage + (1 - $startPage), $this->nbPages);
     }
     /**
      * @return positive-int
      */
-    protected function calculateStartPageForEndPageOverflow(int $startPage, int $endPage) : int
+    protected function calculateStartPageForEndPageOverflow(int $startPage, int $endPage): int
     {
-        return \max($startPage - ($endPage - $this->nbPages), 1);
+        return max($startPage - ($endPage - $this->nbPages), 1);
     }
-    protected function toLast(int $n) : int
+    protected function toLast(int $n): int
     {
         return $this->pagerfanta->getNbPages() - ($n - 1);
     }

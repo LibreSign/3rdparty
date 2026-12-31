@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Adapter;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class ArrayAdapter implements AdapterInterface
 {
@@ -22,7 +21,7 @@ class ArrayAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return \count($this->array);
     }
@@ -32,7 +31,7 @@ class ArrayAdapter implements AdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         return \array_slice($this->array, $offset, $length);
     }

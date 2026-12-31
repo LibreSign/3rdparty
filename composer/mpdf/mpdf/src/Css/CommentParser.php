@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Css;
 
-/** @internal */
 class CommentParser
 {
     /**
@@ -15,9 +14,9 @@ class CommentParser
      */
     public function removeHtmlComments($html)
     {
-        $html = \preg_replace('/<!--mpdf/i', '', $html);
-        $html = \preg_replace('/mpdf-->/i', '', $html);
-        $html = \preg_replace('/<!--.*?-->/s', ' ', $html);
+        $html = preg_replace('/<!--mpdf/i', '', $html);
+        $html = preg_replace('/mpdf-->/i', '', $html);
+        $html = preg_replace('/<!--.*?-->/s', ' ', $html);
         return $html;
     }
     /**
@@ -31,9 +30,9 @@ class CommentParser
      */
     public function removeCommentsFromStyleBlocks($html)
     {
-        $cleaned = \preg_replace_callback('/(<style.*?>)(.*?)(<\\/style>)/si', function ($m) {
-            $sub = \str_replace(['<!--', '-->'], ' ', $m[2]);
-            return $m[1] . \preg_replace('|/\\*.*?\\*/|s', ' ', $sub) . $m[3];
+        $cleaned = preg_replace_callback('/(<style.*?>)(.*?)(<\\/style>)/si', function ($m) {
+            $sub = str_replace(['<!--', '-->'], ' ', $m[2]);
+            return $m[1] . preg_replace('|/\\*.*?\\*/|s', ' ', $sub) . $m[3];
         }, $html);
         return $cleaned === null ? $html : $cleaned;
     }

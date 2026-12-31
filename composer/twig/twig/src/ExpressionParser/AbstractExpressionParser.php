@@ -10,22 +10,21 @@
  */
 namespace OCA\Libresign\Vendor\Twig\ExpressionParser;
 
-/** @internal */
 abstract class AbstractExpressionParser implements ExpressionParserInterface
 {
-    public function __toString() : string
+    public function __toString(): string
     {
         return \sprintf('%s(%s)', ExpressionParserType::getType($this)->value, $this->getName());
     }
-    public function getPrecedenceChange() : ?PrecedenceChange
+    public function getPrecedenceChange(): ?PrecedenceChange
     {
         return null;
     }
-    public function getAliases() : array
+    public function getAliases(): array
     {
         return [];
     }
-    public function getOperatorTokens() : array
+    public function getOperatorTokens(): array
     {
         return [$this->getName(), ...$this->getAliases()];
     }

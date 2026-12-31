@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model;
  * Each byte range describes (offset, length). signedRevisionEnd is the end of
  * the last signed range, not the number of PDF incremental revisions.
  * Identity may be null when the signature dictionary is inline.
- * @internal
  */
 final class ActiveSignature
 {

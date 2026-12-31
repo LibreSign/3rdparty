@@ -6,7 +6,6 @@ use OCA\Libresign\Vendor\Mpdf\Css\DefaultCss;
 use OCA\Libresign\Vendor\Mpdf\Language\LanguageToFont;
 use OCA\Libresign\Vendor\Mpdf\Language\ScriptToLanguage;
 use OCA\Libresign\Vendor\Mpdf\Ucdn;
-/** @internal */
 class ConfigVariables
 {
     private $defaults;

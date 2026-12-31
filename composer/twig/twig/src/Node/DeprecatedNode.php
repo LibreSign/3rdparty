@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
  * Represents a deprecated node.
  *
  * @author Yonel Ceruto <yonelceruto@gmail.com>
- * @internal
  */
 #[YieldReady]
 class DeprecatedNode extends Node implements CoercesChildrenToStringInterface
@@ -26,7 +25,7 @@ class DeprecatedNode extends Node implements CoercesChildrenToStringInterface
     {
         parent::__construct(['expr' => $expr], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         $compiler->write('trigger_deprecation(');
@@ -43,7 +42,7 @@ class DeprecatedNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->raw(', sprintf(')->string(\sprintf('%%s in "%%s" at line %d.', $this->getTemplateLine()))->raw(', ')->subcompile($this->getNode('expr'))->raw(', ')->string($this->getTemplateName())->raw("));\n");
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // the message is formatted by `sprintf()`, and `package` / `version` are typed `string` on trigger_deprecation()
         $names = ['expr'];

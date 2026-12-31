@@ -25,7 +25,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class FromTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $macro = $this->parser->parseExpression();
         $stream = $this->parser->getStream();
@@ -56,7 +56,7 @@ final class FromTokenParser extends AbstractTokenParser
         }
         return $node;
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'from';
     }

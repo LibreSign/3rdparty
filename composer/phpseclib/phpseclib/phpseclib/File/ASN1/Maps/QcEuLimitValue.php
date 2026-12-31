@@ -19,7 +19,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * QcEuLimitValue
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class QcEuLimitValue
 {

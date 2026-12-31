@@ -31,7 +31,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class IfTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $lineno = $token->getLine();
         $expr = $this->parser->parseExpression();
@@ -64,15 +64,15 @@ final class IfTokenParser extends AbstractTokenParser
         $stream->expect(Token::BLOCK_END_TYPE);
         return new IfNode(new Nodes($tests), $else, $lineno);
     }
-    public function decideIfFork(Token $token) : bool
+    public function decideIfFork(Token $token): bool
     {
         return $token->test(['elseif', 'else', 'endif']);
     }
-    public function decideIfEnd(Token $token) : bool
+    public function decideIfEnd(Token $token): bool
     {
         return $token->test(['endif']);
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'if';
     }

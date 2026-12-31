@@ -20,7 +20,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Language;
  *
  * und (for undetermined or undefined) is used in situations in which a script must be indicated but the language cannot be identified.
  * e.g. und-Cyrl is an undefined language written in Cyrillic script.
- * @internal
  */
 interface LanguageToFontInterface
 {

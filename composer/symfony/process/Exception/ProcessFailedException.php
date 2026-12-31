@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Process;
  * Exception for failed processes.
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
- * @internal
  */
 class ProcessFailedException extends RuntimeException
 {
@@ -31,7 +30,7 @@ class ProcessFailedException extends RuntimeException
         parent::__construct($error);
         $this->process = $process;
     }
-    public function getProcess() : Process
+    public function getProcess(): Process
     {
         return $this->process;
     }

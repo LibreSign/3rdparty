@@ -28,7 +28,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
  * PuTTY Formatted Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PuTTY
 {
@@ -50,14 +49,14 @@ abstract class PuTTY
     /**
      * Sets the default comment
      */
-    public static function setComment(string $comment) : void
+    public static function setComment(string $comment): void
     {
-        self::$comment = \str_replace(["\r", "\n"], '', $comment);
+        self::$comment = str_replace(["\r", "\n"], '', $comment);
     }
     /**
      * Sets the default version
      */
-    public static function setVersion(int $version) : void
+    public static function setVersion(int $version): void
     {
         self::$version = match ($version) {
             2, 3 => $version,
@@ -67,15 +66,19 @@ abstract class PuTTY
     /**
      * Generate a symmetric key for PuTTY v2 keys
      */
-    private static function generateV2Key(#[\SensitiveParameter] string $password, int $length) : string
+    private static function generateV2Key(
+        #[\SensitiveParameter]
+        string $password,
+        int $length
+    ): string
     {
         $symkey = '';
         $sequence = 0;
-        while (\strlen($symkey) < $length) {
-            $temp = \pack('Na*', $sequence++, $password);
-            $symkey .= Strings::hex2bin(\sha1($temp));
+        while (strlen($symkey) < $length) {
+            $temp = pack('Na*', $sequence++, $password);
+            $symkey .= Strings::hex2bin(sha1($temp));
         }
-        return \substr($symkey, 0, $length);
+        return substr($symkey, 0, $length);
     }
     /**
      * Generate a symmetric key for PuTTY v3 keys
@@ -86,9 +89,16 @@ abstract class PuTTY
      *     hashkey: string,
      * }
      */
-    private static function generateV3Key(#[\SensitiveParameter] string $password, string $flavour, int $memory, int $passes, string $salt) : array
+    private static function generateV3Key(
+        #[\SensitiveParameter]
+        string $password,
+        string $flavour,
+        int $memory,
+        int $passes,
+        string $salt
+    ): array
     {
-        if (!\function_exists('sodium_crypto_pwhash')) {
+        if (!function_exists('sodium_crypto_pwhash')) {
             throw new BadConfigurationException('sodium_crypto_pwhash needs to exist for Argon2 password hasing');
         }
         $flavour = match ($flavour) {
@@ -98,42 +108,47 @@ abstract class PuTTY
         };
         $length = 80;
         // keylen + ivlen + mac_keylen
-        $temp = \sodium_crypto_pwhash($length, $password, $salt, $passes, $memory << 10, $flavour);
-        $symkey = \substr($temp, 0, 32);
-        $symiv = \substr($temp, 32, 16);
-        $hashkey = \substr($temp, -32);
+        $temp = sodium_crypto_pwhash($length, $password, $salt, $passes, $memory << 10, $flavour);
+        $symkey = substr($temp, 0, 32);
+        $symiv = substr($temp, 32, 16);
+        $hashkey = substr($temp, -32);
         return ['symkey' => $symkey, 'symiv' => $symiv, 'hashkey' => $hashkey];
     }
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password
+    ): array
     {
-        if (\str_contains($key, 'BEGIN SSH2 PUBLIC KEY')) {
+        if (str_contains($key, 'BEGIN SSH2 PUBLIC KEY')) {
             // RFC 4716 § 3.1 says CR, LF and CRLF line endings should all be accepted. trim() so that a line
             // ending after the end marker (as ssh-keygen -e outputs) doesn't result in an empty last line
-            $lines = \preg_split('#[\\r\\n]+#', \trim($key));
+            $lines = preg_split('#[\\r\\n]+#', trim($key));
             switch (\true) {
                 case $lines[0] != '---- BEGIN SSH2 PUBLIC KEY ----':
                     throw new UnexpectedValueException('Key doesn\'t start with ---- BEGIN SSH2 PUBLIC KEY ----');
-                case $lines[\count($lines) - 1] != '---- END SSH2 PUBLIC KEY ----':
+                case $lines[count($lines) - 1] != '---- END SSH2 PUBLIC KEY ----':
                     throw new UnexpectedValueException('Key doesn\'t end with ---- END SSH2 PUBLIC KEY ----');
             }
-            $lines = \array_splice($lines, 1, -1);
-            $lines = \array_map(fn($line): string => \rtrim($line, "\r\n"), $lines);
+            $lines = array_splice($lines, 1, -1);
+            $lines = array_map(fn($line): string => rtrim($line, "\r\n"), $lines);
             $data = $current = '';
             $values = [];
             $in_value = \false;
             foreach ($lines as $line) {
                 switch (\true) {
-                    case \preg_match('#^(.*?): (.*)#', $line, $match):
+                    case preg_match('#^(.*?): (.*)#', $line, $match):
                         $in_value = $line[-1] == '\\';
-                        $current = \strtolower($match[1]);
-                        $values[$current] = $in_value ? \substr($match[2], 0, -1) : $match[2];
+                        $current = strtolower($match[1]);
+                        $values[$current] = $in_value ? substr($match[2], 0, -1) : $match[2];
                         break;
                     case $in_value:
                         $in_value = $line[-1] == '\\';
-                        $values[$current] .= $in_value ? \substr($line, 0, -1) : $line;
+                        $values[$current] .= $in_value ? substr($line, 0, -1) : $line;
                         break;
                     default:
                         $data .= $line;
@@ -146,16 +161,16 @@ abstract class PuTTY
             if (isset($values['comment'])) {
                 $comment = $values['comment'];
                 // per RFC 4716 § 3.3.2, if the comment is quoted the quotes should be removed
-                if (\strlen($comment) >= 2 && \str_starts_with($comment, '"') && \str_ends_with($comment, '"')) {
-                    $comment = \substr($comment, 1, -1);
+                if (strlen($comment) >= 2 && str_starts_with($comment, '"') && str_ends_with($comment, '"')) {
+                    $comment = substr($comment, 1, -1);
                 }
-                $components['comment'] = \str_replace(['\\\\', '\\"'], ['\\', '"'], $comment);
+                $components['comment'] = str_replace(['\\\\', '\\"'], ['\\', '"'], $comment);
             }
             return $components;
         }
         $components = [];
-        $key = \preg_split('#\\r\\n|\\r|\\n#', \trim($key));
-        if (Strings::shift($key[0], \strlen('PuTTY-User-Key-File-')) != 'PuTTY-User-Key-File-') {
+        $key = preg_split('#\\r\\n|\\r|\\n#', trim($key));
+        if (Strings::shift($key[0], strlen('PuTTY-User-Key-File-')) != 'PuTTY-User-Key-File-') {
             throw new UnexpectedValueException('PuTTY private keys need to begin with "PuTTY-User-Key-File-"');
         }
         $version = (int) Strings::shift($key[0], 3);
@@ -163,21 +178,21 @@ abstract class PuTTY
         if ($version != 2 && $version != 3) {
             throw new UnsupportedValueException('Only v2 and v3 PuTTY private keys are supported');
         }
-        $components['type'] = $type = \rtrim($key[0]);
-        if (!\in_array($type, static::$types)) {
-            $error = \count(static::$types) == 1 ? 'Only ' . static::$types[0] . ' keys are supported. ' : '';
+        $components['type'] = $type = rtrim($key[0]);
+        if (!in_array($type, static::$types)) {
+            $error = count(static::$types) == 1 ? 'Only ' . static::$types[0] . ' keys are supported. ' : '';
             throw new UnsupportedAlgorithmException($error . 'This is an unsupported ' . $type . ' key');
         }
-        $encryption = \trim(\preg_replace('#Encryption: (.+)#', '$1', self::offsetGet($key, 1)));
-        $components['comment'] = \trim(\preg_replace('#Comment: (.+)#', '$1', self::offsetGet($key, 2)));
-        $publicLength = \trim(\preg_replace('#Public-Lines: (\\d+)#', '$1', self::offsetGet($key, 3)));
-        if (!\ctype_digit($publicLength)) {
+        $encryption = trim(preg_replace('#Encryption: (.+)#', '$1', self::offsetGet($key, 1)));
+        $components['comment'] = trim(preg_replace('#Comment: (.+)#', '$1', self::offsetGet($key, 2)));
+        $publicLength = trim(preg_replace('#Public-Lines: (\\d+)#', '$1', self::offsetGet($key, 3)));
+        if (!ctype_digit($publicLength)) {
             throw new UnexpectedValueException('Public-Lines is not a number');
         }
         $publicLength = (int) $publicLength;
-        $public = Strings::base64_decode(\implode('', \array_map(\trim(...), \array_slice($key, 4, $publicLength))));
+        $public = Strings::base64_decode(implode('', array_map(trim(...), array_slice($key, 4, $publicLength))));
         $source = Strings::packSSH2('ssss', $type, $encryption, $components['comment'], $public);
-        ['length' => $length] = \unpack('Nlength', Strings::shift($public, 4));
+        ['length' => $length] = unpack('Nlength', Strings::shift($public, 4));
         $newtype = Strings::shift($public, $length);
         if ($newtype != $type) {
             throw new UnexpectedValueException('The binary type does not match the human readable type field');
@@ -198,11 +213,11 @@ abstract class PuTTY
                 $crypto = new AES('cbc');
                 switch ($version) {
                     case 3:
-                        $flavour = \trim(\preg_replace('#Key-Derivation: (.*)#', '$1', self::offsetGet($key, $offset++)));
-                        $memory = \trim(\preg_replace('#Argon2-Memory: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
-                        $passes = \trim(\preg_replace('#Argon2-Passes: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
-                        $parallelism = \trim(\preg_replace('#Argon2-Parallelism: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
-                        $salt = Strings::hex2bin(\trim(\preg_replace('#Argon2-Salt: ([0-9a-f]+)#', '$1', self::offsetGet($key, $offset++))));
+                        $flavour = trim(preg_replace('#Key-Derivation: (.*)#', '$1', self::offsetGet($key, $offset++)));
+                        $memory = trim(preg_replace('#Argon2-Memory: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
+                        $passes = trim(preg_replace('#Argon2-Passes: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
+                        $parallelism = trim(preg_replace('#Argon2-Parallelism: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
+                        $salt = Strings::hex2bin(trim(preg_replace('#Argon2-Salt: ([0-9a-f]+)#', '$1', self::offsetGet($key, $offset++))));
                         if ($parallelism != 1) {
                             throw new UnsupportedValueException('Argon2 parallelism > 1 is not supported by libsodium');
                         }
@@ -210,7 +225,7 @@ abstract class PuTTY
                         break;
                     case 2:
                         $symkey = self::generateV2Key($password, 32);
-                        $symiv = \str_repeat("\x00", $crypto->getBlockLength() >> 3);
+                        $symiv = str_repeat("\x00", $crypto->getBlockLength() >> 3);
                         $hashkey .= $password;
                 }
                 $crypto->setKey($symkey);
@@ -227,21 +242,21 @@ abstract class PuTTY
                 break;
             case 2:
                 $hash = new Hash('sha1');
-                $hash->setKey(\sha1($hashkey, \true));
+                $hash->setKey(sha1($hashkey, \true));
         }
-        $privateLength = \trim(\preg_replace('#Private-Lines: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
-        if (!\ctype_digit($privateLength)) {
+        $privateLength = trim(preg_replace('#Private-Lines: (\\d+)#', '$1', self::offsetGet($key, $offset++)));
+        if (!ctype_digit($privateLength)) {
             throw new UnexpectedValueException('Private-Lines is not a number');
         }
         $privateLength = (int) $privateLength;
-        $private = Strings::base64_decode(\implode('', \array_map(\trim(...), \array_slice($key, $offset, $privateLength))));
+        $private = Strings::base64_decode(implode('', array_map(trim(...), array_slice($key, $offset, $privateLength))));
         if (isset($crypto)) {
             $private = $crypto->decrypt($private);
         }
         $source .= Strings::packSSH2('s', $private);
-        $hmac = \trim(\preg_replace('#Private-MAC: (.+)#', '$1', self::offsetGet($key, $offset + $privateLength)));
+        $hmac = trim(preg_replace('#Private-MAC: (.+)#', '$1', self::offsetGet($key, $offset + $privateLength)));
         $hmac = Strings::hex2bin($hmac);
-        if (!\hash_equals($hash->hash($source), $hmac)) {
+        if (!hash_equals($hash->hash($source), $hmac)) {
             throw new BadDecryptionException('MAC validation failed: either the password is incorrect or the key has been modified');
         }
         $components['private'] = $private;
@@ -250,7 +265,11 @@ abstract class PuTTY
     /**
      * Returns $key[$offset], throwing an exception if the (possibly truncated) key doesn't have it
      */
-    private static function offsetGet(#[\SensitiveParameter] array $key, int $offset) : string
+    private static function offsetGet(
+        #[\SensitiveParameter]
+        array $key,
+        int $offset
+    ): string
     {
         if (!isset($key[$offset])) {
             throw new UnexpectedValueException('The PuTTY private key is truncated');
@@ -260,7 +279,15 @@ abstract class PuTTY
     /**
      * Wrap a private key appropriately
      */
-    protected static function wrapPrivateKey(string $public, #[\SensitiveParameter] string $private, string $type, #[\SensitiveParameter] ?string $password, array $options = []) : string
+    protected static function wrapPrivateKey(
+        string $public,
+        #[\SensitiveParameter]
+        string $private,
+        string $type,
+        #[\SensitiveParameter]
+        ?string $password,
+        array $options = []
+    ): string
     {
         $encryption = isset($password) ? 'aes256-cbc' : 'none';
         $comment = $options['comment'] ?? self::$comment;
@@ -274,8 +301,8 @@ abstract class PuTTY
         $public = Strings::packSSH2('s', $type) . $public;
         $source = Strings::packSSH2('ssss', $type, $encryption, $comment, $public);
         $public = Strings::base64_encode($public);
-        $key .= "Public-Lines: " . (\strlen($public) + 63 >> 6) . "\r\n";
-        $key .= \chunk_split($public, 64);
+        $key .= "Public-Lines: " . (strlen($public) + 63 >> 6) . "\r\n";
+        $key .= chunk_split($public, 64);
         if (!isset($password)) {
             $source .= Strings::packSSH2('s', $private);
             switch ($version) {
@@ -285,15 +312,15 @@ abstract class PuTTY
                     break;
                 case 2:
                     $hash = new Hash('sha1');
-                    $hash->setKey(\sha1('putty-private-key-file-mac-key', \true));
+                    $hash->setKey(sha1('putty-private-key-file-mac-key', \true));
             }
         } else {
-            $private .= \random_bytes(16 - (\strlen($private) & 15));
+            $private .= random_bytes(16 - (strlen($private) & 15));
             $source .= Strings::packSSH2('s', $private);
             $crypto = new AES('cbc');
             switch ($version) {
                 case 3:
-                    $salt = \random_bytes(16);
+                    $salt = random_bytes(16);
                     $key .= "Key-Derivation: Argon2id\r\n";
                     $key .= "Argon2-Memory: 8192\r\n";
                     $key .= "Argon2-Passes: 13\r\n";
@@ -305,10 +332,10 @@ abstract class PuTTY
                     break;
                 case 2:
                     $symkey = self::generateV2Key($password, 32);
-                    $symiv = \str_repeat("\x00", $crypto->getBlockLength() >> 3);
+                    $symiv = str_repeat("\x00", $crypto->getBlockLength() >> 3);
                     $hashkey = 'putty-private-key-file-mac-key' . $password;
                     $hash = new Hash('sha1');
-                    $hash->setKey(\sha1($hashkey, \true));
+                    $hash->setKey(sha1($hashkey, \true));
             }
             $crypto->setKey($symkey);
             $crypto->setIV($symiv);
@@ -316,8 +343,8 @@ abstract class PuTTY
             $private = $crypto->encrypt($private);
         }
         $private = Strings::base64_encode($private);
-        $key .= 'Private-Lines: ' . (\strlen($private) + 63 >> 6) . "\r\n";
-        $key .= \chunk_split($private, 64);
+        $key .= 'Private-Lines: ' . (strlen($private) + 63 >> 6) . "\r\n";
+        $key .= chunk_split($private, 64);
         $key .= 'Private-MAC: ' . Strings::bin2hex($hash->hash($source)) . "\r\n";
         return $key;
     }
@@ -326,10 +353,10 @@ abstract class PuTTY
      *
      * This is basically the format described in RFC 4716 (https://tools.ietf.org/html/rfc4716)
      */
-    protected static function wrapPublicKey(string $key, string $type) : string
+    protected static function wrapPublicKey(string $key, string $type): string
     {
-        $key = \pack('Na*a*', \strlen($type), $type, $key);
-        $key = "---- BEGIN SSH2 PUBLIC KEY ----\r\n" . 'Comment: "' . \str_replace(['\\', '"'], ['\\\\', '\\"'], self::$comment) . "\"\r\n" . \chunk_split(Strings::base64_encode($key), 64) . '---- END SSH2 PUBLIC KEY ----';
+        $key = pack('Na*a*', strlen($type), $type, $key);
+        $key = "---- BEGIN SSH2 PUBLIC KEY ----\r\n" . 'Comment: "' . str_replace(['\\', '"'], ['\\\\', '\\"'], self::$comment) . "\"\r\n" . chunk_split(Strings::base64_encode($key), 64) . '---- END SSH2 PUBLIC KEY ----';
         return $key;
     }
 }

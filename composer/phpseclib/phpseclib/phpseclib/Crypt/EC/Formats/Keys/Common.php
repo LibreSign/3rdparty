@@ -33,7 +33,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Generic EC Key Parsing Helper functions
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait Common
 {
@@ -46,7 +45,7 @@ trait Common
     /**
      * Initialize static variables
      */
-    private static function initialize_static_variables() : void
+    private static function initialize_static_variables(): void
     {
         if (!self::$oidsLoaded) {
             ASN1::loadOIDs('Curves');
@@ -60,7 +59,7 @@ trait Common
      * If the key contains an implicit curve phpseclib needs the curve
      * to be explicitly provided
      */
-    public static function setImplicitCurve(?BaseCurve $curve) : void
+    public static function setImplicitCurve(?BaseCurve $curve): void
     {
         self::$implicitCurve = $curve;
     }
@@ -68,14 +67,14 @@ trait Common
      * Returns an instance of \phpseclib4\Crypt\EC\BaseCurves\Base based
      * on the curve parameters
      */
-    protected static function loadCurveByParam(array $params) : BaseCurve
+    protected static function loadCurveByParam(array $params): BaseCurve
     {
-        if (\count($params) > 1) {
+        if (count($params) > 1) {
             throw new UnexpectedValueException('No parameters are present');
         }
         if (isset($params['namedCurve'])) {
             $curve = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . $params['namedCurve'];
-            if (!\class_exists($curve)) {
+            if (!class_exists($curve)) {
                 throw new UnsupportedCurveException('Named Curve of ' . $params['namedCurve'] . ' is not supported');
             }
             return new $curve();
@@ -151,7 +150,7 @@ trait Common
      * https://en.wikipedia.org/wiki/Hasse%27s_theorem_on_elliptic_curves
      * https://github.com/openssl/openssl/blob/openssl-3.4.0/crypto/ec/ec_asn1.c#L737-L740
      */
-    private static function checkCurveSize(int $fieldBits, BigInteger $order) : void
+    private static function checkCurveSize(int $fieldBits, BigInteger $order): void
     {
         if ($fieldBits > 661) {
             throw new ResourceLimitException('Fields larger than 661 bits are not supported');
@@ -165,7 +164,7 @@ trait Common
      *
      * Supports both compressed and uncompressed points
      */
-    public static function extractPoint(string $str, BaseCurve $curve) : array
+    public static function extractPoint(string $str, BaseCurve $curve): array
     {
         if ($curve instanceof Montgomery) {
             return [new BigInteger($str, 256)];
@@ -178,9 +177,9 @@ trait Common
                 throw new UnexpectedValueException('The point is empty');
             }
             $y = $str;
-            $y = \strrev($y);
-            $sign = (bool) (\ord($y[0]) & 0x80);
-            $y[0] = $y[0] & \chr(0x7f);
+            $y = strrev($y);
+            $sign = (bool) (ord($y[0]) & 0x80);
+            $y[0] = $y[0] & chr(0x7f);
             $y = new BigInteger($y, 256);
             if ($y->compare($curve->getModulo()) >= 0) {
                 throw new UnexpectedValueException('The Y coordinate should not be >= the modulo');
@@ -200,7 +199,7 @@ trait Common
         if ($str == "\x00") {
             return [];
         }
-        $keylen = \strlen($str);
+        $keylen = strlen($str);
         $order = $curve->getLengthInBytes();
         // point compression is being used
         if ($keylen == $order + 1) {
@@ -209,7 +208,7 @@ trait Common
         }
         // point compression is not being used
         if ($keylen == 2 * $order + 1) {
-            \preg_match("#(.)(.{{$order}})(.{{$order}})#s", $str, $matches);
+            preg_match("#(.)(.{{$order}})(.{{$order}})#s", $str, $matches);
             [, $w, $x, $y] = $matches;
             if ($w != "\x04") {
                 throw new UnexpectedValueException('The first byte of an uncompressed point should be 04 - not ' . Strings::bin2hex($val));
@@ -228,7 +227,7 @@ trait Common
      *
      * @todo Maybe at some point this could be moved to __toString() for each of the curves?
      */
-    private static function encodeParameters(BaseCurve $curve, bool $returnArray = \false, array $options = []) : string|array
+    private static function encodeParameters(BaseCurve $curve, bool $returnArray = \false, array $options = []): string|array
     {
         $useNamedCurves = $options['namedCurve'] ?? self::$useNamedCurves;
         $reflect = new \ReflectionClass($curve);
@@ -328,9 +327,9 @@ trait Common
         }
         if ($curve instanceof BinaryCurve) {
             $modulo = $curve->getModulo();
-            $basis = \count($modulo);
-            $m = \array_shift($modulo);
-            \array_pop($modulo);
+            $basis = count($modulo);
+            $m = array_shift($modulo);
+            array_pop($modulo);
             // the last parameter should always be 0
             //rsort($modulo);
             switch ($basis) {
@@ -347,12 +346,12 @@ trait Common
             }
             $params = ASN1::encodeDER(['m' => new BigInteger($m), 'basis' => $basis, 'parameters' => $modulo], Maps\Characteristic_two::MAP);
             $params = new ASN1\Element($params);
-            $a = \ltrim($curve->getA()->toBytes(), "\x00");
-            if (!\strlen($a)) {
+            $a = ltrim($curve->getA()->toBytes(), "\x00");
+            if (!strlen($a)) {
                 $a = "\x00";
             }
-            $b = \ltrim($curve->getB()->toBytes(), "\x00");
-            if (!\strlen($b)) {
+            $b = ltrim($curve->getB()->toBytes(), "\x00");
+            if (!strlen($b)) {
                 $b = "\x00";
             }
             $data = ['version' => 'ecdpVer1', 'fieldID' => ['fieldType' => 'characteristic-two-field', 'parameters' => $params], 'curve' => ['a' => $a, 'b' => $b], 'base' => "\x04" . $x . $y, 'order' => $order];
@@ -364,43 +363,46 @@ trait Common
      * @param array{curve: BaseCurve, dA: BigInteger} $components
      * @return array{\phpseclib4\Math\PrimeField\Integer}
      */
-    private static function deriveMontgomeryPublicKey(#[\SensitiveParameter] array $components) : array
+    private static function deriveMontgomeryPublicKey(
+        #[\SensitiveParameter]
+        array $components
+    ): array
     {
         $curve = $components['curve'];
         $dA = $components['dA'];
         $forcedEngine = EC::getForcedEngine();
-        $useLibsodium = !isset($forcedEngine) && $curve instanceof Curve25519 && \function_exists('sodium_crypto_box_publickey_from_secretkey');
+        $useLibsodium = !isset($forcedEngine) && $curve instanceof Curve25519 && function_exists('sodium_crypto_box_publickey_from_secretkey');
         if ($forcedEngine === 'libsodium') {
             $useLibsodium = \true;
             if (!$curve instanceof Curve25519) {
                 throw new BadConfigurationException('Engine libsodium is forced but is not supported for Curve448');
             }
-            if (!\function_exists('sodium_crypto_box_publickey_from_secretkey')) {
+            if (!function_exists('sodium_crypto_box_publickey_from_secretkey')) {
                 throw new BadConfigurationException('Engine libsodium is forced but not available');
             }
         }
         if ($useLibsodium) {
             //$r = pack('H*', '0900000000000000000000000000000000000000000000000000000000000000');
             //$QA = sodium_crypto_scalarmult($dA->toBytes(), $r);
-            $QA = \sodium_crypto_box_publickey_from_secretkey(\str_pad($dA->toBytes(), 32, \chr(0), \STR_PAD_LEFT));
-            return [$components['curve']->convertInteger(new BigInteger(\strrev($QA), 256))];
+            $QA = sodium_crypto_box_publickey_from_secretkey(str_pad($dA->toBytes(), 32, chr(0), \STR_PAD_LEFT));
+            return [$components['curve']->convertInteger(new BigInteger(strrev($QA), 256))];
             // @phpstan-ignore return.type (fixed callers use Curve25519/Curve448; Base::convertInteger() exposes only the common integer type)
         }
-        $useOpenSSL = !isset($forcedEngine) && \function_exists('openssl_pkey_get_private');
+        $useOpenSSL = !isset($forcedEngine) && function_exists('openssl_pkey_get_private');
         if ($forcedEngine == 'OpenSSL') {
             $useOpenSSL = \true;
-            if (!\function_exists('openssl_pkey_get_private')) {
+            if (!function_exists('openssl_pkey_get_private')) {
                 throw new BadConfigurationException('Engine OpenSSL is forced but is not available');
             }
         }
         if ($useOpenSSL) {
             $pem = PKCS8::savePrivateKey($dA, $curve, []);
-            $res = \openssl_pkey_get_private($pem);
-            if ($res !== \false && ($details = \openssl_pkey_get_details($res)) !== \false) {
+            $res = openssl_pkey_get_private($pem);
+            if ($res !== \false && ($details = openssl_pkey_get_details($res)) !== \false) {
                 $index = $curve instanceof Curve25519 ? 'x25519' : 'x448';
-                return isset($details[$index]['pub_key']) ? [$curve->convertInteger(new BigInteger(\strrev($details[$index]['pub_key']), 256))] : PKCS8::load($details['key'])['QA'];
+                return isset($details[$index]['pub_key']) ? [$curve->convertInteger(new BigInteger(strrev($details[$index]['pub_key']), 256))] : PKCS8::load($details['key'])['QA'];
             } elseif ($forcedEngine == 'OpenSSL') {
-                throw new BadConfigurationException('Engine OpenSSL is forced but was unable to derive the public key because of ' . \openssl_error_string());
+                throw new BadConfigurationException('Engine OpenSSL is forced but was unable to derive the public key because of ' . openssl_error_string());
             }
         }
         return [$components['curve']->multiplyPoint($components['curve']->getBasePoint(), $components['dA'])[0]];
@@ -411,7 +413,7 @@ trait Common
      * A specified curve has all the coefficients, the base points, etc, explicitly included.
      * A specified curve is a more verbose way of representing a curve
      */
-    public static function useSpecifiedCurve() : void
+    public static function useSpecifiedCurve(): void
     {
         self::$useNamedCurves = \false;
     }
@@ -422,7 +424,7 @@ trait Common
      * know what the coefficients, the base points, etc, are from the name of the curve.
      * A named curve is a more concise way of representing a curve
      */
-    public static function useNamedCurve() : void
+    public static function useNamedCurve(): void
     {
         self::$useNamedCurves = \true;
     }

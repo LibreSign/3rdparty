@@ -26,7 +26,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
  * OpenSSH Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class OpenSSH
 {
@@ -42,9 +41,9 @@ abstract class OpenSSH
     /**
      * Sets the default comment
      */
-    public static function setComment(string $comment) : void
+    public static function setComment(string $comment): void
     {
-        self::$comment = \str_replace(["\r", "\n"], '', $comment);
+        self::$comment = str_replace(["\r", "\n"], '', $comment);
     }
     /**
      * Break a public or private key down into its constituent components
@@ -53,12 +52,17 @@ abstract class OpenSSH
      *
      * @return array<string, mixed>
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         // key format is described here:
         // https://cvsweb.openbsd.org/cgi-bin/cvsweb/src/usr.bin/ssh/PROTOCOL.key?annotate=HEAD
-        if (\str_contains($key, 'BEGIN OPENSSH PRIVATE KEY')) {
-            $key = \preg_replace('#(?:^-.*?-[\\r\\n]*$)|\\s#ms', '', $key);
+        if (str_contains($key, 'BEGIN OPENSSH PRIVATE KEY')) {
+            $key = preg_replace('#(?:^-.*?-[\\r\\n]*$)|\\s#ms', '', $key);
             $key = Strings::base64_decode($key);
             $magic = Strings::shift($key, 15);
             if ($magic != "openssh-key-v1\x00") {
@@ -108,7 +112,7 @@ abstract class OpenSSH
         }
         // trim() so that the trailing newline that's typically present when a key is read from a file
         // (eg. authorized_keys or id_rsa.pub) doesn't wind up in the comment
-        $parts = \preg_split("#[\t ]+#", \trim($key), 3);
+        $parts = preg_split("#[\t ]+#", trim($key), 3);
         if (!isset($parts[1])) {
             $key = Strings::base64_decode($parts[0]);
             $comment = null;
@@ -123,7 +127,7 @@ abstract class OpenSSH
         if (isset($asciiType) && $asciiType != $type) {
             throw new UnexpectedValueException('Two different types of keys are claimed: ' . $asciiType . ' and ' . $type);
         }
-        if (\strlen($key) <= 4) {
+        if (strlen($key) <= 4) {
             throw new UnexpectedValueException('Key appears to be malformed');
         }
         $publicKey = $key;
@@ -132,7 +136,7 @@ abstract class OpenSSH
     /**
      * Enable binary output
      */
-    public static function enableBinaryOutput() : void
+    public static function enableBinaryOutput(): void
     {
         self::$binary = \true;
     }
@@ -141,25 +145,32 @@ abstract class OpenSSH
      *
      * Printable output is what goes into $HOME/.ssh/authorized_key.
      */
-    public static function disableBinaryOutput() : void
+    public static function disableBinaryOutput(): void
     {
         self::$binary = \false;
     }
     /**
      * Checks to see if the type is valid
      */
-    private static function checkType(string $candidate) : void
+    private static function checkType(string $candidate): void
     {
-        if (!\in_array($candidate, static::$types)) {
-            throw new UnexpectedValueException("The key type ({$candidate}) is not equal to: " . \implode(',', static::$types));
+        if (!in_array($candidate, static::$types)) {
+            throw new UnexpectedValueException("The key type ({$candidate}) is not equal to: " . implode(',', static::$types));
         }
     }
     /**
      * Wrap a private key appropriately
      */
-    protected static function wrapPrivateKey(string $publicKey, #[\SensitiveParameter] string $privateKey, #[\SensitiveParameter] ?string $password, array $options) : string
+    protected static function wrapPrivateKey(
+        string $publicKey,
+        #[\SensitiveParameter]
+        string $privateKey,
+        #[\SensitiveParameter]
+        ?string $password,
+        array $options
+    ): string
     {
-        [, $checkint] = \unpack('N', \random_bytes(4));
+        [, $checkint] = unpack('N', random_bytes(4));
         $comment = $options['comment'] ?? self::$comment;
         $paddedKey = Strings::packSSH2('NN', $checkint, $checkint) . $privateKey . Strings::packSSH2('s', $comment);
         $usesEncryption = isset($password);
@@ -171,15 +182,15 @@ abstract class OpenSSH
           of the cipher block size or 8, whichever is larger.
         */
         $blockSize = $usesEncryption ? 16 : 8;
-        $paddingLength = ($blockSize - 1) * \strlen($paddedKey) % $blockSize;
+        $paddingLength = ($blockSize - 1) * strlen($paddedKey) % $blockSize;
         for ($i = 1; $i <= $paddingLength; $i++) {
-            $paddedKey .= \chr($i);
+            $paddedKey .= chr($i);
         }
         if (!$usesEncryption) {
             $key = Strings::packSSH2('sssNss', 'none', 'none', '', 1, $publicKey, $paddedKey);
         } else {
             $rounds = $options['rounds'] ?? 16;
-            $salt = \random_bytes(16);
+            $salt = random_bytes(16);
             $kdfoptions = Strings::packSSH2('sN', $salt, $rounds);
             $crypto = new AES('ctr');
             $crypto->setPassword($password, 'bcrypt', $salt, $rounds, 32);
@@ -187,6 +198,6 @@ abstract class OpenSSH
             $key = Strings::packSSH2('sssNss', 'aes256-ctr', 'bcrypt', $kdfoptions, 1, $publicKey, $paddedKey);
         }
         $key = "openssh-key-v1\x00{$key}";
-        return "-----BEGIN OPENSSH PRIVATE KEY-----\n" . \chunk_split(Strings::base64_encode($key), 70, "\n") . "-----END OPENSSH PRIVATE KEY-----\n";
+        return "-----BEGIN OPENSSH PRIVATE KEY-----\n" . chunk_split(Strings::base64_encode($key), 70, "\n") . "-----END OPENSSH PRIVATE KEY-----\n";
     }
 }

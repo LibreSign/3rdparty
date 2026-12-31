@@ -8,7 +8,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\ProtectionOptionsDt
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\ProtectPdfRequestDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\PdfProtectionService;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignerException;
-/** @internal */
 final class PdfProtectionBuilder
 {
     private ?PdfContentDto $content = null;
@@ -16,21 +15,21 @@ final class PdfProtectionBuilder
     public function __construct(private readonly PdfProtectionService $service)
     {
     }
-    public static function new(PdfProtectionService $service) : self
+    public static function new(PdfProtectionService $service): self
     {
         return new self($service);
     }
-    public function withPdfContent(string $content) : self
+    public function withPdfContent(string $content): self
     {
         $this->content = new PdfContentDto($content);
         return $this;
     }
-    public function withProtection(ProtectionOptionsDto $options) : self
+    public function withProtection(ProtectionOptionsDto $options): self
     {
         $this->options = $options;
         return $this;
     }
-    public function protect() : string
+    public function protect(): string
     {
         if ($this->content === null) {
             throw new SignerException('PDF content is required. Use withPdfContent().');

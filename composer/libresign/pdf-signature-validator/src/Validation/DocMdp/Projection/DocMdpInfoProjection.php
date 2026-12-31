@@ -10,12 +10,11 @@ use UnexpectedValueException;
 /**
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpInfoProjection
 {
     /** @param array<int,PdfObject> $remaining */
-    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, ?string $previous, ?string $current) : void
+    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array &$remaining, ?string $previous, ?string $current): void
     {
         if ($current === null) {
             return;
@@ -41,10 +40,10 @@ final class DocMdpInfoProjection
      * @param array<string,string> $old
      * @param array<string,string> $new
      */
-    private function checkEntries(array $old, array $new) : void
+    private function checkEntries(array $old, array $new): void
     {
-        foreach (\array_keys($old + $new) as $key) {
-            if (($old[$key] ?? null) !== ($new[$key] ?? null) && (!\in_array($key, ['/ModDate', '/Producer'], \true) || \preg_match('/^<[0-9a-f]*>$/D', $new[$key] ?? '') !== 1)) {
+        foreach (array_keys($old + $new) as $key) {
+            if (($old[$key] ?? null) !== ($new[$key] ?? null) && (!in_array($key, ['/ModDate', '/Producer'], \true) || preg_match('/^<[0-9a-f]*>$/D', $new[$key] ?? '') !== 1)) {
                 throw new UnexpectedValueException('Non-ancillary information change');
             }
         }

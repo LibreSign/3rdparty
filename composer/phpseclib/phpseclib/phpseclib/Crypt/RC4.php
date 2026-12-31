@@ -48,7 +48,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
  * Pure-PHP implementation of RC4.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class RC4 extends StreamCipher
 {
@@ -80,7 +79,7 @@ class RC4 extends StreamCipher
      *
      * @see Common\SymmetricKey::__construct()
      */
-    protected function isValidEngineHelper(int $engine) : bool
+    protected function isValidEngineHelper(int $engine): bool
     {
         if ($engine == self::ENGINE_OPENSSL) {
             if ($this->continuousBuffer) {
@@ -89,7 +88,7 @@ class RC4 extends StreamCipher
             // quoting https://www.openssl.org/news/openssl-3.0-notes.html, OpenSSL 3.0.1
             // "Moved all variations of the EVP ciphers CAST5, BF, IDEA, SEED, RC2, RC4, RC5, and DES to the legacy provider"
             // in theory openssl_get_cipher_methods() should catch this but, on GitHub Actions, at least, it does not
-            if (\defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
+            if (defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
                 return \false;
             }
             $this->cipher_name_openssl = 'rc4-40';
@@ -103,7 +102,7 @@ class RC4 extends StreamCipher
      *
      * @throws LengthException if the key length is invalid
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         if ($length < 8 || $length > 2048) {
             throw new LengthException('Key size of ' . $length . ' bits is not supported by this algorithm. Only keys between 1 and 256 bytes are supported');
@@ -116,9 +115,12 @@ class RC4 extends StreamCipher
      *
      * Keys can be between 1 and 256 bytes long.
      */
-    public function setKey(#[\SensitiveParameter] string $key) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key
+    ): void
     {
-        $length = \strlen($key);
+        $length = strlen($key);
         if ($length < 1 || $length > 256) {
             throw new LengthException('Key size of ' . $length . ' bytes is not supported by RC4. Keys must be between 1 and 256 bytes long');
         }
@@ -131,7 +133,10 @@ class RC4 extends StreamCipher
      * @see Common\SymmetricKey::decrypt()
      * @see self::crypt()
      */
-    public function encrypt(#[\SensitiveParameter] string $plaintext) : string
+    public function encrypt(
+        #[\SensitiveParameter]
+        string $plaintext
+    ): string
     {
         if (!isset($this->engine) || $this->engine != self::ENGINE_INTERNAL) {
             return parent::encrypt($plaintext);
@@ -148,7 +153,7 @@ class RC4 extends StreamCipher
      * @see Common\SymmetricKey::encrypt()
      * @see self::crypt()
      */
-    public function decrypt(string $ciphertext) : string
+    public function decrypt(string $ciphertext): string
     {
         if (!isset($this->engine) || $this->engine != self::ENGINE_INTERNAL) {
             return parent::decrypt($ciphertext);
@@ -158,7 +163,7 @@ class RC4 extends StreamCipher
     /**
      * Encrypts a block
      */
-    protected function encryptBlock(string $in) : string
+    protected function encryptBlock(string $in): string
     {
         // RC4 does not utilize this method
         return '';
@@ -166,7 +171,7 @@ class RC4 extends StreamCipher
     /**
      * Decrypts a block
      */
-    protected function decryptBlock(string $in) : string
+    protected function decryptBlock(string $in): string
     {
         // RC4 does not utilize this method
         return '';
@@ -176,14 +181,14 @@ class RC4 extends StreamCipher
      *
      * @see Common\SymmetricKey::_setupKey()
      */
-    protected function setupKey() : void
+    protected function setupKey(): void
     {
         $key = $this->key;
-        $keyLength = \strlen($key);
-        $keyStream = \range(0, 255);
+        $keyLength = strlen($key);
+        $keyStream = range(0, 255);
         $j = 0;
         for ($i = 0; $i < 256; $i++) {
-            $j = $j + $keyStream[$i] + \ord($key[$i % $keyLength]) & 255;
+            $j = $j + $keyStream[$i] + ord($key[$i % $keyLength]) & 255;
             $temp = $keyStream[$i];
             $keyStream[$i] = $keyStream[$j];
             $keyStream[$j] = $temp;
@@ -204,7 +209,11 @@ class RC4 extends StreamCipher
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    private function crypt(#[\SensitiveParameter] string $text, int $mode) : string
+    private function crypt(
+        #[\SensitiveParameter]
+        string $text,
+        int $mode
+    ): string
     {
         if ($this->changed) {
             $this->setup();
@@ -219,7 +228,7 @@ class RC4 extends StreamCipher
             $j = $stream[1];
             $keyStream = $stream[2];
         }
-        $len = \strlen($text);
+        $len = strlen($text);
         for ($k = 0; $k < $len; ++$k) {
             $i = $i + 1 & 255;
             $ksi = $keyStream[$i];
@@ -227,7 +236,7 @@ class RC4 extends StreamCipher
             $ksj = $keyStream[$j];
             $keyStream[$i] = $ksj;
             $keyStream[$j] = $ksi;
-            $text[$k] = $text[$k] ^ \chr($keyStream[$ksj + $ksi & 255]);
+            $text[$k] = $text[$k] ^ chr($keyStream[$ksj + $ksi & 255]);
         }
         return $text;
     }

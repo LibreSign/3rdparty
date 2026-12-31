@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\mikehaertl\tmp\File;
  *
  * @author Burak Usgurlu <burak@uskur.com.tr>
  * @license http://www.opensource.org/licenses/MIT
- * @internal
  */
 class InfoFile extends File
 {
@@ -81,11 +80,11 @@ class InfoFile extends File
         if ($directory === null) {
             $directory = self::getTempDir();
         }
-        $tempName = \tempnam($directory, $prefix);
+        $tempName = tempnam($directory, $prefix);
         $newName = $tempName . $suffix;
-        \rename($tempName, $newName);
+        rename($tempName, $newName);
         $this->_fileName = $newName;
-        if ($encoding !== 'UTF-8' && !\function_exists('mb_convert_encoding')) {
+        if ($encoding !== 'UTF-8' && !function_exists('mb_convert_encoding')) {
             throw new Exception('mbstring extension required.');
         }
         $fields = '';
@@ -94,9 +93,9 @@ class InfoFile extends File
             $fields .= self::renderBlock($block, $items, $encoding);
         }
         // Use fwrite, since file_put_contents() messes around with character encoding
-        $fp = \fopen($this->_fileName, 'w');
-        \fwrite($fp, $fields);
-        \fclose($fp);
+        $fp = fopen($this->_fileName, 'w');
+        fwrite($fp, $fields);
+        fclose($fp);
     }
     /**
      * Normalize the input data
@@ -107,17 +106,17 @@ class InfoFile extends File
      * @param array $data the data to normalize
      * @return array a normalized array in the format described in the constructor
      */
-    private static function normalize(array $data) : array
+    private static function normalize(array $data): array
     {
         $normalized = array();
         foreach ($data as $key => $value) {
-            if (\in_array($key, self::$documentInfoFields)) {
+            if (in_array($key, self::$documentInfoFields)) {
                 $normalized['Info'][$key] = $value;
-            } elseif (\is_array($value)) {
+            } elseif (is_array($value)) {
                 if (!isset($normalized[$key])) {
                     $normalized[$key] = array();
                 }
-                $normalized[$key] = \array_merge($normalized[$key], $value);
+                $normalized[$key] = array_merge($normalized[$key], $value);
             }
         }
         return $normalized;
@@ -130,7 +129,7 @@ class InfoFile extends File
      * @param string $encoding the encoding of the item data
      * @return string the rendered fields
      */
-    private static function renderBlock(string $block, array $items, string $encoding) : string
+    private static function renderBlock(string $block, array $items, string $encoding): string
     {
         $fields = '';
         foreach ($items as $key => $value) {
@@ -155,13 +154,13 @@ class InfoFile extends File
      * @param bool $isInfo whether it's an 'Info' field
      * @return string the rendered field
      */
-    private static function renderField(string $prefix, string $key, string $value, string $encoding, bool $isInfo) : string
+    private static function renderField(string $prefix, string $key, string $value, string $encoding, bool $isInfo): string
     {
         if ($encoding !== 'UTF-8') {
-            $value = \mb_convert_encoding($value, 'UTF-8', $encoding);
-            $key = \mb_convert_encoding($key, 'UTF-8', $encoding);
-            $value = \defined('ENT_XML1') ? \htmlspecialchars($value, \ENT_XML1, 'UTF-8') : \htmlspecialchars($value);
-            $key = \defined('ENT_XML1') ? \htmlspecialchars($key, \ENT_XML1, 'UTF-8') : \htmlspecialchars($key);
+            $value = mb_convert_encoding($value, 'UTF-8', $encoding);
+            $key = mb_convert_encoding($key, 'UTF-8', $encoding);
+            $value = defined('ENT_XML1') ? htmlspecialchars($value, \ENT_XML1, 'UTF-8') : htmlspecialchars($value);
+            $key = defined('ENT_XML1') ? htmlspecialchars($key, \ENT_XML1, 'UTF-8') : htmlspecialchars($key);
         }
         if ($isInfo) {
             return "InfoBegin\nInfoKey: {$key}\nInfoValue: {$value}\n";

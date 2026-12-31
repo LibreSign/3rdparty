@@ -32,7 +32,7 @@ use OCA\Libresign\Vendor\Twig\Token;
 final class DotExpressionParser extends AbstractExpressionParser implements InfixExpressionParserInterface, ExpressionParserDescriptionInterface
 {
     use ArgumentsTrait;
-    public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
     {
         $nullSafe = '?.' === $token->getValue();
         $stream = $parser->getStream();
@@ -45,7 +45,7 @@ final class DotExpressionParser extends AbstractExpressionParser implements Infi
             $stream->expect(Token::PUNCTUATION_TYPE, ')');
         } else {
             $token = $stream->next();
-            if ($token->test(Token::NAME_TYPE) || $token->test(Token::NUMBER_TYPE) || $token->test(Token::OPERATOR_TYPE) && \preg_match(Lexer::REGEX_NAME, $token->getValue())) {
+            if ($token->test(Token::NAME_TYPE) || $token->test(Token::NUMBER_TYPE) || $token->test(Token::OPERATOR_TYPE) && preg_match(Lexer::REGEX_NAME, $token->getValue())) {
                 $attribute = new ConstantExpression($token->getValue(), $token->getLine());
             } else {
                 throw new SyntaxError(\sprintf('Expected name or number, got value "%s" of type "%s".', $token->getValue(), $token->toEnglish()), $token->getLine(), $stream->getSourceContext());
@@ -64,23 +64,23 @@ final class DotExpressionParser extends AbstractExpressionParser implements Infi
         }
         return new GetAttrExpression($expr, $attribute, $arguments, $type, $lineno, $nullSafe);
     }
-    public function getName() : string
+    public function getName(): string
     {
         return '.';
     }
-    public function getAliases() : array
+    public function getAliases(): array
     {
         return ['?.'];
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Get an attribute on a variable';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 512;
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return InfixAssociativity::Left;
     }

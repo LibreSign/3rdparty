@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
  * Interface for node visitor classes.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 interface NodeVisitorInterface
 {
@@ -25,13 +24,13 @@ interface NodeVisitorInterface
      *
      * @return Node The modified node
      */
-    public function enterNode(Node $node, Environment $env) : Node;
+    public function enterNode(Node $node, Environment $env): Node;
     /**
      * Called after child nodes are visited.
      *
      * @return Node|null The modified node or null if the node must be removed
      */
-    public function leaveNode(Node $node, Environment $env) : ?Node;
+    public function leaveNode(Node $node, Environment $env): ?Node;
     /**
      * Returns the priority for this visitor.
      *

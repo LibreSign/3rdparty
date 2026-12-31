@@ -18,7 +18,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\Common;
  * Base Class for all stream cipher classes
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class StreamCipher extends SymmetricKey
 {
@@ -42,7 +41,7 @@ abstract class StreamCipher extends SymmetricKey
     /**
      * Stream ciphers not use an IV
      */
-    public function usesIV() : bool
+    public function usesIV(): bool
     {
         return \false;
     }

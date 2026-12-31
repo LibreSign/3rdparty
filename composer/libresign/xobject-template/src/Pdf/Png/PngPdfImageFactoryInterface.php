@@ -9,5 +9,5 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\EmbeddedPdfImage;
 /** @internal */
 interface PngPdfImageFactoryInterface
 {
-    public function create(string $contents) : EmbeddedPdfImage;
+    public function create(string $contents): EmbeddedPdfImage;
 }

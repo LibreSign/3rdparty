@@ -29,7 +29,7 @@ final class FunctionExpressionParser extends AbstractExpressionParser implements
 {
     use ArgumentsTrait;
     private $readyNodes = [];
-    public function parse(Parser $parser, AbstractExpression $expr, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $expr, Token $token): AbstractExpression
     {
         $line = $token->getLine();
         if (!$expr instanceof NameExpression) {
@@ -40,7 +40,7 @@ final class FunctionExpressionParser extends AbstractExpressionParser implements
         // it is resolved through the "function" imported symbol registered by
         // FromTokenParser, which maps the local alias to the macro name and the
         // template it comes from.
-        if (null !== ($alias = $parser->getImportedSymbol('function', $name))) {
+        if (null !== $alias = $parser->getImportedSymbol('function', $name)) {
             $arguments = $this->parseCallableArguments($parser, $line, \false, \true);
             $node = new MacroReferenceExpression($alias['node']->getNode('var'), $alias['name'], $arguments, $line);
             $node->setHasCallParentheses(\true);
@@ -62,24 +62,24 @@ final class FunctionExpressionParser extends AbstractExpressionParser implements
         if (!isset($this->readyNodes[$class = $function->getNodeClass()])) {
             $this->readyNodes[$class] = (bool) (new \ReflectionClass($class))->getConstructor()->getAttributes(FirstClassTwigCallableReady::class);
         }
-        if (!($ready = $this->readyNodes[$class])) {
+        if (!$ready = $this->readyNodes[$class]) {
             trigger_deprecation('twig/twig', '3.12', 'Twig node "%s" is not marked as ready for passing a "TwigFunction" in the constructor instead of its name; please update your code and then add #[FirstClassTwigCallableReady] attribute to the constructor.', $class);
         }
         return new $class($ready ? $function : $function->getName(), $args, $line);
     }
-    public function getName() : string
+    public function getName(): string
     {
         return '(';
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'Twig function call';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return 512;
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return InfixAssociativity::Left;
     }

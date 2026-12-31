@@ -18,15 +18,14 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
  *  {{ var is none }}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class NullTest extends TestExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('(null === ')->subcompile($this->getNode('node'))->raw(')');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // `=== null` is strict, no coercion
         return [];

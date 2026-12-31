@@ -38,7 +38,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types\ExplicitNull;
  * PKCS#8 Formatted Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS8 extends PKCS
 {
@@ -68,11 +67,11 @@ abstract class PKCS8 extends PKCS
     /**
      * Initialize static variables
      */
-    private static function initialize_static_variables() : void
+    private static function initialize_static_variables(): void
     {
         if (!isset(self::$childOIDsLoaded[static::class])) {
             if (static::OID_NAME !== '') {
-                ASN1::loadOIDs(\is_array(static::OID_NAME) ? \array_combine(static::OID_NAME, static::OID_VALUE) : [(string) static::OID_NAME => static::OID_VALUE]);
+                ASN1::loadOIDs(is_array(static::OID_NAME) ? array_combine(static::OID_NAME, static::OID_VALUE) : [(string) static::OID_NAME => static::OID_VALUE]);
             }
             self::$childOIDsLoaded[static::class] = \true;
         }
@@ -84,10 +83,15 @@ abstract class PKCS8 extends PKCS
     /**
      * Break a public or private key down into its constituent components
      */
-    protected static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    protected static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        $isPublic = \str_contains($key, 'PUBLIC');
-        $isPrivate = \str_contains($key, 'PRIVATE');
+        $isPublic = str_contains($key, 'PUBLIC');
+        $isPrivate = str_contains($key, 'PRIVATE');
         $decoded = self::preParse($key);
         $meta = [];
         try {
@@ -96,7 +100,7 @@ abstract class PKCS8 extends PKCS
         } catch (\Exception) {
             $decrypted = \false;
         }
-        if (\is_array($decrypted)) {
+        if (is_array($decrypted)) {
             if (!isset($password)) {
                 throw new PasswordNeededException('Key is encrypted but no password has been provided');
             }
@@ -111,28 +115,26 @@ abstract class PKCS8 extends PKCS
         } catch (\Exception) {
             $private = \false;
         }
-        if (\is_array($private)) {
+        if (is_array($private)) {
             if ($isPublic) {
                 throw new UnexpectedValueException('Human readable string claims public key but DER encoded string claims private key');
             }
             if (isset($private['privateKeyAlgorithm']['parameters']) && !$private['privateKeyAlgorithm']['parameters'] instanceof ASN1\Element) {
                 $private['privateKeyAlgorithm']['parameters'] = new ASN1\Element($private['privateKeyAlgorithm']['parameters']->getEncoded());
             }
-            if (\is_array(static::OID_NAME)) {
-                if (!\in_array($private['privateKeyAlgorithm']['algorithm'], static::OID_NAME)) {
+            if (is_array(static::OID_NAME)) {
+                if (!in_array($private['privateKeyAlgorithm']['algorithm'], static::OID_NAME)) {
                     throw new UnsupportedAlgorithmException($private['privateKeyAlgorithm']['algorithm'] . ' is not a supported key type');
                 }
-            } else {
-                if ($private['privateKeyAlgorithm']['algorithm'] != static::OID_NAME) {
-                    throw new UnsupportedAlgorithmException('Only ' . static::OID_NAME . ' keys are supported; this is a ' . $private['privateKeyAlgorithm']['algorithm'] . ' key');
-                }
+            } else if ($private['privateKeyAlgorithm']['algorithm'] != static::OID_NAME) {
+                throw new UnsupportedAlgorithmException('Only ' . static::OID_NAME . ' keys are supported; this is a ' . $private['privateKeyAlgorithm']['algorithm'] . ' key');
             }
             if (isset($private['publicKey'])) {
                 $private['publicKey'] = (string) $private['publicKey'];
                 if ($private['publicKey'][0] != "\x00") {
-                    throw new UnexpectedValueException('The first byte of the public key should be null - not ' . \bin2hex($private['publicKey'][0]));
+                    throw new UnexpectedValueException('The first byte of the public key should be null - not ' . bin2hex($private['publicKey'][0]));
                 }
-                $private['publicKey'] = \substr($private['publicKey'], 1);
+                $private['publicKey'] = substr($private['publicKey'], 1);
             }
             return $private + $meta;
         }
@@ -146,26 +148,24 @@ abstract class PKCS8 extends PKCS
         } catch (\Exception) {
             $public = \false;
         }
-        if (\is_array($public)) {
+        if (is_array($public)) {
             if ($isPrivate) {
                 throw new UnexpectedValueException('Human readable string claims private key but DER encoded string claims public key');
             }
             if (((string) $public['publicKey'])[0] != "\x00") {
-                throw new UnexpectedValueException('The first byte of the public key should be null - not ' . \bin2hex($public['publicKey'][0]));
+                throw new UnexpectedValueException('The first byte of the public key should be null - not ' . bin2hex($public['publicKey'][0]));
             }
-            if (\is_array(static::OID_NAME)) {
-                if (!\in_array($public['publicKeyAlgorithm']['algorithm'], static::OID_NAME)) {
+            if (is_array(static::OID_NAME)) {
+                if (!in_array($public['publicKeyAlgorithm']['algorithm'], static::OID_NAME)) {
                     throw new UnsupportedAlgorithmException($public['publicKeyAlgorithm']['algorithm'] . ' is not a supported key type');
                 }
-            } else {
-                if ($public['publicKeyAlgorithm']['algorithm'] != static::OID_NAME) {
-                    throw new UnsupportedAlgorithmException('Only ' . static::OID_NAME . ' keys are supported; this is a ' . $public['publicKeyAlgorithm']['algorithm'] . ' key');
-                }
+            } else if ($public['publicKeyAlgorithm']['algorithm'] != static::OID_NAME) {
+                throw new UnsupportedAlgorithmException('Only ' . static::OID_NAME . ' keys are supported; this is a ' . $public['publicKeyAlgorithm']['algorithm'] . ' key');
             }
             if (isset($public['publicKeyAlgorithm']['parameters']) && !$public['publicKeyAlgorithm']['parameters'] instanceof ASN1\Element) {
                 $public['publicKeyAlgorithm']['parameters'] = new ASN1\Element($public['publicKeyAlgorithm']['parameters']->getEncoded());
             }
-            $public['publicKey'] = \substr((string) $public['publicKey'], 1);
+            $public['publicKey'] = substr((string) $public['publicKey'], 1);
             return $public;
         }
         throw new UnexpectedValueException('Unable to parse using either OneAsymmetricKey or PublicKeyInfo ASN1 maps');
@@ -173,24 +173,32 @@ abstract class PKCS8 extends PKCS
     /**
      * Enable binary output (DER)
      */
-    public static function enableBinaryOutput() : void
+    public static function enableBinaryOutput(): void
     {
         self::$binary = \true;
     }
     /**
      * Disable binary output (ie. enable PEM)
      */
-    public static function disableBinaryOutput() : void
+    public static function disableBinaryOutput(): void
     {
         self::$binary = \false;
     }
     /**
      * Wrap a private key appropriately
      */
-    protected static function wrapPrivateKey(#[\SensitiveParameter] string $key, Element|BaseType $params = new ExplicitNull(), #[\SensitiveParameter] ?string $password = null, ?string $oid = null, array $options = []) : string
+    protected static function wrapPrivateKey(
+        #[\SensitiveParameter]
+        string $key,
+        Element|BaseType $params = new ExplicitNull(),
+        #[\SensitiveParameter]
+        ?string $password = null,
+        ?string $oid = null,
+        array $options = []
+    ): string
     {
         self::initialize_static_variables();
-        $key = ['version' => 'v1', 'privateKeyAlgorithm' => ['algorithm' => \is_string(static::OID_NAME) ? static::OID_NAME : $oid], 'privateKey' => $key];
+        $key = ['version' => 'v1', 'privateKeyAlgorithm' => ['algorithm' => is_string(static::OID_NAME) ? static::OID_NAME : $oid], 'privateKey' => $key];
         if ($oid != 'id-Ed25519' && $oid != 'id-Ed448' && $oid != 'id-X25519' && $oid != 'id-X448') {
             $key['privateKeyAlgorithm']['parameters'] = $params;
         }
@@ -210,20 +218,20 @@ abstract class PKCS8 extends PKCS
             if ($options['binary'] ?? self::$binary) {
                 return $key;
             }
-            return "-----BEGIN ENCRYPTED PRIVATE KEY-----\r\n" . \chunk_split(Strings::base64_encode($key), 64) . "-----END ENCRYPTED PRIVATE KEY-----";
+            return "-----BEGIN ENCRYPTED PRIVATE KEY-----\r\n" . chunk_split(Strings::base64_encode($key), 64) . "-----END ENCRYPTED PRIVATE KEY-----";
         }
         if ($options['binary'] ?? self::$binary) {
             return $key;
         }
-        return "-----BEGIN PRIVATE KEY-----\r\n" . \chunk_split(Strings::base64_encode($key), 64) . "-----END PRIVATE KEY-----";
+        return "-----BEGIN PRIVATE KEY-----\r\n" . chunk_split(Strings::base64_encode($key), 64) . "-----END PRIVATE KEY-----";
     }
     /**
      * Wrap a public key appropriately
      */
-    protected static function wrapPublicKey(string $key, Element|BaseType $params = new ExplicitNull(), ?string $oid = null, array $options = []) : string
+    protected static function wrapPublicKey(string $key, Element|BaseType $params = new ExplicitNull(), ?string $oid = null, array $options = []): string
     {
         self::initialize_static_variables();
-        $key = ['publicKeyAlgorithm' => ['algorithm' => \is_string(static::OID_NAME) ? static::OID_NAME : $oid], 'publicKey' => "\x00" . $key];
+        $key = ['publicKeyAlgorithm' => ['algorithm' => is_string(static::OID_NAME) ? static::OID_NAME : $oid], 'publicKey' => "\x00" . $key];
         if ($oid != 'id-Ed25519' && $oid != 'id-Ed448' && $oid != 'id-X25519' && $oid != 'id-X448') {
             $key['publicKeyAlgorithm']['parameters'] = $params;
         }
@@ -231,12 +239,15 @@ abstract class PKCS8 extends PKCS
         if ($options['binary'] ?? self::$binary) {
             return $key;
         }
-        return "-----BEGIN PUBLIC KEY-----\r\n" . \chunk_split(Strings::base64_encode($key), 64) . "-----END PUBLIC KEY-----";
+        return "-----BEGIN PUBLIC KEY-----\r\n" . chunk_split(Strings::base64_encode($key), 64) . "-----END PUBLIC KEY-----";
     }
     /**
      * Perform some preliminary parsing of the key
      */
-    private static function preParse(#[\SensitiveParameter] string $key) : array
+    private static function preParse(
+        #[\SensitiveParameter]
+        string $key
+    ): array
     {
         self::initialize_static_variables();
         if (self::$format != self::MODE_DER) {
@@ -255,7 +266,10 @@ abstract class PKCS8 extends PKCS
     /**
      * Returns the encryption parameters used by the key
      */
-    public static function extractEncryptionAlgorithm(#[\SensitiveParameter] string $key) : array
+    public static function extractEncryptionAlgorithm(
+        #[\SensitiveParameter]
+        string $key
+    ): array
     {
         $decoded = self::preParse($key);
         $r = ASN1::map($decoded, Maps\EncryptedPrivateKeyInfo::MAP)->toArray();

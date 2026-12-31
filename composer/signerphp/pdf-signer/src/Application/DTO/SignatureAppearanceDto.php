@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO;
 
-/** @internal */
 final readonly class SignatureAppearanceDto
 {
     /**
@@ -20,7 +19,7 @@ final readonly class SignatureAppearanceDto
     /**
      * @return array{0: float|int, 1: float|int, 2: float|int, 3: float|int}
      */
-    public function normalizedRect() : array
+    public function normalizedRect(): array
     {
         return [$this->rect[0] ?? 0, $this->rect[1] ?? 0, $this->rect[2] ?? 0, $this->rect[3] ?? 0];
     }

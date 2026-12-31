@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * DSA Private Key
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 final class PrivateKey extends DSA implements Common\PrivateKey
 {
@@ -52,7 +51,7 @@ final class PrivateKey extends DSA implements Common\PrivateKey
      *
      * @see self::getPrivateKey()
      */
-    public function getPublicKey() : PublicKey
+    public function getPublicKey(): PublicKey
     {
         $type = self::validatePlugin('Keys', 'PKCS8', 'savePublicKey');
         $this->y ??= $this->g->powMod($this->x, $this->p);
@@ -67,13 +66,13 @@ final class PrivateKey extends DSA implements Common\PrivateKey
      *
      * @see self::verify()
      */
-    public function sign(string|Signable $source) : string|array
+    public function sign(string|Signable $source): string|array
     {
         $format = $this->sigFormat;
         if (self::$forcedEngine === 'libsodium') {
             throw new BadConfigurationException('Engine libsodium is forced but unsupported for DSA');
         }
-        if (self::$forcedEngine === 'OpenSSL' && !\function_exists('openssl_get_md_methods')) {
+        if (self::$forcedEngine === 'OpenSSL' && !function_exists('openssl_get_md_methods')) {
             throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for DSA');
         }
         if ($source instanceof Signable) {
@@ -86,10 +85,10 @@ final class PrivateKey extends DSA implements Common\PrivateKey
         } else {
             $message = $source;
         }
-        if (\function_exists('openssl_get_md_methods') && self::$forcedEngine !== 'PHP') {
-            if (\in_array($this->hash->getHash(), \openssl_get_md_methods())) {
+        if (function_exists('openssl_get_md_methods') && self::$forcedEngine !== 'PHP') {
+            if (in_array($this->hash->getHash(), openssl_get_md_methods())) {
                 $signature = '';
-                $result = \openssl_sign($message, $signature, $this->withPassword()->toString('PKCS8'), $this->hash->getHash());
+                $result = openssl_sign($message, $signature, $this->withPassword()->toString('PKCS8'), $this->hash->getHash());
                 if ($result) {
                     if ($this->shortFormat == 'ASN1') {
                         if ($source instanceof Signable) {
@@ -101,14 +100,14 @@ final class PrivateKey extends DSA implements Common\PrivateKey
                     $r = $loaded['r'];
                     $s = $loaded['s'];
                     if ($source instanceof Signable) {
-                        if (\is_array($signature)) {
+                        if (is_array($signature)) {
                             throw new UnsupportedValueException('The Raw signature format cannot be used with Signable objects');
                         }
                         $source->setSignature($signature);
                     }
                     return $format::save($r, $s);
                 } elseif (self::$forcedEngine === 'OpenSSL') {
-                    throw new BadConfigurationException('Engine OpenSSL is forced but was unable to create signature because of ' . \openssl_error_string());
+                    throw new BadConfigurationException('Engine OpenSSL is forced but was unable to create signature because of ' . openssl_error_string());
                 }
             } elseif (self::$forcedEngine === 'OpenSSL') {
                 throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for DSA / ' . $this->hash->getHash());
@@ -140,13 +139,13 @@ final class PrivateKey extends DSA implements Common\PrivateKey
     /**
      * Returns the private key as a string
      */
-    public function toString(string $type, array $options = []) : string
+    public function toString(string $type, array $options = []): string
     {
         $type = self::validatePlugin('Keys', $type, 'savePrivateKey');
         $this->y ??= $this->g->powMod($this->x, $this->p);
         return $type::savePrivateKey($this->p, $this->q, $this->g, $this->y, $this->x, $this->password, $options);
     }
-    public function toArray() : array
+    public function toArray(): array
     {
         $this->y ??= $this->g->powMod($this->x, $this->p);
         return ['p' => clone $this->p, 'q' => clone $this->q, 'g' => clone $this->g, 'y' => clone $this->y, 'x' => clone $this->x];

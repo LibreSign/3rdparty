@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Css;
 
 use OCA\Libresign\Vendor\Mpdf\Exception\InvalidArgumentException;
-/** @internal */
 class BorderMerger
 {
     /**
@@ -39,22 +38,22 @@ class BorderMerger
         // Merges $a['BORDER-TOP-STYLE'] to $cssProperties['BORDER-TOP'] etc.
         $defaults = ['WIDTH' => '0px', 'STYLE' => 'none', 'COLOR' => '#000000'];
         $borderKey = 'BORDER-' . $side;
-        $currentBorder = isset($cssProperties[$borderKey]) ? \trim($cssProperties[$borderKey]) : '';
+        $currentBorder = isset($cssProperties[$borderKey]) ? trim($cssProperties[$borderKey]) : '';
         foreach (['STYLE', 'WIDTH', 'COLOR'] as $el) {
             $propertyKey = $borderKey . '-' . $el;
             if (!isset($properties[$propertyKey])) {
                 continue;
             }
-            $value = \trim($properties[$propertyKey]);
+            $value = trim($properties[$propertyKey]);
             if ($currentBorder) {
                 // Update existing border value
                 if ($el === 'STYLE') {
-                    $cssProperties[$borderKey] = \preg_replace('/(\\S+)\\s+(\\S+)\\s+(\\S+)/', '\\1 ' . $value . ' \\3', $currentBorder);
+                    $cssProperties[$borderKey] = preg_replace('/(\\S+)\\s+(\\S+)\\s+(\\S+)/', '\\1 ' . $value . ' \\3', $currentBorder);
                 } elseif ($el === 'WIDTH') {
-                    $cssProperties[$borderKey] = \preg_replace('/(\\S+)\\s+(\\S+)\\s+(\\S+)/', $value . ' \\2 \\3', $currentBorder);
+                    $cssProperties[$borderKey] = preg_replace('/(\\S+)\\s+(\\S+)\\s+(\\S+)/', $value . ' \\2 \\3', $currentBorder);
                 } else {
                     // COLOR
-                    $cssProperties[$borderKey] = \preg_replace('/(\\S+)\\s+(\\S+)\\s+(\\S+)/', '\\1 \\2 ' . $value, $currentBorder);
+                    $cssProperties[$borderKey] = preg_replace('/(\\S+)\\s+(\\S+)\\s+(\\S+)/', '\\1 \\2 ' . $value, $currentBorder);
                 }
                 $currentBorder = $cssProperties[$borderKey];
                 // Update current border for next iteration

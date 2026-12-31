@@ -18,15 +18,14 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
  *  {{ var is even }}
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class EvenTest extends TestExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('(')->subcompile($this->getNode('node'))->raw(' % 2 == 0')->raw(')');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // PHP `%` rejects Stringable with a TypeError, no coercion
         return [];

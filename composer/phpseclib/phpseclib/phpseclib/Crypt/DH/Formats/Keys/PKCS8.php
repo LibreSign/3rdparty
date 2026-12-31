@@ -28,7 +28,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PKCS#8 Formatted DH Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS8 extends Progenitor
 {
@@ -47,9 +46,14 @@ abstract class PKCS8 extends Progenitor
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        $isPublic = \str_contains($key, 'PUBLIC');
+        $isPublic = str_contains($key, 'PUBLIC');
         $key = parent::load($key, $password);
         $type = isset($key['privateKey']) ? 'privateKey' : 'publicKey';
         switch (\true) {
@@ -71,7 +75,16 @@ abstract class PKCS8 extends Progenitor
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $prime, BigInteger $base, #[\SensitiveParameter] BigInteger $privateKey, BigInteger $publicKey, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $prime,
+        BigInteger $base,
+        #[\SensitiveParameter]
+        BigInteger $privateKey,
+        BigInteger $publicKey,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         $params = ['prime' => $prime, 'base' => $base];
         $params = ASN1::encodeDER($params, Maps\DHParameter::MAP);
@@ -82,7 +95,7 @@ abstract class PKCS8 extends Progenitor
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $prime, BigInteger $base, BigInteger $publicKey, array $options = []) : string
+    public static function savePublicKey(BigInteger $prime, BigInteger $base, BigInteger $publicKey, array $options = []): string
     {
         $params = ['prime' => $prime, 'base' => $base];
         $params = ASN1::encodeDER($params, Maps\DHParameter::MAP);

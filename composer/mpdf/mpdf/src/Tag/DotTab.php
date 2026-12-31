@@ -3,14 +3,13 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class DotTab extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
     {
         $objattr = [];
         $objattr['type'] = 'dottab';
-        $dots = \str_repeat('.', 3) . '  ';
+        $dots = str_repeat('.', 3) . '  ';
         // minimum number of dots
         $objattr['width'] = $this->mpdf->GetStringWidth($dots);
         $objattr['margin_top'] = 0;
@@ -35,7 +34,7 @@ class DotTab extends Tag
         }
         $objattr['fontfamily'] = $this->mpdf->FontFamily;
         $objattr['fontsize'] = $this->mpdf->FontSizePt;
-        $e = Mpdf::OBJECT_IDENTIFIER . "type=dottab,objattr=" . \serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
+        $e = Mpdf::OBJECT_IDENTIFIER . "type=dottab,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
         /* -- TABLES -- */
         // Output it to buffers
         if ($this->mpdf->tableLevel) {

@@ -11,10 +11,9 @@
 namespace OCA\Libresign\Vendor\Twig\Node\Expression\Unary;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
-/** @internal */
 final class SpreadUnary extends AbstractUnary
 {
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('...');
     }

@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\TimestampToken;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
-/** @internal */
 final class CmsTimestampExtractor
 {
     private const TIMESTAMP_TOKEN_OID = '1.2.840.113549.1.9.16.2.14';
@@ -18,7 +17,7 @@ final class CmsTimestampExtractor
     {
         ASN1::loadOIDs('CMS');
     }
-    public function extract(string $cmsDer) : ?TimestampToken
+    public function extract(string $cmsDer): ?TimestampToken
     {
         try {
             $root = $this->reader->decode($cmsDer);
@@ -41,7 +40,7 @@ final class CmsTimestampExtractor
         return $this->tstInfoParser->parse($tstInfo, $this->certificateSubjectExtractor->extract($timestampCms));
     }
     /** @param list<array<array-key, mixed>> $nodes */
-    private function findTimestampTokenContent(array $nodes) : ?string
+    private function findTimestampTokenContent(array $nodes): ?string
     {
         $foundTokenOid = \false;
         foreach ($this->reader->walk($nodes) as $node) {
@@ -62,7 +61,7 @@ final class CmsTimestampExtractor
         return null;
     }
     /** @param list<array<array-key, mixed>> $nodes */
-    private function findContentAfterOid(array $nodes, string $oid, int $expectedType) : ?string
+    private function findContentAfterOid(array $nodes, string $oid, int $expectedType): ?string
     {
         $foundOid = \false;
         foreach ($this->reader->walk($nodes) as $node) {
@@ -71,7 +70,7 @@ final class CmsTimestampExtractor
                 continue;
             }
             $content = $this->reader->content($node);
-            if ($foundOid && $this->reader->type($node) === $expectedType && \is_string($content)) {
+            if ($foundOid && $this->reader->type($node) === $expectedType && is_string($content)) {
                 return $content;
             }
         }

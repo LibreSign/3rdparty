@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Sandbox;
  * Exception thrown when a not allowed class property is used in a template.
  *
  * @author Kit Burton-Senior <mail@kitbs.com>
- * @internal
  */
 final class SecurityNotAllowedPropertyError extends SecurityError
 {
@@ -26,11 +25,11 @@ final class SecurityNotAllowedPropertyError extends SecurityError
         $this->className = $className;
         $this->propertyName = $propertyName;
     }
-    public function getClassName() : string
+    public function getClassName(): string
     {
         return $this->className;
     }
-    public function getPropertyName() : string
+    public function getPropertyName(): string
     {
         return $this->propertyName;
     }

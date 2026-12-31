@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * represented by something like a military base.
  *
  * @final
- * @internal
  */
 class RepresentedCountry extends Country
 {
@@ -35,7 +34,7 @@ class RepresentedCountry extends Country
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = parent::jsonSerialize();
         if ($this->type !== null) {

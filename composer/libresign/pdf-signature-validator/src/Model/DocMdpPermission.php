@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model;
 
 /**
  * The DocMDP /P value of a certification signature (ISO 32000-1, 12.8.2.2).
- * @internal
  */
 enum DocMdpPermission : int
 {

@@ -15,7 +15,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Prime;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
-/** @internal */
 class brainpoolP512r1 extends Prime
 {
     public function __construct()

@@ -20,7 +20,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class GuardTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $stream = $this->parser->getStream();
         $typeToken = $stream->expect(Token::NAME_TYPE);
@@ -59,15 +59,15 @@ final class GuardTokenParser extends AbstractTokenParser
         $stream->expect(Token::BLOCK_END_TYPE);
         return new Nodes([$exists ? $body : $else], $token->getLine());
     }
-    public function decideGuardFork(Token $token) : bool
+    public function decideGuardFork(Token $token): bool
     {
         return $token->test(['else', 'endguard']);
     }
-    public function decideGuardEnd(Token $token) : bool
+    public function decideGuardEnd(Token $token): bool
     {
         return $token->test(['endguard']);
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'guard';
     }

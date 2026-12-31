@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression;
 use OCA\Libresign\Vendor\Twig\Compiler;
 /**
  * @final
- * @internal
  */
 class ConstantExpression extends AbstractExpression implements SupportDefinedTestInterface, ReturnPrimitiveTypeInterface
 {
@@ -23,7 +22,7 @@ class ConstantExpression extends AbstractExpression implements SupportDefinedTes
     {
         parent::__construct([], ['value' => $value], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->repr($this->definedTest ? \true : $this->getAttribute('value'));
     }

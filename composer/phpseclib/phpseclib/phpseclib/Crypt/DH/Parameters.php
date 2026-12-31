@@ -16,14 +16,13 @@ use OCA\Libresign\Vendor\phpseclib4\Crypt\DH;
  * DH Parameters
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 final class Parameters extends DH
 {
     /**
      * Returns the parameters
      */
-    public function toString(string $type = 'PKCS1', array $options = []) : string
+    public function toString(string $type = 'PKCS1', array $options = []): string
     {
         $type = self::validatePlugin('Keys', 'PKCS1', 'saveParameters');
         return $type::saveParameters($this->prime, $this->base, $options);

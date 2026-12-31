@@ -18,17 +18,16 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\BCMath;
  * Built-In BCMath Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class BuiltIn extends BCMath
 {
     /**
      * Performs modular exponentiation.
      */
-    protected static function powModHelper(BCMath $x, BCMath $e, BCMath $n) : BCMath
+    protected static function powModHelper(BCMath $x, BCMath $e, BCMath $n): BCMath
     {
         $temp = new BCMath();
-        $temp->value = \bcpowmod($x->value, $e->value, $n->value, 0);
+        $temp->value = bcpowmod($x->value, $e->value, $n->value, 0);
         return $x->normalize($temp);
     }
 }

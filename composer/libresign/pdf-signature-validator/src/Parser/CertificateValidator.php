@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ValidationResult;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ValidationState;
 /**
  * Validates certificate validity and chain.
- * @internal
  */
 final class CertificateValidator
 {
@@ -25,27 +24,27 @@ final class CertificateValidator
     {
         $this->trustedRoots = $trustedRoots;
     }
-    public function addTrustedRoot(string $certificatePem) : void
+    public function addTrustedRoot(string $certificatePem): void
     {
-        if (!\in_array($certificatePem, $this->trustedRoots, \true)) {
+        if (!in_array($certificatePem, $this->trustedRoots, \true)) {
             $this->trustedRoots[] = $certificatePem;
         }
     }
     /**
      * @param list<string> $trustedRoots
      */
-    public function setTrustedRoots(array $trustedRoots) : void
+    public function setTrustedRoots(array $trustedRoots): void
     {
         $this->trustedRoots = $trustedRoots;
     }
     /**
      * @return list<string>
      */
-    public function getTrustedRoots() : array
+    public function getTrustedRoots(): array
     {
         return $this->trustedRoots;
     }
-    public function validateExpiration(string $certificatePem, ?DateTime $signatureTime = null) : ValidationResult
+    public function validateExpiration(string $certificatePem, ?DateTime $signatureTime = null): ValidationResult
     {
         $cert = $this->inspector->parse($certificatePem);
         if ($cert === \false) {
@@ -53,7 +52,7 @@ final class CertificateValidator
         }
         $validFrom = (int) ($cert['validFrom_time_t'] ?? 0);
         $validTo = (int) ($cert['validTo_time_t'] ?? 0);
-        $checkTime = $signatureTime instanceof DateTime ? $signatureTime->getTimestamp() : \time();
+        $checkTime = $signatureTime instanceof DateTime ? $signatureTime->getTimestamp() : time();
         if ($checkTime < $validFrom) {
             return new ValidationResult(ValidationState::CERT_NOT_VERIFIED, 'Certificate was not valid at time of signature');
         }
@@ -66,9 +65,9 @@ final class CertificateValidator
      * @param list<string> $chain
      * @param list<string>|null $trustedRoots
      */
-    public function validateChain(array $chain, ?array $trustedRoots = null) : ValidationResult
+    public function validateChain(array $chain, ?array $trustedRoots = null): ValidationResult
     {
-        $chain = \array_values(\array_filter($chain, static fn(string $item): bool => $item !== ''));
+        $chain = array_values(array_filter($chain, static fn(string $item): bool => $item !== ''));
         /** @var list<string> $chain */
         if ($chain === []) {
             return new ValidationResult(ValidationState::CERT_NOT_VERIFIED, 'Empty certificate chain');
@@ -88,20 +87,20 @@ final class CertificateValidator
         }
         return $this->validateRootTrust($chain, $roots);
     }
-    public function checkRevocation(string $certificatePem, string $crlPem) : ValidationResult
+    public function checkRevocation(string $certificatePem, string $crlPem): ValidationResult
     {
         $serial = $this->inspector->extractSerial($certificatePem);
         if ($serial === null) {
             return new ValidationResult(ValidationState::CERT_NOT_VERIFIED, 'Certificate has no serial number');
         }
-        foreach (\explode("\n", $crlPem) as $line) {
-            if (\strpos($line, $serial) !== \false) {
+        foreach (explode("\n", $crlPem) as $line) {
+            if (strpos($line, $serial) !== \false) {
                 return new ValidationResult(ValidationState::CERT_REVOKED, 'Certificate found in CRL');
             }
         }
         return new ValidationResult(ValidationState::CERT_TRUSTED);
     }
-    private function validateLeafCertificate(string $certificatePem) : ValidationResult
+    private function validateLeafCertificate(string $certificatePem): ValidationResult
     {
         if ($this->inspector->parse($certificatePem) === \false) {
             return new ValidationResult(ValidationState::CERT_NOT_VERIFIED, 'Invalid certificate');
@@ -115,17 +114,17 @@ final class CertificateValidator
      * @param list<string> $chain
      * @param list<string> $roots
      */
-    private function validateLeafIssuer(array $chain, array $roots) : ValidationResult
+    private function validateLeafIssuer(array $chain, array $roots): ValidationResult
     {
         $leafCert = $chain[0];
-        if (\count($chain) > 1) {
+        if (count($chain) > 1) {
             $issuerPem = $chain[1];
             if (!$this->inspector->verifySignature($leafCert, $issuerPem)) {
                 return new ValidationResult(ValidationState::CERT_ISSUER_NOT_TRUSTED, 'Certificate signature validation failed');
             }
             return new ValidationResult(ValidationState::CERT_TRUSTED);
         }
-        if (!\in_array($leafCert, $roots, \true) && !$this->inspector->isSelfSigned($leafCert)) {
+        if (!in_array($leafCert, $roots, \true) && !$this->inspector->isSelfSigned($leafCert)) {
             return new ValidationResult(ValidationState::CERT_ISSUER_UNKNOWN, 'Self-signed certificate not in trusted roots');
         }
         return new ValidationResult(ValidationState::CERT_TRUSTED);
@@ -133,9 +132,9 @@ final class CertificateValidator
     /**
      * @param list<string> $chain
      */
-    private function validateIntermediateCertificates(array $chain) : ValidationResult
+    private function validateIntermediateCertificates(array $chain): ValidationResult
     {
-        $chainCount = \count($chain);
+        $chainCount = count($chain);
         if ($chainCount < 3) {
             return new ValidationResult(ValidationState::CERT_TRUSTED);
         }
@@ -156,9 +155,9 @@ final class CertificateValidator
      * @param list<string> $chain
      * @param list<string> $roots
      */
-    private function validateRootTrust(array $chain, array $roots) : ValidationResult
+    private function validateRootTrust(array $chain, array $roots): ValidationResult
     {
-        $chainCount = \count($chain);
+        $chainCount = count($chain);
         if ($chainCount === 0) {
             return new ValidationResult(ValidationState::CERT_NOT_VERIFIED, 'Empty certificate chain');
         }
@@ -168,11 +167,11 @@ final class CertificateValidator
         }
         $allTrustedRoots = $this->trustedRoots;
         foreach ($roots as $rootPem) {
-            if (!\in_array($rootPem, $allTrustedRoots, \true)) {
+            if (!in_array($rootPem, $allTrustedRoots, \true)) {
                 $allTrustedRoots[] = $rootPem;
             }
         }
-        if (!\in_array($root, $allTrustedRoots, \true)) {
+        if (!in_array($root, $allTrustedRoots, \true)) {
             return new ValidationResult(ValidationState::CERT_ISSUER_UNKNOWN, 'Root certificate is not in trusted list');
         }
         return new ValidationResult(ValidationState::CERT_TRUSTED);

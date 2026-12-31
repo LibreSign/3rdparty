@@ -15,13 +15,13 @@ final readonly class UnicodeFontRunSelector
      * @param list<TrueTypeFont> $fonts
      * @return list<array{fontIndex: int, text: string, start: int}>|null
      */
-    public function runs(string $text, array $fonts) : ?array
+    public function runs(string $text, array $fonts): ?array
     {
         $fontIndex = $this->findFont($fonts, $this->codec->decode($text));
         if ($fontIndex !== null) {
             return [['fontIndex' => $fontIndex, 'text' => $text, 'start' => 0]];
         }
-        \preg_match_all('/\\X/u', $text, $matches);
+        preg_match_all('/\X/u', $text, $matches);
         /** @var list<array{fontIndex: int, text: string, start: int}> $runs */
         $runs = [];
         $start = 0;
@@ -32,8 +32,8 @@ final readonly class UnicodeFontRunSelector
                 return null;
             }
             $clusterStart = $start;
-            $start += \count($scalars);
-            $last = \array_key_last($runs);
+            $start += count($scalars);
+            $last = array_key_last($runs);
             if ($last !== null && $runs[$last]['fontIndex'] === $fontIndex) {
                 $runs[$last]['text'] .= $cluster;
                 continue;
@@ -48,7 +48,7 @@ final readonly class UnicodeFontRunSelector
      * @param list<TrueTypeFont> $fonts
      * @param list<int> $codepoints
      */
-    private function findFont(array $fonts, array $codepoints) : ?int
+    private function findFont(array $fonts, array $codepoints): ?int
     {
         foreach ($fonts as $fontIndex => $font) {
             foreach ($codepoints as $codepoint) {

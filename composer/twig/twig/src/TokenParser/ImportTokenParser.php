@@ -24,7 +24,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class ImportTokenParser extends AbstractTokenParser
 {
-    public function parse(Token $token) : Node
+    public function parse(Token $token): Node
     {
         $macro = $this->parser->parseExpression();
         $this->parser->getStream()->expect(Token::NAME_TYPE, 'as');
@@ -34,7 +34,7 @@ final class ImportTokenParser extends AbstractTokenParser
         $this->parser->addImportedSymbol('template', $name);
         return new ImportNode($macro, $var, $token->getLine());
     }
-    public function getTag() : string
+    public function getTag(): string
     {
         return 'import';
     }

@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Encryption;
 
-/** @internal */
 final readonly class PdfObjectGraph
 {
     /**

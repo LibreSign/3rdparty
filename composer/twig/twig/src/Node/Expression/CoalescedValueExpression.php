@@ -22,7 +22,7 @@ final class CoalescedValueExpression extends AbstractExpression
     {
         parent::__construct(null === $value ? [] : ['value' => $value], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if (!$this->hasNode('value')) {
             // Release the value so it is not kept until the end of the template method

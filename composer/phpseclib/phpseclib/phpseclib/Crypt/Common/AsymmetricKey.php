@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Base Class for all asymmetric cipher classes
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class AsymmetricKey implements \Stringable
 {
@@ -77,8 +76,11 @@ abstract class AsymmetricKey implements \Stringable
      */
     public const ALGORITHM = '';
     protected static ?string $forcedEngine = null;
-    public abstract function toString(string $type, array $options = []) : string;
-    protected static abstract function onLoad(#[\SensitiveParameter] array $components) : mixed;
+    abstract public function toString(string $type, array $options = []): string;
+    abstract protected static function onLoad(
+        #[\SensitiveParameter]
+        array $components
+    ): mixed;
     /**
      * The constructor
      */
@@ -90,7 +92,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Initialize static variables
      */
-    protected static function initialize_static_variables() : void
+    protected static function initialize_static_variables(): void
     {
         if (!isset(self::$zero)) {
             self::$zero = new BigInteger(0);
@@ -105,7 +107,12 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Load the key
      */
-    public static function load(#[\SensitiveParameter] string|array $key, #[\SensitiveParameter] ?string $password = null) : static
+    public static function load(
+        #[\SensitiveParameter]
+        string|array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): static
     {
         self::initialize_static_variables();
         $class = new \ReflectionClass(static::class);
@@ -113,7 +120,7 @@ abstract class AsymmetricKey implements \Stringable
             throw new InvalidStateException('load() should not be called from final classes (' . static::class . ')');
         }
         foreach (self::$plugins[static::ALGORITHM]['Keys'] as $format) {
-            if (isset(self::$invisiblePlugins[static::ALGORITHM]) && \in_array($format, self::$invisiblePlugins[static::ALGORITHM])) {
+            if (isset(self::$invisiblePlugins[static::ALGORITHM]) && in_array($format, self::$invisiblePlugins[static::ALGORITHM])) {
                 continue;
             }
             try {
@@ -144,7 +151,12 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Loads a private key
      */
-    public static function loadPrivateKey(#[\SensitiveParameter] string|array $key, #[\SensitiveParameter] ?string $password = null) : PrivateKey
+    public static function loadPrivateKey(
+        #[\SensitiveParameter]
+        string|array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): PrivateKey
     {
         $key = self::load($key, $password);
         if (!$key instanceof PrivateKey) {
@@ -155,7 +167,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Loads a public key
      */
-    public static function loadPublicKey(string|array $key) : PublicKey
+    public static function loadPublicKey(string|array $key): PublicKey
     {
         try {
             $key = self::load($key);
@@ -170,7 +182,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Loads parameters
      */
-    public static function loadParameters(string $key) : static
+    public static function loadParameters(string $key): static
     {
         try {
             $key = self::load($key);
@@ -185,11 +197,17 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Load the key, assuming a specific format
      */
-    public static function loadFormat(string $type, #[\SensitiveParameter] string|array $key, #[\SensitiveParameter] ?string $password = null) : static
+    public static function loadFormat(
+        string $type,
+        #[\SensitiveParameter]
+        string|array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): static
     {
         self::initialize_static_variables();
         $components = \false;
-        $format = \strtolower($type);
+        $format = strtolower($type);
         if (isset(self::$plugins[static::ALGORITHM]['Keys'][$format])) {
             $format = self::$plugins[static::ALGORITHM]['Keys'][$format];
             $components = $format::load($key, $password);
@@ -206,7 +224,13 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Loads a private key
      */
-    public static function loadPrivateKeyFormat(string $type, #[\SensitiveParameter] string|array $key, #[\SensitiveParameter] ?string $password = null) : PrivateKey
+    public static function loadPrivateKeyFormat(
+        string $type,
+        #[\SensitiveParameter]
+        string|array $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): PrivateKey
     {
         $key = self::loadFormat($type, $key, $password);
         if (!$key instanceof PrivateKey) {
@@ -217,7 +241,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Loads a public key
      */
-    public static function loadPublicKeyFormat(string|array $type, string $key) : PublicKey
+    public static function loadPublicKeyFormat(string|array $type, string $key): PublicKey
     {
         $key = self::loadFormat($type, $key);
         if (!$key instanceof PublicKey) {
@@ -228,7 +252,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Loads parameters
      */
-    public static function loadParametersFormat(string $type, string $key) : static
+    public static function loadParametersFormat(string $type, string $key): static
     {
         $key = self::loadFormat($type, $key);
         if ($key instanceof PrivateKey || $key instanceof PublicKey) {
@@ -239,14 +263,14 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Validate Plugin
      */
-    protected static function validatePlugin(string $format, string $type, ?string $method = null) : string
+    protected static function validatePlugin(string $format, string $type, ?string $method = null): string
     {
-        $type = \strtolower($type);
+        $type = strtolower($type);
         if (!isset(self::$plugins[static::ALGORITHM][$format][$type])) {
             throw new UnsupportedValueException("{$type} is not a supported format");
         }
         $type = self::$plugins[static::ALGORITHM][$format][$type];
-        if (isset($method) && !\method_exists($type, $method)) {
+        if (isset($method) && !method_exists($type, $method)) {
             throw new UnsupportedValueException("{$type} does not implement {$method}");
         }
         return $type;
@@ -254,7 +278,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Load Plugins
      */
-    private static function loadPlugins(string $format) : void
+    private static function loadPlugins(string $format): void
     {
         if (!isset(self::$plugins[static::ALGORITHM][$format])) {
             self::$plugins[static::ALGORITHM][$format] = [];
@@ -271,7 +295,7 @@ abstract class AsymmetricKey implements \Stringable
                 if ($reflect->isTrait()) {
                     continue;
                 }
-                self::$plugins[static::ALGORITHM][$format][\strtolower($name)] = $type;
+                self::$plugins[static::ALGORITHM][$format][strtolower($name)] = $type;
                 if ($reflect->hasConstant('IS_INVISIBLE')) {
                     self::$invisiblePlugins[static::ALGORITHM][] = $type;
                 }
@@ -281,7 +305,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Returns a list of supported formats.
      */
-    public static function getSupportedKeyFormats() : array
+    public static function getSupportedKeyFormats(): array
     {
         self::initialize_static_variables();
         return self::$plugins[static::ALGORITHM]['Keys'];
@@ -291,7 +315,7 @@ abstract class AsymmetricKey implements \Stringable
      *
      * Set to the empty string to use the default config file
      */
-    public static function setOpenSSLConfigPath(string $path) : void
+    public static function setOpenSSLConfigPath(string $path): void
     {
         self::$configFile = $path;
     }
@@ -303,15 +327,15 @@ abstract class AsymmetricKey implements \Stringable
      *
      * @see self::load()
      */
-    public static function addFileFormat(string $fullname) : void
+    public static function addFileFormat(string $fullname): void
     {
         self::initialize_static_variables();
-        if (\class_exists($fullname)) {
+        if (class_exists($fullname)) {
             $meta = new \ReflectionClass($fullname);
             $shortname = $meta->getShortName();
-            self::$plugins[static::ALGORITHM]['Keys'][\strtolower($shortname)] = $fullname;
+            self::$plugins[static::ALGORITHM]['Keys'][strtolower($shortname)] = $fullname;
             if ($meta->hasConstant('IS_INVISIBLE')) {
-                self::$invisiblePlugins[static::ALGORITHM][] = \strtolower($shortname);
+                self::$invisiblePlugins[static::ALGORITHM][] = strtolower($shortname);
             }
         }
     }
@@ -323,7 +347,7 @@ abstract class AsymmetricKey implements \Stringable
      *
      * @see self::load()
      */
-    public function getLoadedFormat() : string
+    public function getLoadedFormat(): string
     {
         if (empty($this->format)) {
             throw new NoKeyLoadedException('This key was created with createKey - it was not loaded with load. Therefore there is no "loaded format"');
@@ -336,14 +360,14 @@ abstract class AsymmetricKey implements \Stringable
      *
      * Not all key formats support comments. If you want to set a comment use toString()
      */
-    public function getComment() : ?string
+    public function getComment(): ?string
     {
         return $this->comment;
     }
     /**
      * Force engine (useful for unit testing)
      */
-    public static function forceEngine(?string $engine = null) : void
+    public static function forceEngine(?string $engine = null): void
     {
         if (!isset($engine)) {
             static::$forcedEngine = null;
@@ -359,28 +383,28 @@ abstract class AsymmetricKey implements \Stringable
                 throw new BadConfigurationException('Valid engines are null, PHP, OpenSSL or libsodium');
         }
     }
-    public static function getForcedEngine() : ?string
+    public static function getForcedEngine(): ?string
     {
         return static::$forcedEngine;
     }
     /**
      * __toString() magic method
      */
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString('PKCS8');
     }
     /**
      * __debugInfo() magic method
      */
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         return ['value' => "{$this}"];
     }
     /**
      * Determines which hashing function should be used
      */
-    public function withHash(string $hash) : static
+    public function withHash(string $hash): static
     {
         $new = clone $this;
         $new->hash = new Hash($hash);
@@ -389,7 +413,7 @@ abstract class AsymmetricKey implements \Stringable
     /**
      * Returns the hash algorithm currently being used
      */
-    public function getHash() : Hash
+    public function getHash(): Hash
     {
         return clone $this->hash;
     }
@@ -402,7 +426,11 @@ abstract class AsymmetricKey implements \Stringable
      *
      * @link https://eprint.iacr.org/2011/232 Remote Timing Attacks are Still Practical
      */
-    protected static function padNonce(#[\SensitiveParameter] BigInteger $k, BigInteger $order) : BigInteger
+    protected static function padNonce(
+        #[\SensitiveParameter]
+        BigInteger $k,
+        BigInteger $order
+    ): BigInteger
     {
         $once = $k->add($order);
         $twice = $once->add($order);
@@ -415,7 +443,11 @@ abstract class AsymmetricKey implements \Stringable
      *
      * @link https://en.wikipedia.org/wiki/Blinding_(cryptography)
      */
-    protected static function invertNonce(#[\SensitiveParameter] BigInteger $k, BigInteger $order) : BigInteger
+    protected static function invertNonce(
+        #[\SensitiveParameter]
+        BigInteger $k,
+        BigInteger $order
+    ): BigInteger
     {
         $one = new BigInteger(1);
         $blind = BigInteger::randomRange($one, $order->subtract($one));

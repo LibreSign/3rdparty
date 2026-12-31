@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Color;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class ColorConverter
 {
     const MODE_GRAYSCALE = 1;
@@ -25,7 +24,7 @@ class ColorConverter
     }
     public function convert($color, array &$PDFAXwarnings = [])
     {
-        $color = \strtolower(\trim($color));
+        $color = strtolower(trim($color));
         if ($color === 'transparent' || $color === 'inherit') {
             return \false;
         }
@@ -35,9 +34,9 @@ class ColorConverter
         if (!isset($this->cache[$color])) {
             $c = $this->convertPlain($color, $PDFAXwarnings);
             $cstr = '';
-            if (\is_array($c)) {
-                $c = \array_pad($c, 6, 0);
-                $cstr = \pack('a1ccccc', $c[0], \round($c[1]) & 0xff, \round($c[2]) & 0xff, \round($c[3]) & 0xff, \round($c[4]) & 0xff, \round($c[5]) & 0xff);
+            if (is_array($c)) {
+                $c = array_pad($c, 6, 0);
+                $cstr = pack('a1ccccc', $c[0], round($c[1]) & 0xff, round($c[2]) & 0xff, round($c[3]) & 0xff, round($c[4]) & 0xff, round($c[5]) & 0xff);
             }
             $this->cache[$color] = $cstr;
         }
@@ -47,35 +46,35 @@ class ColorConverter
     {
         $this->ensureBinaryColorFormat($c);
         if ($c[0] == static::MODE_RGB || $c[0] == static::MODE_RGBA) {
-            list($h, $s, $l) = $this->colorModeConverter->rgb2hsl(\ord($c[1]) / 255, \ord($c[2]) / 255, \ord($c[3]) / 255);
+            list($h, $s, $l) = $this->colorModeConverter->rgb2hsl(ord($c[1]) / 255, ord($c[2]) / 255, ord($c[3]) / 255);
             $l += (1 - $l) * 0.8;
             list($r, $g, $b) = $this->colorModeConverter->hsl2rgb($h, $s, $l);
             $ret = [3, $r, $g, $b];
         } elseif ($c[0] == static::MODE_CMYK || $c[0] == static::MODE_CMYKA) {
-            $ret = [4, \max(0, \ord($c[1]) - 20), \max(0, \ord($c[2]) - 20), \max(0, \ord($c[3]) - 20), \max(0, \ord($c[4]) - 20)];
+            $ret = [4, max(0, ord($c[1]) - 20), max(0, ord($c[2]) - 20), max(0, ord($c[3]) - 20), max(0, ord($c[4]) - 20)];
         } elseif ($c[0] == static::MODE_GRAYSCALE) {
-            $ret = [1, \min(255, \ord($c[1]) + 32)];
+            $ret = [1, min(255, ord($c[1]) + 32)];
         }
-        $c = \array_pad($ret, 6, 0);
-        $cstr = \pack('a1ccccc', $c[0], \round($c[1]) & 0xff, \round($c[2]) & 0xff, \round($c[3]) & 0xff, \round($c[4]) & 0xff, \round($c[5]) & 0xff);
+        $c = array_pad($ret, 6, 0);
+        $cstr = pack('a1ccccc', $c[0], round($c[1]) & 0xff, round($c[2]) & 0xff, round($c[3]) & 0xff, round($c[4]) & 0xff, round($c[5]) & 0xff);
         return $cstr;
     }
     public function darken($c)
     {
         $this->ensureBinaryColorFormat($c);
         if ($c[0] == static::MODE_RGB || $c[0] == static::MODE_RGBA) {
-            list($h, $s, $l) = $this->colorModeConverter->rgb2hsl(\ord($c[1]) / 255, \ord($c[2]) / 255, \ord($c[3]) / 255);
+            list($h, $s, $l) = $this->colorModeConverter->rgb2hsl(ord($c[1]) / 255, ord($c[2]) / 255, ord($c[3]) / 255);
             $s *= 0.25;
             $l *= 0.75;
             list($r, $g, $b) = $this->colorModeConverter->hsl2rgb($h, $s, $l);
             $ret = [3, $r, $g, $b];
         } elseif ($c[0] == static::MODE_CMYK || $c[0] == static::MODE_CMYKA) {
-            $ret = [4, \min(100, \ord($c[1]) + 20), \min(100, \ord($c[2]) + 20), \min(100, \ord($c[3]) + 20), \min(100, \ord($c[4]) + 20)];
+            $ret = [4, min(100, ord($c[1]) + 20), min(100, ord($c[2]) + 20), min(100, ord($c[3]) + 20), min(100, ord($c[4]) + 20)];
         } elseif ($c[0] == static::MODE_GRAYSCALE) {
-            $ret = [1, \max(0, \ord($c[1]) - 32)];
+            $ret = [1, max(0, ord($c[1]) - 32)];
         }
-        $c = \array_pad($ret, 6, 0);
-        $cstr = \pack('a1ccccc', $c[0], $c[1] & 0xff, $c[2] & 0xff, $c[3] & 0xff, $c[4] & 0xff, $c[5] & 0xff);
+        $c = array_pad($ret, 6, 0);
+        $cstr = pack('a1ccccc', $c[0], $c[1] & 0xff, $c[2] & 0xff, $c[3] & 0xff, $c[4] & 0xff, $c[5] & 0xff);
         return $cstr;
     }
     /**
@@ -86,13 +85,13 @@ class ColorConverter
     {
         $this->ensureBinaryColorFormat($c);
         if ($c[0] == static::MODE_RGB || $c[0] == static::MODE_RGBA) {
-            return [3, 255 - \ord($c[1]), 255 - \ord($c[2]), 255 - \ord($c[3])];
+            return [3, 255 - ord($c[1]), 255 - ord($c[2]), 255 - ord($c[3])];
         }
         if ($c[0] == static::MODE_CMYK || $c[0] == static::MODE_CMYKA) {
-            return [4, 100 - \ord($c[1]), 100 - \ord($c[2]), 100 - \ord($c[3]), 100 - \ord($c[4])];
+            return [4, 100 - ord($c[1]), 100 - ord($c[2]), 100 - ord($c[3]), 100 - ord($c[4])];
         }
         if ($c[0] == static::MODE_GRAYSCALE) {
-            return [1, 255 - \ord($c[1])];
+            return [1, 255 - ord($c[1])];
         }
         // Cannot cope with non-RGB colors at present
         throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('Trying to invert non-RGB color');
@@ -105,22 +104,22 @@ class ColorConverter
     public function colAtoString($c)
     {
         if ($c[0] == static::MODE_GRAYSCALE) {
-            return 'rgb(' . \ord($c[1]) . ', ' . \ord($c[1]) . ', ' . \ord($c[1]) . ')';
+            return 'rgb(' . ord($c[1]) . ', ' . ord($c[1]) . ', ' . ord($c[1]) . ')';
         }
         if ($c[0] == static::MODE_SPOT) {
-            return 'spot(' . \ord($c[1]) . ', ' . \ord($c[2]) . ')';
+            return 'spot(' . ord($c[1]) . ', ' . ord($c[2]) . ')';
         }
         if ($c[0] == static::MODE_RGB) {
-            return 'rgb(' . \ord($c[1]) . ', ' . \ord($c[2]) . ', ' . \ord($c[3]) . ')';
+            return 'rgb(' . ord($c[1]) . ', ' . ord($c[2]) . ', ' . ord($c[3]) . ')';
         }
         if ($c[0] == static::MODE_CMYK) {
-            return 'cmyk(' . \ord($c[1]) . ', ' . \ord($c[2]) . ', ' . \ord($c[3]) . ', ' . \ord($c[4]) . ')';
+            return 'cmyk(' . ord($c[1]) . ', ' . ord($c[2]) . ', ' . ord($c[3]) . ', ' . ord($c[4]) . ')';
         }
         if ($c[0] == static::MODE_RGBA) {
-            return 'rgba(' . \ord($c[1]) . ', ' . \ord($c[2]) . ', ' . \ord($c[3]) . ', ' . \sprintf('%0.2F', \ord($c[4]) / 100) . ')';
+            return 'rgba(' . ord($c[1]) . ', ' . ord($c[2]) . ', ' . ord($c[3]) . ', ' . sprintf('%0.2F', ord($c[4]) / 100) . ')';
         }
         if ($c[0] == static::MODE_CMYKA) {
-            return 'cmyka(' . \ord($c[1]) . ', ' . \ord($c[2]) . ', ' . \ord($c[3]) . ', ' . \ord($c[4]) . ', ' . \sprintf('%0.2F', \ord($c[5]) / 100) . ')';
+            return 'cmyka(' . ord($c[1]) . ', ' . ord($c[2]) . ', ' . ord($c[3]) . ', ' . ord($c[4]) . ', ' . sprintf('%0.2F', ord($c[5]) / 100) . ')';
         }
         return '';
     }
@@ -133,18 +132,18 @@ class ColorConverter
     private function convertPlain($color, array &$PDFAXwarnings = [])
     {
         $c = \false;
-        if (\preg_match('/^[\\d]+$/', $color)) {
+        if (preg_match('/^[\\d]+$/', $color)) {
             $c = [static::MODE_GRAYSCALE, $color];
             // i.e. integer only
-        } elseif (\strpos($color, '#') === 0) {
+        } elseif (strpos($color, '#') === 0) {
             // case of #nnnnnn or #nnn
             $c = $this->processHashColor($color);
-        } elseif (\preg_match('/(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl|spot)\\((.*?)\\)/', $color, $m)) {
+        } elseif (preg_match('/(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl|spot)\\((.*?)\\)/', $color, $m)) {
             // ignore colors containing CSS variables
-            if (\str_starts_with(\mb_strtolower($m[2]), 'var(--')) {
+            if (str_starts_with(mb_strtolower($m[2]), 'var(--')) {
                 $m[2] = '0, 0, 0, 100';
             }
-            $c = $this->processModeColor($m[1], \explode(',', $m[2]));
+            $c = $this->processModeColor($m[1], explode(',', $m[2]));
         }
         if ($this->mpdf->PDFA || $this->mpdf->PDFX || $this->mpdf->restrictColorSpace) {
             $c = $this->restrictColorSpace($c, $color, $PDFAXwarnings);
@@ -159,14 +158,14 @@ class ColorConverter
     private function processHashColor($color)
     {
         // in case of Background: #CCC url() x-repeat etc.
-        $cor = \preg_replace('/\\s+.*/', '', $color);
+        $cor = preg_replace('/\\s+.*/', '', $color);
         // Turn #RGB into #RRGGBB
-        if (\strlen($cor) === 4) {
+        if (strlen($cor) === 4) {
             $cor = '#' . $cor[1] . $cor[1] . $cor[2] . $cor[2] . $cor[3] . $cor[3];
         }
-        $r = self::safeHexDec(\substr($cor, 1, 2));
-        $g = self::safeHexDec(\substr($cor, 3, 2));
-        $b = self::safeHexDec(\substr($cor, 5, 2));
+        $r = self::safeHexDec(substr($cor, 1, 2));
+        $g = self::safeHexDec(substr($cor, 3, 2));
+        $b = self::safeHexDec(substr($cor, 5, 2));
         return [3, $r, $g, $b];
     }
     /**
@@ -196,12 +195,12 @@ class ColorConverter
                 $conv = $this->colorModeConverter->hsl2rgb($cores[0] / 360, $cores[1], $cores[2]);
                 return [static::MODE_RGBA, $conv[0], $conv[1], $conv[2], $cores[3] * 100];
             case 'spot':
-                $name = \strtoupper(\trim($cores[0]));
+                $name = strtoupper(trim($cores[0]));
                 if (!isset($this->mpdf->spotColors[$name])) {
                     if (isset($cores[5])) {
                         $this->mpdf->AddSpotColor($cores[0], $cores[2], $cores[3], $cores[4], $cores[5]);
                     } else {
-                        throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(\sprintf('Undefined spot color "%s"', $name));
+                        throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(sprintf('Undefined spot color "%s"', $name));
                     }
                 }
                 return [static::MODE_SPOT, $this->mpdf->spotColors[$name]['i'], $cores[1]];
@@ -216,14 +215,14 @@ class ColorConverter
      */
     private function convertPercentCoreValues($mode, array $cores)
     {
-        $ncores = \count($cores);
-        if (\strpos($cores[0], '%') !== \false) {
+        $ncores = count($cores);
+        if (strpos($cores[0], '%') !== \false) {
             $cores[0] = (float) $cores[0];
             if ($mode === 'rgb' || $mode === 'rgba') {
                 $cores[0] = (int) ($cores[0] * 255 / 100);
             }
         }
-        if ($ncores > 1 && \strpos($cores[1], '%') !== \false) {
+        if ($ncores > 1 && strpos($cores[1], '%') !== \false) {
             $cores[1] = (float) $cores[1];
             if ($mode === 'rgb' || $mode === 'rgba') {
                 $cores[1] = (int) ($cores[1] * 255 / 100);
@@ -232,7 +231,7 @@ class ColorConverter
                 $cores[1] /= 100;
             }
         }
-        if ($ncores > 2 && \strpos($cores[2], '%') !== \false) {
+        if ($ncores > 2 && strpos($cores[2], '%') !== \false) {
             $cores[2] = (float) $cores[2];
             if ($mode === 'rgb' || $mode === 'rgba') {
                 $cores[2] = (int) ($cores[2] * 255 / 100);
@@ -241,7 +240,7 @@ class ColorConverter
                 $cores[2] /= 100;
             }
         }
-        if ($ncores > 3 && \strpos($cores[3], '%') !== \false) {
+        if ($ncores > 3 && strpos($cores[3], '%') !== \false) {
             $cores[3] = (float) $cores[3];
         }
         return $cores;
@@ -262,13 +261,13 @@ class ColorConverter
      */
     private function ensureBinaryColorFormat($color)
     {
-        if (!\is_string($color)) {
+        if (!is_string($color)) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('Invalid color input, binary color string expected');
         }
-        if (\strlen($color) !== 6) {
+        if (strlen($color) !== 6) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('Invalid color input, binary color string expected');
         }
-        if (!\in_array($color[0], [static::MODE_GRAYSCALE, static::MODE_SPOT, static::MODE_RGB, static::MODE_CMYK, static::MODE_RGBA, static::MODE_CMYKA])) {
+        if (!in_array($color[0], [static::MODE_GRAYSCALE, static::MODE_SPOT, static::MODE_RGB, static::MODE_CMYK, static::MODE_RGBA, static::MODE_CMYKA])) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('Invalid color input, invalid color mode in binary color string');
         }
     }
@@ -280,6 +279,6 @@ class ColorConverter
      */
     private function safeHexDec($hexString)
     {
-        return \ctype_xdigit($hexString) ? \hexdec($hexString) : 0;
+        return ctype_xdigit($hexString) ? hexdec($hexString) : 0;
     }
 }

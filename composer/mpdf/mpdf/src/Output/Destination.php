@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Output;
 
-/** @internal */
 class Destination
 {
     const FILE = 'F';

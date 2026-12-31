@@ -10,7 +10,6 @@
  */
 namespace OCA\Libresign\Vendor\Twig\Node\Expression;
 
-/** @internal */
 interface ReturnPrimitiveTypeInterface
 {
 }

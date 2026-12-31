@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 
 use InvalidArgumentException;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto\CompileResult;
-/** @internal */
 final readonly class SinglePagePdfExporter
 {
     private const PDF_HEADER = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
@@ -16,7 +15,7 @@ final readonly class SinglePagePdfExporter
     {
         $this->resourceExtractor = $resourceExtractor ?? new CompileResultResourceExtractor();
     }
-    public function export(CompileResult $result) : string
+    public function export(CompileResult $result): string
     {
         [$minX, $minY, $maxX, $maxY] = $result->bbox;
         $width = $maxX - $minX;
@@ -35,7 +34,7 @@ final readonly class SinglePagePdfExporter
         $objects[$catalogReference] = $this->serializeDictionary(['Type' => '/Catalog', 'Pages' => $this->asReference($pagesReference)]);
         $objects[$pagesReference] = $this->serializeDictionary(['Type' => '/Pages', 'Count' => 1, 'Kids' => [$this->asReference($pageReference)]]);
         $objects[$pageReference] = $this->serializeDictionary(['Type' => '/Page', 'Parent' => $this->asReference($pagesReference), 'MediaBox' => [0.0, 0.0, $width, $height], 'Resources' => ['XObject' => ['Fm0' => $this->asReference($formReference)]], 'Contents' => $this->asReference($pageContentReference)]);
-        $pageStream = \sprintf('q 1 0 0 1 %s %s cm /Fm0 Do Q', $this->formatNumber(-$minX), $this->formatNumber(-$minY));
+        $pageStream = sprintf('q 1 0 0 1 %s %s cm /Fm0 Do Q', $this->formatNumber(-$minX), $this->formatNumber(-$minY));
         $objects[$pageContentReference] = $this->serializeStreamObject([], $pageStream);
         $formResources = [];
         if ($fontReferences !== []) {
@@ -52,7 +51,7 @@ final readonly class SinglePagePdfExporter
      * @param array<string, array<string, mixed>> $fontResources
      * @return array<string, string>
      */
-    private function createFontObjects(array &$objects, array $fontResources) : array
+    private function createFontObjects(array &$objects, array $fontResources): array
     {
         $fontReferences = [];
         foreach ($fontResources as $alias => $fontResource) {
@@ -66,7 +65,7 @@ final readonly class SinglePagePdfExporter
         }
         return $fontReferences;
     }
-    private function unicodeFontWriter() : UnicodeFontPdfWriter
+    private function unicodeFontWriter(): UnicodeFontPdfWriter
     {
         return new UnicodeFontPdfWriter($this->serializeStreamObject(...), $this->serializeDictionary(...));
     }
@@ -75,13 +74,13 @@ final readonly class SinglePagePdfExporter
      * @param array<string, array<string, mixed>> $xObjects
      * @return array<string, string>
      */
-    private function createImageObjects(array &$objects, array $xObjects) : array
+    private function createImageObjects(array &$objects, array $xObjects): array
     {
         $imageReferences = [];
         foreach ($xObjects as $alias => $resource) {
             $source = $resource['Source'] ?? null;
-            if (!\is_string($source) || $source === '') {
-                throw new InvalidArgumentException(\sprintf('XObject resource "%s" must expose a non-empty Source.', $alias));
+            if (!is_string($source) || $source === '') {
+                throw new InvalidArgumentException(sprintf('XObject resource "%s" must expose a non-empty Source.', $alias));
             }
             $embeddedImage = $this->imageEmbedder->embed($source);
             $softMaskReference = null;
@@ -103,80 +102,80 @@ final readonly class SinglePagePdfExporter
     /**
      * @param array<int, string|null> $objects
      */
-    private function reserveObject(array &$objects) : int
+    private function reserveObject(array &$objects): int
     {
-        $reference = \count($objects) + 1;
+        $reference = count($objects) + 1;
         $objects[$reference] = null;
         return $reference;
     }
     /**
      * @param array<string, mixed> $dictionary
      */
-    private function serializeStreamObject(array $dictionary, string $stream) : string
+    private function serializeStreamObject(array $dictionary, string $stream): string
     {
-        $dictionary['Length'] = \strlen($stream);
+        $dictionary['Length'] = strlen($stream);
         return $this->serializeDictionary($dictionary) . "\nstream\n" . $stream . "\nendstream";
     }
     /**
      * @param array<string, mixed> $dictionary
      */
-    private function serializeDictionary(array $dictionary) : string
+    private function serializeDictionary(array $dictionary): string
     {
         if ($dictionary === []) {
             return '<< >>';
         }
         $entries = [];
-        foreach (\array_keys($dictionary) as $key) {
-            $entries[] = \sprintf('/%s %s', $key, $this->serializeValue($dictionary[$key]));
+        foreach (array_keys($dictionary) as $key) {
+            $entries[] = sprintf('/%s %s', $key, $this->serializeValue($dictionary[$key]));
         }
-        return '<< ' . \implode(' ', $entries) . ' >>';
+        return '<< ' . implode(' ', $entries) . ' >>';
     }
-    private function serializeValue(mixed $value) : string
+    private function serializeValue(mixed $value): string
     {
-        if (\is_array($value)) {
+        if (is_array($value)) {
             return $this->serializeArrayValue($value);
         }
-        if (\is_int($value)) {
+        if (is_int($value)) {
             return (string) $value;
         }
-        if (\is_float($value)) {
+        if (is_float($value)) {
             return $this->formatNumber($value);
         }
-        if (\is_string($value)) {
+        if (is_string($value)) {
             return $this->serializeStringValue($value);
         }
-        if (\is_bool($value)) {
+        if (is_bool($value)) {
             return $value ? 'true' : 'false';
         }
-        throw new InvalidArgumentException(\sprintf('Unsupported PDF value type "%s".', \get_debug_type($value)));
+        throw new InvalidArgumentException(sprintf('Unsupported PDF value type "%s".', get_debug_type($value)));
     }
-    private function serializeArrayValue(array $value) : string
+    private function serializeArrayValue(array $value): string
     {
         if ($value === []) {
             return '[]';
         }
-        if (\array_is_list($value)) {
-            return '[' . \implode(' ', \array_map($this->serializeValue(...), $value)) . ']';
+        if (array_is_list($value)) {
+            return '[' . implode(' ', array_map($this->serializeValue(...), $value)) . ']';
         }
         return $this->serializeDictionary($this->requireStringKeyedArray($value, 'PDF dictionaries must use string keys.'));
     }
     /**
      * @return array<string, mixed>
      */
-    private function requireStringKeyedArray(mixed $value, string $message) : array
+    private function requireStringKeyedArray(mixed $value, string $message): array
     {
-        if (!\is_array($value)) {
+        if (!is_array($value)) {
             throw new InvalidArgumentException($message);
         }
-        foreach (\array_keys($value) as $key) {
-            if (!\is_string($key)) {
+        foreach (array_keys($value) as $key) {
+            if (!is_string($key)) {
                 throw new InvalidArgumentException($message);
             }
         }
         /** @var array<string, mixed> $value */
         return $value;
     }
-    private function serializeStringValue(string $value) : string
+    private function serializeStringValue(string $value): string
     {
         if ($this->isRawPdfValue($value)) {
             return $value;
@@ -186,45 +185,45 @@ final readonly class SinglePagePdfExporter
     /**
      * @param array<int, string|null> $objects
      */
-    private function renderDocument(array $objects, int $catalogReference) : string
+    private function renderDocument(array $objects, int $catalogReference): string
     {
-        \ksort($objects);
+        ksort($objects);
         $pdf = self::PDF_HEADER;
         $offsets = [];
         foreach ($objects as $reference => $objectBody) {
             if ($objectBody === null) {
-                throw new InvalidArgumentException(\sprintf('PDF object %d was reserved but not written.', $reference));
+                throw new InvalidArgumentException(sprintf('PDF object %d was reserved but not written.', $reference));
             }
-            $offsets[$reference] = \strlen($pdf);
-            $pdf .= \sprintf("%d 0 obj\n%s\nendobj\n", $reference, $objectBody);
+            $offsets[$reference] = strlen($pdf);
+            $pdf .= sprintf("%d 0 obj\n%s\nendobj\n", $reference, $objectBody);
         }
-        $xrefOffset = \strlen($pdf);
-        $objectCount = \count($objects);
-        $pdf .= \sprintf("xref\n0 %d\n", $objectCount + 1);
+        $xrefOffset = strlen($pdf);
+        $objectCount = count($objects);
+        $pdf .= sprintf("xref\n0 %d\n", $objectCount + 1);
         $pdf .= "0000000000 65535 f \n";
         foreach ($offsets as $offset) {
-            $pdf .= \sprintf("%010d 00000 n \n", $offset);
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
         }
         $pdf .= "trailer\n";
         $pdf .= $this->serializeDictionary(['Size' => $objectCount + 1, 'Root' => $this->asReference($catalogReference)]);
-        $pdf .= \sprintf("\nstartxref\n%d\n%%%%EOF", $xrefOffset);
+        $pdf .= sprintf("\nstartxref\n%d\n%%%%EOF", $xrefOffset);
         return $pdf;
     }
-    private function asReference(int $reference) : string
+    private function asReference(int $reference): string
     {
-        return \sprintf('%d 0 R', $reference);
+        return sprintf('%d 0 R', $reference);
     }
-    private function isRawPdfValue(string $value) : bool
+    private function isRawPdfValue(string $value): bool
     {
-        return \str_starts_with($value, '/') || \preg_match('/^\\d+ 0 R$/', $value) === 1;
+        return str_starts_with($value, '/') || preg_match('/^\d+ 0 R$/', $value) === 1;
     }
-    private function escapeLiteralString(string $value) : string
+    private function escapeLiteralString(string $value): string
     {
-        return \str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $value);
+        return str_replace(['\\', '(', ')'], ['\\\\', '\(', '\)'], $value);
     }
-    private function formatNumber(float $value) : string
+    private function formatNumber(float $value): string
     {
-        $formatted = \rtrim(\rtrim(\sprintf('%.6F', $value), '0'), '.');
+        $formatted = rtrim(rtrim(sprintf('%.6F', $value), '0'), '.');
         if ($formatted === '' || $formatted === '-0') {
             return '0';
         }

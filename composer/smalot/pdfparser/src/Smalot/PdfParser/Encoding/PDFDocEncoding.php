@@ -34,11 +34,10 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser\Encoding;
 
 /**
  * Class PDFDocEncoding
- * @internal
  */
 class PDFDocEncoding
 {
-    public static function getCodePage() : array
+    public static function getCodePage(): array
     {
         return [
             "\x18" => "˘",
@@ -313,8 +312,8 @@ class PDFDocEncoding
             "\xff" => "ÿ",
         ];
     }
-    public static function convertPDFDoc2UTF8(string $content) : string
+    public static function convertPDFDoc2UTF8(string $content): string
     {
-        return \strtr($content, static::getCodePage());
+        return strtr($content, static::getCodePage());
     }
 }

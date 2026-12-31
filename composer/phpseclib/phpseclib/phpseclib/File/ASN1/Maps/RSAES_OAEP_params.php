@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * RSAES_OAEP_params
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class RSAES_OAEP_params
 {

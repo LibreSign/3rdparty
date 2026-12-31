@@ -19,7 +19,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines;
  * Uses 64-bit integers if int size is 8 bits
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class PHP64 extends PHP
 {
@@ -44,7 +43,7 @@ class PHP64 extends PHP
      *
      * @see parent::initialize()
      */
-    protected function initialize(int $base) : void
+    protected function initialize(int $base): void
     {
         if ($base != 256 && $base != -256) {
             parent::initialize($base);
@@ -53,7 +52,7 @@ class PHP64 extends PHP
         $val = $this->value;
         $this->value = [];
         $vals =& $this->value;
-        $i = \strlen($val);
+        $i = strlen($val);
         if (!$i) {
             return;
         }
@@ -63,15 +62,15 @@ class PHP64 extends PHP
                 if ($i == -4) {
                     break;
                 }
-                $val = \substr($val, 0, 4 + $i);
-                $val = \str_pad($val, 4, "\x00", \STR_PAD_LEFT);
+                $val = substr($val, 0, 4 + $i);
+                $val = str_pad($val, 4, "\x00", \STR_PAD_LEFT);
                 if ($val == "\x00\x00\x00\x00") {
                     break;
                 }
                 $i = 0;
             }
-            [, $digit] = \unpack('N', \substr($val, $i, 4));
-            $step = \count($vals) & 7;
+            [, $digit] = unpack('N', substr($val, $i, 4));
+            $step = count($vals) & 7;
             if (!$step) {
                 $digit &= static::MAX_DIGIT;
                 $i++;
@@ -80,29 +79,29 @@ class PHP64 extends PHP
                 $digit >>= $shift;
                 $shift = 32 - $shift;
                 $digit &= (1 << $shift) - 1;
-                $temp = $i > 0 ? \ord($val[$i - 1]) : 0;
+                $temp = $i > 0 ? ord($val[$i - 1]) : 0;
                 $digit |= $temp << $shift & 0x7f000000;
             }
             $vals[] = $digit;
         }
-        while (\end($vals) === 0) {
-            \array_pop($vals);
+        while (end($vals) === 0) {
+            array_pop($vals);
         }
-        \reset($vals);
+        reset($vals);
     }
     /**
      * Test for engine validity
      *
      * @see parent::__construct()
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
         return \PHP_INT_SIZE >= 8 && !self::testJITOnWindows();
     }
     /**
      * Adds two BigIntegers.
      */
-    public function add(PHP64 $y) : PHP64
+    public function add(PHP64 $y): PHP64
     {
         $temp = self::addHelper($this->value, $this->is_negative, $y->value, $y->is_negative);
         return $this->convertToObj($temp);
@@ -110,7 +109,7 @@ class PHP64 extends PHP
     /**
      * Subtracts two BigIntegers.
      */
-    public function subtract(PHP64 $y) : PHP64
+    public function subtract(PHP64 $y): PHP64
     {
         $temp = self::subtractHelper($this->value, $this->is_negative, $y->value, $y->is_negative);
         return $this->convertToObj($temp);
@@ -118,7 +117,7 @@ class PHP64 extends PHP
     /**
      * Multiplies two BigIntegers.
      */
-    public function multiply(PHP64 $y) : PHP64
+    public function multiply(PHP64 $y): PHP64
     {
         $temp = self::multiplyHelper($this->value, $this->is_negative, $y->value, $y->is_negative);
         return $this->convertToObj($temp);
@@ -133,7 +132,7 @@ class PHP64 extends PHP
      *
      * @return array{PHP64, PHP64}
      */
-    public function divide(PHP64 $y) : array
+    public function divide(PHP64 $y): array
     {
         return $this->divideHelper($y);
     }
@@ -142,7 +141,7 @@ class PHP64 extends PHP
      *
      * Say you have (30 mod 17 * x mod 17) mod 17 == 1.  x can be found using modular inverses.
      */
-    public function modInverse(PHP64 $n) : ?PHP64
+    public function modInverse(PHP64 $n): ?PHP64
     {
         // @phpstan-ignore return.type (The shared Engine helper preserves the PHP64 operand family; null represents a non-invertible value.)
         return $this->modInverseHelper($n);
@@ -153,7 +152,7 @@ class PHP64 extends PHP
      * Say you have (30 mod 17 * x mod 17) mod 17 == 1.  x can be found using modular inverses.
      * @return array{gcd: PHP64, x: PHP64, y: PHP64}
      */
-    public function extendedGCD(PHP64 $n) : array
+    public function extendedGCD(PHP64 $n): array
     {
         // @phpstan-ignore return.type (The shared helper clones PHP64 operands and creates its working values via late static binding.)
         return $this->extendedGCDHelper($n);
@@ -163,28 +162,28 @@ class PHP64 extends PHP
      *
      * Say you have 693 and 609.  The GCD is 21.
      */
-    public function gcd(PHP64 $n) : PHP64
+    public function gcd(PHP64 $n): PHP64
     {
         return $this->extendedGCD($n)['gcd'];
     }
     /**
      * Logical And
      */
-    public function bitwise_and(PHP64 $x) : PHP64
+    public function bitwise_and(PHP64 $x): PHP64
     {
         return $this->bitwiseAndHelper($x);
     }
     /**
      * Logical Or
      */
-    public function bitwise_or(PHP64 $x) : PHP64
+    public function bitwise_or(PHP64 $x): PHP64
     {
         return $this->bitwiseOrHelper($x);
     }
     /**
      * Logical Exclusive Or
      */
-    public function bitwise_xor(PHP64 $x) : PHP64
+    public function bitwise_xor(PHP64 $x): PHP64
     {
         return $this->bitwiseXorHelper($x);
     }
@@ -205,7 +204,7 @@ class PHP64 extends PHP
      * @return int in case < 0 if $this is less than $y; > 0 if $this is greater than $y, and 0 if they are equal.
      * @see self::equals()
      */
-    public function compare(PHP64 $y) : int
+    public function compare(PHP64 $y): int
     {
         return parent::compareHelper($this->value, $this->is_negative, $y->value, $y->is_negative);
     }
@@ -214,14 +213,14 @@ class PHP64 extends PHP
      *
      * If you need to see if one number is greater than or less than another number, use BigInteger::compare()
      */
-    public function equals(PHP64 $x) : bool
+    public function equals(PHP64 $x): bool
     {
         return $this->value === $x->value && $this->is_negative == $x->is_negative;
     }
     /**
      * Performs modular exponentiation.
      */
-    public function modPow(PHP64 $e, PHP64 $n) : ?PHP64
+    public function modPow(PHP64 $e, PHP64 $n): ?PHP64
     {
         // @phpstan-ignore return.type (The shared Engine helper preserves the PHP64 operands and nullable result.)
         return $this->powModOuter($e, $n);
@@ -231,7 +230,7 @@ class PHP64 extends PHP
      *
      * Alias for modPow().
      */
-    public function powMod(PHP64 $e, PHP64 $n) : ?PHP64
+    public function powMod(PHP64 $e, PHP64 $n): ?PHP64
     {
         // @phpstan-ignore return.type (The shared Engine helper preserves the PHP64 operands and nullable result.)
         return $this->powModOuter($e, $n);
@@ -241,7 +240,7 @@ class PHP64 extends PHP
      *
      * If there's not a prime within the given range, false will be returned.
      */
-    public static function randomRangePrime(PHP64 $min, PHP64 $max) : ?PHP64
+    public static function randomRangePrime(PHP64 $min, PHP64 $max): ?PHP64
     {
         // @phpstan-ignore return.type (Both bounds and candidates stay in the PHP64 family; null means no prime was found.)
         return self::randomRangePrimeOuter($min, $max);
@@ -255,7 +254,7 @@ class PHP64 extends PHP
      * BigInteger::randomRange($min, $max)
      * BigInteger::randomRange($max, $min)
      */
-    public static function randomRange(PHP64 $min, PHP64 $max) : PHP64
+    public static function randomRange(PHP64 $min, PHP64 $max): PHP64
     {
         // @phpstan-ignore return.type (The shared helper returns an input bound or constructs results using this PHP64 class.)
         return self::randomRangeHelper($min, $max);
@@ -263,7 +262,7 @@ class PHP64 extends PHP
     /**
      * Performs exponentiation.
      */
-    public function pow(PHP64 $n) : PHP64
+    public function pow(PHP64 $n): PHP64
     {
         // @phpstan-ignore return.type (The PHP helper clones this PHP64 receiver or constructs PHP64 multiplication results.)
         return $this->powHelper($n);
@@ -271,21 +270,21 @@ class PHP64 extends PHP
     /**
      * Return the minimum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function min(PHP64 ...$nums) : PHP64
+    public static function min(PHP64 ...$nums): PHP64
     {
         return self::minHelper($nums);
     }
     /**
      * Return the maximum BigInteger between an arbitrary number of BigIntegers.
      */
-    public static function max(PHP64 ...$nums) : PHP64
+    public static function max(PHP64 ...$nums): PHP64
     {
         return self::maxHelper($nums);
     }
     /**
      * Tests BigInteger to see if it is between two integers, inclusive
      */
-    public function between(PHP64 $min, PHP64 $max) : bool
+    public function between(PHP64 $min, PHP64 $max): bool
     {
         return $this->compare($min) >= 0 && $this->compare($max) <= 0;
     }

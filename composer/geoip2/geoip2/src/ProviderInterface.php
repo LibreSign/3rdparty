@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\GeoIp2;
 
 use OCA\Libresign\Vendor\MaxMind\Db\Reader\InvalidDatabaseException;
-/** @internal */
 interface ProviderInterface
 {
     /**
@@ -18,7 +17,7 @@ interface ProviderInterface
      *
      * @return Model\Country a Country model for the requested IP address
      */
-    public function country(string $ipAddress) : Model\Country;
+    public function country(string $ipAddress): Model\Country;
     /**
      * @param string $ipAddress an IPv4 or IPv6 address to lookup
      *
@@ -30,5 +29,5 @@ interface ProviderInterface
      *
      * @return Model\City a City model for the requested IP address
      */
-    public function city(string $ipAddress) : Model\City;
+    public function city(string $ipAddress): Model\City;
 }

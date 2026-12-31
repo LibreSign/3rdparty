@@ -10,7 +10,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp
  *
  * @psalm-type PdfObject array{num:int,gen:int,value:string,entries:?array<string,string>,stream:?string,end:int}
  * @phpstan-type PdfObject array{num:int,gen:int,value:string,entries:?array<string,string>,stream:?string,end:int}
- * @internal
  */
 final class DocMdpRevisionState
 {
@@ -26,7 +25,7 @@ final class DocMdpRevisionState
     {
     }
     /** @return array<string, true> */
-    public function timestampFieldsAvailableAt(int $revision) : array
+    public function timestampFieldsAvailableAt(int $revision): array
     {
         $available = [];
         foreach ($this->timestampFieldRevisions as $reference => $introducedAt) {

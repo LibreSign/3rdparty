@@ -11,14 +11,13 @@ use OCA\Libresign\Vendor\Pagerfanta\Adapter\CountableAdapterInterface;
  * @template T
  *
  * @extends CursorQueryAdapter<T>
- * @internal
  */
 class CountableCursorQueryAdapter extends CursorQueryAdapter implements CountableAdapterInterface
 {
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->countResults();
     }

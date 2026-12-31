@@ -11,8 +11,8 @@ namespace OCA\Libresign\Vendor;
  * file that was distributed with this source code.
  */
 if (\PHP_VERSION_ID < 80200) {
-    /** @internal */
     final class SensitiveParameterValue extends Symfony\Polyfill\Php82\SensitiveParameterValue
     {
     }
+    \class_alias('OCA\Libresign\Vendor\SensitiveParameterValue', 'SensitiveParameterValue', \false);
 }

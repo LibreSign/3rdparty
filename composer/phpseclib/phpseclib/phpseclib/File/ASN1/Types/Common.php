@@ -18,77 +18,76 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\BadMethodCallException;
  * Generic ASN.1 Type Helper functions
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait Common
 {
     public array $metadata = [];
-    public function addMetadata(array $metadata) : void
+    public function addMetadata(array $metadata): void
     {
         $this->metadata = $metadata;
     }
-    public function enableForcedCache() : void
+    public function enableForcedCache(): void
     {
         $this->metadata['forcedCache'] = \true;
     }
-    public function disableForcedCache() : void
+    public function disableForcedCache(): void
     {
         unset($this->metadata['forcedCache']);
     }
-    public function isCacheForced() : bool
+    public function isCacheForced(): bool
     {
         return isset($this->metadata['forcedCache']) && $this->metadata['forcedCache'];
     }
-    public function setWrapping(string $wrapping) : void
+    public function setWrapping(string $wrapping): void
     {
         $this->metadata['wrapping'] = $wrapping;
     }
-    public function hasWrapping() : bool
+    public function hasWrapping(): bool
     {
         return !empty($this->metadata['wrapping']);
     }
-    public function getEncodedWithWrapping() : string
+    public function getEncodedWithWrapping(): string
     {
         return ($this->metadata['wrapping'] ?? '') . $this->metadata['rawheader'] . $this->metadata['content'];
     }
-    public function hasEncoded() : bool
+    public function hasEncoded(): bool
     {
         return isset($this->metadata['content'], $this->metadata['rawheader']);
     }
-    public function getEncoded() : string
+    public function getEncoded(): string
     {
         if (!isset($this->metadata['content'], $this->metadata['rawheader'])) {
             throw new BadMethodCallException('Encoded data is not available');
         }
         return $this->metadata['rawheader'] . $this->metadata['content'];
     }
-    public function getEncodedWithoutHeader() : string
+    public function getEncodedWithoutHeader(): string
     {
         if (!isset($this->metadata['content'])) {
             throw new BadMethodCallException('Encoded data is not available');
         }
         return $this->metadata['content'];
     }
-    public function getEncodedLength() : int
+    public function getEncodedLength(): int
     {
         if (!isset($this->metadata['content'], $this->metadata['rawheader'])) {
             throw new BadMethodCallException('Encoded data is not available');
         }
-        return \strlen($this->metadata['rawheader']) + \strlen($this->metadata['content']);
+        return strlen($this->metadata['rawheader']) + strlen($this->metadata['content']);
     }
-    public function setEncoded(string $header, string $encoded) : void
+    public function setEncoded(string $header, string $encoded): void
     {
         $this->metadata['rawheader'] = $header;
         $this->metadata['content'] = $encoded;
     }
     // doesn't work on UTCTime or GeneralizedTime per https://github.com/php/php-src/issues/11310
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
-        $temp = \get_object_vars($this);
+        $temp = get_object_vars($this);
         unset($temp['metadata']);
         return $temp;
     }
-    public function hasTypeID() : bool
+    public function hasTypeID(): bool
     {
         try {
             $this->getTypeID();
@@ -97,7 +96,7 @@ trait Common
             return \false;
         }
     }
-    public function getTypeID() : int
+    public function getTypeID(): int
     {
         $reflection = new \ReflectionClassConstant(static::class, 'TYPE');
         return $reflection->getValue();

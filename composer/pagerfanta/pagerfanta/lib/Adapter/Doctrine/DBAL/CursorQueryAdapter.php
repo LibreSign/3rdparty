@@ -22,7 +22,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\LogicException;
  * @template T of array<string, mixed>
  *
  * @implements CursorAdapterInterface<T>
- * @internal
  */
 class CursorQueryAdapter implements CursorAdapterInterface
 {
@@ -42,14 +41,14 @@ class CursorQueryAdapter implements CursorAdapterInterface
         if ([] === $sortColumns) {
             throw new InvalidArgumentException('At least one sort column is required.');
         }
-        $expressions = \array_map(static fn(SortColumn $column): string => $column->expression, $sortColumns);
-        if (\count($expressions) !== \count(\array_unique($expressions))) {
+        $expressions = array_map(static fn(SortColumn $column): string => $column->expression, $sortColumns);
+        if (\count($expressions) !== \count(array_unique($expressions))) {
             throw new InvalidArgumentException('Each sort column must only be given once.');
         }
         $this->queryBuilder = clone $queryBuilder;
-        $this->sortColumns = \array_values($sortColumns);
+        $this->sortColumns = array_values($sortColumns);
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return \true;
     }
@@ -61,7 +60,7 @@ class CursorQueryAdapter implements CursorAdapterInterface
      * @throws InvalidCursorException if the cursor fields do not match the sort columns
      * @throws LogicException         if the query uses the parameter names reserved by this adapter, or a result row is missing a sort column or has a null value for one
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         $reverse = $cursor instanceof Cursor && Direction::Previous === $cursor->direction;
         $qb = clone $this->queryBuilder;
@@ -89,11 +88,11 @@ class CursorQueryAdapter implements CursorAdapterInterface
      * @throws InvalidCursorException if the cursor fields do not match the sort columns
      * @throws LogicException         if the query uses the parameter names reserved by this adapter
      */
-    private function applyCursor(QueryBuilder $qb, Cursor $cursor, bool $reverse) : void
+    private function applyCursor(QueryBuilder $qb, Cursor $cursor, bool $reverse): void
     {
-        $expressions = \array_map(static fn(SortColumn $column): string => $column->expression, $this->sortColumns);
-        if (\count($cursor->fields) !== \count($expressions) || [] !== \array_diff($expressions, \array_keys($cursor->fields))) {
-            throw new InvalidCursorException(\sprintf('The cursor fields must match the sort columns "%s".', \implode('", "', $expressions)));
+        $expressions = array_map(static fn(SortColumn $column): string => $column->expression, $this->sortColumns);
+        if (\count($cursor->fields) !== \count($expressions) || [] !== array_diff($expressions, array_keys($cursor->fields))) {
+            throw new InvalidCursorException(\sprintf('The cursor fields must match the sort columns "%s".', implode('", "', $expressions)));
         }
         $expr = $qb->expr();
         $conditions = [];
@@ -124,7 +123,7 @@ class CursorQueryAdapter implements CursorAdapterInterface
      *
      * @throws LogicException if the row is missing a sort column or has a non-scalar or null value for one
      */
-    private function createCursor(array $row, Direction $direction) : Cursor
+    private function createCursor(array $row, Direction $direction): Cursor
     {
         $fields = [];
         foreach ($this->sortColumns as $column) {
@@ -133,7 +132,7 @@ class CursorQueryAdapter implements CursorAdapterInterface
             }
             $value = $row[$column->resultKey];
             if (null === $value || !\is_scalar($value)) {
-                throw new LogicException(\sprintf('The "%s" sort column must have a scalar value in every result row, "%s" given.', $column->expression, \get_debug_type($value)));
+                throw new LogicException(\sprintf('The "%s" sort column must have a scalar value in every result row, "%s" given.', $column->expression, get_debug_type($value)));
             }
             $fields[$column->expression] = $value;
         }

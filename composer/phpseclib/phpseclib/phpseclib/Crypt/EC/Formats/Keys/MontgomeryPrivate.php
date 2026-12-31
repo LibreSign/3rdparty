@@ -31,7 +31,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * Montgomery Curve Private Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class MontgomeryPrivate
 {
@@ -43,9 +42,14 @@ abstract class MontgomeryPrivate
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        $curve = match (\strlen($key)) {
+        $curve = match (strlen($key)) {
             32 => new Curve25519(),
             56 => new Curve448(),
             default => throw new UnexpectedValueException('The only supported lengths are 32 and 56'),
@@ -59,20 +63,30 @@ abstract class MontgomeryPrivate
      *
      * @param Integer[] $publicKey
      */
-    public static function savePublicKey(MontgomeryCurve $curve, array $publicKey, array $options = []) : string
+    public static function savePublicKey(MontgomeryCurve $curve, array $publicKey, array $options = []): string
     {
-        return \strrev($publicKey[0]->toBytes());
+        return strrev($publicKey[0]->toBytes());
     }
     /**
      * Convert a private key to the appropriate format.
      *
      * @param Integer[] $publicKey
      */
-    public static function savePrivateKey(#[\SensitiveParameter] BigInteger $privateKey, MontgomeryCurve $curve, array $publicKey, #[\SensitiveParameter] ?string $secret = null, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        #[\SensitiveParameter]
+        BigInteger $privateKey,
+        MontgomeryCurve $curve,
+        array $publicKey,
+        #[\SensitiveParameter]
+        ?string $secret = null,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         if (isset($password)) {
             throw new InvalidArgumentException('MontgomeryPrivate private keys do not support encryption');
         }
-        return \str_pad($privateKey->toBytes(), $curve::SIZE, "\x00", \STR_PAD_LEFT);
+        return str_pad($privateKey->toBytes(), $curve::SIZE, "\x00", \STR_PAD_LEFT);
     }
 }

@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP;
  * PHP Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Base extends PHP
 {
@@ -35,7 +34,7 @@ abstract class Base extends PHP
     /**
      * Test for engine validity
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
         return static::class != self::class;
     }
@@ -64,7 +63,7 @@ abstract class Base extends PHP
      *
      * @param class-string<PHP> $class
      */
-    protected static function powModHelper(PHP $x, PHP $e, PHP $n, string $class) : PHP
+    protected static function powModHelper(PHP $x, PHP $e, PHP $n, string $class): PHP
     {
         if (empty($e->value)) {
             $temp = new $class();
@@ -88,7 +87,7 @@ abstract class Base extends PHP
      *
      * @see self::slidingWindow()
      */
-    protected static function prepareReduce(array $x, array $n, string $class) : array
+    protected static function prepareReduce(array $x, array $n, string $class): array
     {
         return static::reduce($x, $n, $class);
     }
@@ -97,7 +96,7 @@ abstract class Base extends PHP
      *
      * @see self::slidingWindow()
      */
-    protected static function multiplyReduce(array $x, array $y, array $n, string $class) : array
+    protected static function multiplyReduce(array $x, array $y, array $n, string $class): array
     {
         $temp = $class::multiplyHelper($x, \false, $y, \false);
         return static::reduce($temp[self::VALUE], $n, $class);
@@ -107,7 +106,7 @@ abstract class Base extends PHP
      *
      * @see self::slidingWindow()
      */
-    protected static function squareReduce(array $x, array $n, string $class) : array
+    protected static function squareReduce(array $x, array $n, string $class): array
     {
         return static::reduce($class::square($x), $n, $class);
     }

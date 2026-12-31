@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\RouteGeneratorInterface;
  * supports() method will be added. Implement {@see PagerViewInterface} to prepare for this change.
  *
  * @method bool supports(PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager)
- * @internal
  */
 interface ViewInterface
 {
@@ -24,6 +23,6 @@ interface ViewInterface
      * @param PositionRouteGeneratorInterface|RouteGeneratorInterface|callable(int): string $routeGenerator
      * @param array<string, mixed>                                                          $options
      */
-    public function render(PagerfantaInterface $pagerfanta, callable $routeGenerator, array $options = []) : string;
-    public function getName() : string;
+    public function render(PagerfantaInterface $pagerfanta, callable $routeGenerator, array $options = []): string;
+    public function getName(): string;
 }

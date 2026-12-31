@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BinaryField\Integer as BinaryInteger;
  * Curves over y^2 + x*y = x^3 + a*x^2 + b
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Binary extends Base
 {
@@ -69,14 +68,14 @@ class Binary extends Base
      *
      * @throws BadMethodCallException anytime it's called
      */
-    public function setReduction(\Closure $func) : void
+    public function setReduction(\Closure $func): void
     {
         throw new BadMethodCallException('Custom reductions are not supported for binary curves');
     }
     /**
      * Sets the modulo
      */
-    public function setModulo(int ...$modulo) : void
+    public function setModulo(int ...$modulo): void
     {
         $this->modulo = $modulo;
         $this->factory = new BinaryField(...$modulo);
@@ -85,30 +84,30 @@ class Binary extends Base
     /**
      * Set coefficients a and b
      */
-    public function setCoefficients(string $a, string $b) : void
+    public function setCoefficients(string $a, string $b): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        $this->a = $this->factory->newInteger(\pack('H*', $a));
-        $this->b = $this->factory->newInteger(\pack('H*', $b));
+        $this->a = $this->factory->newInteger(pack('H*', $a));
+        $this->b = $this->factory->newInteger(pack('H*', $b));
     }
     /**
      * Set x and y coordinates for the base point
      */
-    public function setBasePoint(string|BinaryInteger $x, string|BinaryInteger $y) : void
+    public function setBasePoint(string|BinaryInteger $x, string|BinaryInteger $y): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        $this->p = [\is_string($x) ? $this->factory->newInteger(\pack('H*', $x)) : $x, \is_string($y) ? $this->factory->newInteger(\pack('H*', $y)) : $y];
+        $this->p = [is_string($x) ? $this->factory->newInteger(pack('H*', $x)) : $x, is_string($y) ? $this->factory->newInteger(pack('H*', $y)) : $y];
     }
     /**
      * Retrieve the base point as an array
      *
      * @return BinaryInteger[]
      */
-    public function getBasePoint() : array
+    public function getBasePoint(): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -125,16 +124,16 @@ class Binary extends Base
      *
      * @return BinaryInteger[]
      */
-    public function addPoint(array $p, array $q) : array
+    public function addPoint(array $p, array $q): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p) || !\count($q)) {
-            if (\count($q)) {
+        if (!count($p) || !count($q)) {
+            if (count($q)) {
                 return $q;
             }
-            if (\count($p)) {
+            if (count($p)) {
                 return $p;
             }
             return [];
@@ -187,12 +186,12 @@ class Binary extends Base
      *
      * @return BinaryInteger[]
      */
-    public function doublePoint(array $p) : array
+    public function doublePoint(array $p): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p)) {
+        if (!count($p)) {
             return [];
         }
         if (!isset($p[2])) {
@@ -229,14 +228,14 @@ class Binary extends Base
      *  and can be enabled by defining the preprocessor macro OPENSSL_EC_BIN_PT_COMP at
      *  compile time."
      */
-    public function derivePoint(string $m) : array
+    public function derivePoint(string $m): array
     {
         throw new BadMethodCallException('Point compression on binary finite field elliptic curves is not supported');
     }
     /**
      * Tests whether or not the x / y values satisfy the equation
      */
-    public function verifyPoint(array $p) : bool
+    public function verifyPoint(array $p): bool
     {
         [$x, $y] = $p;
         $lhs = $y->multiply($y);
@@ -249,21 +248,21 @@ class Binary extends Base
     /**
      * Returns the modulo
      */
-    public function getModulo() : array
+    public function getModulo(): array
     {
         return $this->modulo;
     }
     /**
      * Returns the a coefficient
      */
-    public function getA() : BinaryInteger
+    public function getA(): BinaryInteger
     {
         return $this->a;
     }
     /**
      * Returns the a coefficient
      */
-    public function getB() : BinaryInteger
+    public function getB(): BinaryInteger
     {
         return $this->b;
     }
@@ -276,7 +275,7 @@ class Binary extends Base
      *
      * @return BinaryInteger[]
      */
-    public function convertToAffine(array $p) : array
+    public function convertToAffine(array $p): array
     {
         if (!isset($p[2])) {
             return $p;
@@ -292,7 +291,7 @@ class Binary extends Base
      * Preserves input coordinates and metadata, adding Z and a boolean 'fresh'
      * marker for affine input; the returned array is not field-integer-only.
      */
-    public function convertToInternal(array $p) : array
+    public function convertToInternal(array $p): array
     {
         if (isset($p[2])) {
             return $p;

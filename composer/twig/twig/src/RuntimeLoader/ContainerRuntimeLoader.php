@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Psr\Container\ContainerInterface;
  *
  * @author Fabien Potencier <fabien@symfony.com>
  * @author Robin Chalas <robin.chalas@gmail.com>
- * @internal
  */
 class ContainerRuntimeLoader implements RuntimeLoaderInterface
 {

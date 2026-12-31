@@ -11,10 +11,9 @@
 namespace OCA\Libresign\Vendor\Twig\Node\Expression;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
-/** @internal */
 class VariadicExpression extends ArrayExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('...');
         parent::compile($compiler);
