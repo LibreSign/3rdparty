@@ -9,6 +9,9 @@ use OCA\Libresign\Vendor\Mpdf\Utils\UtfString;
 /** @internal */
 class Td extends Tag
 {
+    const MAX_COLSPAN = 1000;
+    const MAX_ROWSPAN = 65534;
+    const MAX_SPANNED_CELLS = 100000;
     public function open($attr, &$ahtml, &$ihtml)
     {
         $tag = $this->getTagName();
@@ -352,7 +355,7 @@ class Td extends Tag
         $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['s'] = 0;
         $cs = $rs = 1;
         if (isset($attr['COLSPAN']) && \preg_match('/^\\d+$/', $attr['COLSPAN']) && $attr['COLSPAN'] > 1) {
-            $cs = $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['colspan'] = $attr['COLSPAN'];
+            $cs = $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['colspan'] = \min((int) $attr['COLSPAN'], self::MAX_COLSPAN);
         }
         if ($this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]['nc'] < $this->mpdf->col + $cs) {
             $this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]['nc'] = $this->mpdf->col + $cs;
@@ -364,7 +367,7 @@ class Td extends Tag
             }
         }
         if (isset($attr['ROWSPAN']) && \preg_match('/^\\d+$/', $attr['ROWSPAN']) && $attr['ROWSPAN'] > 1) {
-            $rs = $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['rowspan'] = $attr['ROWSPAN'];
+            $rs = $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['rowspan'] = \max(1, \min((int) $attr['ROWSPAN'], self::MAX_ROWSPAN, (int) (self::MAX_SPANNED_CELLS / $cs)));
         }
         for ($k = $this->mpdf->row; $k < $this->mpdf->row + $rs; $k++) {
             for ($l = $this->mpdf->col; $l < $this->mpdf->col + $cs; $l++) {
