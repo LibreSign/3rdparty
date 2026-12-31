@@ -36,6 +36,8 @@ use OCA\Libresign\Vendor\phpseclib4\Crypt\DSA\PublicKey;
 use OCA\Libresign\Vendor\phpseclib4\Exception\BadConfigurationException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\BadMethodCallException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
+use OCA\Libresign\Vendor\phpseclib4\Exception\KeyConstraintException;
+use OCA\Libresign\Vendor\phpseclib4\Exception\ResourceLimitException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 /**
  * Pure-PHP FIPS 186-4 compliant implementation of DSA.
@@ -178,7 +180,7 @@ abstract class DSA extends AsymmetricKey
             if (self::$configFile) {
                 $config['config'] = self::$configFile;
             }
-            $dsa = \openssl_pkey_new($config + ['private_key_type' => \OPENSSL_KEYTYPE_DSA, 'p' => $params->p, 'q' => $params->q, 'g' => $params->g]);
+            $dsa = \openssl_pkey_new($config + ['private_key_type' => \OPENSSL_KEYTYPE_DSA, 'dsa' => ['p' => $params->p->toBytes(), 'q' => $params->q->toBytes(), 'g' => $params->g->toBytes()]]);
             if ($dsa && \openssl_pkey_export($dsa, $privatekeystr, null, $config)) {
                 // clear the buffer of error strings stemming from a minimalistic openssl.cnf
                 // https://github.com/php/php-src/issues/11054 talks about other errors this'll pick up
@@ -187,6 +189,7 @@ abstract class DSA extends AsymmetricKey
                 $key = DSA::load($privatekeystr)->withHash($params->hash->getHash())->withSignatureFormat($params->shortFormat);
                 $key->format = null;
                 return $key;
+                // @phpstan-ignore return.type (OpenSSL exported private-key data loads as the concrete DSA private key.)
             } elseif (isset(self::$forcedEngine)) {
                 throw new BadConfigurationException('Engine OpenSSL is forced but unsupported for DSA');
             }
@@ -204,7 +207,7 @@ abstract class DSA extends AsymmetricKey
     /**
      * OnLoad Handler
      */
-    protected static function onLoad(array $components) : Parameters|PrivateKey|PublicKey
+    protected static function onLoad(#[\SensitiveParameter] array $components) : Parameters|PrivateKey|PublicKey
     {
         // FIPS 186-4 4.1 and 4.5: 1 < g < p, 0 < x < q, and 1 < y < p. Values out of range
         // make the arithmetic fail (p = 0 or q = 0 is a DivisionByZeroError).
@@ -213,13 +216,22 @@ abstract class DSA extends AsymmetricKey
         $q = $components['q'];
         $g = $components['g'];
         if ($p->compare($one) <= 0 || $q->compare($one) <= 0 || $g->compare($one) <= 0 || $g->compare($p) >= 0) {
-            throw new \UnexpectedValueException('DSA parameters are out of range');
+            throw new KeyConstraintException('DSA parameters are out of range');
         }
         if (isset($components['x']) && ($components['x']->compare(new BigInteger()) <= 0 || $components['x']->compare($q) >= 0)) {
-            throw new \UnexpectedValueException('The DSA private key is out of range');
+            throw new KeyConstraintException('The DSA private key is out of range');
         }
         if (isset($components['y']) && ($components['y']->compare($one) <= 0 || $components['y']->compare($p) >= 0)) {
-            throw new \UnexpectedValueException('The DSA public key is out of range');
+            throw new KeyConstraintException('The DSA public key is out of range');
+        }
+        // OpenSSL limits p to 10000 bits and requires that q be 160, 224 or 256 bits:
+        // https://github.com/openssl/openssl/blob/openssl-3.4.0/crypto/dsa/dsa_ossl.c#L371-L381
+        // without these limits, verifying a signature with a large enough key can take minutes
+        if ($p->getLength() > 10000) {
+            throw new ResourceLimitException('Values of p larger than 10000 bits are not supported');
+        }
+        if ($q->getLength() > 256) {
+            throw new ResourceLimitException('Values of q larger than 256 bits are not supported');
         }
         if (!isset($components['x']) && !isset($components['y'])) {
             $new = new Parameters();
@@ -236,6 +248,19 @@ abstract class DSA extends AsymmetricKey
             $new->y = $components['y'];
         }
         return $new;
+    }
+    /**
+     * Bit String to Integer
+     */
+    protected function bits2int(string $in) : BigInteger
+    {
+        $v = new BigInteger($in, 256);
+        $vlen = \strlen($in) << 3;
+        $qlen = $this->q->getLength();
+        if ($vlen > $qlen) {
+            return $v->bitwise_rightShift($vlen - $qlen);
+        }
+        return $v;
     }
     /**
      * Constructor
@@ -285,7 +310,6 @@ abstract class DSA extends AsymmetricKey
     /**
      * Returns the signature format currently being used
      *
-     * @psalm-api
      */
     public function getSignatureFormat() : string
     {

@@ -14,6 +14,7 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
 
 use OCA\Libresign\Vendor\phpseclib4\Common\Functions\Strings;
+use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\PublicKey;
 use OCA\Libresign\Vendor\phpseclib4\Exception\BadMethodCallException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
@@ -21,6 +22,7 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedValueException;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Element;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
+use OCA\Libresign\Vendor\phpseclib4\File\CRL;
 use OCA\Libresign\Vendor\phpseclib4\File\X509;
 use OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData\KeyAgreeRecipient\EncryptedKey;
 use OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData\Recipient;
@@ -33,7 +35,7 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\SignedData\Signer;
  * @implements \Iterator<string, mixed>
  * @internal
  */
-class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType
+class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringable
 {
     public array $rules = [];
     public Choice|Constructed|null $parent = null;
@@ -171,7 +173,8 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType
         if ($this->value instanceof Signer || $this->value instanceof Recipient || $this->value instanceof EncryptedKey) {
             return [$this->index => $this->value->toArray($convertPrimitives)];
         }
-        return [$this->index => $convertPrimitives && ($this->value instanceof BaseType || $this->value instanceof Element) ? ASN1::convertToPrimitive($this->value) : $this->value];
+        $convertible = $this->value instanceof BaseType || $this->value instanceof Element || $this->value instanceof PublicKey || $this->value instanceof X509 || $this->value instanceof CRL;
+        return [$this->index => $convertPrimitives && $convertible ? ASN1::convertToPrimitive($this->value) : $this->value];
     }
     public function reconstituteKeyHelper() : ?string
     {

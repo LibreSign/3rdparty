@@ -35,7 +35,7 @@ use OCA\Libresign\Vendor\phpseclib4\File\Common\Signable;
  * @implements \Iterator<string, mixed>
  * @internal
  */
-class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
+class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
 {
     use \OCA\Libresign\Vendor\phpseclib4\File\Common\Traits\ASN1Signature;
     private Constructed|array $spkac = ['publicKeyAndChallenge' => [
@@ -60,8 +60,6 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
     }
     /**
      * Enable binary output (DER)
-     *
-     * @psalm-api
      */
     public static function enableBinaryOutput() : void
     {
@@ -69,14 +67,11 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
     }
     /**
      * Disable binary output (ie. enable PEM)
-     *
-     * @psalm-api
      */
     public static function disableBinaryOutput() : void
     {
         self::$binary = \false;
     }
-    /** @psalm-api */
     public function hasPublicKey() : bool
     {
         return $this->spkac['publicKeyAndChallenge']['spki'] instanceof PublicKey;
@@ -85,7 +80,6 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
     {
         $this->spkac['publicKeyAndChallenge']['spki'] = $publicKey;
     }
-    /** @psalm-api */
     public function removePublicKey() : void
     {
         $this->spkac['publicKeyAndChallenge']['spki'] = ['algorithm' => ['algorithm' => '0.0'], 'subjectPublicKey' => "\x00"];
@@ -114,7 +108,7 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
         }
         $decoded = ASN1::decodeBER($spkac);
         $rules = [];
-        $rules['publicKeyAndChallenge']['spki'] = function (Constructed &$spkac) {
+        $rules['publicKeyAndChallenge']['spki'] = function (Constructed &$spkac) : void {
             try {
                 $spkac = PublicKeyLoader::load($spkac->getEncoded());
                 if ($spkac instanceof RSA && $spkac->getLoadedFormat() == 'PKCS8') {
@@ -123,7 +117,7 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
             } catch (NoKeyLoadedException) {
             }
         };
-        return ASN1::map($decoded, Maps\SignedPublicKeyAndChallenge::MAP, $rules);
+        return ASN1::mapConstructed($decoded, Maps\SignedPublicKeyAndChallenge::MAP, $rules);
     }
     /**
      * Set challenge
@@ -132,7 +126,6 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
     {
         $this->spkac['publicKeyAndChallenge']['challenge'] = $challenge & \str_repeat("", \strlen($challenge));
     }
-    /** @psalm-api */
     public function getChallenge() : string
     {
         $this->compile();
@@ -172,7 +165,7 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
      *
      * @throws \phpseclib4\Exception\UnsupportedAlgorithmException if the algorithm is unsupported
      */
-    public function identifySignatureAlgorithm(PrivateKey $key) : void
+    public function identifySignatureAlgorithm(#[\SensitiveParameter] PrivateKey $key) : void
     {
         $algorithm = self::identifySignatureAlgorithmHelper($key);
         $this->spkac['publicKeyAndChallenge']['signature'] = $algorithm;
@@ -257,7 +250,6 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
     public function &offsetGet(mixed $offset) : mixed
     {
         $this->compile();
-        /** @psalm-suppress NonVariableReferenceReturn */
         return $this->spkac[$offset];
     }
     public function offsetExists(mixed $offset) : bool
@@ -272,7 +264,6 @@ class SPKAC implements \ArrayAccess, \Countable, \Iterator, Signable
     {
         unset($this->spkac[$offset]);
     }
-    /** @psalm-api */
     public function keys() : array
     {
         return $this->spkac instanceof Constructed ? $this->spkac->keys() : \array_keys($this->spkac);

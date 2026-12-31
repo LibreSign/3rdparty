@@ -15,9 +15,7 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\KoblitzPrime;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
-/** @psalm-api
- * @internal
- */
+/** @internal */
 class secp224k1 extends KoblitzPrime
 {
     public function __construct()

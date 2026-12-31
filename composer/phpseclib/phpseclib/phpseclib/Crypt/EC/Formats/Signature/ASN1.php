@@ -16,6 +16,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Formats\Signature;
 
+use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Base as BaseCurve;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1 as Encoder;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps\EcdsaSigValue;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
@@ -23,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * ASN1 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @psalm-api
  * @internal
  */
 abstract class ASN1
@@ -31,19 +31,23 @@ abstract class ASN1
     /**
      * Loads a signature
      *
-     * @return array
+     * @return array{
+     *     r?: \phpseclib4\File\ASN1\Types\Integer|\phpseclib4\File\ASN1\MalformedData,
+     *     s?: \phpseclib4\File\ASN1\Types\Integer|\phpseclib4\File\ASN1\MalformedData,
+     * }
      */
-    public static function load(string $sig) : array
+    public static function load(string $sig, ?BaseCurve $curve = null) : array
     {
         $decoded = Encoder::decodeBER($sig);
         $components = Encoder::map($decoded, EcdsaSigValue::MAP);
         return $components->toArray();
+        // @phpstan-ignore method.notFound
     }
     /**
      * Returns a signature in the appropriate format
      */
     public static function save(BigInteger $r, BigInteger $s) : string
     {
-        return Encoder::encodeDER(\compact('r', 's'), EcdsaSigValue::MAP);
+        return Encoder::encodeDER(['r' => $r, 's' => $s], EcdsaSigValue::MAP);
     }
 }

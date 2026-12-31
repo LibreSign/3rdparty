@@ -29,6 +29,7 @@ use OCA\Libresign\Vendor\Twig\Node\MacroNode;
 use OCA\Libresign\Vendor\Twig\Node\MacrosNode;
 use OCA\Libresign\Vendor\Twig\Node\ModuleNode;
 use OCA\Libresign\Vendor\Twig\Node\Node;
+use OCA\Libresign\Vendor\Twig\Node\NodeCaptureInterface;
 use OCA\Libresign\Vendor\Twig\Node\NodeDocumentation;
 use OCA\Libresign\Vendor\Twig\Node\Nodes;
 use OCA\Libresign\Vendor\Twig\Node\PrintNode;
@@ -58,6 +59,8 @@ class Parser
     private int $lastEmbedIndex = 0;
     private $varNameSalt = 0;
     private $ignoreUnknownTwigCallables = \false;
+    private ?AbstractExpression $embeddedTemplateParent = null;
+    private array $autoescapeStack = [];
     private ExpressionParsers $parsers;
     public function __construct(private Environment $env)
     {
@@ -77,6 +80,8 @@ class Parser
      */
     public function parse(TokenStream $stream, $test = null, bool $dropNeedle = \false) : ModuleNode
     {
+        $embeddedTemplateParent = $this->embeddedTemplateParent;
+        $this->embeddedTemplateParent = null;
         // reset on root parse() calls only, so the counter spans nested/reentrant parses
         if (!$this->stack) {
             $this->lastEmbedIndex = 0;
@@ -84,6 +89,10 @@ class Parser
         $vars = \get_object_vars($this);
         unset($vars['stack'], $vars['env'], $vars['handlers'], $vars['visitors'], $vars['expressionParser'], $vars['reservedMacroNames'], $vars['lastEmbedIndex'], $vars['varNameSalt']);
         $this->stack[] = $vars;
+        // templates embedded in the current one are parsed from the same stream and keep the enclosing autoescape strategy
+        if ($stream !== $this->stream) {
+            $this->autoescapeStack = [];
+        }
         // node visitors
         if (null === $this->visitors) {
             $this->visitors = $this->env->getNodeVisitors();
@@ -111,10 +120,16 @@ class Parser
         } finally {
             $this->expressionRefs = null;
         }
+        if ($embeddedTemplateParent) {
+            $this->parent = $embeddedTemplateParent;
+        }
         if ($this->parent) {
             $body = $this->cleanupBodyForChildTemplates($body);
         }
         $node = new ModuleNode(new BodyNode([$body]), $this->parent, $this->blocks ? new Nodes($this->blocks) : new EmptyNode(), new MacrosNode($this->macros), $this->traits ? new Nodes($this->traits) : new EmptyNode(), $this->embeddedTemplates ? new Nodes($this->embeddedTemplates) : new EmptyNode(), $stream->getSourceContext());
+        if ($this->autoescapeStack) {
+            $node->setAttribute('autoescape', \end($this->autoescapeStack));
+        }
         $traverser = new NodeTraverser($this->env, $this->visitors);
         /**
          * @var ModuleNode $node
@@ -126,18 +141,52 @@ class Parser
         }
         return $node;
     }
+    /**
+     * @internal
+     */
+    public function parseEmbeddedTemplate(TokenStream $stream, AbstractExpression $parent, callable $test) : ModuleNode
+    {
+        $previousEmbeddedTemplateParent = $this->embeddedTemplateParent;
+        $this->embeddedTemplateParent = $parent;
+        try {
+            return $this->parse($stream, $test, \true);
+        } finally {
+            $this->embeddedTemplateParent = $previousEmbeddedTemplateParent;
+        }
+    }
+    /**
+     * @param string|false $strategy
+     *
+     * @internal
+     */
+    public function pushAutoescapeStrategy($strategy) : void
+    {
+        $this->autoescapeStack[] = $strategy;
+    }
+    /**
+     * @internal
+     */
+    public function popAutoescapeStrategy() : void
+    {
+        \array_pop($this->autoescapeStack);
+    }
     public function shouldIgnoreUnknownTwigCallables() : bool
     {
         return $this->ignoreUnknownTwigCallables;
     }
+    /**
+     * Parses a discarded part of the template: what it registers (parent, blocks, macros, ...) is discarded as well.
+     */
     public function subparseIgnoreUnknownTwigCallables($test, bool $dropNeedle = \false) : void
     {
         $previous = $this->ignoreUnknownTwigCallables;
+        $state = [$this->parent, $this->blocks, $this->documentationTargets, $this->macros, $this->importedSymbols, $this->traits, $this->embeddedTemplates];
         $this->ignoreUnknownTwigCallables = \true;
         try {
             $this->subparse($test, $dropNeedle);
         } finally {
             $this->ignoreUnknownTwigCallables = $previous;
+            [$this->parent, $this->blocks, $this->documentationTargets, $this->macros, $this->importedSymbols, $this->traits, $this->embeddedTemplates] = $state;
         }
     }
     /**
@@ -254,6 +303,9 @@ class Parser
         if (isset($this->blocks[$name])) {
             throw new SyntaxError(\sprintf("The block '%s' has already been defined line %d.", $name, $this->blocks[$name]->getTemplateLine()), $this->getCurrentToken()->getLine(), $this->blocks[$name]->getSourceContext());
         }
+        if ($this->autoescapeStack) {
+            $value->setAttribute('autoescape', \end($this->autoescapeStack));
+        }
         $this->blocks[$name] = new BodyNode([$value], [], $value->getTemplateLine());
     }
     public function hasMacro(string $name) : bool
@@ -275,6 +327,9 @@ class Parser
     {
         if (isset($this->macros[$name])) {
             trigger_deprecation('twig/twig', '3.29', 'Defining the macro "%s" more than once in "%s" is deprecated and will throw a SyntaxError in Twig 4.0 (previous definition at line %d, new definition at line %d). The last definition is used in Twig 3.', $name, $this->stream->getSourceContext()->getName(), $this->macros[$name]->getTemplateLine(), $node->getTemplateLine());
+        }
+        if ($this->autoescapeStack) {
+            $node->setAttribute('autoescape', \end($this->autoescapeStack));
         }
         $this->macros[$name] = $node;
     }
@@ -484,6 +539,11 @@ class Parser
         if ($body instanceof TextNode && $body->isBlank()) {
             return new EmptyNode();
         }
+        if (!$body instanceof Nodes && Node::class !== $body::class) {
+            // a single root node (see CorrectnessNodeVisitor::getRootNodes())
+            $this->suppressNestedBlankTextNodes($body);
+            return $body;
+        }
         foreach ($body as $k => $node) {
             if ($node instanceof BlockReferenceNode) {
                 // as it has a parent, the block reference won't be used
@@ -491,9 +551,24 @@ class Parser
             } elseif ($node instanceof TextNode && $node->isBlank()) {
                 // remove nodes considered as "empty"
                 $body->removeNode($k);
+            } else {
+                $this->suppressNestedBlankTextNodes($node);
             }
         }
         return $body;
+    }
+    private function suppressNestedBlankTextNodes(Node $node) : void
+    {
+        if ($node instanceof NodeCaptureInterface || $node instanceof BlockReferenceNode) {
+            return;
+        }
+        foreach ($node as $n) {
+            if ($n instanceof TextNode && $n->isBlank()) {
+                $n->setAttribute('is_output_suppressed', \true);
+            } else {
+                $this->suppressNestedBlankTextNodes($n);
+            }
+        }
     }
     private function checkPrecedenceDeprecations(ExpressionParserInterface $expressionParser, AbstractExpression $expr) : void
     {

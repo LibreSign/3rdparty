@@ -20,6 +20,7 @@ namespace OCA\Libresign\Vendor\phpseclib4\File;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\PrivateKey;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\Hash;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\PublicKeyLoader;
+use OCA\Libresign\Vendor\phpseclib4\Exception\BadDecryptionException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\PasswordNeededException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
@@ -38,7 +39,7 @@ use OCA\Libresign\Vendor\phpseclib4\File\Common\Signable;
  * @implements \Iterator<string, mixed>
  * @internal
  */
-class PFX implements \ArrayAccess, \Countable, \Iterator
+class PFX implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
     use \OCA\Libresign\Vendor\phpseclib4\Crypt\Common\Traits\ASN1AlgorithmIdentifier;
     public Constructed|array $pfx = ['version' => 'v3', 'authSafe' => ['contentType' => 'id-data', 'content' => []]];
@@ -75,16 +76,21 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
         ASN1::disableCacheInvalidation();
         try {
             $decoded = ASN1::decodeBER($pfx);
-            $pfx = ASN1::map($decoded, ASN1\Maps\PFX::MAP);
+            $pfx = ASN1::mapConstructed($decoded, ASN1\Maps\PFX::MAP);
+            if (isset($pfx['macData'])) {
+                if (!isset($password)) {
+                    throw new PasswordNeededException('A MAC was found, however, no password has been provided');
+                }
+                self::verifyMAC($pfx['macData'], $pfx['authSafe']['content']->value, $password);
+            }
             $decoded = ASN1::decodeBER($pfx['authSafe']['content']->value);
-            $cms = ASN1::map($decoded, ASN1\Maps\AuthenticatedSafe::MAP);
+            $cms = ASN1::mapConstructed($decoded, ASN1\Maps\AuthenticatedSafe::MAP);
             foreach ($cms as $key => $content) {
                 switch ($content['contentType']) {
                     case 'id-data':
                         // id-data from CMS specs
                         $decoded = ASN1::decodeBER((string) $content['content']);
-                        $cms[$key]['content'] = ASN1::map($decoded, ASN1\Maps\SafeContents::MAP);
-                        /** @psalm-suppress UndefinedPropertyAssignment */
+                        $cms[$key]['content'] = ASN1::mapConstructed($decoded, ASN1\Maps\SafeContents::MAP);
                         $cms[$key]['content']->parent = $cms[$key];
                         foreach ($cms[$key]['content'] as $subkey => $value) {
                             try {
@@ -94,7 +100,7 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                                     'CertBag' => self::handleCertBag("{$value['bagValue']}"),
                                     default => $value['bagValue'],
                                 };
-                            } catch (\Exception $e) {
+                            } catch (\Exception) {
                             }
                         }
                         break;
@@ -103,11 +109,11 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                             throw new PasswordNeededException('Encrypted data was found, however, no password has been provided');
                         }
                         $decoded = ASN1::decodeBER((string) $content['content']);
-                        $content = ASN1::map($decoded, ASN1\Maps\CMSEncryptedData::MAP);
+                        $content = ASN1::mapConstructed($decoded, ASN1\Maps\CMSEncryptedData::MAP);
                         $cipher = self::getCryptoObjectFromAlgorithmIdentifier($content['encryptedContentInfo']['contentEncryptionAlgorithm'], $password);
                         $content = $cipher->decrypt((string) $content['encryptedContentInfo']['encryptedContent']);
                         $decoded = ASN1::decodeBER($content);
-                        $contents = ASN1::map($decoded, ASN1\Maps\SafeContents::MAP);
+                        $contents = ASN1::mapConstructed($decoded, ASN1\Maps\SafeContents::MAP);
                         foreach ($contents as $content) {
                             if ($content['bagId'] == 'CertBag') {
                                 $content['bagValue'] = self::handleCertBag($content['bagValue']->value);
@@ -117,7 +123,6 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                 }
             }
             $pfx['authSafe']['content'] = $cms;
-            /** @psalm-suppress UndefinedPropertyAssignment */
             $pfx['authSafe']['content']->parent = $pfx['authSafe'];
         } finally {
             ASN1::enableCacheInvalidation();
@@ -125,12 +130,41 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
         return $pfx;
     }
     /**
+     * Verifies the MAC
+     *
+     * The MAC is the only thing that protects the integrity of unencrypted bags and it's also the only way to tell if
+     * the password is correct when the bags aren't encrypted
+     *
+     * @see https://www.rfc-editor.org/rfc/rfc7292#section-4
+     */
+    private static function verifyMAC(Constructed $macData, #[\SensitiveParameter] string $authSafe, #[\SensitiveParameter] string $password) : void
+    {
+        $algorithm = (string) $macData['mac']['digestAlgorithm']['algorithm'];
+        // the OIDs are named id-sha256, id-sha3/256, etc, save for md2 and md5
+        $hashAlgorithm = \preg_replace('#^id-#', '', $algorithm);
+        try {
+            $hash = new Hash($hashAlgorithm);
+        } catch (\Exception $e) {
+            throw new UnsupportedAlgorithmException("{$algorithm} is not a supported MAC algorithm", previous: $e);
+        }
+        $iterations = isset($macData['iterations']) ? (int) (string) $macData['iterations'] : 1;
+        $hash->setPassword($password, (string) $macData['macSalt'], $iterations);
+        $mac = $hash->hash($authSafe);
+        if (!\hash_equals((string) $macData['mac']['digest'], $mac)) {
+            throw new BadDecryptionException('MAC verification failed: either the password is incorrect or the PFX has been modified');
+        }
+    }
+    /**
      * Sets the default hash algorithm
      *
-     * @psalm-api
+     * Setting this to null will mean that a MAC isn't included
      */
-    public static function setHashAlgorithm(string $algo) : void
+    public static function setHashAlgorithm(?string $algo) : void
     {
+        if ($algo === null) {
+            self::$defaultHashAlgorithm = null;
+            return;
+        }
         switch (\strtolower($algo)) {
             case 'md2':
             case 'md5':
@@ -153,8 +187,6 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
     }
     /**
      * Sets the iteration count
-     *
-     * @psalm-api
      */
     public static function setIterationCount(int $count) : void
     {
@@ -162,8 +194,6 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
     }
     /**
      * Sets the salt length
-     *
-     * @psalm-api
      */
     public static function setSaltLength(int $length) : void
     {
@@ -195,7 +225,8 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
             }
         } else {
             // there is no password but there will be; CertBag's need to be moved around
-            $certs = $friendlyNames = $localKeyIDs = [];
+            $certs = [];
+            $attributes = ['friendlyNames' => [], 'localKeyIDs' => []];
             foreach ($this->pfx['authSafe']['content'] as $key => $value) {
                 $value =& $this->pfx['authSafe']['content'][$key];
                 if ($value['contentType'] == 'id-encryptedData') {
@@ -239,7 +270,7 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                                         continue 2;
                                 }
                                 foreach ($attr['value'] as $attrValue) {
-                                    ${$var}[\count($certs)][] = $attrValue;
+                                    $attributes[$var][\count($certs)][] = $attrValue;
                                 }
                             }
                         }
@@ -257,7 +288,7 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                 unset($value);
             }
             foreach ($certs as $i => $cert) {
-                $this->add($cert, friendlyName: $friendlyNames[$i] ?? null, localKeyID: $localKeyIDs[$i] ?? null);
+                $this->add($cert, friendlyName: $attributes['friendlyNames'][$i] ?? null, localKeyID: $attributes['localKeyIDs'][$i] ?? null);
             }
         }
         $this->password = $password;
@@ -289,8 +320,8 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
         unset($this->pfx['macData']);
     }
     /**
-     * @var string|BaseString|string[]|BaseString[]|null $friendlyName
-     * @var string|BaseString|string[]|BaseString[]|null $localKeyID
+     * @param string|BaseString|list<string|BaseString>|null $friendlyName
+     * @param string|BaseString|list<string|BaseString>|null $localKeyID
      */
     public function add(#[\SensitiveParameter] X509|PrivateKey $obj, string|BaseString|array|null $friendlyName = null, string|BaseString|array|null $localKeyID = null) : void
     {
@@ -301,6 +332,7 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                     $value = [$friendlyName];
                 } else {
                     foreach ($friendlyName as $temp) {
+                        // @phpstan-ignore instanceof.alwaysTrue, booleanAnd.alwaysFalse (Native array elements are not type-enforced; this guard validates the documented string|BaseString element contract.)
                         if (!\is_string($temp) && !$temp instanceof BaseString) {
                             throw new UnexpectedValueException('Arrays must contain either strings or instances of BaseString');
                         }
@@ -316,6 +348,7 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
                     $value = [$localKeyID];
                 } else {
                     foreach ($localKeyID as $temp) {
+                        // @phpstan-ignore instanceof.alwaysTrue, booleanAnd.alwaysFalse (Native array elements are not type-enforced; this guard validates the documented string|BaseString element contract.)
                         if (!\is_string($temp) && !$temp instanceof BaseString) {
                             throw new UnexpectedValueException('Arrays must contain either strings or instances of BaseString');
                         }
@@ -404,7 +437,7 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
     private static function handleCertBag(string $value) : Constructed
     {
         $decoded = ASN1::decodeBER($value);
-        $result = ASN1::map($decoded, ASN1\Maps\CertBag::MAP);
+        $result = ASN1::mapConstructed($decoded, ASN1\Maps\CertBag::MAP);
         if ($result['certId'] == 'x509Certificate') {
             $result['certValue'] = X509::load((string) $result['certValue'], ASN1::FORMAT_DER);
         }
@@ -417,7 +450,6 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
     public function &offsetGet(mixed $offset) : mixed
     {
         $this->compile();
-        /** @psalm-suppress NonVariableReferenceReturn */
         return $this->pfx[$offset];
     }
     public function offsetExists(mixed $offset) : bool
@@ -601,7 +633,6 @@ class PFX implements \ArrayAccess, \Countable, \Iterator
         }
         return $temp;
     }
-    /** @psalm-api */
     public function pfxFromLocalKeyID(string|BaseString $value) : self
     {
         $temp = new self();
