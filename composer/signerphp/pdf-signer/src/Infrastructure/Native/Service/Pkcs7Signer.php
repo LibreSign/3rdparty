@@ -6,17 +6,18 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Buffer;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\SignatureObject;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract\SignatureProviderInterface;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\HashAlgorithm;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignaturePolicyIdentifierDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignatureProfile;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SigningPayload;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\TimestampOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignProcessException;
-use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\ChainAwarePkcs7SignerInterface;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\HashAwarePkcs7SignerInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\TimestampTokenProviderInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\TimestampTokenValidatorInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\DetachedCmsAssembler;
 /** @internal */
-final class Pkcs7Signer implements ChainAwarePkcs7SignerInterface
+final class Pkcs7Signer implements HashAwarePkcs7SignerInterface
 {
     public function __construct(private readonly DetachedCmsAssembler $cmsAssembler = new DetachedCmsAssembler(), private readonly TimestampTokenProviderInterface $timestampTokenProvider = new OpenSslRfc3161TimestampTokenProvider(), private readonly TimestampTokenValidatorInterface $timestampTokenValidator = new OpenSslRfc3161TimestampTokenValidator())
     {
@@ -33,25 +34,25 @@ final class Pkcs7Signer implements ChainAwarePkcs7SignerInterface
     {
         return $this->signWithChain($signableDocument, $signatureProvider, $certificatePem, $profile, [], $signaturePolicy, $signatureTimestamp);
     }
-    public function signWithChain(Buffer $signableDocument, SignatureProviderInterface $signatureProvider, string $certificatePem, SignatureProfile $profile, array $certificateChainPem, ?SignaturePolicyIdentifierDto $signaturePolicy = null, ?TimestampOptionsDto $signatureTimestamp = null) : string
+    public function signWithChain(Buffer $signableDocument, SignatureProviderInterface $signatureProvider, string $certificatePem, SignatureProfile $profile, array $certificateChainPem, ?SignaturePolicyIdentifierDto $signaturePolicy = null, ?TimestampOptionsDto $signatureTimestamp = null, HashAlgorithm $hashAlgorithm = HashAlgorithm::Sha256) : string
     {
         if ($signaturePolicy === null) {
-            return $this->assembleHex($signableDocument, $signatureProvider, $certificatePem, $profile, $certificateChainPem, null, null);
+            return $this->assembleHex($signableDocument, $signatureProvider, $certificatePem, $profile, $certificateChainPem, null, null, $hashAlgorithm);
         }
         if ($signaturePolicy->requiresSignatureTimestamp && $signatureTimestamp === null) {
             throw new SignProcessException(\sprintf('Signature policy %s requires a signature timestamp; configure a TSA.', $signaturePolicy->oid));
         }
-        return $this->assembleHex($signableDocument, $signatureProvider, $certificatePem, $profile, $certificateChainPem, $signaturePolicy, $signaturePolicy->requiresSignatureTimestamp ? $signatureTimestamp : null);
+        return $this->assembleHex($signableDocument, $signatureProvider, $certificatePem, $profile, $certificateChainPem, $signaturePolicy, $signaturePolicy->requiresSignatureTimestamp ? $signatureTimestamp : null, $hashAlgorithm);
     }
     /**
      * @param  array<int, string>  $certificateChainPem
      */
-    private function assembleHex(Buffer $signableDocument, SignatureProviderInterface $signatureProvider, string $certificatePem, SignatureProfile $profile, array $certificateChainPem, ?SignaturePolicyIdentifierDto $signaturePolicy, ?TimestampOptionsDto $signatureTimestamp) : string
+    private function assembleHex(Buffer $signableDocument, SignatureProviderInterface $signatureProvider, string $certificatePem, SignatureProfile $profile, array $certificateChainPem, ?SignaturePolicyIdentifierDto $signaturePolicy, ?TimestampOptionsDto $signatureTimestamp, HashAlgorithm $hashAlgorithm) : string
     {
         if ($certificatePem === '') {
             throw new SignProcessException('Signing certificate PEM is required to assemble CMS.');
         }
-        $prepared = $this->cmsAssembler->prepare($signableDocument->raw(), $certificatePem, certificateChainPem: $certificateChainPem, profile: $profile, signaturePolicy: $signaturePolicy);
+        $prepared = $this->cmsAssembler->prepare($signableDocument->raw(), $certificatePem, $hashAlgorithm, certificateChainPem: $certificateChainPem, profile: $profile, signaturePolicy: $signaturePolicy);
         $signature = $signatureProvider->sign(new SigningPayload($prepared->signedAttributes, $prepared->digestAlgorithm));
         $timestampToken = null;
         if ($signatureTimestamp !== null && $signature->bytes !== '') {

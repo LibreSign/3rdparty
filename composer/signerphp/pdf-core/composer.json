@@ -22,7 +22,7 @@
         "source": "https:\/\/github.com\/SignerPHP\/pdf-core"
     },
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "ext-zlib": "*",
         "ext-fileinfo": "*",
         "ext-ctype": "*"
@@ -54,6 +54,9 @@
     "config": {
         "allow-plugins": {
             "pestphp\/pest-plugin": true
+        },
+        "platform": {
+            "php": "8.3.0"
         }
     }
 }

@@ -19,9 +19,11 @@ class JSignParam
      */
     private const CERTIFICATE_PASSWORD_OPTIONS = ['-ksp' => '--keystore-password'];
     /** @var array<string, string> */
-    private const LONG_OPTIONS = ['-c' => '--contact', '-cl' => '--certification-level', '-d' => '--out-directory', '-ec' => '--encryption-certificate', '-eng' => '--engine', '-fs' => '--font-size', '-ha' => '--hash-algorithm', '-ka' => '--key-alias', '-ki' => '--key-index', '-ksf' => '--keystore-file', '-kst' => '--keystore-type', '-l' => '--location', '-lpf' => '--load-properties-file', '-o' => '--option', '-op' => '--out-prefix', '-os' => '--out-suffix', '-pe' => '--encryption', '-pg' => '--page', '-pl' => '--pades-level', '-pr' => '--print-right', '-r' => '--reason', '-sf' => '--sig-field', '-sn' => '--signer-name', '-ta' => '--tsa-authentication', '-ts' => '--tsa-server-url', '-tscf' => '--tsa-cert-file', '-tsct' => '--tsa-cert-file-type', '-tsh' => '--tsa-hash-algorithm', '-tsu' => '--tsa-user'];
-    private const JSIGNPDF_VERSION = '3.2.1';
-    private const JSIGNPDF_SHA256 = '519ef80502efbc349db62a256f8cd8d4e0c4fbe57984856adb2eed66cebd43b4';
+    private const LONG_OPTIONS = ['-c' => '--contact', '-cl' => '--certification-level', '-d' => '--out-directory', '-ec' => '--encryption-certificate', '-eng' => '--engine', '-fs' => '--font-size', '-ha' => '--hash-algorithm', '-ka' => '--key-alias', '-ki' => '--key-index', '-ksf' => '--keystore-file', '-kspr' => '--keystore-provider', '-kst' => '--keystore-type', '-l' => '--location', '-lpf' => '--load-properties-file', '-o' => '--option', '-op' => '--out-prefix', '-os' => '--out-suffix', '-pe' => '--encryption', '-pg' => '--page', '-pl' => '--pades-level', '-pr' => '--print-right', '-r' => '--reason', '-sf' => '--sig-field', '-sn' => '--signer-name', '-ta' => '--tsa-authentication', '-ts' => '--tsa-server-url', '-tscf' => '--tsa-cert-file', '-tsct' => '--tsa-cert-file-type', '-tsh' => '--tsa-hash-algorithm', '-tsu' => '--tsa-user'];
+    /** @var list<string> */
+    private const HASH_ALGORITHMS = ['SHA1', 'SHA256', 'SHA384', 'SHA512', 'RIPEMD160'];
+    private const JSIGNPDF_VERSION = '3.3.0';
+    private const JSIGNPDF_SHA256 = '9061379000534f30f6b06d7d2d12a68e07953c5303156f0b6167aced3d950d5b';
     private const JAVA_DOWNLOAD_URL = 'https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13%2B9/OpenJDK21U-jre_x64_linux_hotspot_21.0.13_9.tar.gz';
     private const JAVA_SHA256 = 'a535a1df9c6284d9618872984e026ae0352d1f7e9e0605425c0e6114f47351dd';
     /** @var array<array-key, string> */
@@ -51,6 +53,7 @@ class JSignParam
     /** @var array<string, string> */
     private array $parameterPasswords = [];
     private ?string $signatureField = null;
+    private ?string $keystoreProvider = null;
     public function __construct()
     {
         $this->tempName = \bin2hex(\random_bytes(16));
@@ -128,6 +131,7 @@ class JSignParam
      */
     public function setJSignParameters(array $parameters) : self
     {
+        $this->validateHashAlgorithm($parameters);
         $this->parameterPasswords = [];
         $this->jSignParameters = $this->takePasswords($parameters);
         return $this;
@@ -139,8 +143,36 @@ class JSignParam
      */
     public function addJSignParameters(array $parameters) : self
     {
+        $this->validateHashAlgorithm(\array_merge($this->jSignParameters, $parameters));
         $this->jSignParameters = \array_merge($this->jSignParameters, $this->takePasswords($parameters));
         return $this;
+    }
+    /**
+     * JSignPdf signs with its default algorithm when it does not know the given
+     * one, and uses the first one when the option is repeated. Both would sign
+     * with an algorithm other than the chosen one without any notice.
+     *
+     * @param array<array-key, string> $parameters
+     */
+    private function validateHashAlgorithm(array $parameters) : void
+    {
+        $algorithms = [];
+        foreach ($parameters as $option => $value) {
+            if (\is_int($option)) {
+                [$option, $value] = \array_pad(\explode('=', $value, 2), 2, null);
+            }
+            if ($value === null || !\in_array($option, ['-ha', self::LONG_OPTIONS['-ha']], \true)) {
+                continue;
+            }
+            $algorithm = \strtoupper($value);
+            if (!\in_array($algorithm, self::HASH_ALGORITHMS, \true)) {
+                throw new InvalidArgumentException("Invalid hash algorithm \"{$value}\". Use one of: " . \implode(', ', self::HASH_ALGORITHMS) . '.');
+            }
+            $algorithms[$algorithm] = \true;
+        }
+        if (\count($algorithms) > 1) {
+            throw new InvalidArgumentException('More than one hash algorithm was given: ' . \implode(', ', \array_keys($algorithms)) . '.');
+        }
     }
     public function setKeyPassword(string $password) : self
     {
@@ -377,5 +409,18 @@ class JSignParam
     public function getSignatureField() : ?string
     {
         return $this->signatureField;
+    }
+    /**
+     * Signs with the key of a token, smart card or HSM instead of the one of
+     * setCertificate(). The PIN goes in setPassword().
+     */
+    public function setKeystoreProvider(?string $profile) : self
+    {
+        $this->keystoreProvider = $profile;
+        return $this;
+    }
+    public function getKeystoreProvider() : ?string
+    {
+        return $this->keystoreProvider;
     }
 }

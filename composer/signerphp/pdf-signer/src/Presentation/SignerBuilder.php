@@ -7,6 +7,7 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Contract\DefaultTimesta
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\BrazilSignaturePolicyOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\CertificateCredentialsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\CertificationLevel;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\HashAlgorithm;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\IcpBrasilPadesPolicy;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\PdfContentDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\ProtectionOptionsDto;
@@ -38,6 +39,8 @@ final class SignerBuilder
     private SignatureProfile $signatureProfile = SignatureProfile::PdfBasic;
     private ?CertificationLevel $certificationLevel = null;
     private ?SignaturePolicyIdentifierDto $signaturePolicy = null;
+    private HashAlgorithm $hashAlgorithm = HashAlgorithm::Sha256;
+    private ?string $signatureFieldName = null;
     public function __construct(private readonly PdfSigningService $service, private readonly ?PdfProtectionService $protectionService = null, private readonly DefaultTimestampOptionsProviderInterface $defaultTimestampProvider = new DefaultTimestampOptionsProvider())
     {
     }
@@ -145,6 +148,23 @@ final class SignerBuilder
         $this->certificationLevel = $resolved;
         return $this;
     }
+    /**
+     * Signs an existing, unsigned signature field, as named by Signer::signatureFields(). The signature takes
+     * the page and rectangle of the field, and the ones of the appearance are ignored.
+     */
+    public function withSignatureField(string $name) : self
+    {
+        $this->signatureFieldName = $name;
+        return $this;
+    }
+    /**
+     * Digest algorithm of the signature. The one of the timestamp is set in TimestampOptionsDto.
+     */
+    public function withHashAlgorithm(HashAlgorithm|string $algorithm) : self
+    {
+        $this->hashAlgorithm = HashAlgorithm::fromString($algorithm);
+        return $this;
+    }
     public function withBrazilPolicy(BrazilSignaturePolicyOptionsDto $policy) : self
     {
         $this->signatureProfile = SignatureProfile::PadesBaselineLTA;
@@ -198,7 +218,9 @@ final class SignerBuilder
             $this->certificationLevel,
             $this->signaturePolicy,
             // The protection just applied is opened with its user password; otherwise the caller's password.
-            $this->protection !== null ? $this->protection->userPassword : $this->pdfPassword
+            $this->protection !== null ? $this->protection->userPassword : $this->pdfPassword,
+            $this->hashAlgorithm,
+            $this->signatureFieldName
         ));
         return $this->service->sign($request);
     }

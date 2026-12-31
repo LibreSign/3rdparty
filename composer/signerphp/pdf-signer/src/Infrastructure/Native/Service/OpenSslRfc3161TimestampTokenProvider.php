@@ -6,6 +6,7 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\HashAlgorithm;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\TimestampOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignProcessException;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\ClientCertificateHttpClientInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\HttpClientInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\ProcessRunnerInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\TimestampTokenProviderInterface;
@@ -56,9 +57,9 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
         $hashOid = Der::objectIdentifier($this->hashAlgorithmOid($options->hashAlgorithm));
         $digest = \hash($options->hashAlgorithm->value, $toTimestamp, \true);
         $nonce = $this->generateNonce();
-        $query = $this->buildTimeStampRequest($hashOid, $digest, $nonce, $options->certReq);
+        $query = $this->buildTimeStampRequest($hashOid, $digest, $nonce, $options->certReq, $options->policyOid);
         $reply = $this->requestTimestampReply($options, $query);
-        $token = $this->extractTimeStampToken($reply, $hashOid, $digest, $nonce);
+        $token = $this->extractTimeStampToken($reply, $hashOid, $digest, $nonce, $options->policyOid);
         return \strtoupper(\bin2hex($token));
     }
     /**
@@ -93,10 +94,10 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
      * TimeStampReq ::= SEQUENCE { version INTEGER (v1), messageImprint, reqPolicy OPTIONAL,
      * nonce INTEGER OPTIONAL, certReq BOOLEAN DEFAULT FALSE, extensions [0] OPTIONAL } (RFC 3161 §2.4.1).
      */
-    private function buildTimeStampRequest(string $hashOid, string $digest, string $nonce, bool $certReq) : string
+    private function buildTimeStampRequest(string $hashOid, string $digest, string $nonce, bool $certReq, ?string $policyOid) : string
     {
         $messageImprint = Der::sequence(Der::sequence($hashOid . Der::null()) . Der::octetString($digest));
-        return Der::sequence(Der::tlv(0x2, "\x01") . $messageImprint . Der::tlv(0x2, $nonce) . ($certReq ? Der::tlv(0x1, "\xff") : ''));
+        return Der::sequence(Der::tlv(0x2, "\x01") . $messageImprint . ($policyOid !== null ? Der::objectIdentifier($policyOid) : '') . Der::tlv(0x2, $nonce) . ($certReq ? Der::tlv(0x1, "\xff") : ''));
     }
     private function requestTimestampReply(TimestampOptionsDto $options, string $query) : string
     {
@@ -110,12 +111,22 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
             $headerMap[$name] = $value;
         }
         $headers = $this->toHeaderList($headerMap);
-        $response = $this->httpClient->request('POST', $options->tsaUrl, $headers, $query, $options->timeoutSeconds);
+        $response = $this->httpClientFor($options)->request('POST', $options->tsaUrl, $headers, $query, $options->timeoutSeconds);
         if ($response->statusCode !== 200 && $response->statusCode !== 201 || $response->body === '') {
             $bodySnippet = \trim(\substr($response->body, 0, 240));
             throw new SignProcessException(\sprintf('Could not fetch RFC3161 timestamp response from TSA endpoint. Status: %d. Transport error: %s. Body: %s', $response->statusCode, $response->transportError ?? 'none', $bodySnippet !== '' ? $bodySnippet : '[empty]'));
         }
         return $response->body;
+    }
+    private function httpClientFor(TimestampOptionsDto $options) : HttpClientInterface
+    {
+        if ($options->clientCertificate === null) {
+            return $this->httpClient;
+        }
+        if (!$this->httpClient instanceof ClientCertificateHttpClientInterface) {
+            throw new \LogicException('A TSA client certificate requires an HTTP client that supports it.');
+        }
+        return $this->httpClient->withClientCertificate($options->clientCertificate);
     }
     /**
      * @param  array<string, string>  $headers
@@ -157,7 +168,7 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
      * (a CMS ContentInfo), after checking that the TSTInfo answers this request. The reply must be
      * strict DER, and each structure read must be complete, with nothing after it.
      */
-    private function extractTimeStampToken(string $reply, string $hashOid, string $digest, string $nonce) : string
+    private function extractTimeStampToken(string $reply, string $hashOid, string $digest, string $nonce, ?string $policyOid) : string
     {
         try {
             // TimeStampResp ::= SEQUENCE { status PKIStatusInfo, timeStampToken TimeStampToken OPTIONAL }
@@ -168,7 +179,7 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
             }
             $token = $response[1][2];
             $tstInfo = $this->readTstInfo($this->value($response[1], 0x30, 'timeStampToken'));
-            $this->assertTstInfoMatchesRequest($tstInfo, $hashOid, $digest, $nonce);
+            $this->assertTstInfoMatchesRequest($tstInfo, $hashOid, $digest, $nonce, $policyOid);
         } catch (\UnexpectedValueException $e) {
             throw new SignProcessException('Could not extract RFC3161 token from TSA response. ' . $e->getMessage(), 0, $e);
         }
@@ -275,11 +286,11 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
      * TSTInfo ::= SEQUENCE { version, policy, messageImprint, serialNumber, genTime,
      * accuracy OPTIONAL, ordering DEFAULT FALSE, nonce OPTIONAL, tsa [0] OPTIONAL, extensions [1] OPTIONAL }.
      */
-    private function assertTstInfoMatchesRequest(string $tstInfoDer, string $hashOid, string $digest, string $nonce) : void
+    private function assertTstInfoMatchesRequest(string $tstInfoDer, string $hashOid, string $digest, string $nonce, ?string $policyOid) : void
     {
         $tstInfo = $this->children($this->exact($tstInfoDer, 0x30, 'TSTInfo'), 5, 10, 'TSTInfo');
         $this->integer($tstInfo[0], 'TSTInfo version');
-        $this->value($tstInfo[1], 0x6, 'TSTInfo policy');
+        $policy = $this->value($tstInfo[1], 0x6, 'TSTInfo policy');
         $this->integer($tstInfo[3], 'TSTInfo serialNumber');
         $this->value($tstInfo[4], 0x18, 'TSTInfo genTime');
         // MessageImprint ::= SEQUENCE { hashAlgorithm AlgorithmIdentifier, hashedMessage OCTET STRING }
@@ -289,6 +300,9 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
         $hashedMessage = $this->value($messageImprint[1], 0x4, 'TSTInfo hashedMessage');
         if ($oid !== \substr($hashOid, 2) || $hashedMessage !== $digest) {
             throw new SignProcessException('TSA response message imprint does not match the timestamp request.');
+        }
+        if ($policyOid !== null && $policy !== $this->oidContents($policyOid)) {
+            throw new SignProcessException('TSA response policy does not match the timestamp request.');
         }
         // The optional fields must appear in their declared order, each at most once.
         $position = -1;
@@ -354,6 +368,6 @@ final class OpenSslRfc3161TimestampTokenProvider implements TimestampTokenProvid
     }
     private function oidContents(string $oid) : string
     {
-        return \substr(Der::objectIdentifier($oid), 2);
+        return $this->exact(Der::objectIdentifier($oid), 0x6, 'OID');
     }
 }

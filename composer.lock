@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "59b15e47ee7e57b927aa96e807122611",
+    "content-hash": "3ae4c34ed2e3f28ebe59961b6b503efa",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -372,16 +372,16 @@
         },
         {
             "name": "jsignpdf/jsignpdf-php",
-            "version": "v3.3.0",
+            "version": "v3.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/JSignPdf/jsignpdf-php.git",
-                "reference": "60affd6c17e9450e3cb079bce959bcd704658676"
+                "reference": "b6177dff311a7dd05d100ffb5ce3b0cfccfdd7c3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/JSignPdf/jsignpdf-php/zipball/60affd6c17e9450e3cb079bce959bcd704658676",
-                "reference": "60affd6c17e9450e3cb079bce959bcd704658676",
+                "url": "https://api.github.com/repos/JSignPdf/jsignpdf-php/zipball/b6177dff311a7dd05d100ffb5ce3b0cfccfdd7c3",
+                "reference": "b6177dff311a7dd05d100ffb5ce3b0cfccfdd7c3",
                 "shasum": ""
             },
             "require": {
@@ -425,31 +425,35 @@
             ],
             "support": {
                 "issues": "https://github.com/JSignPdf/jsignpdf-php/issues",
-                "source": "https://github.com/JSignPdf/jsignpdf-php/tree/v3.3.0"
+                "source": "https://github.com/JSignPdf/jsignpdf-php/tree/v3.4.0"
             },
-            "time": "2026-11-23T19:04:56+00:00"
+            "time": "2026-12-31T10:45:44+00:00"
         },
         {
             "name": "libresign/pdf-signature-validator",
-            "version": "v0.7.0",
+            "version": "v0.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/LibreSign/pdf-signature-validator.git",
-                "reference": "49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4"
+                "reference": "5539f26058c67ba21ee2f88135b841b67e69a799"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LibreSign/pdf-signature-validator/zipball/49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4",
-                "reference": "49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4",
+                "url": "https://api.github.com/repos/LibreSign/pdf-signature-validator/zipball/5539f26058c67ba21ee2f88135b841b67e69a799",
+                "reference": "5539f26058c67ba21ee2f88135b841b67e69a799",
                 "shasum": ""
             },
             "require": {
+                "ext-ctype": "*",
+                "ext-mbstring": "*",
+                "ext-openssl": "*",
                 "php": "^8.2",
                 "phpseclib/phpseclib": "^4.0",
-                "signerphp/pdf-core": "^0.1.2 || ^0.2.0"
+                "signerphp/pdf-core": "^0.1.2 || ^0.2.0 || ^0.3.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
+                "cweagans/composer-patches": "^2.0",
                 "roave/security-advisories": "dev-latest"
             },
             "type": "library",
@@ -471,7 +475,7 @@
             "description": "High-quality PDF signature extraction and validation primitives for LibreSign and external consumers.",
             "support": {
                 "issues": "https://github.com/LibreSign/pdf-signature-validator/issues",
-                "source": "https://github.com/LibreSign/pdf-signature-validator/tree/v0.7.0"
+                "source": "https://github.com/LibreSign/pdf-signature-validator/tree/v0.7.1"
             },
             "funding": [
                 {
@@ -479,7 +483,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T19:21:35+00:00"
+            "time": "2026-12-31T10:45:51+00:00"
         },
         {
             "name": "libresign/whatosami",
@@ -2702,23 +2706,23 @@
         },
         {
             "name": "signerphp/pdf-core",
-            "version": "v0.2.1",
+            "version": "v0.3.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SignerPHP/pdf-core.git",
-                "reference": "31641a4df2fc150cb0c3d500f5aeae454c40d1da"
+                "reference": "61f81476bc54d0b89b306f95628ed554c5778ad9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SignerPHP/pdf-core/zipball/31641a4df2fc150cb0c3d500f5aeae454c40d1da",
-                "reference": "31641a4df2fc150cb0c3d500f5aeae454c40d1da",
+                "url": "https://api.github.com/repos/SignerPHP/pdf-core/zipball/61f81476bc54d0b89b306f95628ed554c5778ad9",
+                "reference": "61f81476bc54d0b89b306f95628ed554c5778ad9",
                 "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
                 "ext-fileinfo": "*",
                 "ext-zlib": "*",
-                "php": "^8.2"
+                "php": "^8.3"
             },
             "require-dev": {
                 "laravel/pint": "^1.20",
@@ -2758,21 +2762,20 @@
                 "issues": "https://github.com/SignerPHP/pdf-core/issues",
                 "source": "https://github.com/SignerPHP/pdf-core"
             },
-            "time": "2026-12-31T11:19:31+00:00",
-            "published-time": "2026-12-31T11:20:14+00:00"
+            "time": "2026-12-31T11:19:39+00:00"
         },
         {
             "name": "signerphp/pdf-signer",
-            "version": "v0.6.1",
+            "version": "v0.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SignerPHP/pdf-signer.git",
-                "reference": "a33137e7775539b20811f953a2b24ad2e2b892dd"
+                "reference": "1cd3179e6984c25492cf2e6756dbf318a24922fa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SignerPHP/pdf-signer/zipball/a33137e7775539b20811f953a2b24ad2e2b892dd",
-                "reference": "a33137e7775539b20811f953a2b24ad2e2b892dd",
+                "url": "https://api.github.com/repos/SignerPHP/pdf-signer/zipball/1cd3179e6984c25492cf2e6756dbf318a24922fa",
+                "reference": "1cd3179e6984c25492cf2e6756dbf318a24922fa",
                 "shasum": ""
             },
             "require": {
@@ -2780,9 +2783,9 @@
                 "ext-fileinfo": "*",
                 "ext-openssl": "*",
                 "ext-zlib": "*",
-                "php": "^8.2",
+                "php": "^8.3",
                 "phpseclib/phpseclib": "^4.0.5",
-                "signerphp/pdf-core": "^0.2.0"
+                "signerphp/pdf-core": "^0.3.0"
             },
             "require-dev": {
                 "deptrac/deptrac": "^4.6",
@@ -2829,9 +2832,9 @@
             ],
             "support": {
                 "issues": "https://github.com/SignerPHP/pdf-signer/issues",
-                "source": "https://github.com/SignerPHP/pdf-signer/tree/v0.6.1"
+                "source": "https://github.com/SignerPHP/pdf-signer/tree/v0.7.0"
             },
-            "time": "2026-12-26T18:06:14+00:00"
+            "time": "2026-12-31T03:40:47+00:00"
         },
         {
             "name": "smalot/pdfparser",

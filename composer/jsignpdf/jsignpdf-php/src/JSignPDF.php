@@ -5,6 +5,7 @@ namespace OCA\Libresign\Vendor\Jeidison\JSignPDF;
 use Exception;
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\JSignParam;
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\JSignService;
+use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\KeystoreProvider;
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\SignatureField;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
@@ -29,6 +30,29 @@ class JSignPDF
             throw new Exception('Invalid JSignParam instance');
         }
         return $this->service->sign($this->param);
+    }
+    /**
+     * Appends a document timestamp without signing. Only the PDF and the TSA
+     * options are used: no certificate is needed.
+     */
+    public function timestamp() : string
+    {
+        if (!$this->param instanceof JSignParam) {
+            throw new Exception('Invalid JSignParam instance');
+        }
+        return $this->service->timestamp($this->param);
+    }
+    /**
+     * The PKCS#11 profiles JSignPdf knows, to pick one with JSignParam::setKeystoreProvider().
+     *
+     * @return list<KeystoreProvider>
+     */
+    public function getKeystoreProviders() : array
+    {
+        if (!$this->param instanceof JSignParam) {
+            throw new Exception('Invalid JSignParam instance');
+        }
+        return $this->service->getKeystoreProviders($this->param);
     }
     public function getVersion() : string
     {

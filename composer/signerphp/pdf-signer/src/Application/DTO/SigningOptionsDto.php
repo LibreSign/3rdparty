@@ -15,7 +15,10 @@ final readonly class SigningOptionsDto
         public ?CertificationLevel $certificationLevel = null,
         public ?SignaturePolicyIdentifierDto $signaturePolicy = null,
         /** Password that opens an encrypted input PDF (user or owner); the empty user password is tried by default. */
-        #[\SensitiveParameter] public ?string $pdfPassword = null
+        #[\SensitiveParameter] public ?string $pdfPassword = null,
+        public HashAlgorithm $hashAlgorithm = HashAlgorithm::Sha256,
+        /** Fully qualified name of an existing, unsigned signature field to sign; null creates a new one. */
+        public ?string $signatureFieldName = null
     )
     {
     }

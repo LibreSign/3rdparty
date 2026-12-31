@@ -7,12 +7,15 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\TimestampConnection
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\TimestampOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\TimestampService;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignerException;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\EncryptedDocumentTimestampApplierInterface;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\DocumentTimestampApplier;
+use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Encryption\EncryptedPdfDocument;
 /** @internal */
 final class TimestampBuilder
 {
     private ?TimestampOptionsDto $options = null;
     private ?string $content = null;
-    public function __construct(private readonly TimestampService $service)
+    public function __construct(private readonly TimestampService $service, private readonly EncryptedDocumentTimestampApplierInterface $documentTimestampApplier = new DocumentTimestampApplier())
     {
     }
     public static function new(?TimestampService $service = null) : self
@@ -40,6 +43,17 @@ final class TimestampBuilder
     public function testConnection(?string $probeContent = null) : TimestampConnectionResultDto
     {
         return $this->service->testConnection($this->requireOptions(), $probeContent);
+    }
+    /**
+     * Appends a document timestamp to the PDF given to withContent(), signed or not, without signing it.
+     * The previous bytes are kept, so the signatures already there stay valid.
+     */
+    public function timestampPdf(#[\SensitiveParameter] ?string $pdfPassword = null) : string
+    {
+        $content = $this->requireContent();
+        $options = $this->requireOptions();
+        $encrypted = EncryptedPdfDocument::openIfEncrypted($content, $pdfPassword);
+        return $encrypted === null ? $this->documentTimestampApplier->apply($content, $options) : $this->documentTimestampApplier->applyToEncrypted($encrypted, $options)->content();
     }
     private function requireOptions() : TimestampOptionsDto
     {

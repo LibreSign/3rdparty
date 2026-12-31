@@ -31,6 +31,7 @@ final class ExternalSignerBuilder
     private ?CertificationLevel $certificationLevel = null;
     private ?SignaturePolicyIdentifierDto $signaturePolicy = null;
     private HashAlgorithm $hashAlgorithm = HashAlgorithm::Sha256;
+    private ?string $signatureFieldName = null;
     public function __construct(private readonly ExternalPdfSigningService $service = new ExternalPdfSigningService())
     {
     }
@@ -95,6 +96,15 @@ final class ExternalSignerBuilder
         $this->certificationLevel = $resolved;
         return $this;
     }
+    /**
+     * Signs an existing, unsigned signature field, as named by Signer::signatureFields(). The signature takes
+     * the page and rectangle of the field, and the ones of the appearance are ignored.
+     */
+    public function withSignatureField(string $name) : self
+    {
+        $this->signatureFieldName = $name;
+        return $this;
+    }
     public function withHashAlgorithm(HashAlgorithm|string $algorithm) : self
     {
         $this->hashAlgorithm = HashAlgorithm::fromString($algorithm);
@@ -111,7 +121,7 @@ final class ExternalSignerBuilder
         if ($this->signaturePolicy !== null && $this->signatureProfile === SignatureProfile::PdfBasic) {
             throw new SignerException('A signature policy requires a PAdES profile (for example withPadesBaselineB()).');
         }
-        $context = new SigningContextDto($this->content, new SigningOptionsDto($this->metadata, $this->appearance, null, $this->useDefaultAppearance, $this->signatureProfile, $this->certificationLevel, $this->signaturePolicy), new SigningCertificateDto($this->certificatePem, $this->certificateChainPem));
+        $context = new SigningContextDto($this->content, new SigningOptionsDto($this->metadata, $this->appearance, null, $this->useDefaultAppearance, $this->signatureProfile, $this->certificationLevel, $this->signaturePolicy, hashAlgorithm: $this->hashAlgorithm, signatureFieldName: $this->signatureFieldName), new SigningCertificateDto($this->certificatePem, $this->certificateChainPem));
         return $this->service->prepare($context, $this->hashAlgorithm);
     }
     public function complete(string $state, string $rawSignature) : string
