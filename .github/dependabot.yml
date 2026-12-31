@@ -1,5 +1,5 @@
 version: 2
-# Without "default-days: 0" Dependabot waits 3 days before it proposes a new release.
+# New releases wait 3 days, so a compromised one can be found and removed first. Our own packages do not wait.
 updates:
 - package-ecosystem: "github-actions"
   directory: "/"
@@ -13,7 +13,7 @@ updates:
       patterns:
         - "*"
   cooldown:
-    default-days: 0
+    default-days: 3
   # BEGIN workflow catalog managed exclude-paths
   exclude-paths:
     - ".github/workflows/command-submodule-pr.yml"
@@ -33,7 +33,11 @@ updates:
   versioning-strategy: "increase"
   rebase-strategy: "disabled"
   cooldown:
-    default-days: 0
+    default-days: 3
+    exclude:
+      - "jsignpdf/*"
+      - "libresign/*"
+      - "signerphp/*"
   labels:
     - "dependencies"
     - "main"
@@ -60,7 +64,7 @@ updates:
   versioning-strategy: "increase"
   rebase-strategy: "disabled"
   cooldown:
-    default-days: 0
+    default-days: 3
   labels:
     - "dependencies"
     - "main"
@@ -77,7 +81,11 @@ updates:
   versioning-strategy: "increase"
   rebase-strategy: "disabled"
   cooldown:
-    default-days: 0
+    default-days: 3
+    exclude:
+      - "jsignpdf/*"
+      - "libresign/*"
+      - "signerphp/*"
   ignore:
     - dependency-name: "*"
       update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -102,7 +110,11 @@ updates:
   versioning-strategy: "increase"
   rebase-strategy: "disabled"
   cooldown:
-    default-days: 0
+    default-days: 3
+    exclude:
+      - "jsignpdf/*"
+      - "libresign/*"
+      - "signerphp/*"
   ignore:
     - dependency-name: "*"
       update-types: ["version-update:semver-major", "version-update:semver-minor"]
@@ -127,7 +139,11 @@ updates:
   versioning-strategy: "increase"
   rebase-strategy: "disabled"
   cooldown:
-    default-days: 0
+    default-days: 3
+    exclude:
+      - "jsignpdf/*"
+      - "libresign/*"
+      - "signerphp/*"
   ignore:
     - dependency-name: "*"
       update-types: ["version-update:semver-major", "version-update:semver-minor"]
