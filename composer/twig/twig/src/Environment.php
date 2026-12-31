@@ -44,10 +44,10 @@ use OCA\Libresign\Vendor\Twig\TokenParser\TokenParserInterface;
  */
 class Environment
 {
-    public const VERSION = '3.31.1';
-    public const VERSION_ID = 33101;
+    public const VERSION = '3.32.1';
+    public const VERSION_ID = 33201;
     public const MAJOR_VERSION = 3;
-    public const MINOR_VERSION = 31;
+    public const MINOR_VERSION = 32;
     public const RELEASE_VERSION = 1;
     public const EXTRA_VERSION = '';
     private $charset;
@@ -297,7 +297,7 @@ class Environment
      */
     public function getTemplateClass(string $name, ?int $index = null) : string
     {
-        $key = ($this->hotCache[$name] ?? $this->getLoader()->getCacheKey($name)) . ($this->optionsHash ??= $this->getOptionsHash());
+        $key = ($this->hotCache[$name] ?? $this->getLoader()->getCacheKey($name)) . $this->extensionSet->getSignature() . ':' . ($this->optionsHash ??= $this->getOptionsHash());
         if ($this->hasExtension(EscaperExtension::class)) {
             $key .= ':autoescape:' . self::encodeAutoescapeStrategy($this->getExtension(EscaperExtension::class)->getDefaultStrategy($name));
         }
@@ -637,7 +637,6 @@ class Environment
     public function addExtension(ExtensionInterface $extension)
     {
         $this->extensionSet->addExtension($extension);
-        $this->optionsHash = null;
     }
     /**
      * @param ExtensionInterface[] $extensions An array of extensions
@@ -647,7 +646,6 @@ class Environment
     public function setExtensions(array $extensions)
     {
         $this->extensionSet->setExtensions($extensions);
-        $this->optionsHash = null;
     }
     /**
      * @return ExtensionInterface[] An array of extensions (keys are for internal usage only and should not be relied on)
@@ -819,6 +817,9 @@ class Environment
         if ($this->extensionSet->isInitialized() && !\array_key_exists($name, $this->getGlobals())) {
             throw new \LogicException(\sprintf('Unable to add global "%s" as the runtime or the extensions have already been initialized.', $name));
         }
+        if ((string) (int) $name === $name) {
+            trigger_deprecation('twig/twig', '3.32', 'Using the integer name "%s" for a global is deprecated as Twig might reindex it; Twig 4.0 will preserve it. Use a non-integer name instead.', $name);
+        }
         if (null !== $this->resolvedGlobals) {
             $this->resolvedGlobals[$name] = $value;
         } else {
@@ -870,6 +871,6 @@ class Environment
     }
     private function getOptionsHash() : string
     {
-        return \implode(':', [$this->extensionSet->getSignature(), \PHP_MAJOR_VERSION, \PHP_MINOR_VERSION, self::VERSION, (int) $this->debug, (int) $this->strictVariables, $this->useYield ? '1' : '0', $this->optimizations]);
+        return \implode(':', [\PHP_MAJOR_VERSION, \PHP_MINOR_VERSION, self::VERSION, (int) $this->debug, (int) $this->strictVariables, $this->useYield ? '1' : '0', $this->optimizations]);
     }
 }

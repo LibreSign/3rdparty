@@ -384,17 +384,17 @@
         },
         {
             "name": "jsignpdf\/jsignpdf-php",
-            "version": "v3.3.0",
-            "version_normalized": "3.3.0.0",
+            "version": "v3.4.0",
+            "version_normalized": "3.4.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/JSignPdf\/jsignpdf-php.git",
-                "reference": "60affd6c17e9450e3cb079bce959bcd704658676"
+                "reference": "b6177dff311a7dd05d100ffb5ce3b0cfccfdd7c3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/JSignPdf\/jsignpdf-php\/zipball\/60affd6c17e9450e3cb079bce959bcd704658676",
-                "reference": "60affd6c17e9450e3cb079bce959bcd704658676",
+                "url": "https:\/\/api.github.com\/repos\/JSignPdf\/jsignpdf-php\/zipball\/b6177dff311a7dd05d100ffb5ce3b0cfccfdd7c3",
+                "reference": "b6177dff311a7dd05d100ffb5ce3b0cfccfdd7c3",
                 "shasum": ""
             },
             "require": {
@@ -405,7 +405,7 @@
             "require-dev": {
                 "bamarni\/composer-bin-plugin": "^1.8"
             },
-            "time": "2026-11-23T19:04:56+00:00",
+            "time": "2026-12-31T10:45:44+00:00",
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -440,35 +440,39 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/JSignPdf\/jsignpdf-php\/issues",
-                "source": "https:\/\/github.com\/JSignPdf\/jsignpdf-php\/tree\/v3.3.0"
+                "source": "https:\/\/github.com\/JSignPdf\/jsignpdf-php\/tree\/v3.4.0"
             },
             "install-path": "..\/jsignpdf\/jsignpdf-php"
         },
         {
             "name": "libresign\/pdf-signature-validator",
-            "version": "v0.7.0",
-            "version_normalized": "0.7.0.0",
+            "version": "v0.7.1",
+            "version_normalized": "0.7.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/LibreSign\/pdf-signature-validator.git",
-                "reference": "49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4"
+                "reference": "5539f26058c67ba21ee2f88135b841b67e69a799"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/LibreSign\/pdf-signature-validator\/zipball\/49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4",
-                "reference": "49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4",
+                "url": "https:\/\/api.github.com\/repos\/LibreSign\/pdf-signature-validator\/zipball\/5539f26058c67ba21ee2f88135b841b67e69a799",
+                "reference": "5539f26058c67ba21ee2f88135b841b67e69a799",
                 "shasum": ""
             },
             "require": {
+                "ext-ctype": "*",
+                "ext-mbstring": "*",
+                "ext-openssl": "*",
                 "php": "^8.2",
                 "phpseclib\/phpseclib": "^4.0",
-                "signerphp\/pdf-core": "^0.1.2 || ^0.2.0"
+                "signerphp\/pdf-core": "^0.1.2 || ^0.2.0 || ^0.3.0"
             },
             "require-dev": {
                 "bamarni\/composer-bin-plugin": "^1.8",
+                "cweagans\/composer-patches": "^2.0",
                 "roave\/security-advisories": "dev-latest"
             },
-            "time": "2026-11-25T19:21:35+00:00",
+            "time": "2026-12-31T10:45:51+00:00",
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -489,7 +493,7 @@
             "description": "High-quality PDF signature extraction and validation primitives for LibreSign and external consumers.",
             "support": {
                 "issues": "https:\/\/github.com\/LibreSign\/pdf-signature-validator\/issues",
-                "source": "https:\/\/github.com\/LibreSign\/pdf-signature-validator\/tree\/v0.7.0"
+                "source": "https:\/\/github.com\/LibreSign\/pdf-signature-validator\/tree\/v0.7.1"
             },
             "funding": [
                 {
@@ -899,17 +903,17 @@
         },
         {
             "name": "mpdf\/mpdf",
-            "version": "v8.3.2",
-            "version_normalized": "8.3.2.0",
+            "version": "v8.4.0",
+            "version_normalized": "8.4.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/mpdf\/mpdf.git",
-                "reference": "d4e195a353fadecac99be69d9458007cc719acc5"
+                "reference": "c99dd624962db95022f7b1a0596b53825a41387a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/mpdf\/mpdf\/zipball\/d4e195a353fadecac99be69d9458007cc719acc5",
-                "reference": "d4e195a353fadecac99be69d9458007cc719acc5",
+                "url": "https:\/\/api.github.com\/repos\/mpdf\/mpdf\/zipball\/c99dd624962db95022f7b1a0596b53825a41387a",
+                "reference": "c99dd624962db95022f7b1a0596b53825a41387a",
                 "shasum": ""
             },
             "require": {
@@ -934,11 +938,11 @@
             "suggest": {
                 "ext-bcmath": "Needed for generation of some types of barcodes",
                 "ext-imagick": "Needed if developing the Mpdf library",
+                "ext-intl": "Needed for locale-aware sorting of index entries",
                 "ext-xml": "Needed mainly for SVG manipulation",
                 "ext-zlib": "Needed for compression of embedded resources, such as fonts"
             },
-            "time": "2026-12-01T09:05:37+00:00",
-            "published-time": "2026-12-01T09:10:13+00:00",
+            "time": "2026-12-30T16:41:13+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1273,7 +1277,6 @@
                 "vimeo\/psalm": "^4|^5|^6"
             },
             "time": "2026-11-18T13:55:22+00:00",
-            "published-time": "2026-11-18T13:55:46+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -1410,7 +1413,6 @@
                 "ext-sodium": "SSH2\/SFTP can make use of some algorithms provided by the libsodium-php extension."
             },
             "time": "2026-12-21T05:14:19+00:00",
-            "published-time": "2026-12-21T05:21:03+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2704,22 +2706,22 @@
         },
         {
             "name": "setasign\/fpdi",
-            "version": "v2.6.8",
-            "version_normalized": "2.6.8.0",
+            "version": "v2.6.12",
+            "version_normalized": "2.6.12.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/Setasign\/FPDI.git",
-                "reference": "881945be29a4996ad3d008eb18ddc01fa3df890c"
+                "reference": "f4d38c174b4b348fdc4bff8dc75a2372dd7b40be"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/Setasign\/FPDI\/zipball\/881945be29a4996ad3d008eb18ddc01fa3df890c",
-                "reference": "881945be29a4996ad3d008eb18ddc01fa3df890c",
+                "url": "https:\/\/api.github.com\/repos\/Setasign\/FPDI\/zipball\/f4d38c174b4b348fdc4bff8dc75a2372dd7b40be",
+                "reference": "f4d38c174b4b348fdc4bff8dc75a2372dd7b40be",
                 "shasum": ""
             },
             "require": {
                 "ext-zlib": "*",
-                "php": ">=7.2 <=8.5.99999"
+                "php": ">=7.2 <8.7"
             },
             "conflict": {
                 "setasign\/tfpdf": "<1.31"
@@ -2728,13 +2730,13 @@
                 "phpunit\/phpunit": "^8.5.52",
                 "setasign\/fpdf": "^1.9.0",
                 "setasign\/tfpdf": "~1.33",
-                "squizlabs\/php_codesniffer": "^3.5",
-                "tecnickcom\/tcpdf": "^6.8"
+                "tecnickcom\/tcpdf": "^6.11.4"
             },
             "suggest": {
                 "setasign\/fpdf": "FPDI will extend this class but as it is also possible to use TCPDF or tFPDF as an alternative. There's no fixed dependency configured."
             },
-            "time": "2026-06-11T10:37:24+00:00",
+            "time": "2026-12-16T10:06:59+00:00",
+            "published-time": "2026-12-16T10:09:25+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -2767,7 +2769,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/Setasign\/FPDI\/issues",
-                "source": "https:\/\/github.com\/Setasign\/FPDI\/tree\/v2.6.8"
+                "source": "https:\/\/github.com\/Setasign\/FPDI\/tree\/v2.6.12"
             },
             "funding": [
                 {
@@ -2779,31 +2781,30 @@
         },
         {
             "name": "signerphp\/pdf-core",
-            "version": "v0.2.0",
-            "version_normalized": "0.2.0.0",
+            "version": "v0.3.1",
+            "version_normalized": "0.3.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/SignerPHP\/pdf-core.git",
-                "reference": "b8753cb172e410a15593fb90e3eb30c6aed48991"
+                "reference": "61f81476bc54d0b89b306f95628ed554c5778ad9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-core\/zipball\/b8753cb172e410a15593fb90e3eb30c6aed48991",
-                "reference": "b8753cb172e410a15593fb90e3eb30c6aed48991",
+                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-core\/zipball\/61f81476bc54d0b89b306f95628ed554c5778ad9",
+                "reference": "61f81476bc54d0b89b306f95628ed554c5778ad9",
                 "shasum": ""
             },
             "require": {
                 "ext-ctype": "*",
                 "ext-fileinfo": "*",
                 "ext-zlib": "*",
-                "php": "^8.2"
+                "php": "^8.3"
             },
             "require-dev": {
                 "laravel\/pint": "^1.20",
                 "pestphp\/pest": "^3.0"
             },
-            "time": "2026-11-24T02:41:24+00:00",
-            "published-time": "2026-11-24T02:42:19+00:00",
+            "time": "2026-12-31T11:19:39+00:00",
             "type": "library",
             "extra": {
                 "branch-alias": {
@@ -2843,17 +2844,17 @@
         },
         {
             "name": "signerphp\/pdf-signer",
-            "version": "v0.6.1",
-            "version_normalized": "0.6.1.0",
+            "version": "v0.7.0",
+            "version_normalized": "0.7.0.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/SignerPHP\/pdf-signer.git",
-                "reference": "a33137e7775539b20811f953a2b24ad2e2b892dd"
+                "reference": "1cd3179e6984c25492cf2e6756dbf318a24922fa"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-signer\/zipball\/a33137e7775539b20811f953a2b24ad2e2b892dd",
-                "reference": "a33137e7775539b20811f953a2b24ad2e2b892dd",
+                "url": "https:\/\/api.github.com\/repos\/SignerPHP\/pdf-signer\/zipball\/1cd3179e6984c25492cf2e6756dbf318a24922fa",
+                "reference": "1cd3179e6984c25492cf2e6756dbf318a24922fa",
                 "shasum": ""
             },
             "require": {
@@ -2861,9 +2862,9 @@
                 "ext-fileinfo": "*",
                 "ext-openssl": "*",
                 "ext-zlib": "*",
-                "php": "^8.2",
+                "php": "^8.3",
                 "phpseclib\/phpseclib": "^4.0.5",
-                "signerphp\/pdf-core": "^0.2.0"
+                "signerphp\/pdf-core": "^0.3.0"
             },
             "require-dev": {
                 "deptrac\/deptrac": "^4.6",
@@ -2874,8 +2875,7 @@
                 "symfony\/var-dumper": "^6.4.2",
                 "vimeo\/psalm": "^6.15"
             },
-            "time": "2026-12-26T18:06:14+00:00",
-            "published-time": "2026-12-26T18:07:33+00:00",
+            "time": "2026-12-31T03:40:47+00:00",
             "bin": [
                 "bin\/signer-sign",
                 "bin\/signer-inspect",
@@ -2913,7 +2913,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/SignerPHP\/pdf-signer\/issues",
-                "source": "https:\/\/github.com\/SignerPHP\/pdf-signer\/tree\/v0.6.1"
+                "source": "https:\/\/github.com\/SignerPHP\/pdf-signer\/tree\/v0.7.0"
             },
             "install-path": "..\/signerphp\/pdf-signer"
         },
@@ -3326,7 +3326,6 @@
                 "php": ">=7.2"
             },
             "time": "2026-09-25T15:50:05+00:00",
-            "published-time": "2026-09-30T10:23:32+00:00",
             "type": "library",
             "extra": {
                 "thanks": {
@@ -3461,17 +3460,17 @@
         },
         {
             "name": "twig\/twig",
-            "version": "v3.31.1",
-            "version_normalized": "3.31.1.0",
+            "version": "v3.32.1",
+            "version_normalized": "3.32.1.0",
             "source": {
                 "type": "git",
                 "url": "https:\/\/github.com\/twigphp\/Twig.git",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132"
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689"
             },
             "dist": {
                 "type": "zip",
-                "url": "https:\/\/api.github.com\/repos\/twigphp\/Twig\/zipball\/6f6ec372231b53d1d564567a78beb8844cafa132",
-                "reference": "6f6ec372231b53d1d564567a78beb8844cafa132",
+                "url": "https:\/\/api.github.com\/repos\/twigphp\/Twig\/zipball\/8e37d923b298a6a82023b741ec49db46bf443689",
+                "reference": "8e37d923b298a6a82023b741ec49db46bf443689",
                 "shasum": ""
             },
             "require": {
@@ -3486,7 +3485,7 @@
                 "psr\/container": "^1.0|^2.0",
                 "symfony\/phpunit-bridge": "^5.4.9|^6.4|^7.0"
             },
-            "time": "2026-11-24T12:48:40+00:00",
+            "time": "2026-12-21T07:59:46+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -3528,7 +3527,7 @@
             ],
             "support": {
                 "issues": "https:\/\/github.com\/twigphp\/Twig\/issues",
-                "source": "https:\/\/github.com\/twigphp\/Twig\/tree\/v3.31.1"
+                "source": "https:\/\/github.com\/twigphp\/Twig\/tree\/v3.32.1"
             },
             "funding": [
                 {

@@ -28,26 +28,47 @@ final class Der
     }
     public static function objectIdentifier(string|array $oid) : string
     {
-        $parts = \is_array($oid) ? \array_values($oid) : \array_map(static fn(string $part): int => (int) $part, \explode('.', $oid));
+        $parts = \is_array($oid) ? \array_values($oid) : \explode('.', $oid);
         if (\count($parts) < 2) {
             throw new \InvalidArgumentException('OID must have at least two arcs.');
         }
-        $bytes = self::base128(40 * $parts[0] + $parts[1]);
+        $bytes = self::base128((string) $parts[1], 40 * (int) $parts[0]);
         $count = \count($parts);
         for ($i = 2; $i < $count; $i++) {
-            $bytes .= self::base128($parts[$i]);
+            $bytes .= self::base128((string) $parts[$i]);
         }
         return self::tlv(0x6, $bytes);
     }
-    private static function base128(int $value) : string
+    /** The number stays in decimal digits because an arc can be larger than an int, as in the OIDs made from a UUID. */
+    private static function base128(string $decimal, int $increment = 0) : string
     {
-        $encoded = \chr($value & 0x7f);
-        $value >>= 7;
-        while ($value > 0) {
-            $encoded = \chr(0x80 | $value & 0x7f) . $encoded;
-            $value >>= 7;
+        $groups = [0];
+        foreach (\str_split($decimal) as $digit) {
+            $groups = self::multiplyAndAdd($groups, 10, (int) $digit);
+        }
+        $groups = self::multiplyAndAdd($groups, 1, $increment);
+        $encoded = '';
+        foreach ($groups as $position => $group) {
+            $encoded = \chr($position === 0 ? $group : 0x80 | $group) . $encoded;
         }
         return $encoded;
+    }
+    /**
+     * @param  list<int>  $groups  7 bits each, the lowest first
+     * @return list<int>
+     */
+    private static function multiplyAndAdd(array $groups, int $factor, int $carry) : array
+    {
+        $result = [];
+        foreach ($groups as $group) {
+            $carry += $group * $factor;
+            $result[] = $carry & 0x7f;
+            $carry >>= 7;
+        }
+        if ($carry > 0) {
+            $result[] = $carry;
+        }
+        return $result;
     }
     public static function algorithmIdentifier(string|array $oid, bool $withNullParameters = \true) : string
     {

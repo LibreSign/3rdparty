@@ -37,7 +37,7 @@ class SizeConverter implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfac
     public function convert($size = 5, $maxsize = 0, $fontsize = \false, $usefontsize = \true)
     {
         $size = \trim(\strtolower((string) $size));
-        $res = \preg_match('/^(?P<size>[-0-9.,]+([eE]\\-?[0-9]+)?)?(?P<unit>[%a-z-]+)?$/', $size, $parts);
+        $res = \preg_match('/^(?P<size>[-0-9.,]++([eE]\\-?[0-9]++)?)?(?P<unit>[%a-z-]++)?$/', $size, $parts);
         if (!$res) {
             // ignore definition
             $this->logger->warning(\sprintf('Invalid size representation "%s"', $size), ['context' => LogContext::CSS_SIZE_CONVERSION]);

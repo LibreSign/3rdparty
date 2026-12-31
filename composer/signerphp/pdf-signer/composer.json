@@ -21,13 +21,13 @@
         "bin\/signer-doctor"
     ],
     "require": {
-        "php": "^8.2",
+        "php": "^8.3",
         "ext-openssl": "*",
         "ext-curl": "*",
         "ext-zlib": "*",
         "ext-fileinfo": "*",
         "phpseclib\/phpseclib": "^4.0.5",
-        "signerphp\/pdf-core": "^0.2.0"
+        "signerphp\/pdf-core": "^0.3.0"
     },
     "require-dev": {
         "pestphp\/pest": "^3.0",

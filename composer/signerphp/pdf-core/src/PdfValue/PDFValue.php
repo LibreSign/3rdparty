@@ -82,7 +82,7 @@ abstract class PDFValue implements ArrayAccess, Stringable
                 if ($value[0] === '/') {
                     return new PDFValueType(\substr($value, 1));
                 } elseif (\preg_match("/\\s/ms", $value) === 1) {
-                    return new PDFValueString($value);
+                    return new PDFValueString(\trim($value));
                 }
                 return new PDFValueSimple($value);
             case 'array':

@@ -23,4 +23,8 @@ class FlateException extends FilterException
      * @var integer
      */
     const DECOMPRESS_ERROR = 0x402;
+    /**
+     * @var integer
+     */
+    const DECODED_SIZE_EXCEEDED = 0x403;
 }

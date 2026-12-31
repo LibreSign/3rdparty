@@ -89,23 +89,25 @@ final class ObjectLexer
         if ($this->currentChar !== '(') {
             throw new PdfCoreParsingException('Invalid string');
         }
-        $parenthesisCount = 1;
-        while ($this->currentChar !== \false) {
-            $this->advanceChar();
-            if ($this->currentChar === ')' && (!\strlen($token) || $token[\strlen($token) - 1] !== '\\')) {
-                $parenthesisCount--;
-                if ($parenthesisCount === 0) {
-                    break;
-                }
-            } else {
-                if ($this->currentChar === '(' && (!\strlen($token) || $token[\strlen($token) - 1] !== '\\')) {
-                    $parenthesisCount++;
-                }
-                $token .= $this->currentChar;
+        // The token keeps the raw literal content (escape sequences and balanced
+        // parentheses intact) so it can be written back byte-for-byte.
+        $depth = 1;
+        $escaped = \false;
+        while (\true) {
+            $char = $this->advanceChar();
+            if ($char === \false) {
+                throw new PdfCoreParsingException('Invalid string');
             }
-        }
-        if ($this->currentChar !== ')') {
-            throw new PdfCoreParsingException('Invalid string');
+            if ($escaped) {
+                $escaped = \false;
+            } elseif ($char === '\\') {
+                $escaped = \true;
+            } elseif ($char === '(') {
+                $depth++;
+            } elseif ($char === ')' && --$depth === 0) {
+                break;
+            }
+            $token .= $char;
         }
         $this->advanceChar();
         return $token;
@@ -137,6 +139,9 @@ final class ObjectLexer
             if ($this->advanceChar() === \false) {
                 break;
             }
+        }
+        if ($token === '') {
+            throw new PdfCoreParsingException('Unexpected delimiter: ' . $this->currentChar);
         }
         $type = match ($token) {
             'obj' => ObjectParser::T_OBJECT_BEGIN,

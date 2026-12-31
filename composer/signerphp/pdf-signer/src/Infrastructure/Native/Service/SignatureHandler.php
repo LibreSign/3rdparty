@@ -22,6 +22,7 @@ class SignatureHandler
     private PdfDocument $pdfDocument;
     private string $subFilter = SignatureObject::SUBFILTER_PKCS7_DETACHED;
     private ?CertificationLevel $certificationLevel = null;
+    private ?string $signatureFieldName = null;
     public function __construct(private readonly SignatureObjectAssembler $signatureObjectAssembler = new SignatureObjectAssembler())
     {
         $this->appearance = SignatureAppearance::new();
@@ -72,9 +73,14 @@ class SignatureHandler
         $this->certificationLevel = $level;
         return $this;
     }
+    public function withSignatureFieldName(?string $name) : self
+    {
+        $this->signatureFieldName = $name;
+        return $this;
+    }
     public function generateSignatureInDocument() : SignatureObject
     {
-        $signatureObject = $this->signatureObjectAssembler->assemble($this->requirePdfDocument(), $this->appearance, $this->requireMetadata(), $this->certificationLevel?->value);
+        $signatureObject = $this->signatureObjectAssembler->assemble($this->requirePdfDocument(), $this->appearance, $this->requireMetadata(), $this->certificationLevel?->value, $this->signatureFieldName);
         return $signatureObject->withSubFilter($this->subFilter);
     }
     private function requirePdfDocument() : PdfDocument
