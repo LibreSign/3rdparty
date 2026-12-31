@@ -17,26 +17,25 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\Service\PdfDocumentPreparer;
 use Throwable;
 /**
  * Finds the signatures a PDF actually uses by following its object structure.
- * @internal
  */
 final class PdfSignatureInventoryReader
 {
     /**
      * @param resource $resource
      */
-    public function readFromResource($resource) : SignatureInventory
+    public function readFromResource($resource): SignatureInventory
     {
-        \rewind($resource);
-        return $this->readFromString((string) \stream_get_contents($resource));
+        rewind($resource);
+        return $this->readFromString((string) stream_get_contents($resource));
     }
-    public function readFromString(string $pdfContent) : SignatureInventory
+    public function readFromString(string $pdfContent): SignatureInventory
     {
         try {
             $document = (new PdfDocumentPreparer())->prepare($pdfContent);
             $resolver = new PdfObjectResolver($document);
             [$activeSignatures, $catalogCertification] = $this->findActiveSignatures($document, $resolver);
-            [$permission, $details] = $this->findDocMdpPermission($resolver, $activeSignatures, $catalogCertification, \strlen($pdfContent));
-            return new SignatureInventory(\true, \count($activeSignatures), $this->countOrphanedSignatures($document, $resolver, $activeSignatures), $permission, $details);
+            [$permission, $details] = $this->findDocMdpPermission($resolver, $activeSignatures, $catalogCertification, strlen($pdfContent));
+            return new SignatureInventory(\true, count($activeSignatures), $this->countOrphanedSignatures($document, $resolver, $activeSignatures), $permission, $details);
         } catch (Throwable) {
             return new SignatureInventory(\false);
         }
@@ -47,7 +46,7 @@ final class PdfSignatureInventoryReader
      *
      * @return array{array<int|string, PDFValueObject>, int|string|null}
      */
-    private function findActiveSignatures(PdfDocument $document, PdfObjectResolver $resolver) : array
+    private function findActiveSignatures(PdfDocument $document, PdfObjectResolver $resolver): array
     {
         $trailer = $document->getTrailerObject();
         $catalog = $resolver->dictionary($trailer instanceof PDFValueObject ? $resolver->get($trailer, 'Root') : null);
@@ -68,7 +67,7 @@ final class PdfSignatureInventoryReader
      * @param array<int|string, PDFValueObject> $signatures
      * @param array<int, true> $visited
      */
-    private function collectFieldSignatures(PdfObjectResolver $resolver, ?PDFValue $fields, ?string $inheritedType, array &$signatures, array &$visited) : void
+    private function collectFieldSignatures(PdfObjectResolver $resolver, ?PDFValue $fields, ?string $inheritedType, array &$signatures, array &$visited): void
     {
         foreach ($resolver->items($fields) as $fieldValue) {
             // Resolve before checking visited objects: an invalid generation must not be skipped.
@@ -93,20 +92,20 @@ final class PdfSignatureInventoryReader
     /**
      * @param array<int|string, PDFValueObject> $signatures
      */
-    private function addSignature(PdfObjectResolver $resolver, ?PDFValue $value, array &$signatures) : int|string|null
+    private function addSignature(PdfObjectResolver $resolver, ?PDFValue $value, array &$signatures): int|string|null
     {
         $signature = $resolver->dictionary($value);
         if (!$signature instanceof PDFValueObject) {
             return null;
         }
-        $key = $resolver->reference($value) ?? 'inline-' . \count($signatures);
+        $key = $resolver->reference($value) ?? 'inline-' . count($signatures);
         $signatures[$key] = $signature;
         return $key;
     }
     /**
      * @param array<int|string, PDFValueObject> $activeSignatures
      */
-    private function countOrphanedSignatures(PdfDocument $document, PdfObjectResolver $resolver, array $activeSignatures) : int
+    private function countOrphanedSignatures(PdfDocument $document, PdfObjectResolver $resolver, array $activeSignatures): int
     {
         $count = 0;
         foreach ($document->getXrefEntries() as $objectNumber => $entry) {
@@ -139,7 +138,7 @@ final class PdfSignatureInventoryReader
      * @param array<int|string, PDFValueObject> $signatures
      * @return array{?DocMdpPermission,list<ActiveSignature>}
      */
-    private function findDocMdpPermission(PdfObjectResolver $resolver, array $signatures, int|string|null $catalogCertification, int $fileSize) : array
+    private function findDocMdpPermission(PdfObjectResolver $resolver, array $signatures, int|string|null $catalogCertification, int $fileSize): array
     {
         $permission = null;
         $certification = null;
@@ -148,11 +147,11 @@ final class PdfSignatureInventoryReader
         $byteRangeReader = new SignatureByteRangeReader();
         foreach ($signatures as $key => $signature) {
             $ranges = $byteRangeReader->read($resolver, $signature, $fileSize);
-            $last = $ranges[\count($ranges) - 1];
+            $last = $ranges[count($ranges) - 1];
             $end = $last['offset'] + $last['length'];
             $ends[$key] = $end;
             $level = $this->docMdpPermissionOf($resolver, $signature);
-            $details[] = new ActiveSignature(\is_int($key) ? $key : null, $ranges, $end, $level instanceof DocMdpPermission, $resolver->name($resolver->get($signature, 'Type')) === 'DocTimeStamp');
+            $details[] = new ActiveSignature(is_int($key) ? $key : null, $ranges, $end, $level instanceof DocMdpPermission, $resolver->name($resolver->get($signature, 'Type')) === 'DocTimeStamp');
             if (!$level instanceof DocMdpPermission) {
                 continue;
             }
@@ -172,14 +171,14 @@ final class PdfSignatureInventoryReader
             }
         }
         // Document object order and field order need not match signing order.
-        \usort($details, static fn(ActiveSignature $left, ActiveSignature $right): int => $left->signedRevisionEnd <=> $right->signedRevisionEnd);
+        usort($details, static fn(ActiveSignature $left, ActiveSignature $right): int => $left->signedRevisionEnd <=> $right->signedRevisionEnd);
         return [$permission, $details];
     }
     /**
      * ISO 32000-1 sets no precedence between two DocMDP transforms in one
      * signature, so transforms that disagree leave the permission unknown.
      */
-    private function docMdpPermissionOf(PdfObjectResolver $resolver, PDFValueObject $signature) : ?DocMdpPermission
+    private function docMdpPermissionOf(PdfObjectResolver $resolver, PDFValueObject $signature): ?DocMdpPermission
     {
         $permission = null;
         foreach ($resolver->items($resolver->get($signature, 'Reference')) as $referenceValue) {
@@ -198,7 +197,7 @@ final class PdfSignatureInventoryReader
     /**
      * ISO 32000-1, table 254: /P is 1, 2 or 3, and defaults to 2.
      */
-    private function permissionLevel(PdfObjectResolver $resolver, ?PDFValueObject $parameters) : DocMdpPermission
+    private function permissionLevel(PdfObjectResolver $resolver, ?PDFValueObject $parameters): DocMdpPermission
     {
         $value = $resolver->get($parameters, 'P');
         if (!$value instanceof PDFValue || $resolver->isNull($value)) {
@@ -206,7 +205,7 @@ final class PdfSignatureInventoryReader
         }
         // Any integer or real syntax (7.3.3), such as +2, 02 or 2.0, as long as the value is 1, 2 or 3
         $number = $value instanceof PDFValueSimple ? (string) $value->val() : '';
-        if (\preg_match('/^\\+?0*([123])(?:\\.0*)?\\z/', $number, $matches) !== 1) {
+        if (preg_match('/^\+?0*([123])(?:\.0*)?\z/', $number, $matches) !== 1) {
             throw new RuntimeException('The DocMDP /P value is not 1, 2 or 3.');
         }
         return DocMdpPermission::from((int) $matches[1]);

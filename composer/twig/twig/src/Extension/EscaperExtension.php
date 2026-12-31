@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Twig\NodeVisitor\EscaperNodeVisitor;
 use OCA\Libresign\Vendor\Twig\Runtime\EscaperRuntime;
 use OCA\Libresign\Vendor\Twig\TokenParser\AutoEscapeTokenParser;
 use OCA\Libresign\Vendor\Twig\TwigFilter;
-/** @internal */
 final class EscaperExtension extends AbstractExtension
 {
     private const MAX_RESOLVED_DEFAULT_STRATEGIES = 1000;
@@ -39,28 +38,28 @@ final class EscaperExtension extends AbstractExtension
     {
         $this->setDefaultStrategy($defaultStrategy);
     }
-    public function getTokenParsers() : array
+    public function getTokenParsers(): array
     {
         return [new AutoEscapeTokenParser()];
     }
-    public function getNodeVisitors() : array
+    public function getNodeVisitors(): array
     {
         return [new EscaperNodeVisitor()];
     }
-    public function getFilters() : array
+    public function getFilters(): array
     {
         return [new TwigFilter('escape', [EscaperRuntime::class, 'escape'], ['is_safe_callback' => [self::class, 'escapeFilterIsSafe'], 'node_class' => EscapeFilter::class]), new TwigFilter('e', [EscaperRuntime::class, 'escape'], ['is_safe_callback' => [self::class, 'escapeFilterIsSafe'], 'node_class' => EscapeFilter::class]), new TwigFilter('raw', null, ['is_safe' => ['all'], 'node_class' => RawFilter::class])];
     }
-    public function getLastModified() : int
+    public function getLastModified(): int
     {
-        return \max(parent::getLastModified(), \filemtime((new \ReflectionClass(EscaperRuntime::class))->getFileName()));
+        return max(parent::getLastModified(), filemtime((new \ReflectionClass(EscaperRuntime::class))->getFileName()));
     }
     /**
      * @deprecated since Twig 3.10
      */
-    public function setEnvironment(Environment $environment) : void
+    public function setEnvironment(Environment $environment): void
     {
-        $triggerDeprecation = \func_num_args() > 1 ? \func_get_arg(1) : \true;
+        $triggerDeprecation = \func_num_args() > 1 ? func_get_arg(1) : \true;
         if ($triggerDeprecation) {
             trigger_deprecation('twig/twig', '3.10', 'The "%s()" method is deprecated and not needed if you are using methods from "Twig\\Runtime\\EscaperRuntime".', __METHOD__);
         }
@@ -70,7 +69,7 @@ final class EscaperExtension extends AbstractExtension
     /**
      * @deprecated since Twig 3.10
      */
-    public function setEscaperRuntime(EscaperRuntime $escaper) : void
+    public function setEscaperRuntime(EscaperRuntime $escaper): void
     {
         trigger_deprecation('twig/twig', '3.10', 'The "%s()" method is deprecated and not needed if you are using methods from "Twig\\Runtime\\EscaperRuntime".', __METHOD__);
         $this->escaper = $escaper;
@@ -83,7 +82,7 @@ final class EscaperExtension extends AbstractExtension
      *
      * @param string|false|callable(string $templateName): string $defaultStrategy An escaping strategy
      */
-    public function setDefaultStrategy($defaultStrategy) : void
+    public function setDefaultStrategy($defaultStrategy): void
     {
         if ('name' === $defaultStrategy) {
             $defaultStrategy = [FileExtensionEscapingStrategy::class, 'guess'];
@@ -105,7 +104,7 @@ final class EscaperExtension extends AbstractExtension
         }
         if (\count($this->resolvedDefaultStrategies) >= self::MAX_RESOLVED_DEFAULT_STRATEGIES) {
             // array_shift() would renumber the keys of numeric template names
-            unset($this->resolvedDefaultStrategies[\array_key_first($this->resolvedDefaultStrategies)]);
+            unset($this->resolvedDefaultStrategies[array_key_first($this->resolvedDefaultStrategies)]);
         }
         // disable string callables to avoid calling a function named html or js,
         // or any other upcoming escaping strategy
@@ -122,12 +121,12 @@ final class EscaperExtension extends AbstractExtension
      *
      * @deprecated since Twig 3.10
      */
-    public function setEscaper($strategy, callable $callable) : void
+    public function setEscaper($strategy, callable $callable): void
     {
         trigger_deprecation('twig/twig', '3.10', 'The "%s()" method is deprecated, use the "Twig\\Runtime\\EscaperRuntime::setEscaper()" method instead (be warned that Environment is not passed anymore to the callable).', __METHOD__);
         $escaper = $this->getEscaper(__METHOD__);
         $this->escapers[$strategy] = $callable;
-        $callable = function ($string, $charset) use($callable) {
+        $callable = function ($string, $charset) use ($callable) {
             return $callable($this->environment, $string, $charset);
         };
         $escaper->setEscaper($strategy, $callable);
@@ -147,7 +146,7 @@ final class EscaperExtension extends AbstractExtension
     /**
      * @deprecated since Twig 3.10
      */
-    public function setSafeClasses(array $safeClasses = []) : void
+    public function setSafeClasses(array $safeClasses = []): void
     {
         trigger_deprecation('twig/twig', '3.10', 'The "%s()" method is deprecated, use the "Twig\\Runtime\\EscaperRuntime::setSafeClasses()" method instead.', __METHOD__);
         $this->getEscaper(__METHOD__)->setSafeClasses($safeClasses);
@@ -155,12 +154,12 @@ final class EscaperExtension extends AbstractExtension
     /**
      * @deprecated since Twig 3.10
      */
-    public function addSafeClass(string $class, array $strategies) : void
+    public function addSafeClass(string $class, array $strategies): void
     {
         trigger_deprecation('twig/twig', '3.10', 'The "%s()" method is deprecated, use the "Twig\\Runtime\\EscaperRuntime::addSafeClass()" method instead.', __METHOD__);
         $this->getEscaper(__METHOD__)->addSafeClass($class, $strategies);
     }
-    private function getEscaper(string $fromMethod) : EscaperRuntime
+    private function getEscaper(string $fromMethod): EscaperRuntime
     {
         if (isset($this->escaper)) {
             return $this->escaper;

@@ -13,17 +13,17 @@ final class Pkcs12ImportBudget
      * Reserve hash rounds before deriving a key, IV or MAC.
      * A SHA-1-derived 24-byte key consumes two blocks, for example.
      */
-    public function reserve(?Asn1Node $iterations, int $blocks = 1) : int
+    public function reserve(?Asn1Node $iterations, int $blocks = 1): int
     {
         $count = 1;
         if ($iterations !== null) {
             $bytes = $iterations->expectTag(Asn1Node::TAG_INTEGER)->content;
-            if ($bytes === '' || \strlen($bytes) > 3 || (\ord($bytes[0]) & 0x80) !== 0) {
+            if ($bytes === '' || strlen($bytes) > 3 || (ord($bytes[0]) & 0x80) !== 0) {
                 throw new \UnexpectedValueException('Unsupported PKCS#12 iteration count.');
             }
-            $count = (int) \hexdec(\bin2hex($bytes));
+            $count = (int) hexdec(bin2hex($bytes));
         }
-        if ($count < 1 || $blocks < 1 || $count > \intdiv($this->remainingRounds, $blocks)) {
+        if ($count < 1 || $blocks < 1 || $count > intdiv($this->remainingRounds, $blocks)) {
             throw new \UnexpectedValueException('PKCS#12 import work budget exceeded.');
         }
         $this->remainingRounds -= $count * $blocks;

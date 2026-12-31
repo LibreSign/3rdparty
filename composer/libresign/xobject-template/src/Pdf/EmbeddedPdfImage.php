@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 
-/** @internal */
 final readonly class EmbeddedPdfImage
 {
     /**

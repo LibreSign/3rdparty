@@ -6,7 +6,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Exception;
 
 use RuntimeException;
-/** @internal */
 final class UnsupportedSubsetException extends RuntimeException
 {
 }

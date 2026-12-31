@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer as Base;
  *
  * @author  Jim Wigginton <terrafrost@php.net>
  * @phpstan-consistent-constructor
- * @internal
  */
 class Integer extends Base
 {
@@ -108,14 +107,14 @@ class Integer extends Base
     /**
      * Register the PrimeField for a given instance
      */
-    public static function setField(int $instanceID, PrimeField $field) : void
+    public static function setField(int $instanceID, PrimeField $field): void
     {
         static::$fields[$instanceID] = \WeakReference::create($field);
     }
     /**
      * Set the modulo for a given instance
      */
-    public static function setModulo(int $instanceID, BigInteger $modulo) : void
+    public static function setModulo(int $instanceID, BigInteger $modulo): void
     {
         static::$modulo[$instanceID] = $modulo;
         $one = new BigInteger(1);
@@ -124,7 +123,7 @@ class Integer extends Base
     /**
      * Set the modulo for a given instance
      */
-    public static function setRecurringModuloFunction(int $instanceID, callable $function) : void
+    public static function setRecurringModuloFunction(int $instanceID, callable $function): void
     {
         static::$reduce[$instanceID] = $function;
         static::$zero[$instanceID] ??= new BigInteger();
@@ -132,14 +131,14 @@ class Integer extends Base
     /**
      * Delete the modulo for a given instance
      */
-    public static function cleanupCache(int $instanceID) : void
+    public static function cleanupCache(int $instanceID): void
     {
         unset(static::$fields[$instanceID], static::$modulo[$instanceID], static::$reduce[$instanceID], static::$zero[$instanceID], static::$one[$instanceID], static::$two[$instanceID], static::$mask[$instanceID]);
     }
     /**
      * Returns the modulo
      */
-    public static function getModulo(int $instanceID) : BigInteger
+    public static function getModulo(int $instanceID): BigInteger
     {
         return static::$modulo[$instanceID];
     }
@@ -148,7 +147,7 @@ class Integer extends Base
      *
      * Throws an exception if the incorrect class is being utilized
      */
-    public static function checkInstance(self $x, self $y) : void
+    public static function checkInstance(self $x, self $y): void
     {
         if ($x->instanceID != $y->instanceID) {
             throw new UnexpectedValueException('The instances of the two PrimeField\\Integer objects do not match');
@@ -157,7 +156,7 @@ class Integer extends Base
     /**
      * Tests the equality of two numbers.
      */
-    public function equals(self $x) : bool
+    public function equals(self $x): bool
     {
         static::checkInstance($this, $x);
         return $this->value->equals($x->value);
@@ -165,7 +164,7 @@ class Integer extends Base
     /**
      * Compares two numbers.
      */
-    public function compare(self $x) : int
+    public function compare(self $x): int
     {
         static::checkInstance($this, $x);
         return $this->value->compare($x->value);
@@ -176,7 +175,7 @@ class Integer extends Base
      * $diff must be in (-modulo, modulo). Returns $diff + modulo when $diff is
      * negative, $diff otherwise.
      */
-    private function conditionalAddModulo(BigInteger $diff) : self
+    private function conditionalAddModulo(BigInteger $diff): self
     {
         $mask = static::$mask[$this->instanceID][(int) $diff->isNegative()];
         $temp = new static($this->instanceID);
@@ -186,7 +185,7 @@ class Integer extends Base
     /**
      * Adds two PrimeFieldIntegers.
      */
-    public function add(self $x) : self
+    public function add(self $x): self
     {
         static::checkInstance($this, $x);
         // $this->value + $x->value is in [0, 2m), so subtracting once lands in [-m, m)
@@ -195,7 +194,7 @@ class Integer extends Base
     /**
      * Subtracts two PrimeFieldIntegers.
      */
-    public function subtract(self $x) : self
+    public function subtract(self $x): self
     {
         static::checkInstance($this, $x);
         // already in (-m, m)
@@ -204,7 +203,7 @@ class Integer extends Base
     /**
      * Multiplies two PrimeFieldIntegers.
      */
-    public function multiply(self $x) : self
+    public function multiply(self $x): self
     {
         static::checkInstance($this, $x);
         return new static($this->instanceID, $this->value->multiply($x->value));
@@ -212,7 +211,7 @@ class Integer extends Base
     /**
      * Divides two PrimeFieldIntegers.
      */
-    public function divide(self $x) : self
+    public function divide(self $x): self
     {
         static::checkInstance($this, $x);
         $denominator = $x->value->modInverse(static::$modulo[$this->instanceID]);
@@ -221,7 +220,7 @@ class Integer extends Base
     /**
      * Performs power operation on a PrimeFieldInteger.
      */
-    public function pow(BigInteger $x) : self
+    public function pow(BigInteger $x): self
     {
         $temp = new static($this->instanceID);
         $temp->value = $this->value->powMod($x, static::$modulo[$this->instanceID]);
@@ -232,7 +231,7 @@ class Integer extends Base
      *
      * @link https://en.wikipedia.org/wiki/Tonelli%E2%80%93Shanks_algorithm
      */
-    public function squareRoot() : ?self
+    public function squareRoot(): ?self
     {
         // Tonelli-Shanks only finds the roots of nonzero squares
         if ($this->value->equals(static::$zero[$this->instanceID])) {
@@ -284,7 +283,7 @@ class Integer extends Base
     /**
      * Is Odd?
      */
-    public function isOdd() : bool
+    public function isOdd(): bool
     {
         return $this->value->isOdd();
     }
@@ -294,32 +293,32 @@ class Integer extends Base
      * A negative number can be written as 0-12. With modulos, 0 is the same thing as the modulo
      * so 0-12 is the same thing as modulo-12
      */
-    public function negate() : self
+    public function negate(): self
     {
         return new static($this->instanceID, static::$modulo[$this->instanceID]->subtract($this->value));
     }
     /**
      * Converts an Integer to a byte string (eg. base-256).
      */
-    public function toBytes() : string
+    public function toBytes(): string
     {
         $length = static::$modulo[$this->instanceID]->getLengthInBytes();
-        return \str_pad($this->value->toBytes(), $length, "\x00", \STR_PAD_LEFT);
+        return str_pad($this->value->toBytes(), $length, "\x00", \STR_PAD_LEFT);
     }
     /**
      * Converts an Integer to a hex string (eg. base-16).
      */
-    public function toHex() : string
+    public function toHex(): string
     {
         return Strings::bin2hex($this->toBytes());
     }
     /**
      * Converts an Integer to a bit string (eg. base-2).
      */
-    public function toBits() : string
+    public function toBits(): string
     {
         $length = static::$modulo[$this->instanceID]->getLength();
-        return \str_pad($this->value->toBits(), $length, '0', \STR_PAD_LEFT);
+        return str_pad($this->value->toBits(), $length, '0', \STR_PAD_LEFT);
     }
     /**
      * Returns the w-ary non-adjacent form (wNAF)
@@ -327,7 +326,7 @@ class Integer extends Base
      * @param int $w optional
      * @return array<int, int>
      */
-    public function getNAF(int $w = 1) : array
+    public function getNAF(int $w = 1): array
     {
         $w++;
         $zero =& static::$zero[$this->instanceID];
@@ -360,21 +359,21 @@ class Integer extends Base
     /**
      * Converts an Integer to a BigInteger
      */
-    public function toBigInteger() : BigInteger
+    public function toBigInteger(): BigInteger
     {
         return clone $this->value;
     }
     /**
      *  __toString() magic method
      */
-    public function __toString() : string
+    public function __toString(): string
     {
         return (string) $this->value;
     }
     /**
      *  __debugInfo() magic method
      */
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         return ['value' => $this->toHex()];
     }

@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
  *
  * @psalm-import-type PdfObject from DocMdpRevisionState
  * @phpstan-import-type PdfObject from DocMdpRevisionState
- * @internal
  */
 final class DocMdpNewObjectPolicy
 {
@@ -21,7 +20,7 @@ final class DocMdpNewObjectPolicy
     {
         $this->timestampRule = $timestampRule ?? new DocumentTimestampRule();
     }
-    public function indexNewObjects(PdfRevisionSnapshot $document, DocMdpRevisionState $state) : bool
+    public function indexNewObjects(PdfRevisionSnapshot $document, DocMdpRevisionState $state): bool
     {
         foreach ($document->revisions as $revisionIndex => $revision) {
             foreach ($revision as $number => $object) {
@@ -39,7 +38,7 @@ final class DocMdpNewObjectPolicy
         }
         return \true;
     }
-    public function validateNewObjects(DocMdpRevisionState $state) : bool
+    public function validateNewObjects(DocMdpRevisionState $state): bool
     {
         foreach ($state->newObjects as $number => $object) {
             $entries = $object['entries'];
@@ -59,10 +58,10 @@ final class DocMdpNewObjectPolicy
         return \true;
     }
     /** @param array<string, string> $entries */
-    private function allowsNewObjectType(array $entries) : bool
+    private function allowsNewObjectType(array $entries): bool
     {
         $type = $entries['/Type'] ?? null;
-        if (\in_array($type, ['/Sig', '/ObjStm', '/XRef'], \true) || isset($entries['/ByteRange']) && $type !== '/DocTimeStamp') {
+        if (in_array($type, ['/Sig', '/ObjStm', '/XRef'], \true) || isset($entries['/ByteRange']) && $type !== '/DocTimeStamp') {
             return \false;
         }
         if ($type === '/DocTimeStamp' && (($entries['/SubFilter'] ?? null) !== '/ETSI.RFC3161' || !isset($entries['/ByteRange'], $entries['/Contents']))) {

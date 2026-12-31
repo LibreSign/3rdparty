@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * http://tools.ietf.org/html/rfc5280#section-4.2
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Extension
 {

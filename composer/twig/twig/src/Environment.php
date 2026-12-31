@@ -40,7 +40,6 @@ use OCA\Libresign\Vendor\Twig\TokenParser\TokenParserInterface;
  * Stores the Twig configuration and renders templates.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class Environment
 {
@@ -115,7 +114,7 @@ class Environment
     public function __construct(LoaderInterface $loader, array $options = [])
     {
         $this->setLoader($loader);
-        $options = \array_merge(['debug' => \false, 'charset' => 'UTF-8', 'strict_variables' => \false, 'autoescape' => 'html', 'cache' => \false, 'auto_reload' => null, 'optimizations' => -1, 'use_yield' => \false], $options);
+        $options = array_merge(['debug' => \false, 'charset' => 'UTF-8', 'strict_variables' => \false, 'autoescape' => 'html', 'cache' => \false, 'auto_reload' => null, 'optimizations' => -1, 'use_yield' => \false], $options);
         $this->useYield = (bool) $options['use_yield'];
         $this->optimizations = (int) $options['optimizations'];
         $this->debug = (bool) $options['debug'];
@@ -143,7 +142,7 @@ class Environment
     /**
      * @internal
      */
-    public function useYield() : bool
+    public function useYield(): bool
     {
         return $this->useYield;
     }
@@ -232,10 +231,10 @@ class Environment
     {
         return $this->strictVariables;
     }
-    public function removeCache(string $name) : void
+    public function removeCache(string $name): void
     {
         $cls = $this->getTemplateClass($name);
-        $this->hotCache[$name] = $cls . '_' . \bin2hex(\random_bytes(16));
+        $this->hotCache[$name] = $cls . '_' . bin2hex(random_bytes(16));
         unset($this->loadedWrappers[$cls]);
         if ($this->cache instanceof RemovableCacheInterface) {
             $this->cache->remove($name, $cls);
@@ -295,16 +294,16 @@ class Environment
      *
      * @internal
      */
-    public function getTemplateClass(string $name, ?int $index = null) : string
+    public function getTemplateClass(string $name, ?int $index = null): string
     {
-        $key = ($this->hotCache[$name] ?? $this->getLoader()->getCacheKey($name)) . $this->extensionSet->getSignature() . ':' . ($this->optionsHash ??= $this->getOptionsHash());
+        $key = ($this->hotCache[$name] ?? $this->getLoader()->getCacheKey($name)) . $this->extensionSet->getSignature() . ':' . $this->optionsHash ??= $this->getOptionsHash();
         if ($this->hasExtension(EscaperExtension::class)) {
             $key .= ':autoescape:' . self::encodeAutoescapeStrategy($this->getExtension(EscaperExtension::class)->getDefaultStrategy($name));
         }
         if ($this->hasExtension(SandboxExtension::class)) {
             $key .= ':sandbox:' . $this->extensionSet->getSandboxSignature();
         }
-        return '__TwigTemplate_' . \hash(\PHP_VERSION_ID < 80100 ? 'sha256' : 'xxh128', $key) . (null === $index ? '' : '___' . $index);
+        return '__TwigTemplate_' . hash(\PHP_VERSION_ID < 80100 ? 'sha256' : 'xxh128', $key) . (null === $index ? '' : '___' . $index);
     }
     /**
      * Renders a template.
@@ -315,7 +314,7 @@ class Environment
      * @throws SyntaxError  When an error occurred during compilation
      * @throws RuntimeError When an error occurred during rendering
      */
-    public function render($name, array $context = []) : string
+    public function render($name, array $context = []): string
     {
         return $this->load($name)->render($context);
     }
@@ -328,7 +327,7 @@ class Environment
      * @throws SyntaxError  When an error occurred during compilation
      * @throws RuntimeError When an error occurred during rendering
      */
-    public function display($name, array $context = []) : void
+    public function display($name, array $context = []): void
     {
         $this->load($name)->display($context);
     }
@@ -341,7 +340,7 @@ class Environment
      * @throws RuntimeError When a previously generated cache is corrupted
      * @throws SyntaxError  When an error occurred during compilation
      */
-    public function load($name) : TemplateWrapper
+    public function load($name): TemplateWrapper
     {
         if ($name instanceof TemplateWrapper) {
             $name->unwrap($this);
@@ -369,7 +368,7 @@ class Environment
      *
      * @internal
      */
-    public function loadTemplate(string $cls, string $name, ?int $index = null) : Template
+    public function loadTemplate(string $cls, string $name, ?int $index = null): Template
     {
         $mainCls = $cls;
         if (null !== $index) {
@@ -378,19 +377,19 @@ class Environment
         if (isset($this->loadedTemplates[$cls])) {
             return $this->loadedTemplates[$cls];
         }
-        if (!\class_exists($cls, \false)) {
+        if (!class_exists($cls, \false)) {
             $key = $this->cache->generateKey($name, $mainCls);
             if (!$this->isAutoReload() || $this->isTemplateFresh($name, $this->cache->getTimestamp($key))) {
                 $this->cache->load($key);
             }
-            if (!\class_exists($cls, \false)) {
+            if (!class_exists($cls, \false)) {
                 $source = $this->getLoader()->getSourceContext($name);
                 $content = $this->compileSource($source);
                 if (!isset($this->hotCache[$name])) {
                     $this->cache->write($key, $content);
                     $this->cache->load($key);
                 }
-                if (!\class_exists($mainCls, \false)) {
+                if (!class_exists($mainCls, \false)) {
                     /* Last line of defense if either $this->bcWriteCacheFile was used,
                      * $this->cache is implemented as a no-op or we have a race condition
                      * where the cache was cleared between the above calls to write to and load from
@@ -398,7 +397,7 @@ class Environment
                      */
                     eval('?>' . $content);
                 }
-                if (!\class_exists($cls, \false)) {
+                if (!class_exists($cls, \false)) {
                     throw new RuntimeError(\sprintf('Failed to load Twig template "%s", index "%s": cache might be corrupted.', $name, $index), -1, $source);
                 }
             }
@@ -417,9 +416,9 @@ class Environment
      * @throws LoaderError When the template cannot be found
      * @throws SyntaxError When an error occurred during compilation
      */
-    public function createTemplate(string $template, ?string $name = null) : TemplateWrapper
+    public function createTemplate(string $template, ?string $name = null): TemplateWrapper
     {
-        $hash = \hash(\PHP_VERSION_ID < 80100 ? 'sha256' : 'xxh128', $template, \false);
+        $hash = hash(\PHP_VERSION_ID < 80100 ? 'sha256' : 'xxh128', $template, \false);
         if (null !== $name) {
             $name = \sprintf('%s (string template %s)', $name, $hash);
         } else {
@@ -442,7 +441,7 @@ class Environment
      *
      * @param int $time The last modification time of the cached template
      */
-    public function isTemplateFresh(string $name, int $time) : bool
+    public function isTemplateFresh(string $name, int $time): bool
     {
         return $this->extensionSet->getLastModified() <= $time && $this->getLoader()->isFresh($name, $time);
     }
@@ -457,7 +456,7 @@ class Environment
      * @throws LoaderError When none of the templates can be found
      * @throws SyntaxError When an error occurred during compilation
      */
-    public function resolveTemplate($names) : TemplateWrapper
+    public function resolveTemplate($names): TemplateWrapper
     {
         if (!\is_array($names)) {
             return $this->load($names);
@@ -479,7 +478,7 @@ class Environment
             }
             return $this->load($name);
         }
-        throw new LoaderError(\sprintf('Unable to find one of the following templates: "%s".', \implode('", "', $names)));
+        throw new LoaderError(\sprintf('Unable to find one of the following templates: "%s".', implode('", "', $names)));
     }
     /**
      * @return void
@@ -491,7 +490,7 @@ class Environment
     /**
      * @throws SyntaxError When the code is syntactically wrong
      */
-    public function tokenize(Source $source) : TokenStream
+    public function tokenize(Source $source): TokenStream
     {
         if (null === $this->lexer) {
             $this->lexer = new Lexer($this);
@@ -510,7 +509,7 @@ class Environment
      *
      * @throws SyntaxError When the token stream is syntactically or semantically wrong
      */
-    public function parse(TokenStream $stream) : ModuleNode
+    public function parse(TokenStream $stream): ModuleNode
     {
         if (null === $this->parser) {
             $this->parser = new Parser($this);
@@ -527,7 +526,7 @@ class Environment
     /**
      * Compiles a node and returns the PHP code.
      */
-    public function compile(Node $node) : string
+    public function compile(Node $node): string
     {
         if (null === $this->compiler) {
             $this->compiler = new Compiler($this);
@@ -539,7 +538,7 @@ class Environment
      *
      * @throws SyntaxError When there was an error during tokenizing, parsing or compiling
      */
-    public function compileSource(Source $source) : string
+    public function compileSource(Source $source): string
     {
         try {
             return $this->compile($this->parse($this->tokenize($source)));
@@ -557,7 +556,7 @@ class Environment
     {
         $this->loader = $loader;
     }
-    public function getLoader() : LoaderInterface
+    public function getLoader(): LoaderInterface
     {
         return $this->loader;
     }
@@ -566,17 +565,17 @@ class Environment
      */
     public function setCharset(string $charset)
     {
-        if ('UTF8' === ($charset = \strtoupper($charset ?: ''))) {
+        if ('UTF8' === $charset = strtoupper($charset ?: '')) {
             // iconv on Windows requires "UTF-8" instead of "UTF8"
             $charset = 'UTF-8';
         }
         $this->charset = $charset;
     }
-    public function getCharset() : string
+    public function getCharset(): string
     {
         return $this->charset;
     }
-    public function hasExtension(string $class) : bool
+    public function hasExtension(string $class): bool
     {
         return $this->extensionSet->hasExtension($class);
     }
@@ -594,10 +593,10 @@ class Environment
      *
      * @return TExtension
      */
-    public function getExtension(string $class) : ExtensionInterface
+    public function getExtension(string $class): ExtensionInterface
     {
         $extension = $this->extensionSet->getExtension($class);
-        if (AttributeExtension::class === $extension::class && \is_a($extension->getClass(), ExtensionInterface::class, \true)) {
+        if (AttributeExtension::class === $extension::class && is_a($extension->getClass(), ExtensionInterface::class, \true)) {
             return $this->getRuntime($extension->getClass());
         }
         return $extension;
@@ -619,11 +618,11 @@ class Environment
             return $this->runtimes[$class];
         }
         foreach ($this->runtimeLoaders as $loader) {
-            if (null !== ($runtime = $loader->load($class))) {
+            if (null !== $runtime = $loader->load($class)) {
                 return $this->runtimes[$class] = $runtime;
             }
         }
-        if (null !== ($runtime = $this->defaultRuntimeLoader->load($class))) {
+        if (null !== $runtime = $this->defaultRuntimeLoader->load($class)) {
             return $this->runtimes[$class] = $runtime;
         }
         if ($this->extensionSet->hasExtension($class) && ($extension = $this->extensionSet->getExtension($class)) instanceof $class) {
@@ -650,7 +649,7 @@ class Environment
     /**
      * @return ExtensionInterface[] An array of extensions (keys are for internal usage only and should not be relied on)
      */
-    public function getExtensions() : array
+    public function getExtensions(): array
     {
         return $this->extensionSet->getExtensions();
     }
@@ -666,21 +665,21 @@ class Environment
      *
      * @internal
      */
-    public function getTokenParsers() : array
+    public function getTokenParsers(): array
     {
         return $this->extensionSet->getTokenParsers();
     }
     /**
      * @internal
      */
-    public function getTokenParser(string $name) : ?TokenParserInterface
+    public function getTokenParser(string $name): ?TokenParserInterface
     {
         return $this->extensionSet->getTokenParser($name);
     }
     /**
      * @param callable(string): (TokenParserInterface|false) $callable
      */
-    public function registerUndefinedTokenParserCallback(callable $callable) : void
+    public function registerUndefinedTokenParserCallback(callable $callable): void
     {
         $this->extensionSet->registerUndefinedTokenParserCallback($callable);
     }
@@ -696,7 +695,7 @@ class Environment
      *
      * @internal
      */
-    public function getNodeVisitors() : array
+    public function getNodeVisitors(): array
     {
         return $this->extensionSet->getNodeVisitors();
     }
@@ -710,14 +709,14 @@ class Environment
     /**
      * @internal
      */
-    public function getFilter(string $name) : ?TwigFilter
+    public function getFilter(string $name): ?TwigFilter
     {
         return $this->extensionSet->getFilter($name);
     }
     /**
      * @param callable(string): (TwigFilter|false) $callable
      */
-    public function registerUndefinedFilterCallback(callable $callable) : void
+    public function registerUndefinedFilterCallback(callable $callable): void
     {
         $this->extensionSet->registerUndefinedFilterCallback($callable);
     }
@@ -732,7 +731,7 @@ class Environment
      *
      * @internal
      */
-    public function getFilters() : array
+    public function getFilters(): array
     {
         return $this->extensionSet->getFilters();
     }
@@ -748,21 +747,21 @@ class Environment
      *
      * @internal
      */
-    public function getTests() : array
+    public function getTests(): array
     {
         return $this->extensionSet->getTests();
     }
     /**
      * @internal
      */
-    public function getTest(string $name) : ?TwigTest
+    public function getTest(string $name): ?TwigTest
     {
         return $this->extensionSet->getTest($name);
     }
     /**
      * @param callable(string): (TwigTest|false) $callable
      */
-    public function registerUndefinedTestCallback(callable $callable) : void
+    public function registerUndefinedTestCallback(callable $callable): void
     {
         $this->extensionSet->registerUndefinedTestCallback($callable);
     }
@@ -776,14 +775,14 @@ class Environment
     /**
      * @internal
      */
-    public function getFunction(string $name) : ?TwigFunction
+    public function getFunction(string $name): ?TwigFunction
     {
         return $this->extensionSet->getFunction($name);
     }
     /**
      * @param callable(string): (TwigFunction|false) $callable
      */
-    public function registerUndefinedFunctionCallback(callable $callable) : void
+    public function registerUndefinedFunctionCallback(callable $callable): void
     {
         $this->extensionSet->registerUndefinedFunctionCallback($callable);
     }
@@ -798,7 +797,7 @@ class Environment
      *
      * @internal
      */
-    public function getFunctions() : array
+    public function getFunctions(): array
     {
         return $this->extensionSet->getFunctions();
     }
@@ -829,17 +828,17 @@ class Environment
     /**
      * @return array<string, mixed>
      */
-    public function getGlobals() : array
+    public function getGlobals(): array
     {
         if ($this->extensionSet->isInitialized()) {
             if (null === $this->resolvedGlobals) {
-                $this->resolvedGlobals = \array_merge($this->extensionSet->getGlobals(), $this->globals);
+                $this->resolvedGlobals = array_merge($this->extensionSet->getGlobals(), $this->globals);
             }
             return $this->resolvedGlobals;
         }
-        return \array_merge($this->extensionSet->getGlobals(), $this->globals);
+        return array_merge($this->extensionSet->getGlobals(), $this->globals);
     }
-    public function resetGlobals() : void
+    public function resetGlobals(): void
     {
         $this->resolvedGlobals = null;
         $this->extensionSet->resetGlobals();
@@ -847,7 +846,7 @@ class Environment
     /**
      * @deprecated since Twig 3.14
      */
-    public function mergeGlobals(array $context) : array
+    public function mergeGlobals(array $context): array
     {
         trigger_deprecation('twig/twig', '3.14', 'The "%s" method is deprecated.', __METHOD__);
         return $context + $this->getGlobals();
@@ -855,11 +854,11 @@ class Environment
     /**
      * @internal
      */
-    public function getExpressionParsers() : ExpressionParsers
+    public function getExpressionParsers(): ExpressionParsers
     {
         return $this->extensionSet->getExpressionParsers();
     }
-    private static function encodeAutoescapeStrategy($strategy) : string
+    private static function encodeAutoescapeStrategy($strategy): string
     {
         if (\false === $strategy) {
             return 'false';
@@ -867,10 +866,10 @@ class Environment
         if (\is_string($strategy)) {
             return 'string:' . \strlen($strategy) . ':' . $strategy;
         }
-        return 'invalid:' . \get_debug_type($strategy) . ':' . (int) (bool) $strategy;
+        return 'invalid:' . get_debug_type($strategy) . ':' . (int) (bool) $strategy;
     }
-    private function getOptionsHash() : string
+    private function getOptionsHash(): string
     {
-        return \implode(':', [\PHP_MAJOR_VERSION, \PHP_MINOR_VERSION, self::VERSION, (int) $this->debug, (int) $this->strictVariables, $this->useYield ? '1' : '0', $this->optimizations]);
+        return implode(':', [\PHP_MAJOR_VERSION, \PHP_MINOR_VERSION, self::VERSION, (int) $this->debug, (int) $this->strictVariables, $this->useYield ? '1' : '0', $this->optimizations]);
     }
 }

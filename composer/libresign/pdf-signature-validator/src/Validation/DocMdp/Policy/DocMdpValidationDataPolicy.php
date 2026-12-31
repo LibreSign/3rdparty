@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
 /**
  * DocMDP policy for structural validation-data exceptions, independent from
  * the PDF revision parser and from the application's business rules.
- * @internal
  */
 final class DocMdpValidationDataPolicy
 {
@@ -21,7 +20,7 @@ final class DocMdpValidationDataPolicy
         $this->newObjects = $newObjects ?? new DocMdpNewObjectPolicy();
         $this->revisions = $revisions ?? new DocMdpRevisionPolicy();
     }
-    public function allows(PdfRevisionSnapshot $document) : bool
+    public function allows(PdfRevisionSnapshot $document): bool
     {
         $state = $this->createState($document);
         if (!$state instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpRevisionState || !$this->newObjects->indexNewObjects($document, $state) || !$this->newObjects->validateNewObjects($state)) {
@@ -34,9 +33,9 @@ final class DocMdpValidationDataPolicy
         }
         return $this->ownership->allows($document, $state);
     }
-    private function createState(PdfRevisionSnapshot $document) : ?DocMdpRevisionState
+    private function createState(PdfRevisionSnapshot $document): ?DocMdpRevisionState
     {
-        if (!\preg_match('/^(\\d+) \\d+ R$/', $document->signed['root'], $rootMatch)) {
+        if (!preg_match('/^(\d+) \d+ R$/', $document->signed['root'], $rootMatch)) {
             return null;
         }
         $rootNumber = (int) $rootMatch[1];
@@ -46,7 +45,7 @@ final class DocMdpValidationDataPolicy
         }
         $entries = $catalog['entries'];
         $acroFormRef = $entries['/AcroForm'] ?? '';
-        $acroForm = \preg_match('/^(\\d+) \\d+ R$/', $acroFormRef, $acroFormMatch) ? (int) $acroFormMatch[1] : null;
+        $acroForm = preg_match('/^(\d+) \d+ R$/', $acroFormRef, $acroFormMatch) ? (int) $acroFormMatch[1] : null;
         $info = $document->signed['info'] === null ? null : (int) $document->signed['info'];
         return new DocMdpRevisionState($rootNumber, $acroForm, $info, $entries['/DSS'] ?? null);
     }

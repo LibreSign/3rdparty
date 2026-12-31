@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Error\RuntimeError;
  * Exposes a template to userland.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class TemplateWrapper
 {
@@ -31,54 +30,54 @@ final class TemplateWrapper
     /**
      * @return iterable<scalar|\Stringable|null>
      */
-    public function stream(array $context = []) : iterable
+    public function stream(array $context = []): iterable
     {
         yield from $this->template->yield($context);
     }
     /**
      * @return iterable<scalar|\Stringable|null>
      */
-    public function streamBlock(string $name, array $context = []) : iterable
+    public function streamBlock(string $name, array $context = []): iterable
     {
         yield from $this->template->yieldBlock($name, $context + $this->env->getGlobals());
     }
-    public function render(array $context = []) : string
+    public function render(array $context = []): string
     {
         return $this->template->render($context);
     }
-    public function display(array $context = []) : void
+    public function display(array $context = []): void
     {
         // using func_get_args() allows to not expose the blocks argument
         // as it should only be used by internal code
         $this->template->display($context, \func_get_args()[1] ?? []);
     }
-    public function hasBlock(string $name, array $context = []) : bool
+    public function hasBlock(string $name, array $context = []): bool
     {
         return $this->template->hasBlock($name, $context + $this->env->getGlobals());
     }
     /**
      * @return string[] An array of defined template block names
      */
-    public function getBlockNames(array $context = []) : array
+    public function getBlockNames(array $context = []): array
     {
         return $this->template->getBlockNames($context + $this->env->getGlobals());
     }
-    public function renderBlock(string $name, array $context = []) : string
+    public function renderBlock(string $name, array $context = []): string
     {
         return $this->template->renderBlock($name, $context + $this->env->getGlobals());
     }
-    public function displayBlock(string $name, array $context = []) : void
+    public function displayBlock(string $name, array $context = []): void
     {
         $context += $this->env->getGlobals();
         foreach ($this->template->yieldBlock($name, $context) as $data) {
             echo $data;
         }
     }
-    public function getSourceContext() : Source
+    public function getSourceContext(): Source
     {
         return $this->template->getSourceContext();
     }
-    public function getTemplateName() : string
+    public function getTemplateName(): string
     {
         return $this->template->getTemplateName();
     }
@@ -91,21 +90,21 @@ final class TemplateWrapper
      *
      * @return string|false The strategy name or false when the template is not autoescaped
      */
-    public function getDefaultEscapeStrategy() : string|false
+    public function getDefaultEscapeStrategy(): string|false
     {
         return $this->template->getDefaultEscapeStrategy();
     }
     /**
      * @internal
      */
-    public function isOwnedBy(Environment $env) : bool
+    public function isOwnedBy(Environment $env): bool
     {
         return $this->env === $env && $this->template->isOwnedBy($env);
     }
     /**
      * @internal
      */
-    public function unwrap(?Environment $env = null) : Template
+    public function unwrap(?Environment $env = null): Template
     {
         if (null === $env) {
             trigger_deprecation('twig/twig', '3.30', 'Calling "%s()" without arguments is deprecated, pass the Twig environment instead.', __METHOD__);

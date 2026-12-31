@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\NotUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\LocalVariable;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigTest;
-/** @internal */
 final class NullCoalesceBinary extends AbstractBinary implements OperatorEscapeInterface
 {
     /**
@@ -48,15 +47,15 @@ final class NullCoalesceBinary extends AbstractBinary implements OperatorEscapeI
         }
         $this->setNode('test', $test);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('((')->subcompile($this->getNode('test'))->raw(') ? (')->subcompile($this->getNode('left'))->raw(') : (')->subcompile($this->getNode('right'))->raw('))');
     }
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('??');
     }
-    public function getOperandNamesToEscape() : array
+    public function getOperandNamesToEscape(): array
     {
         return ['left', 'right'];
     }

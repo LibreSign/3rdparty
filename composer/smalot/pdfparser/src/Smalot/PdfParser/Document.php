@@ -44,7 +44,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Exception\MissingCatalogException;
  * - http://cpansearch.perl.org/src/JV/PostScript-Font-1.10.02/lib/PostScript/WinAnsiEncoding.pm
  *
  * Class Document
- * @internal
  */
 class Document
 {
@@ -120,7 +119,7 @@ class Document
             $info = $this->trailer->get('Info');
             // This could be an ElementMissing object, so we need to check for
             // the getHeader method first.
-            if (null !== $info && \method_exists($info, 'getHeader')) {
+            if (null !== $info && method_exists($info, 'getHeader')) {
                 $details = $info->getHeader()->getDetails();
             }
         }
@@ -138,46 +137,46 @@ class Document
                 // need to repair Adobe's ham-fisted insertion of line-feeds
                 // every ~127 characters, which doesn't seem to be multi-byte
                 // safe
-                if (\mb_check_encoding($value, 'UTF-8')) {
+                if (mb_check_encoding($value, 'UTF-8')) {
                     // Remove literal backslash + line-feed "\\r"
-                    $value = \str_replace("\\\r", '', $value);
+                    $value = str_replace("\\\r", '', $value);
                     // Remove backslash plus bytes written into high part of
                     // multibyte unicode character
-                    while (\preg_match("/\\\\\xe0([\xb4-\xb8])(.)/", $value, $match)) {
+                    while (preg_match("/\\\\\xe0([\xb4-\xb8])(.)/", $value, $match)) {
                         $diff = (\ord($match[1]) - 182) * 64;
                         $newbyte = PDFDocEncoding::convertPDFDoc2UTF8(\chr(\ord($match[2]) + $diff));
-                        $value = \preg_replace("/\\\\\xe0" . $match[1] . $match[2] . '/', $newbyte, $value);
+                        $value = preg_replace("/\\\\\xe0" . $match[1] . $match[2] . '/', $newbyte, $value);
                     }
                     // Remove bytes written into low part of multibyte unicode
                     // character
-                    while (\preg_match("/(.)\x9c\xe0([\xb3-\xb7])/", $value, $match)) {
+                    while (preg_match("/(.)\x9c\xe0([\xb3-\xb7])/", $value, $match)) {
                         $diff = \ord($match[2]) - 181;
                         $newbyte = \chr(\ord($match[1]) + $diff);
-                        $value = \preg_replace('/' . $match[1] . "\x9c\xe0" . $match[2] . '/', $newbyte, $value);
+                        $value = preg_replace('/' . $match[1] . "\x9c\xe0" . $match[2] . '/', $newbyte, $value);
                     }
                     // Remove this byte string that Adobe occasionally adds
                     // between two single byte characters in a unicode string
-                    $value = \str_replace("對", '', $value);
+                    $value = str_replace("對", '', $value);
                     $details[$key] = $value;
                 } else {
                     // If the string is just PDFDocEncoding, remove any line-feeds
                     // and decode the whole thing.
-                    $value = \str_replace("\\\r", '', $value);
+                    $value = str_replace("\\\r", '', $value);
                     $details[$key] = PDFDocEncoding::convertPDFDoc2UTF8($value);
                 }
             }
         }
-        $details = \array_merge($details, $this->metadata);
+        $details = array_merge($details, $this->metadata);
         $this->details = $details;
     }
     /**
      * Extract XMP Metadata
      */
-    public function extractXMPMetadata(string $content) : void
+    public function extractXMPMetadata(string $content): void
     {
-        $xml = \xml_parser_create();
-        \xml_parser_set_option($xml, \XML_OPTION_SKIP_WHITE, 1);
-        if (1 === \xml_parse_into_struct($xml, $content, $values, $index)) {
+        $xml = xml_parser_create();
+        xml_parser_set_option($xml, \XML_OPTION_SKIP_WHITE, 1);
+        if (1 === xml_parse_into_struct($xml, $content, $values, $index)) {
             /*
              * short overview about the following code parts:
              *
@@ -193,11 +192,11 @@ class Document
             $stack = [];
             foreach ($values as $val) {
                 // Standardize to lowercase
-                $val['tag'] = \strtolower($val['tag']);
+                $val['tag'] = strtolower($val['tag']);
                 // Ignore structural x: and rdf: XML elements
-                if (0 === \strpos($val['tag'], 'x:')) {
+                if (0 === strpos($val['tag'], 'x:')) {
                     continue;
-                } elseif (0 === \strpos($val['tag'], 'rdf:') && 'rdf:li' != $val['tag']) {
+                } elseif (0 === strpos($val['tag'], 'rdf:') && 'rdf:li' != $val['tag']) {
                     continue;
                 }
                 switch ($val['type']) {
@@ -258,19 +257,19 @@ class Document
                 // Source: https://github.com/adobe/XMP-Toolkit-SDK/blob/main/docs/XMPSpecificationPart1.pdf
                 // So if there are multiple XMP blocks, just merge the values
                 // of each found block over top of the existing values
-                $this->metadata = \array_merge($this->metadata, $metadata);
+                $this->metadata = array_merge($this->metadata, $metadata);
             }
         }
         // TODO: remove this if-clause and its content when dropping PHP 7 support
-        if (\version_compare(\PHP_VERSION, '8.0.0', '<')) {
+        if (version_compare(\PHP_VERSION, '8.0.0', '<')) {
             // ref: https://www.php.net/manual/en/function.xml-parser-free.php
-            \xml_parser_free($xml);
+            xml_parser_free($xml);
             // to avoid memory leaks; documentation said:
             // > it was necessary to also explicitly unset the reference to parser to avoid memory leaks
             unset($xml);
         }
     }
-    public function getDictionary() : array
+    public function getDictionary(): array
     {
         return $this->dictionary;
     }
@@ -299,11 +298,11 @@ class Document
         }
         return null;
     }
-    public function hasObjectsByType(string $type, ?string $subtype = null) : bool
+    public function hasObjectsByType(string $type, ?string $subtype = null): bool
     {
         return 0 < \count($this->getObjectsByType($type, $subtype));
     }
-    public function getObjectsByType(string $type, ?string $subtype = null) : array
+    public function getObjectsByType(string $type, ?string $subtype = null): array
     {
         if (!isset($this->dictionary[$type])) {
             return [];
@@ -323,13 +322,13 @@ class Document
     {
         return $this->getObjectsByType('Font');
     }
-    public function getFirstFont() : ?Font
+    public function getFirstFont(): ?Font
     {
         $fonts = $this->getFonts();
         if ([] === $fonts) {
             return null;
         }
-        return \reset($fonts);
+        return reset($fonts);
     }
     /**
      * @return Page[]
@@ -341,10 +340,10 @@ class Document
         if ($this->hasObjectsByType('Catalog')) {
             // Search for catalog to list pages.
             $catalogues = $this->getObjectsByType('Catalog');
-            $catalogue = \reset($catalogues);
+            $catalogue = reset($catalogues);
             /** @var Pages $object */
             $object = $catalogue->get('Pages');
-            if (\method_exists($object, 'getPages')) {
+            if (method_exists($object, 'getPages')) {
                 return $object->getPages(\true);
             }
         }
@@ -354,18 +353,18 @@ class Document
             /** @var Pages[] $objects */
             $objects = $this->getObjectsByType('Pages');
             foreach ($objects as $object) {
-                $pages = \array_merge($pages, $object->getPages(\true));
+                $pages = array_merge($pages, $object->getPages(\true));
             }
             return $pages;
         }
         if ($this->hasObjectsByType('Page')) {
             // Search for 'page' (unordered pages).
             $pages = $this->getObjectsByType('Page');
-            return \array_values($pages);
+            return array_values($pages);
         }
         throw new MissingCatalogException('Missing catalog.');
     }
-    public function getText(?int $pageLimit = null) : string
+    public function getText(?int $pageLimit = null): string
     {
         $texts = [];
         $pages = $this->getPages();
@@ -380,13 +379,13 @@ class Document
             if (null === $page) {
                 continue;
             }
-            if ($text = \trim($page->getText())) {
+            if ($text = trim($page->getText())) {
                 $texts[] = $text;
             }
         }
-        return \implode("\n\n", $texts);
+        return implode("\n\n", $texts);
     }
-    public function getTrailer() : Header
+    public function getTrailer(): Header
     {
         return $this->trailer;
     }
@@ -394,7 +393,7 @@ class Document
     {
         $this->trailer = $trailer;
     }
-    public function getDetails() : array
+    public function getDetails(): array
     {
         return $this->details;
     }

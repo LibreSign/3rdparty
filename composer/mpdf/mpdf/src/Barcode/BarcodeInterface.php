@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Barcode;
 
-/** @internal */
 interface BarcodeInterface
 {
     /**

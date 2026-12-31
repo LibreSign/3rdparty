@@ -47,7 +47,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
     private int $macroDepth = 0;
     private int $capturingNodeDepth = 0;
     private bool $hasExtends = \false;
-    public function enterNode(Node $node, Environment $env) : Node
+    public function enterNode(Node $node, Environment $env): Node
     {
         if ($node instanceof ModuleNode) {
             $this->enterModule($node);
@@ -65,7 +65,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
         }
         return $node;
     }
-    public function leaveNode(Node $node, Environment $env) : Node
+    public function leaveNode(Node $node, Environment $env): Node
     {
         if ($node instanceof ModuleNode) {
             $this->resetState();
@@ -74,11 +74,11 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
         $this->leaveScope($node);
         return $node;
     }
-    public function getPriority() : int
+    public function getPriority(): int
     {
         return -255;
     }
-    private function enterModule(ModuleNode $node) : void
+    private function enterModule(ModuleNode $node): void
     {
         $this->resetState();
         $this->rootNodes = new \WeakMap();
@@ -90,7 +90,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
             $this->rootNodes[$n] = \true;
         }
     }
-    private function resetState() : void
+    private function resetState(): void
     {
         $this->rootNodes = null;
         $this->reportedMacroCallSites = [];
@@ -104,7 +104,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
     /**
      * @return iterable<Node>
      */
-    private function getRootNodes(ModuleNode $node) : iterable
+    private function getRootNodes(ModuleNode $node): iterable
     {
         $body = $node->getNode('body')->getNode('0');
         // Parser::subparse() does not wrap the parsed nodes when there is only one,
@@ -112,7 +112,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
         // case it is the only root node and must not be iterated over its children.
         return $body instanceof Nodes || Node::class === $body::class ? $body : [$body];
     }
-    private function enterScope(Node $node) : void
+    private function enterScope(Node $node): void
     {
         if ($node instanceof NodeCaptureInterface) {
             ++$this->capturingNodeDepth;
@@ -125,7 +125,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
             $this->tagStack[] = $node;
         }
     }
-    private function leaveScope(Node $node) : void
+    private function leaveScope(Node $node): void
     {
         if ($node instanceof NodeCaptureInterface) {
             --$this->capturingNodeDepth;
@@ -135,10 +135,10 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
         } elseif ($node instanceof MacroNode) {
             --$this->macroDepth;
         } elseif ($node->getNodeTag() && !$node instanceof BlockReferenceNode) {
-            \array_pop($this->tagStack);
+            array_pop($this->tagStack);
         }
     }
-    private function checkMacroCallParentheses(MacroReferenceExpression $node) : void
+    private function checkMacroCallParentheses(MacroReferenceExpression $node): void
     {
         if ($node->hasCallParentheses() || $node->isDefinedTestEnabled()) {
             return;
@@ -160,7 +160,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
             trigger_deprecation('twig/twig', '3.29', 'Omitting parentheses when calling the macro "%s" is deprecated and will throw a SyntaxError in Twig 4.0; add parentheses after the macro name in "%s" at line %d.', $name, $sourceName, $line);
         }
     }
-    private function checkConfigTag(ConfigNode $node) : void
+    private function checkConfigTag(ConfigNode $node): void
     {
         if ('extends' === $node->getNodeTag()) {
             $this->checkExtendsTag($node);
@@ -169,7 +169,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
             trigger_deprecation('twig/twig', '3.28', 'Using the "%s" tag outside the root of a template is deprecated in %s at line %d.', $node->getNodeTag(), $node->getSourceContext()->getName(), $node->getTemplateLine());
         }
     }
-    private function checkExtendsTag(ConfigNode $node) : void
+    private function checkExtendsTag(ConfigNode $node): void
     {
         // "extends" inside a "block" or a "macro" has always been a hard error; keep it
         if ($this->blockDepth) {
@@ -183,7 +183,7 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
         }
         $this->hasExtends = \true;
     }
-    private function checkBlockDefinitionNesting(BlockReferenceNode $node) : void
+    private function checkBlockDefinitionNesting(BlockReferenceNode $node): void
     {
         // A "block" definition nested under an output-wrapping tag is registered globally
         // regardless of that tag, so the nesting is misleading. This only matters at the root
@@ -192,13 +192,13 @@ final class CorrectnessNodeVisitor implements NodeVisitorInterface
         if (!$this->hasParent || $this->blockDepth || $this->macroDepth || $this->capturingNodeDepth || !$this->tagStack) {
             return;
         }
-        $tag = $this->tagStack[\array_key_last($this->tagStack)];
+        $tag = $this->tagStack[array_key_last($this->tagStack)];
         throw new SyntaxError(\sprintf('A "block" tag cannot be under a "%s" tag (line %d).', $tag->getNodeTag(), $tag->getTemplateLine()), $node->getTemplateLine(), $node->getSourceContext());
     }
     /**
      * Returns true if the node never outputs anything or if the output is empty.
      */
-    private function isEmptyOutputNode(Node $node) : bool
+    private function isEmptyOutputNode(Node $node): bool
     {
         if ($node instanceof NodeCaptureInterface) {
             // a "block" tag in such a node will serve as a block definition AND be displayed in place as well

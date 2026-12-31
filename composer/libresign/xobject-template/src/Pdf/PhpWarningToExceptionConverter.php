@@ -10,15 +10,15 @@ use InvalidArgumentException;
 /** @internal */
 final readonly class PhpWarningToExceptionConverter implements WarningToExceptionConverterInterface
 {
-    public function run(callable $operation, string $message) : mixed
+    public function run(callable $operation, string $message): mixed
     {
-        \set_error_handler(static function (int $severity, string $warning) use($message) : never {
+        set_error_handler(static function (int $severity, string $warning) use ($message): never {
             throw new InvalidArgumentException($message, 0, new ErrorException($warning, 0, $severity));
         });
         try {
             return $operation();
         } finally {
-            \restore_error_handler();
+            restore_error_handler();
         }
     }
 }

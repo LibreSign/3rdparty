@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Barcode;
 /**
  * CODABAR barcodes.
  * Older code often used in library systems, sometimes in blood banks
- * @internal
  */
 class Codabar extends \OCA\Libresign\Vendor\Mpdf\Barcode\AbstractBarcode implements \OCA\Libresign\Vendor\Mpdf\Barcode\BarcodeInterface
 {
@@ -36,11 +35,11 @@ class Codabar extends \OCA\Libresign\Vendor\Mpdf\Barcode\AbstractBarcode impleme
         $chr = ['0' => '11111221', '1' => '11112211', '2' => '11121121', '3' => '22111111', '4' => '11211211', '5' => '21111211', '6' => '12111121', '7' => '12112111', '8' => '12211111', '9' => '21121111', '-' => '11122111', '$' => '11221111', ':' => '21112121', '/' => '21211121', '.' => '21212111', '+' => '11222221', 'A' => '11221211', 'B' => '12121121', 'C' => '11121221', 'D' => '11122211'];
         $bararray = ['code' => $code, 'maxw' => 0, 'maxh' => 1, 'bcode' => []];
         $k = 0;
-        $code = \strtoupper($code);
-        $len = \strlen($code);
+        $code = strtoupper($code);
+        $len = strlen($code);
         for ($i = 0; $i < $len; ++$i) {
             if (!isset($chr[$code[$i]])) {
-                throw new \OCA\Libresign\Vendor\Mpdf\Barcode\BarcodeException(\sprintf('Invalid character "%s" in CODABAR barcode value "%s"', $code[$i], $code));
+                throw new \OCA\Libresign\Vendor\Mpdf\Barcode\BarcodeException(sprintf('Invalid character "%s" in CODABAR barcode value "%s"', $code[$i], $code));
             }
             $seq = $chr[$code[$i]];
             for ($j = 0; $j < 8; ++$j) {

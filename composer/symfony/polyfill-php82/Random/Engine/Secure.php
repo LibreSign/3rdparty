@@ -21,24 +21,24 @@ use OCA\Libresign\Vendor\Symfony\Polyfill\Php82\NoDynamicProperties;
 class Secure
 {
     use NoDynamicProperties;
-    public function generate() : string
+    public function generate(): string
     {
         try {
-            return \random_bytes(\PHP_INT_SIZE);
+            return random_bytes(\PHP_INT_SIZE);
         } catch (\Exception $e) {
             throw new RandomException($e->getMessage(), $e->getCode(), $e->getPrevious());
         }
     }
-    public function __sleep() : array
+    public function __sleep(): array
     {
         throw new \Exception("Serialization of 'Random\\Engine\\Secure' is not allowed");
     }
-    public function __wakeup() : void
+    public function __wakeup(): void
     {
         throw new \Exception("Unserialization of 'Random\\Engine\\Secure' is not allowed");
     }
     public function __clone()
     {
-        throw new \Error('Trying to clone an uncloneable object of class Random\\Engine\\Secure');
+        throw new \Error('Trying to clone an uncloneable object of class Random\Engine\Secure');
     }
 }

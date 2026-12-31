@@ -22,7 +22,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ValidationState;
  *     certificateValidation: ValidationResult,
  *     timestamp: ?TimestampToken,
  * }
- * @internal
  */
 final class PdfSignatureValidator
 {
@@ -52,22 +51,22 @@ final class PdfSignatureValidator
     /**
      * @param list<string> $trustedRoots PEM-encoded certificates
      */
-    public function setTrustedRoots(array $trustedRoots) : void
+    public function setTrustedRoots(array $trustedRoots): void
     {
         $this->trustedRoots = $trustedRoots;
         $this->certificateValidator->setTrustedRoots($trustedRoots);
     }
-    public function addTrustedRoot(string $certificatePem) : void
+    public function addTrustedRoot(string $certificatePem): void
     {
         $this->certificateValidator->addTrustedRoot($certificatePem);
-        if (!\in_array($certificatePem, $this->trustedRoots, \true)) {
+        if (!in_array($certificatePem, $this->trustedRoots, \true)) {
             $this->trustedRoots[] = $certificatePem;
         }
     }
     /**
      * @return list<string>
      */
-    public function getTrustedRoots() : array
+    public function getTrustedRoots(): array
     {
         return $this->trustedRoots;
     }
@@ -77,10 +76,10 @@ final class PdfSignatureValidator
      * @return list<PdfSignatureValidationResult>
      * @throws UnsignedPdfException
      */
-    public function validateFromResource($resource, ?array $trustedRoots = null) : array
+    public function validateFromResource($resource, ?array $trustedRoots = null): array
     {
-        \rewind($resource);
-        $content = (string) \stream_get_contents($resource);
+        rewind($resource);
+        $content = (string) stream_get_contents($resource);
         return $this->validateFromString($content, $trustedRoots);
     }
     /**
@@ -88,7 +87,7 @@ final class PdfSignatureValidator
      * @return list<PdfSignatureValidationResult>
      * @throws UnsignedPdfException
      */
-    public function validateFromString(string $pdfContent, ?array $trustedRoots = null) : array
+    public function validateFromString(string $pdfContent, ?array $trustedRoots = null): array
     {
         $signatures = $this->extractor->extractFromString($pdfContent);
         $results = [];
@@ -106,7 +105,7 @@ final class PdfSignatureValidator
         }
         return $results;
     }
-    private function validateSignature(ExtractedSignature $signature, string $binarySignature, string $pdfContent) : ValidationResult
+    private function validateSignature(ExtractedSignature $signature, string $binarySignature, string $pdfContent): ValidationResult
     {
         $structuralIssue = $this->documentModificationAnalyzer->detectStructuralIssue($signature->metadata, $pdfContent);
         if ($structuralIssue === DocumentModificationState::INVALID_BYTE_RANGE) {
@@ -116,7 +115,7 @@ final class PdfSignatureValidator
             return new ValidationResult(ValidationState::NOT_VERIFIED, 'Invalid signed PDF revision EOF boundary', ValidationReason::INVALID_EOF_BOUNDARY);
         }
         $subFilter = $signature->metadata->signatureType;
-        if (!\in_array($subFilter, ['adbe.pkcs7.detached', 'ETSI.CAdES.detached'], \true)) {
+        if (!in_array($subFilter, ['adbe.pkcs7.detached', 'ETSI.CAdES.detached'], \true)) {
             return new ValidationResult(ValidationState::NOT_VERIFIED, $subFilter === null ? 'PDF signature SubFilter is missing' : 'Unsupported PDF signature SubFilter: ' . $subFilter, ValidationReason::UNSUPPORTED_SUBFILTER);
         }
         return $this->signatureValidator->verifyDetachedCmsSignature($pdfContent, $binarySignature, $signature->metadata->range);
@@ -125,7 +124,7 @@ final class PdfSignatureValidator
      * @param list<string> $certificates
      * @param list<string>|null $trustedRoots
      */
-    private function validateCertificateChain(array $certificates, ?array $trustedRoots = null) : ValidationResult
+    private function validateCertificateChain(array $certificates, ?array $trustedRoots = null): ValidationResult
     {
         if ($certificates === []) {
             return new ValidationResult(ValidationState::CERT_NOT_VERIFIED, 'No certificates in signature');
@@ -135,7 +134,7 @@ final class PdfSignatureValidator
         if (!$expirationResult->isValid) {
             return $expirationResult;
         }
-        if (\count($certificates) > 1) {
+        if (count($certificates) > 1) {
             return $this->certificateValidator->validateChain($certificates, $trustedRoots);
         }
         $chainResult = $this->certificateValidator->validateChain([$leafCertificate, $leafCertificate], $trustedRoots);

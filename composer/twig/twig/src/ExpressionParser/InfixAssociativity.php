@@ -10,7 +10,6 @@
  */
 namespace OCA\Libresign\Vendor\Twig\ExpressionParser;
 
-/** @internal */
 enum InfixAssociativity
 {
     case Left;

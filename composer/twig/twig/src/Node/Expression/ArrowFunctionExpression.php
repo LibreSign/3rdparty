@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
  * Represents an arrow function.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class ArrowFunctionExpression extends AbstractExpression
 {
@@ -33,7 +32,7 @@ class ArrowFunctionExpression extends AbstractExpression
         }
         parent::__construct(['expr' => $expr, 'names' => $names], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this)->raw('function (')->subcompile($this->getNode('names'))->raw(') use ($context, $macros) { ');
         foreach ($this->getNode('names') as $name) {

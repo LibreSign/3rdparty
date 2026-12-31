@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Exception;
  * This class represents a generic error.
  *
  * @final
- * @internal
  */
 // phpcs:disable
 class AuthenticationException extends GeoIp2Exception

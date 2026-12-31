@@ -16,25 +16,25 @@ final readonly class LiteralTextLineBreaker
         $this->lineBreaker = new TextLineBreaker($fontMetrics);
     }
     /** @return list<string> */
-    public function wrap(string $text, float $width, string $fontAlias, float $fontSize) : array
+    public function wrap(string $text, float $width, string $fontAlias, float $fontSize): array
     {
-        $normalized = \normalizer_normalize($text);
-        if (!\is_string($normalized)) {
+        $normalized = normalizer_normalize($text);
+        if (!is_string($normalized)) {
             throw new InvalidArgumentException('Literal text must be valid UTF-8.');
         }
-        if (\preg_match('/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F\\x7F]/', $normalized) === 1) {
+        if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $normalized) === 1) {
             throw new InvalidArgumentException('Literal text contains unsupported control characters.');
         }
         $lines = [];
-        $paragraphs = \explode("\n", \str_replace(["\r\n", "\r"], "\n", $normalized));
+        $paragraphs = explode("\n", str_replace(["\r\n", "\r"], "\n", $normalized));
         foreach ($paragraphs as $paragraph) {
-            $paragraph = \trim(\str_replace("\t", ' ', $paragraph));
+            $paragraph = trim(str_replace("\t", ' ', $paragraph));
             if ($this->fontMetrics->measureString($fontAlias, $fontSize, $paragraph) <= $width) {
                 $lines[] = $paragraph;
                 continue;
             }
-            $words = \array_filter(\explode(' ', $paragraph), static fn(string $word): bool => $word !== '');
-            \array_push($lines, ...$this->lineBreaker->wrapWords($words, $paragraph, $width, $fontAlias, $fontSize, 'break'));
+            $words = array_filter(explode(' ', $paragraph), static fn(string $word): bool => $word !== '');
+            array_push($lines, ...$this->lineBreaker->wrapWords($words, $paragraph, $width, $fontAlias, $fontSize, 'break'));
         }
         return $lines;
     }

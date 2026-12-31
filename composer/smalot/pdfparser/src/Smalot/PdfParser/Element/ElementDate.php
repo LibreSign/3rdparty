@@ -34,7 +34,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Document;
 /**
  * Class ElementDate
- * @internal
  */
 class ElementDate extends ElementString
 {
@@ -62,16 +61,16 @@ class ElementDate extends ElementString
     {
         $this->format = $format;
     }
-    public function equals($value) : bool
+    public function equals($value): bool
     {
         if ($value instanceof \DateTime) {
             $timestamp = $value->getTimeStamp();
         } else {
-            $timestamp = \strtotime($value);
+            $timestamp = strtotime($value);
         }
         return $timestamp == $this->value->getTimeStamp();
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return (string) $this->value->format($this->format);
     }
@@ -80,32 +79,29 @@ class ElementDate extends ElementString
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*\\(D\\:(?P<name>.*?)\\)/s', $content, $match)) {
+        if (preg_match('/^\\s*\\(D\\:(?P<name>.*?)\\)/s', $content, $match)) {
             $name = $match['name'];
-            $name = \str_replace("'", '', $name);
+            $name = str_replace("'", '', $name);
             $date = \false;
             // Smallest format : Y
             // Full format     : YmdHisP
-            if (\preg_match('/^\\d{4}(\\d{2}(\\d{2}(\\d{2}(\\d{2}(\\d{2}(Z(\\d{2,4})?|[\\+-]?\\d{2}(\\d{2})?)?)?)?)?)?)?$/', $name)) {
-                if ($pos = \strpos($name, 'Z')) {
-                    $name = \substr($name, 0, $pos + 1);
-                } elseif (18 == \strlen($name) && \preg_match('/[^\\+-]0000$/', $name)) {
-                    $name = \substr($name, 0, -4) . '+0000';
+            if (preg_match('/^\\d{4}(\\d{2}(\\d{2}(\\d{2}(\\d{2}(\\d{2}(Z(\\d{2,4})?|[\\+-]?\\d{2}(\\d{2})?)?)?)?)?)?)?$/', $name)) {
+                if ($pos = strpos($name, 'Z')) {
+                    $name = substr($name, 0, $pos + 1);
+                } elseif (18 == \strlen($name) && preg_match('/[^\\+-]0000$/', $name)) {
+                    $name = substr($name, 0, -4) . '+0000';
                 }
                 $format = self::$formats[\strlen($name)];
                 $date = \DateTime::createFromFormat($format, $name, new \DateTimeZone('UTC'));
-            } else {
-                // special cases
-                if (\preg_match('/^\\d{1,2}-\\d{1,2}-\\d{4},?\\s+\\d{2}:\\d{2}:\\d{2}[\\+-]\\d{4}$/', $name)) {
-                    $name = \str_replace(',', '', $name);
-                    $format = 'n-j-Y H:i:sO';
-                    $date = \DateTime::createFromFormat($format, $name, new \DateTimeZone('UTC'));
-                }
+            } else if (preg_match('/^\\d{1,2}-\\d{1,2}-\\d{4},?\\s+\\d{2}:\\d{2}:\\d{2}[\\+-]\\d{4}$/', $name)) {
+                $name = str_replace(',', '', $name);
+                $format = 'n-j-Y H:i:sO';
+                $date = \DateTime::createFromFormat($format, $name, new \DateTimeZone('UTC'));
             }
             if (!$date) {
                 return \false;
             }
-            $offset += \strpos($content, '(D:') + \strlen($match['name']) + 4;
+            $offset += strpos($content, '(D:') + \strlen($match['name']) + 4;
             // 1 for '(D:' and ')'
             return new self($date);
         }

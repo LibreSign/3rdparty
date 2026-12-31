@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Position\CursorPosition;
  * Adapters which implement {@see CountableAdapterInterface} get a {@see CountableCursorPagerfanta}, which exposes the total
  * number of results. All other adapters get a {@see CursorPagerfanta}. Use `instanceof CountablePagerInterface` to check
  * whether the total is available.
- * @internal
  */
 final class CursorPagerfantaFactory
 {
@@ -28,7 +27,7 @@ final class CursorPagerfantaFactory
      *
      * @throws LessThan1MaxPerPageException if the max per page is less than 1
      */
-    public static function create(CursorAdapterInterface $adapter, int $maxPerPage = 10, ?CursorPosition $currentPosition = null) : CursorPagerfanta|CountableCursorPagerfanta
+    public static function create(CursorAdapterInterface $adapter, int $maxPerPage = 10, ?CursorPosition $currentPosition = null): CursorPagerfanta|CountableCursorPagerfanta
     {
         if ($adapter instanceof CountableAdapterInterface) {
             return new CountableCursorPagerfanta($adapter, $maxPerPage, $currentPosition);

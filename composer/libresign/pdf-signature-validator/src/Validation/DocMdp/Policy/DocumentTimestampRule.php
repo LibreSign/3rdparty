@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
  *
  * @psalm-import-type PdfObject from DocMdpRevisionState
  * @phpstan-import-type PdfObject from DocMdpRevisionState
- * @internal
  */
 final class DocumentTimestampRule
 {
@@ -25,36 +24,36 @@ final class DocumentTimestampRule
      * @param array<int, PdfObject> $newObjects
      * @param array<int,int> $newObjectRevisions
      */
-    public function allowsTimestampField(array $entries, array $newObjects, array $newObjectRevisions, int $currentRevision) : bool
+    public function allowsTimestampField(array $entries, array $newObjects, array $newObjectRevisions, int $currentRevision): bool
     {
         return $this->isInvisibleTimestampWidget($entries) && $this->referencesExistingDocumentTimestamp($entries, $newObjects, $newObjectRevisions, $currentRevision);
     }
     /** @param array<string,string> $entries */
-    private function isInvisibleTimestampWidget(array $entries) : bool
+    private function isInvisibleTimestampWidget(array $entries): bool
     {
         if (($entries['/FT'] ?? null) !== '/Sig' || isset($entries['/Kids']) || isset($entries['/Parent']) || isset($entries['/A']) || isset($entries['/AA']) || ($entries['/Type'] ?? '/Annot') !== '/Annot' || ($entries['/Subtype'] ?? '/Widget') !== '/Widget') {
             return \false;
         }
         // Document timestamps must not bring active annotations, appearance
         // streams or other unrelated widget properties into a P=1 exemption.
-        if (\array_diff(\array_keys($entries), ['/FT', '/Type', '/Subtype', '/Rect', '/V', '/T', '/TU', '/F', '/Ff', '/P', '/M', '/NM']) !== []) {
+        if (array_diff(array_keys($entries), ['/FT', '/Type', '/Subtype', '/Rect', '/V', '/T', '/TU', '/F', '/Ff', '/P', '/M', '/NM']) !== []) {
             return \false;
         }
         $rect = $entries['/Rect'] ?? null;
-        $number = '(-?(?:\\d+\\.?\\d*|\\.\\d+))';
-        if ($rect === null || \preg_match("/^\\[{$number} {$number} {$number} {$number}\\]\$/", $rect, $corners) !== 1) {
+        $number = '(-?(?:\d+\.?\d*|\.\d+))';
+        if ($rect === null || preg_match("/^\\[{$number} {$number} {$number} {$number}\\]\$/", $rect, $corners) !== 1) {
             return \false;
         }
-        return \abs(((float) $corners[3] - (float) $corners[1]) * ((float) $corners[4] - (float) $corners[2])) === 0.0;
+        return abs(((float) $corners[3] - (float) $corners[1]) * ((float) $corners[4] - (float) $corners[2])) === 0.0;
     }
     /**
      * @param array<string,string> $entries
      * @param array<int,PdfObject> $newObjects
      * @param array<int,int> $introducedAt
      */
-    private function referencesExistingDocumentTimestamp(array $entries, array $newObjects, array $introducedAt, int $currentRevision) : bool
+    private function referencesExistingDocumentTimestamp(array $entries, array $newObjects, array $introducedAt, int $currentRevision): bool
     {
-        if (!\preg_match('/^(\\d+) (\\d+) R$/', $entries['/V'] ?? '', $match)) {
+        if (!preg_match('/^(\d+) (\d+) R$/', $entries['/V'] ?? '', $match)) {
             return \false;
         }
         $valueNumber = (int) $match[1];
@@ -63,6 +62,6 @@ final class DocumentTimestampRule
         }
         $object = $newObjects[$valueNumber] ?? null;
         $value = $object['entries'] ?? null;
-        return $object !== null && $object['gen'] === (int) $match[2] && $value !== null && ($value['/Type'] ?? null) === '/DocTimeStamp' && ($value['/SubFilter'] ?? null) === '/ETSI.RFC3161' && \array_diff(\array_keys($value), ['/Type', '/SubFilter', '/Filter', '/Contents', '/ByteRange', '/M', '/Name', '/Reason', '/Location', '/ContactInfo', '/Prop_Build']) === [];
+        return $object !== null && $object['gen'] === (int) $match[2] && $value !== null && ($value['/Type'] ?? null) === '/DocTimeStamp' && ($value['/SubFilter'] ?? null) === '/ETSI.RFC3161' && array_diff(array_keys($value), ['/Type', '/SubFilter', '/Filter', '/Contents', '/ByteRange', '/M', '/Name', '/Reason', '/Location', '/ContactInfo', '/Prop_Build']) === [];
     }
 }

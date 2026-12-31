@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
 use OCA\Libresign\Vendor\Mpdf\Utils\NumericString;
-/** @internal */
 class Hr extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
@@ -13,7 +12,7 @@ class Hr extends Tag
         if (isset($attr['STYLE'])) {
             $properties = $this->cssManager->readInlineCSS($attr['STYLE']);
             if (isset($properties['CLEAR'])) {
-                $this->mpdf->ClearFloats(\strtoupper($properties['CLEAR']), $this->mpdf->blklvl);
+                $this->mpdf->ClearFloats(strtoupper($properties['CLEAR']), $this->mpdf->blklvl);
             }
             // *CSS-FLOAT*
         }
@@ -46,12 +45,12 @@ class Hr extends Tag
         } elseif (isset($attr['ALIGN']) && $attr['ALIGN'] != '') {
             $objattr['align'] = $this->getAlign($attr['ALIGN']);
         }
-        if (isset($properties['MARGIN-LEFT']) && \strtolower($properties['MARGIN-LEFT']) === 'auto') {
+        if (isset($properties['MARGIN-LEFT']) && strtolower($properties['MARGIN-LEFT']) === 'auto') {
             $objattr['align'] = 'R';
         }
-        if (isset($properties['MARGIN-RIGHT']) && \strtolower($properties['MARGIN-RIGHT']) === 'auto') {
+        if (isset($properties['MARGIN-RIGHT']) && strtolower($properties['MARGIN-RIGHT']) === 'auto') {
             $objattr['align'] = 'L';
-            if (isset($properties['MARGIN-RIGHT']) && \strtolower($properties['MARGIN-RIGHT']) === 'auto' && isset($properties['MARGIN-LEFT']) && \strtolower($properties['MARGIN-LEFT']) === 'auto') {
+            if (isset($properties['MARGIN-RIGHT']) && strtolower($properties['MARGIN-RIGHT']) === 'auto' && isset($properties['MARGIN-LEFT']) && strtolower($properties['MARGIN-LEFT']) === 'auto') {
                 $objattr['align'] = 'C';
             }
         }
@@ -80,7 +79,7 @@ class Hr extends Tag
         /* -- END TABLES -- */
         $objattr['type'] = 'hr';
         $objattr['height'] = $objattr['linewidth'] + $objattr['margin_top'] + $objattr['margin_bottom'];
-        $e = Mpdf::OBJECT_IDENTIFIER . "type=image,objattr=" . \serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
+        $e = Mpdf::OBJECT_IDENTIFIER . "type=image,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
         /* -- TABLES -- */
         // Output it to buffers
         if ($this->mpdf->tableLevel) {

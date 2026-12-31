@@ -21,14 +21,13 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Reductions\Power
  * PHP Montgomery Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Montgomery extends Base
 {
     /**
      * Test for engine validity
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
         return static::class != self::class;
     }
@@ -39,7 +38,7 @@ abstract class Montgomery extends Base
      * @param class-string<T> $class
      * @return T
      */
-    protected static function slidingWindow(Engine $x, Engine $e, Engine $n, string $class) : PHP
+    protected static function slidingWindow(Engine $x, Engine $e, Engine $n, string $class): PHP
     {
         if (!$x instanceof PHP || !$e instanceof PHP || !$n instanceof PHP) {
             throw new InvalidArgumentException('Montgomery exponentiation only works with PHP engines');
@@ -50,10 +49,10 @@ abstract class Montgomery extends Base
         }
         // if it's not, it's even
         // find the lowest set bit (eg. the max pow of 2 that divides $n)
-        for ($i = 0; $i < \count($n->value); ++$i) {
+        for ($i = 0; $i < count($n->value); ++$i) {
             if ($n->value[$i]) {
-                $temp = \decbin($n->value[$i]);
-                $j = \strlen($temp) - \strrpos($temp, '1') - 1;
+                $temp = decbin($n->value[$i]);
+                $j = strlen($temp) - strrpos($temp, '1') - 1;
                 $j += $class::BASE * $i;
                 break;
             }

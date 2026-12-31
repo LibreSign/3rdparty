@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\ContextVariable;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class SetBinary extends AbstractBinary
 {
@@ -34,7 +33,7 @@ class SetBinary extends AbstractBinary
         $left = new AssignContextVariable($name, $left->getTemplateLine());
         parent::__construct($left, $right, $lineno);
     }
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('=');
     }

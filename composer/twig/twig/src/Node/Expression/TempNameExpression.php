@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression;
 
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Error\SyntaxError;
-/** @internal */
 class TempNameExpression extends AbstractExpression
 {
     // 4.0: re-evaluate "varargs" here once the implicit macro varargs bucket is removed
@@ -25,20 +24,20 @@ class TempNameExpression extends AbstractExpression
     public function __construct(string|int|null $name, int $lineno)
     {
         // All names supported by ExpressionParser::parsePrimaryExpression() should be excluded
-        if ($name && \in_array(\strtolower($name), ['true', 'false', 'none', 'null'], \true)) {
+        if ($name && \in_array(strtolower($name), ['true', 'false', 'none', 'null'], \true)) {
             throw new SyntaxError(\sprintf('You cannot assign a value to "%s".', $name), $lineno);
         }
         if (self::class === static::class) {
             trigger_deprecation('twig/twig', '3.15', 'The "%s" class is deprecated.', self::class);
         }
-        if (null !== $name && (\is_int($name) || \ctype_digit($name))) {
+        if (null !== $name && (\is_int($name) || ctype_digit($name))) {
             $name = (int) $name;
         } elseif (\in_array($name, self::RESERVED_NAMES, \true)) {
             $name = self::RESERVED_NAME_PREFIX . $name;
         }
         parent::__construct([], ['name' => $name], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if (null === $this->getAttribute('name')) {
             $this->setAttribute('name', $compiler->getVarName());

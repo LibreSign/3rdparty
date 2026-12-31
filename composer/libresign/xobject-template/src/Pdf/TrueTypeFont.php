@@ -9,7 +9,6 @@ use InvalidArgumentException;
 /**
  * Reads the sfnt tables required to embed a TrueType font as a PDF CIDFontType2.
  * The caller supplies an embeddable .ttf whose license permits PDF embedding.
- * @internal
  */
 final class TrueTypeFont
 {
@@ -46,22 +45,22 @@ final class TrueTypeFont
         $this->glyphCount = $metrics['glyphCount'];
         $this->cmap = new TrueTypeCmap($this->reader, $this->table('cmap'), $this->tables['cmap']['length']);
     }
-    private function readFontData(string $path) : string
+    private function readFontData(string $path): string
     {
-        if (!\is_file($path)) {
+        if (!is_file($path)) {
             throw new InvalidArgumentException('TrueType font file cannot be read.');
         }
-        $size = \filesize($path);
+        $size = filesize($path);
         if ($size < self::MIN_BYTES || $size > self::MAX_BYTES) {
             throw new InvalidArgumentException('TrueType font file must be between 64 bytes and 32 MiB.');
         }
-        $bytes = \sprintf('%s', \file_get_contents($path));
-        if (\strlen($bytes) !== $size) {
+        $bytes = sprintf('%s', file_get_contents($path));
+        if (strlen($bytes) !== $size) {
             throw new InvalidArgumentException('TrueType font file cannot be read.');
         }
         return $bytes;
     }
-    private function readTableDirectory() : void
+    private function readTableDirectory(): void
     {
         if ($this->u32(0) !== 0x10000) {
             throw new InvalidArgumentException('Only sfnt TrueType outlines are supported (not OTF/CFF or TTC).');
@@ -72,7 +71,7 @@ final class TrueTypeFont
         }
         for ($index = 0; $index < $count; $index++) {
             $entry = 12 + $index * 16;
-            $name = \substr($this->bytes, $entry, 4);
+            $name = substr($this->bytes, $entry, 4);
             $offset = $this->u32($entry + 8);
             $length = $this->u32($entry + 12);
             $this->reader->requireRange($offset, $length);
@@ -90,7 +89,7 @@ final class TrueTypeFont
      *     ascent: int, descent: int, hMetricsCount: int, glyphCount: int
      * }
      */
-    private function readFontMetrics() : array
+    private function readFontMetrics(): array
     {
         $unitsPerEm = $this->u16($this->fieldOffset('head', 18));
         $bboxLeft = $this->s16($this->fieldOffset('head', 36));
@@ -113,7 +112,7 @@ final class TrueTypeFont
         $this->checkEmbeddingRights();
         return ['unitsPerEm' => $unitsPerEm, 'bboxLeft' => $bboxLeft, 'bboxBottom' => $bboxBottom, 'bboxRight' => $bboxRight, 'bboxTop' => $bboxTop, 'ascent' => $ascent, 'descent' => $descent, 'hMetricsCount' => $hMetricsCount, 'glyphCount' => $glyphCount];
     }
-    private function checkEmbeddingRights() : void
+    private function checkEmbeddingRights(): void
     {
         if (!isset($this->tables['OS/2'])) {
             return;
@@ -123,39 +122,39 @@ final class TrueTypeFont
             throw new InvalidArgumentException('TrueType font embedding is restricted by OS/2 fsType.');
         }
     }
-    public function fontData() : string
+    public function fontData(): string
     {
         return $this->bytes;
     }
-    public function glyphFor(int $codepoint) : int
+    public function glyphFor(int $codepoint): int
     {
         $glyph = $this->cmap->glyphFor($codepoint);
         return $glyph >= $this->glyphCount ? 0 : $glyph;
     }
-    public function widthForGlyph(int $glyph) : int
+    public function widthForGlyph(int $glyph): int
     {
         if ($glyph < 0 || $glyph >= $this->glyphCount) {
             throw new InvalidArgumentException('Invalid TrueType glyph index.');
         }
-        $index = \min($glyph, $this->hMetricsCount - 1);
-        return (int) \round($this->u16($this->fieldOffset('hmtx', $index * 4)) * 1000 / $this->unitsPerEm);
+        $index = min($glyph, $this->hMetricsCount - 1);
+        return (int) round($this->u16($this->fieldOffset('hmtx', $index * 4)) * 1000 / $this->unitsPerEm);
     }
     /** @return array<string, mixed> */
-    public function descriptor(string $postScriptName, string $fontFileReference) : array
+    public function descriptor(string $postScriptName, string $fontFileReference): array
     {
-        $scale = fn(int $value): int => (int) \round($value * 1000 / $this->unitsPerEm);
+        $scale = fn(int $value): int => (int) round($value * 1000 / $this->unitsPerEm);
         return ['Type' => '/FontDescriptor', 'FontName' => '/' . $postScriptName, 'Flags' => 4, 'FontBBox' => [$scale($this->bboxLeft), $scale($this->bboxBottom), $scale($this->bboxRight), $scale($this->bboxTop)], 'ItalicAngle' => 0, 'Ascent' => $scale($this->ascent), 'Descent' => $scale($this->descent), 'CapHeight' => $scale($this->ascent), 'StemV' => 80, 'FontFile2' => $fontFileReference];
     }
     /** @return list<int> */
-    public static function codepoints(string $value) : array
+    public static function codepoints(string $value): array
     {
         return (new UnicodeScalarCodec())->decode($value);
     }
-    public static function utf16Hex(int $codepoint) : string
+    public static function utf16Hex(int $codepoint): string
     {
         return (new UnicodeScalarCodec())->encodeUtf16Hex($codepoint);
     }
-    private function fieldOffset(string $table, int $localOffset) : int
+    private function fieldOffset(string $table, int $localOffset): int
     {
         $entry = $this->tables[$table];
         if ($localOffset < 0 || 2 > $entry['length'] - $localOffset) {
@@ -163,19 +162,19 @@ final class TrueTypeFont
         }
         return $entry['offset'] + $localOffset;
     }
-    private function table(string $name) : int
+    private function table(string $name): int
     {
         return $this->tables[$name]['offset'];
     }
-    private function u16(int $offset) : int
+    private function u16(int $offset): int
     {
         return $this->reader->u16($offset);
     }
-    private function s16(int $offset) : int
+    private function s16(int $offset): int
     {
         return $this->reader->s16($offset);
     }
-    private function u32(int $offset) : int
+    private function u32(int $offset): int
     {
         return $this->reader->u32($offset);
     }

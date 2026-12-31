@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf;
 
-/** @internal */
 class WatermarkImage implements \OCA\Libresign\Vendor\Mpdf\Watermark
 {
     const SIZE_DEFAULT = 'D';

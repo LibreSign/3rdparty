@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\Psr\Log;
  * library creating a NullLogger instance to have something to throw logs at
  * is a good way to avoid littering your code with `if ($this->logger) { }`
  * blocks.
- * @internal
  */
 class NullLogger extends AbstractLogger
 {
@@ -20,7 +19,7 @@ class NullLogger extends AbstractLogger
      *
      * @throws \Psr\Log\InvalidArgumentException
      */
-    public function log($level, string|\Stringable $message, array $context = []) : void
+    public function log($level, string|\Stringable $message, array $context = []): void
     {
         // noop
     }

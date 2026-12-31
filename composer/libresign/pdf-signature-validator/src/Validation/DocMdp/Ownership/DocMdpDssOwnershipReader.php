@@ -7,13 +7,11 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp
 
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfReferencePaths;
-/** Resolves exclusively owned validation-data evidence objects.
- * @internal
- */
+/** Resolves exclusively owned validation-data evidence objects. */
 final class DocMdpDssOwnershipReader
 {
     /** @return array<int,true>|null */
-    public function read(PdfRevisionObjects $live, ?string $reference, PdfReferencePaths $references) : ?array
+    public function read(PdfRevisionObjects $live, ?string $reference, PdfReferencePaths $references): ?array
     {
         if ($reference === null) {
             return [];
@@ -29,12 +27,12 @@ final class DocMdpDssOwnershipReader
         return $this->walkEvidence($live, $reference, $references);
     }
     /** @return array<int,true>|null */
-    private function walkEvidence(PdfRevisionObjects $live, string $reference, PdfReferencePaths $references) : ?array
+    private function walkEvidence(PdfRevisionObjects $live, string $reference, PdfReferencePaths $references): ?array
     {
         $pending = [$reference];
         $owned = [];
         while ($pending !== []) {
-            $object = $live->resolve(\array_pop($pending));
+            $object = $live->resolve(array_pop($pending));
             if ($object === null || $object['num'] < $live->originalSize) {
                 return null;
             }
@@ -57,8 +55,8 @@ final class DocMdpDssOwnershipReader
         return $owned;
     }
     /** @param array<string,string>|null $entries */
-    private function hasEvidenceStreamProperties(?array $entries, ?string $stream) : bool
+    private function hasEvidenceStreamProperties(?array $entries, ?string $stream): bool
     {
-        return $stream === null || \array_diff(\array_keys($entries ?? []), ['/Length', '/Filter', '/DecodeParms', '/DL']) === [];
+        return $stream === null || array_diff(array_keys($entries ?? []), ['/Length', '/Filter', '/DecodeParms', '/DL']) === [];
     }
 }

@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * UnexpectedValueException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UnexpectedValueException extends \RuntimeException implements BaseException
 {

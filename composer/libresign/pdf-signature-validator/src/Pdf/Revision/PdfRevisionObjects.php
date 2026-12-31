@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfSyntaxRea
  * @psalm-import-type SignedRevision from PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from PdfIncrementalRevisionReader
  * @phpstan-import-type SignedRevision from PdfIncrementalRevisionReader
- * @internal
  */
 final class PdfRevisionObjects
 {
@@ -23,13 +22,13 @@ final class PdfRevisionObjects
     {
     }
     /** @param SignedRevision $signed */
-    public static function fromSigned(string $signedContent, array $signed, PdfIncrementalRevisionReader $reader) : ?self
+    public static function fromSigned(string $signedContent, array $signed, PdfIncrementalRevisionReader $reader): ?self
     {
-        $numbers = \array_unique(\array_merge(\array_keys($signed['offsets']), \array_keys($signed['compressedObjects'] ?? [])));
+        $numbers = array_unique(array_merge(array_keys($signed['offsets']), array_keys($signed['compressedObjects'] ?? [])));
         $objects = [];
         foreach ($numbers as $number) {
             $object = $reader->readSignedObject($signedContent, $signed, $number);
-            if ($object === null || $object['end'] > \strlen($signedContent)) {
+            if ($object === null || $object['end'] > strlen($signedContent)) {
                 return null;
             }
             $objects[$number] = $object;
@@ -37,7 +36,7 @@ final class PdfRevisionObjects
         return new self($objects, $signed['size']);
     }
     /** @param array<int,PdfObject> $updates */
-    public function apply(array $updates) : ?self
+    public function apply(array $updates): ?self
     {
         foreach ($updates as $number => $object) {
             $old = $this->objects[$number] ?? null;
@@ -45,40 +44,40 @@ final class PdfRevisionObjects
                 return null;
             }
         }
-        return new self(\array_replace($this->objects, $updates), $this->originalSize);
+        return new self(array_replace($this->objects, $updates), $this->originalSize);
     }
     /** @return PdfObject|null */
-    public function resolve(string $reference) : ?array
+    public function resolve(string $reference): ?array
     {
-        if (!\preg_match('/^(\\d+) (\\d+) R$/D', $reference, $match)) {
+        if (!preg_match('/^(\d+) (\d+) R$/D', $reference, $match)) {
             return null;
         }
         $object = $this->objects[(int) $match[1]] ?? null;
         return $object !== null && $object['gen'] === (int) $match[2] ? $object : null;
     }
     /** @return array<string,string>|null */
-    public function dictionary(string $value) : ?array
+    public function dictionary(string $value): ?array
     {
-        if (\str_starts_with($value, '<<')) {
+        if (str_starts_with($value, '<<')) {
             return (new PdfSyntaxReader())->parseDictionaryEntries($value);
         }
         $object = $this->resolve($value);
         return $object !== null && $object['stream'] === null ? $object['entries'] : null;
     }
     /** @return list<string>|null */
-    public function referenceArray(string $value) : ?array
+    public function referenceArray(string $value): ?array
     {
-        if (!\str_starts_with($value, '[')) {
+        if (!str_starts_with($value, '[')) {
             $object = $this->resolve($value);
             if ($object === null || $object['stream'] !== null) {
                 return null;
             }
             $value = $object['value'];
         }
-        if (!\preg_match('/^\\[((?:\\d+ \\d+ R ?)*)\\]$/D', $value, $match)) {
+        if (!preg_match('/^\[((?:\d+ \d+ R ?)*)\]$/D', $value, $match)) {
             return null;
         }
-        \preg_match_all('/\\d+ \\d+ R/', $match[1], $references);
+        preg_match_all('/\d+ \d+ R/', $match[1], $references);
         $result = [];
         foreach ($references[0] as $reference) {
             $object = $this->resolve($reference);
@@ -87,24 +86,24 @@ final class PdfRevisionObjects
             }
             $result[] = $object['num'] . ' ' . $object['gen'] . ' R';
         }
-        return \count($result) === \count(\array_unique($result)) ? $result : null;
+        return count($result) === count(array_unique($result)) ? $result : null;
     }
     /**
      * @param PdfObject $a
      * @param PdfObject $b
      */
-    public static function same(array $a, array $b) : bool
+    public static function same(array $a, array $b): bool
     {
         return $a['gen'] === $b['gen'] && $a['value'] === $b['value'] && $a['stream'] === $b['stream'];
     }
     /** @param array<string,string> $entries */
-    public static function dictionaryValue(array $entries) : string
+    public static function dictionaryValue(array $entries): string
     {
-        \ksort($entries);
+        ksort($entries);
         $values = [];
         foreach ($entries as $key => $value) {
             $values[] = $key . ' ' . $value;
         }
-        return '<<' . \implode(' ', $values) . '>>';
+        return '<<' . implode(' ', $values) . '>>';
     }
 }

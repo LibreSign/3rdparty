@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * SubjectAltName
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class SubjectAltName
 {

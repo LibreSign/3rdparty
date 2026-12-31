@@ -3,8 +3,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\Endroid\QrCode\Encoding;
 
-/** @internal */
 interface EncodingInterface extends \Stringable
 {
-    public function __toString() : string;
+    public function __toString(): string;
 }

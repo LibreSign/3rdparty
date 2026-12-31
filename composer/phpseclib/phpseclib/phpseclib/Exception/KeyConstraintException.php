@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * KeyConstraintException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class KeyConstraintException extends UnsupportedValueException
 {

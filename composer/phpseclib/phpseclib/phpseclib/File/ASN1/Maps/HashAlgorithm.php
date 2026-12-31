@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * HashAglorithm
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class HashAlgorithm
 {

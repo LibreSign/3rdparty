@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model;
 
-/** @internal */
 enum ValidationState : string
 {
     case SIGNATURE_VALID = 'Signature is Valid.';
@@ -19,7 +18,7 @@ enum ValidationState : string
     case CERT_REVOKED = 'Certificate has been Revoked.';
     case CERT_EXPIRED = 'Certificate has Expired';
     case CERT_NOT_VERIFIED = 'Certificate has not yet been verified.';
-    public function isValid() : bool
+    public function isValid(): bool
     {
         return $this === self::SIGNATURE_VALID || $this === self::CERT_TRUSTED;
     }

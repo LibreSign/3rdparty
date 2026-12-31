@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\AbstractExpression;
  * Represents an include node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class IncludeNode extends Node implements NodeOutputInterface, CoercesChildrenToStringInterface
@@ -31,7 +30,7 @@ class IncludeNode extends Node implements NodeOutputInterface, CoercesChildrenTo
         }
         parent::__construct($nodes, ['only' => $only, 'ignore_missing' => $ignoreMissing], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         if ($this->getAttribute('ignore_missing')) {
@@ -72,7 +71,7 @@ class IncludeNode extends Node implements NodeOutputInterface, CoercesChildrenTo
             $compiler->raw(')');
         }
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // the loader resolves the template-name expression by coercing it to a string
         return ['expr'];

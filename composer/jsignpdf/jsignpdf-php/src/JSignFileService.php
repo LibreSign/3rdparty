@@ -6,30 +6,29 @@ use RuntimeException;
 use Throwable;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  */
 class JSignFileService
 {
-    public static function instance() : self
+    public static function instance(): self
     {
         return new self();
     }
-    public function contentFile(string $path, bool $isInBase64 = \false) : string
+    public function contentFile(string $path, bool $isInBase64 = \false): string
     {
-        $content = \file_get_contents($path);
+        $content = file_get_contents($path);
         if ($content === \false) {
             return '';
         }
-        return $isInBase64 ? \base64_encode($content) : $content;
+        return $isInBase64 ? base64_encode($content) : $content;
     }
-    public function storeFile(string $path, string $name, string $content) : string
+    public function storeFile(string $path, string $name, string $content): string
     {
         $filename = $path . $name;
-        $reservation = @\fopen($filename, 'x');
+        $reservation = @fopen($filename, 'x');
         if ($reservation === \false) {
             throw new RuntimeException('Failure to create the temporary file: ' . $filename);
         }
-        \fclose($reservation);
+        fclose($reservation);
         try {
             $this->replaceWithPrivateFile($path, $filename, $content);
         } catch (Throwable $exception) {
@@ -38,18 +37,18 @@ class JSignFileService
         }
         return $filename;
     }
-    private function replaceWithPrivateFile(string $path, string $filename, string $content) : void
+    private function replaceWithPrivateFile(string $path, string $filename, string $content): void
     {
-        $directory = \realpath($path);
-        $privateFilename = $directory === \false ? \false : @\tempnam($directory, 'jsignpdf');
-        if ($privateFilename === \false || \dirname($privateFilename) !== $directory) {
+        $directory = realpath($path);
+        $privateFilename = $directory === \false ? \false : @tempnam($directory, 'jsignpdf');
+        if ($privateFilename === \false || dirname($privateFilename) !== $directory) {
             if ($privateFilename !== \false) {
                 $this->deleteFile($privateFilename);
             }
             throw new RuntimeException('Failure to create the temporary file: ' . $filename);
         }
         try {
-            if (!$this->writeFile($privateFilename, $content) || !@\rename($privateFilename, $filename)) {
+            if (!$this->writeFile($privateFilename, $content) || !@rename($privateFilename, $filename)) {
                 throw new RuntimeException('Failure to write the temporary file: ' . $filename);
             }
         } catch (Throwable $exception) {
@@ -57,25 +56,25 @@ class JSignFileService
             throw $exception;
         }
     }
-    private function writeFile(string $filename, string $content) : bool
+    private function writeFile(string $filename, string $content): bool
     {
-        $file = \fopen($filename, 'w');
+        $file = fopen($filename, 'w');
         if ($file === \false) {
             return \false;
         }
         try {
-            return \fwrite($file, $content) === \strlen($content);
+            return fwrite($file, $content) === strlen($content);
         } finally {
-            \fclose($file);
+            fclose($file);
         }
     }
-    public function deleteFile(string $path) : void
+    public function deleteFile(string $path): void
     {
-        if (\is_file($path)) {
-            \unlink($path);
+        if (is_file($path)) {
+            unlink($path);
         }
     }
-    public function deleteTempFiles(string $pathTemp, string $name) : void
+    public function deleteTempFiles(string $pathTemp, string $name): void
     {
         $pathPfxFile = "{$pathTemp}{$name}.pfx";
         $pathPdfFile = "{$pathTemp}{$name}.pdf";

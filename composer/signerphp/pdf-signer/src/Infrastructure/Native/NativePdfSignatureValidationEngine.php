@@ -18,13 +18,12 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\OpenS
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\OpenSslSignatureTrustVerifier;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\OpenSslTimestampTokenVerifier;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\PdfSignatureExtractor;
-/** @internal */
 final readonly class NativePdfSignatureValidationEngine implements PdfSignatureValidationEngineInterface
 {
     public function __construct(private PdfSignatureExtractorInterface $signatureExtractor = new PdfSignatureExtractor(), private SignatureCryptoVerifierInterface $cryptoVerifier = new OpenSslSignatureCryptoVerifier(), private SignatureTrustVerifierInterface $trustVerifier = new OpenSslSignatureTrustVerifier(), private BrazilPolicyListVerifierInterface $policyVerifier = new OpenSslBrazilPolicyListVerifier(), private SignatureCryptoVerifierInterface $timestampVerifier = new OpenSslTimestampTokenVerifier())
     {
     }
-    public function validate(ValidatePdfRequestDto $request) : SignatureValidationResultDto
+    public function validate(ValidatePdfRequestDto $request): SignatureValidationResultDto
     {
         try {
             $extracted = $this->signatureExtractor->extract($request->pdf->content);
@@ -69,7 +68,7 @@ final readonly class NativePdfSignatureValidationEngine implements PdfSignatureV
             }
             return new SignatureValidationResultDto(\true, $allValid, $entries);
         } catch (\Throwable $throwable) {
-            throw new SignatureValidationException(\sprintf('Could not validate PDF signatures using native v1 engine. Root cause: %s', $throwable->getMessage()), previous: $throwable);
+            throw new SignatureValidationException(sprintf('Could not validate PDF signatures using native v1 engine. Root cause: %s', $throwable->getMessage()), previous: $throwable);
         }
     }
 }

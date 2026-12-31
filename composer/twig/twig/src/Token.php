@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\Twig;
 
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class Token
 {
@@ -50,7 +49,7 @@ final class Token
             trigger_deprecation('twig/twig', '3.21', 'The "%s" token type is deprecated, "spread" is now an operator.', self::SPREAD_TYPE);
         }
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return \sprintf('%s(%s)', self::typeToString($this->type, \true), $this->value);
     }
@@ -65,7 +64,7 @@ final class Token
      * @param array|string|int  $type   The type to test
      * @param array|string|null $values The token value
      */
-    public function test($type, $values = null) : bool
+    public function test($type, $values = null): bool
     {
         if (null === $values && !\is_int($type)) {
             $values = $type;
@@ -104,7 +103,7 @@ final class Token
         }
         return $typeMatches && (null === $values || \is_array($values) && \in_array($this->value, $values, \true) || $this->value == $values);
     }
-    public function getLine() : int
+    public function getLine(): int
     {
         return $this->lineno;
     }
@@ -116,18 +115,18 @@ final class Token
      *
      * @return non-negative-int|null
      */
-    public function getOffset() : ?int
+    public function getOffset(): ?int
     {
         return $this->offset;
     }
-    public function getDocumentation() : ?string
+    public function getDocumentation(): ?string
     {
         return $this->documentation;
     }
     /**
      * @deprecated since Twig 3.19
      */
-    public function getType() : int
+    public function getType(): int
     {
         trigger_deprecation('twig/twig', '3.19', \sprintf('The "%s()" method is deprecated.', __METHOD__));
         return $this->type;
@@ -136,11 +135,11 @@ final class Token
     {
         return $this->value;
     }
-    public function toEnglish() : string
+    public function toEnglish(): string
     {
         return self::typeToEnglish($this->type);
     }
-    public static function typeToString(int $type, bool $short = \false) : string
+    public static function typeToString(int $type, bool $short = \false): string
     {
         switch ($type) {
             case self::EOF_TYPE:
@@ -193,7 +192,7 @@ final class Token
         }
         return $short ? $name : 'Twig\\Token::' . $name;
     }
-    public static function typeToEnglish(int $type) : string
+    public static function typeToEnglish(int $type): string
     {
         switch ($type) {
             case self::EOF_TYPE:

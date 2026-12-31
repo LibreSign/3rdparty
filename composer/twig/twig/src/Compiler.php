@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class Compiler
 {
@@ -30,11 +29,11 @@ class Compiler
     public function __construct(private Environment $env)
     {
     }
-    public function getEnvironment() : Environment
+    public function getEnvironment(): Environment
     {
         return $this->env;
     }
-    public function getSource() : string
+    public function getSource(): string
     {
         return $this->source;
     }
@@ -68,7 +67,7 @@ class Compiler
             }
             return $this;
         } finally {
-            $this->didUseEcho = \array_pop($this->didUseEchoStack);
+            $this->didUseEcho = array_pop($this->didUseEchoStack);
         }
     }
     /**
@@ -77,7 +76,7 @@ class Compiler
     public function subcompile(Node $node, bool $raw = \true)
     {
         if (!$raw) {
-            $this->source .= \str_repeat(' ', $this->indentation * 4);
+            $this->source .= str_repeat(' ', $this->indentation * 4);
         }
         $this->didUseEchoStack[] = $this->didUseEcho;
         try {
@@ -88,7 +87,7 @@ class Compiler
             }
             return $this;
         } finally {
-            $this->didUseEcho = \array_pop($this->didUseEchoStack);
+            $this->didUseEcho = array_pop($this->didUseEchoStack);
         }
     }
     /**
@@ -111,7 +110,7 @@ class Compiler
     {
         foreach ($strings as $string) {
             $this->checkForEcho($string);
-            $this->source .= \str_repeat(' ', $this->indentation * 4) . $string;
+            $this->source .= str_repeat(' ', $this->indentation * 4) . $string;
         }
         return $this;
     }
@@ -128,7 +127,7 @@ class Compiler
         // PHP context if a caller mistakenly concatenates the result into one.
         // \' is not a recognized escape sequence in PHP double-quoted strings (the
         // backslash would be kept literally), so \x27 is used instead.
-        $this->source .= \sprintf('"%s"', \str_replace("'", '\\x27', \addcslashes($value, "\x00\t\"\$\\")));
+        $this->source .= \sprintf('"%s"', str_replace("'", '\\x27', addcslashes($value, "\x00\t\"\$\\")));
         return $this;
     }
     /**
@@ -140,10 +139,10 @@ class Compiler
     {
         if (\is_int($value) || \is_float($value)) {
             // var_export() follows serialize_precision, -1 gives the shortest representation that reads back as the same float
-            $precision = \is_float($value) ? \ini_set('serialize_precision', '-1') : \false;
-            $this->raw(\var_export($value, \true));
+            $precision = \is_float($value) ? ini_set('serialize_precision', '-1') : \false;
+            $this->raw(var_export($value, \true));
             if (\false !== $precision) {
-                \ini_set('serialize_precision', $precision);
+                ini_set('serialize_precision', $precision);
             }
         } elseif (null === $value) {
             $this->raw('null');
@@ -174,16 +173,16 @@ class Compiler
     {
         if ($node->getTemplateLine() != $this->lastLine) {
             $this->write(\sprintf("// line %d\n", $node->getTemplateLine()));
-            $this->sourceLine += \substr_count($this->source, "\n", $this->sourceOffset);
+            $this->sourceLine += substr_count($this->source, "\n", $this->sourceOffset);
             $this->sourceOffset = \strlen($this->source);
             $this->debugInfo[$this->sourceLine] = $node->getTemplateLine();
             $this->lastLine = $node->getTemplateLine();
         }
         return $this;
     }
-    public function getDebugInfo() : array
+    public function getDebugInfo(): array
     {
-        \ksort($this->debugInfo);
+        ksort($this->debugInfo);
         return $this->debugInfo;
     }
     /**
@@ -208,15 +207,15 @@ class Compiler
         $this->indentation -= $step;
         return $this;
     }
-    public function getVarName() : string
+    public function getVarName(): string
     {
         return \sprintf('_v%d', $this->varNameSalt++);
     }
-    private function checkForEcho(string $string) : void
+    private function checkForEcho(string $string): void
     {
         if ($this->didUseEcho) {
             return;
         }
-        $this->didUseEcho = \preg_match('/^\\s*+(echo|print)\\b/', $string, $m) ? $m[1] : \false;
+        $this->didUseEcho = preg_match('/^\\s*+(echo|print)\\b/', $string, $m) ? $m[1] : \false;
     }
 }

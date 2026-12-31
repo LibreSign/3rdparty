@@ -25,7 +25,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\OperatorEscapeInterface;
  * like ternaries) and is consumed by the escaper.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 interface CoercesChildrenToStringInterface
 {
@@ -35,5 +34,5 @@ interface CoercesChildrenToStringInterface
      *
      * @return string[]
      */
-    public function getStringCoercedChildNames() : array;
+    public function getStringCoercedChildNames(): array;
 }

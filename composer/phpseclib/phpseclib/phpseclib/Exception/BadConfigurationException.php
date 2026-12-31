@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * BadConfigurationException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class BadConfigurationException extends \RuntimeException implements BaseException
 {

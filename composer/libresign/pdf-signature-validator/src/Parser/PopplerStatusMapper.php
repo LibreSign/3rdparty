@@ -6,10 +6,9 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Parser;
 
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ValidationStatus;
-/** @internal */
 final class PopplerStatusMapper
 {
-    public function mapSignatureStatus(string $status) : ValidationStatus
+    public function mapSignatureStatus(string $status): ValidationStatus
     {
         return match ($status) {
             'Signature is Valid.' => new ValidationStatus(1, 'Signature is valid.', $status),
@@ -20,7 +19,7 @@ final class PopplerStatusMapper
             default => new ValidationStatus(6, 'Unknown validation failure.', $status),
         };
     }
-    public function mapCertificateStatus(string $status) : ValidationStatus
+    public function mapCertificateStatus(string $status): ValidationStatus
     {
         return match ($status) {
             'Certificate is Trusted.' => new ValidationStatus(1, 'Certificate is trusted.', $status),

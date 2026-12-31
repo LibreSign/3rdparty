@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\S
  *  5. the TSTInfo carries a well-formed genTime, returned as the signing time so the trust
  *     verifier can check the TSA chain at that instant.
  * Like the CMS verifier, the certificate chain is left to the trust verifier.
- * @internal
  */
 final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInterface
 {
@@ -37,10 +36,10 @@ final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInte
     public function __construct(?ProcessRunnerInterface $processRunner = null, private readonly CmsSignatureVerifier $cmsVerifier = new CmsSignatureVerifier())
     {
     }
-    public function verify(string $signedContent, string $signatureHex) : SignatureCryptoVerification
+    public function verify(string $signedContent, string $signatureHex): SignatureCryptoVerification
     {
-        $contents = $signatureHex !== '' && \strlen($signatureHex) % 2 === 0 && \ctype_xdigit($signatureHex) ? \hex2bin($signatureHex) : \false;
-        if ($contents === \false || \trim($contents, "\x00") === '') {
+        $contents = $signatureHex !== '' && strlen($signatureHex) % 2 === 0 && ctype_xdigit($signatureHex) ? hex2bin($signatureHex) : \false;
+        if ($contents === \false || trim($contents, "\x00") === '') {
             return new SignatureCryptoVerification(\false, 'Empty or invalid timestamp token.');
         }
         try {
@@ -65,10 +64,10 @@ final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInte
         if ($genTime === null) {
             return new SignatureCryptoVerification(\false, 'Timestamp token has a missing or invalid genTime.');
         }
-        $signer = @\openssl_x509_parse((string) $signature->signerCertificatePem());
+        $signer = @openssl_x509_parse((string) $signature->signerCertificatePem());
         // OpenSSL's timestampsign purpose requires the critical, exclusive timeStamping
         // EKU specified by RFC 3161 and checks the key usage, independently of chain trust.
-        if (!\is_array($signer) || ($signer['purposes'][self::PURPOSE_TIMESTAMP_SIGN][0] ?? \false) !== \true) {
+        if (!is_array($signer) || ($signer['purposes'][self::PURPOSE_TIMESTAMP_SIGN][0] ?? \false) !== \true) {
             return new SignatureCryptoVerification(\false, 'Timestamp signer certificate does not satisfy the RFC 3161 timeStamping purpose.');
         }
         return new SignatureCryptoVerification(\true, signingTime: $genTime);
@@ -76,7 +75,7 @@ final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInte
     /**
      * TSTInfo { version, policy, messageImprint { hashAlgorithm, hashedMessage }, ... }
      */
-    private function messageImprintError(string $tstInfo, string $signedContent) : ?string
+    private function messageImprintError(string $tstInfo, string $signedContent): ?string
     {
         try {
             [, $fields] = Der::readTlvStrict($tstInfo);
@@ -98,7 +97,7 @@ final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInte
         if ($hashAlgorithm === null) {
             return 'Timestamp message imprint uses an unsupported hash algorithm.';
         }
-        if (!\hash_equals($hashedMessage, \hash($hashAlgorithm, $signedContent, \true))) {
+        if (!hash_equals($hashedMessage, hash($hashAlgorithm, $signedContent, \true))) {
             return 'Timestamp message imprint does not match the signed ByteRange.';
         }
         return null;
@@ -107,7 +106,7 @@ final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInte
      * TSTInfo { version, policy, messageImprint, serialNumber, genTime GeneralizedTime, ... }.
      * RFC 3161, 2.4.2: YYYYMMDDhhmmss[.s...]Z, always UTC.
      */
-    private function genTime(string $tstInfo) : ?\DateTimeImmutable
+    private function genTime(string $tstInfo): ?\DateTimeImmutable
     {
         try {
             [, $fields] = Der::readTlvStrict($tstInfo);
@@ -119,7 +118,7 @@ final class OpenSslTimestampTokenVerifier implements SignatureCryptoVerifierInte
         } catch (\Throwable) {
             return null;
         }
-        if ($tag !== 0x18 || \preg_match('/\\A(\\d{14})(?:\\.\\d*[1-9])?Z\\z/', $value, $match) !== 1) {
+        if ($tag !== 0x18 || preg_match('/\A(\d{14})(?:\.\d*[1-9])?Z\z/', $value, $match) !== 1) {
             return null;
         }
         $time = \DateTimeImmutable::createFromFormat('!YmdHis', $match[1], new \DateTimeZone('UTC'));

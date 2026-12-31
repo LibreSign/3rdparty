@@ -4,7 +4,7 @@ namespace OCA\Libresign\Vendor\mikehaertl\pdftk;
 
 use OCA\Libresign\Vendor\mikehaertl\shellcommand\Command as BaseCommand;
 use OCA\Libresign\Vendor\mikehaertl\tmp\File;
-use OCA\Libresign\Vendor\Override;
+use Override;
 /**
  * Command
  *
@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Override;
  *
  * @author Michael Härtl <haertl.mike@gmail.com>
  * @license http://www.opensource.org/licenses/MIT
- * @internal
  */
 class Command extends BaseCommand
 {
@@ -50,7 +49,7 @@ class Command extends BaseCommand
      * @return Command the command instance for method chaining
      * @throws \Exception
      */
-    public function addFile($name, $handle, $password = null) : self
+    public function addFile($name, $handle, $password = null): self
     {
         $this->checkExecutionStatus();
         $file = array('name' => $name, 'password' => $password);
@@ -65,7 +64,7 @@ class Command extends BaseCommand
      * use Command default setting.
      * @return Command the command instance for method chaining
      */
-    public function addOption($option, $argument = null, ?bool $escape = null) : self
+    public function addOption($option, $argument = null, ?bool $escape = null): self
     {
         $this->_options[] = $argument === null ? $option : array($option, $argument, $escape);
         return $this;
@@ -74,7 +73,7 @@ class Command extends BaseCommand
      * @param string $operation the operation to perform
      * @return Command the command instance for method chaining
      */
-    public function setOperation($operation) : self
+    public function setOperation($operation): self
     {
         $this->checkExecutionStatus();
         $this->_operation = $operation;
@@ -92,7 +91,7 @@ class Command extends BaseCommand
      * @param bool $escape whether to escape the operation argument
      * @return Command the command instance for method chaining
      */
-    public function setOperationArgument(string|array|File $value, bool $escape = \false) : self
+    public function setOperationArgument(string|array|File $value, bool $escape = \false): self
     {
         $this->checkExecutionStatus();
         $this->_operationArgument = $value;
@@ -103,17 +102,17 @@ class Command extends BaseCommand
      * @return string|array|null the current operation argument as string or
      * array or null if none set
      */
-    public function getOperationArgument() : string|array|null
+    public function getOperationArgument(): string|array|null
     {
         // Typecast to string in case we have a File instance as argument
-        return \is_array($this->_operationArgument) ? $this->_operationArgument : (string) $this->_operationArgument;
+        return is_array($this->_operationArgument) ? $this->_operationArgument : (string) $this->_operationArgument;
     }
     /**
      * @return int the number of files added to the command
      */
-    public function getFileCount() : int
+    public function getFileCount(): int
     {
-        return \count($this->_files);
+        return count($this->_files);
     }
     /**
      * Add a page range as used by some operations
@@ -133,11 +132,11 @@ class Command extends BaseCommand
     public function addPageRange(int|string|array $start, int|string|null $end = null, string|null $handle = null, string|null $qualifier = null, string|null $rotation = null)
     {
         $this->checkExecutionStatus();
-        if (\is_array($start)) {
+        if (is_array($start)) {
             if ($handle !== null) {
-                $start = \array_map(fn($p) => $handle . $p, $start);
+                $start = array_map(fn($p) => $handle . $p, $start);
             }
-            $range = \implode(' ', $start);
+            $range = implode(' ', $start);
         } else {
             $range = $handle . $start;
             if ($end) {
@@ -145,7 +144,7 @@ class Command extends BaseCommand
             }
             $range .= $qualifier . $rotation;
         }
-        if (!\is_array($this->_operationArgument)) {
+        if (!is_array($this->_operationArgument)) {
             if (!empty($this->_operationArgument)) {
                 $this->_operationArgument = array($this->_operationArgument);
             } else {
@@ -172,7 +171,7 @@ class Command extends BaseCommand
     /**
      * Process input PDF files and create respective command arguments
      */
-    protected function processInputFiles() : void
+    protected function processInputFiles(): void
     {
         $passwords = array();
         foreach ($this->_files as $handle => $file) {
@@ -194,14 +193,14 @@ class Command extends BaseCommand
      * @param string|null $filename if provided an 'output' option will be
      * added
      */
-    protected function processOptions($filename = null) : void
+    protected function processOptions($filename = null): void
     {
         // output must be first option after operation
         if ($filename !== null) {
             $this->addArg('output', $filename, \true);
         }
         foreach ($this->_options as $option) {
-            if (\is_array($option)) {
+            if (is_array($option)) {
                 $this->addArg($option[0], $option[1], $option[2]);
             } else {
                 $this->addArg($option);
@@ -211,7 +210,7 @@ class Command extends BaseCommand
     /**
      * Process opearation and create respective command arguments
      */
-    protected function processOperation() : void
+    protected function processOperation(): void
     {
         if ($this->_operation !== null) {
             $value = $this->_operationArgument ? $this->_operationArgument : null;
@@ -224,7 +223,7 @@ class Command extends BaseCommand
      *
      * @throws \Exception
      */
-    protected function checkExecutionStatus() : void
+    protected function checkExecutionStatus(): void
     {
         if ($this->getExecuted()) {
             throw new \Exception('Operation was already executed');

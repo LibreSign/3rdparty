@@ -4,14 +4,13 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result;
 
 use OCA\Libresign\Vendor\Endroid\QrCode\Matrix\MatrixInterface;
-/** @internal */
 final class BinaryResult extends AbstractResult
 {
     public function __construct(MatrixInterface $matrix)
     {
         parent::__construct($matrix);
     }
-    public function getString() : string
+    public function getString(): string
     {
         $matrix = $this->getMatrix();
         $binaryString = '';
@@ -23,7 +22,7 @@ final class BinaryResult extends AbstractResult
         }
         return $binaryString;
     }
-    public function getMimeType() : string
+    public function getMimeType(): string
     {
         return 'text/plain';
     }

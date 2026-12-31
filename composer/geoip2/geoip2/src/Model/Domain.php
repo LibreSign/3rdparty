@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
 use OCA\Libresign\Vendor\GeoIp2\Util;
 /**
  * This class provides the GeoIP Domain model.
- * @internal
  */
 class Domain implements \JsonSerializable
 {
@@ -42,7 +41,7 @@ class Domain implements \JsonSerializable
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = [];
         if ($this->domain !== null) {

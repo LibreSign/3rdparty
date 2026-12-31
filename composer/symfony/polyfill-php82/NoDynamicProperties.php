@@ -15,7 +15,7 @@ namespace OCA\Libresign\Vendor\Symfony\Polyfill\Php82;
  */
 trait NoDynamicProperties
 {
-    public function __set(string $name, $value) : void
+    public function __set(string $name, $value): void
     {
         throw new \Error('Cannot create dynamic property ' . self::class . '::$' . $name);
     }

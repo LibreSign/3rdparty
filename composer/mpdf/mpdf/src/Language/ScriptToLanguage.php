@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Language;
 
 use OCA\Libresign\Vendor\Mpdf\Ucdn;
-/** @internal */
 class ScriptToLanguage implements \OCA\Libresign\Vendor\Mpdf\Language\ScriptToLanguageInterface
 {
     private $scriptDelimiterMap = [

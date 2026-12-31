@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Utils;
 
-/** @internal */
 class UtfString
 {
     /**
@@ -16,10 +15,10 @@ class UtfString
      */
     public static function strcode2utf($str, $lo = \true)
     {
-        $str = \preg_replace_callback('/\\&\\#(\\d+)\\;/m', function ($matches) use($lo) {
+        $str = preg_replace_callback('/\\&\\#(\\d+)\\;/m', function ($matches) use ($lo) {
             return static::code2utf($matches[1], $lo ? 1 : 0);
         }, $str);
-        $str = \preg_replace_callback('/\\&\\#x([0-9a-fA-F]+)\\;/m', function ($matches) use($lo) {
+        $str = preg_replace_callback('/\\&\\#x([0-9a-fA-F]+)\\;/m', function ($matches) use ($lo) {
             return static::codeHex2utf($matches[1], $lo ? 1 : 0);
         }, $str);
         return $str;
@@ -34,23 +33,23 @@ class UtfString
     {
         // Returns the utf string corresponding to the unicode value
         if ($num < 128) {
-            return $lo ? \chr($num) : '&#' . $num . ';';
+            return $lo ? chr($num) : '&#' . $num . ';';
         }
         if ($num < 2048) {
-            return \chr(($num >> 6) + 192) . \chr(($num & 63) + 128);
+            return chr(($num >> 6) + 192) . chr(($num & 63) + 128);
         }
         if ($num < 65536) {
-            return \chr(($num >> 12) + 224) . \chr(($num >> 6 & 63) + 128) . \chr(($num & 63) + 128);
+            return chr(($num >> 12) + 224) . chr(($num >> 6 & 63) + 128) . chr(($num & 63) + 128);
         }
         if ($num < 2097152) {
-            return \chr(($num >> 18) + 240) . \chr(($num >> 12 & 63) + 128) . \chr(($num >> 6 & 63) + 128) . \chr(($num & 63) + 128);
+            return chr(($num >> 18) + 240) . chr(($num >> 12 & 63) + 128) . chr(($num >> 6 & 63) + 128) . chr(($num & 63) + 128);
         }
         return '?';
     }
     public static function codeHex2utf($hex, $lo = \true)
     {
         // PHP 8.6 raises a notice from hexdec() for values above PHP_INT_MAX, these still resolve to '?'
-        $num = @\hexdec($hex);
+        $num = @hexdec($hex);
         if ($num < 128 && !$lo) {
             return '&#x' . $hex . ';';
         }

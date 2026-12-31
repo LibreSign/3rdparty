@@ -33,7 +33,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\SignedData\Signer;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
- * @internal
  */
 class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringable
 {
@@ -49,7 +48,7 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringab
     public function __construct(public string $index, public mixed $value)
     {
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         if ($this->value instanceof X509) {
             $this->value->enableHideFullDecode();
@@ -59,62 +58,62 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringab
         }
         return [$this->index => $this->value];
     }
-    public function enableForcedCache() : void
+    public function enableForcedCache(): void
     {
         $this->forcedCache = \true;
     }
-    public function disableForcedCache() : void
+    public function disableForcedCache(): void
     {
         $this->forcedCache = \false;
     }
-    public function isCacheForced() : bool
+    public function isCacheForced(): bool
     {
         return $this->forcedCache;
     }
-    public function setWrapping(string $wrapping) : void
+    public function setWrapping(string $wrapping): void
     {
         if ($this->value instanceof BaseType) {
             $this->value->setWrapping($wrapping);
         }
     }
-    public function setEncoded(string $header, string $encoded) : void
+    public function setEncoded(string $header, string $encoded): void
     {
         if ($this->value instanceof BaseType) {
             $this->value->setEncoded($header, $encoded);
         }
     }
-    public function hasTypeID() : bool
+    public function hasTypeID(): bool
     {
         return $this->value instanceof BaseType ? $this->value->hasTypeID() : \false;
     }
-    public function hasWrapping() : bool
+    public function hasWrapping(): bool
     {
         return $this->value instanceof BaseType && $this->value->hasWrapping();
     }
-    public function getEncodedWithWrapping() : string
+    public function getEncodedWithWrapping(): string
     {
         return $this->value instanceof BaseType ? $this->value->getEncodedWithWrapping() : '';
     }
-    public function hasEncoded() : bool
+    public function hasEncoded(): bool
     {
         return $this->value instanceof BaseType && $this->value->hasEncoded();
     }
-    public function getEncoded() : string
+    public function getEncoded(): string
     {
         return $this->value instanceof BaseType ? $this->value->getEncoded() : '';
     }
-    public function getEncodedLength() : int
+    public function getEncodedLength(): int
     {
         if (!$this->value instanceof BaseType) {
             throw new UnsupportedValueException('Unable to get encoded length of non-Base type');
         }
         return $this->value->getEncodedLength();
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return $offset == $this->index;
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         if ($offset != $this->index) {
             throw new UnexpectedValueException("The requested offset '{$offset}' was not found - did you mean '{$this->index}'?");
@@ -133,7 +132,7 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringab
         }
         return $this->value;
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         if (!Strings::is_stringable($offset)) {
             throw new BadMethodCallException('Only offsets that can be cast to strings are supported');
@@ -144,13 +143,13 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringab
             $this->invalidateCache();
         }
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         if ($offset == $this->index) {
             unset($this->index, $this->value);
         }
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         if (!Strings::is_stringable($this->value)) {
             $reflect = new \ReflectionClass($this->value);
@@ -158,11 +157,11 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringab
         }
         return (string) $this->value;
     }
-    public function count() : int
+    public function count(): int
     {
         return 1;
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         if ($this->value instanceof Constructed || $this->value instanceof Choice) {
             if (isset($this->rules[$this->index])) {
@@ -176,36 +175,36 @@ class Choice implements \ArrayAccess, \Countable, \Iterator, BaseType, \Stringab
         $convertible = $this->value instanceof BaseType || $this->value instanceof Element || $this->value instanceof PublicKey || $this->value instanceof X509 || $this->value instanceof CRL;
         return [$this->index => $convertPrimitives && $convertible ? ASN1::convertToPrimitive($this->value) : $this->value];
     }
-    public function reconstituteKeyHelper() : ?string
+    public function reconstituteKeyHelper(): ?string
     {
         if (!isset($this->key)) {
             return null;
         }
         return !isset($this->parent) || !isset($this->parent->key) ? (string) $this->key : $this->parent->reconstituteKeyHelper() . '/' . $this->key;
     }
-    public function invalidateCache() : void
+    public function invalidateCache(): void
     {
         if ($this->parent) {
             $this->parent->invalidateCache();
         }
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->iteratorStart = \true;
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         return $this->value;
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         return $this->index;
     }
-    public function next() : void
+    public function next(): void
     {
         $this->iteratorStart = \false;
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         return $this->iteratorStart;
     }

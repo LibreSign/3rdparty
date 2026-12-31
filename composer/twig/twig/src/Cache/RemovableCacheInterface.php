@@ -12,9 +12,8 @@ namespace OCA\Libresign\Vendor\Twig\Cache;
 
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 interface RemovableCacheInterface
 {
-    public function remove(string $name, string $cls) : void;
+    public function remove(string $name, string $cls): void;
 }

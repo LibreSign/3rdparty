@@ -6,16 +6,14 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Ownership;
 
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects;
-/** Resolves timestamp fields and their signature values from the live form.
- * @internal
- */
+/** Resolves timestamp fields and their signature values from the live form. */
 final class DocMdpTimestampOwnershipReader
 {
     /**
      * @param array<string,true> $available
      * @return array{owner:int,path:string,timestamps:array<int,true>,values:array<int,int>}|null
      */
-    public function read(PdfRevisionObjects $live, int $root, string $formValue, array $available) : ?array
+    public function read(PdfRevisionObjects $live, int $root, string $formValue, array $available): ?array
     {
         $form = $live->dictionary($formValue);
         if ($form === null) {
@@ -29,8 +27,8 @@ final class DocMdpTimestampOwnershipReader
         }
         $timestamps = [];
         $values = [];
-        foreach (\array_keys($available) as $reference) {
-            if (!\in_array($reference, $fields, \true)) {
+        foreach (array_keys($available) as $reference) {
+            if (!in_array($reference, $fields, \true)) {
                 continue;
             }
             $field = $live->resolve($reference);

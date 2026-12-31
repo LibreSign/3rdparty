@@ -8,7 +8,6 @@ use OCA\Libresign\Vendor\Mpdf\PageFormat;
 use OCA\Libresign\Vendor\Mpdf\SizeConverter;
 use OCA\Libresign\Vendor\Mpdf\Utils\Arrays;
 use OCA\Libresign\Vendor\Mpdf\Utils\UtfString;
-/** @internal */
 class NormalizeProperties
 {
     /**
@@ -46,13 +45,13 @@ class NormalizeProperties
      */
     public function normalize($prop)
     {
-        if (!\is_array($prop) || \count($prop) === 0) {
+        if (!is_array($prop) || count($prop) === 0) {
             return [];
         }
         $this->properties = [];
         foreach ($prop as $k => $v) {
             if ($k !== 'BACKGROUND-IMAGE' && $k !== 'BACKGROUND' && $k !== 'ODD-HEADER-NAME' && $k !== 'EVEN-HEADER-NAME' && $k !== 'ODD-FOOTER-NAME' && $k !== 'EVEN-FOOTER-NAME' && $k !== 'HEADER' && $k !== 'FOOTER') {
-                $v = \strtolower($v);
+                $v = strtolower($v);
             }
             if ($k === 'FONT') {
                 $this->processFontProperty($v);
@@ -74,15 +73,15 @@ class NormalizeProperties
                 $this->properties['PADDING-RIGHT'] = $tmp['R'];
                 $this->properties['PADDING-BOTTOM'] = $tmp['B'];
                 $this->properties['PADDING-LEFT'] = $tmp['L'];
-            } elseif (\in_array($k, ['BORDER', 'BORDER-TOP', 'BORDER-RIGHT', 'BORDER-BOTTOM', 'BORDER-LEFT'], \true)) {
+            } elseif (in_array($k, ['BORDER', 'BORDER-TOP', 'BORDER-RIGHT', 'BORDER-BOTTOM', 'BORDER-LEFT'], \true)) {
                 $this->processBorderProperty($k, $v);
-            } elseif (\in_array($k, ['BORDER-STYLE', 'BORDER-WIDTH', 'BORDER-COLOR', 'BORDER-SPACING'], \true)) {
+            } elseif (in_array($k, ['BORDER-STYLE', 'BORDER-WIDTH', 'BORDER-COLOR', 'BORDER-SPACING'], \true)) {
                 $this->processBorderShorthandProperty($k, $v);
             } elseif ($k === 'TEXT-OUTLINE') {
                 $this->processTextOutlineProperty($v);
             } elseif ($k === 'SIZE' || $k === 'SHEET-SIZE') {
                 $this->processPageSizeProperty($k, $v);
-            } elseif (\in_array($k, ['BACKGROUND', 'BACKGROUND-IMAGE', 'BACKGROUND-REPEAT', 'BACKGROUND-POSITION'], \true)) {
+            } elseif (in_array($k, ['BACKGROUND', 'BACKGROUND-IMAGE', 'BACKGROUND-REPEAT', 'BACKGROUND-POSITION'], \true)) {
                 $this->processBackgroundProperty($k, $v);
             } elseif ($k === 'IMAGE-ORIENTATION') {
                 $this->processImageOrientationProperty($v);
@@ -90,8 +89,8 @@ class NormalizeProperties
                 $this->processTextAlignProperty($k, $v);
             } elseif ($k === 'LIST-STYLE') {
                 $this->processListStyleProperty($v);
-                if (\preg_match('/(inside|outside)/i', $v, $m)) {
-                    $this->properties['LIST-STYLE-POSITION'] = \strtolower(\trim($m[1]));
+                if (preg_match('/(inside|outside)/i', $v, $m)) {
+                    $this->properties['LIST-STYLE-POSITION'] = strtolower(trim($m[1]));
                 }
             } else {
                 $this->properties[$k] = $v;
@@ -110,10 +109,10 @@ class NormalizeProperties
      */
     protected function processFontProperty($value)
     {
-        $value = $this->simplifyFontNames(\trim($value));
-        $value = \preg_replace('/\\s*,\\s*/', ',', $value);
-        $bits = \preg_split('/\\s+/', $value);
-        $numOfBits = \count($bits);
+        $value = $this->simplifyFontNames(trim($value));
+        $value = preg_replace('/\\s*,\\s*/', ',', $value);
+        $bits = preg_split('/\\s+/', $value);
+        $numOfBits = count($bits);
         if ($numOfBits < 2) {
             return;
         }
@@ -121,26 +120,26 @@ class NormalizeProperties
         $this->properties['FONT-FAMILY'] = $bits[$numOfBits - 1];
         // Second to last is font-size (possibly with /line-height)
         $fs = $bits[$numOfBits - 2];
-        if (\preg_match('/(.*?)\\/(.*)/', $fs, $fsp)) {
+        if (preg_match('/(.*?)\\/(.*)/', $fs, $fsp)) {
             $this->properties['FONT-SIZE'] = $fsp[1];
             $this->properties['LINE-HEIGHT'] = $fsp[2];
         } else {
             $this->properties['FONT-SIZE'] = $fs;
         }
         // Check for font-style
-        if (\preg_match('/(italic|oblique)/i', $value)) {
+        if (preg_match('/(italic|oblique)/i', $value)) {
             $this->properties['FONT-STYLE'] = 'italic';
         } else {
             $this->properties['FONT-STYLE'] = 'normal';
         }
         // Check for font-weight
-        if (\stripos($value, 'bold') !== \false) {
+        if (stripos($value, 'bold') !== \false) {
             $this->properties['FONT-WEIGHT'] = 'bold';
         } else {
             $this->properties['FONT-WEIGHT'] = 'normal';
         }
         // Check for small-caps
-        if (\stripos($value, 'small-caps') !== \false) {
+        if (stripos($value, 'small-caps') !== \false) {
             $this->properties['TEXT-TRANSFORM'] = 'uppercase';
         }
     }
@@ -156,15 +155,15 @@ class NormalizeProperties
     protected function simplifyFontNames($value)
     {
         // Remove quoted font names and simplify
-        \preg_match_all('/"(.*?)"/', $value, $ff);
+        preg_match_all('/"(.*?)"/', $value, $ff);
         foreach ($ff[1] as $ffp) {
-            $w = \preg_split('/\\s+/', $ffp);
-            $value = \preg_replace('/"' . $ffp . '"/', $w[0], $value);
+            $w = preg_split('/\\s+/', $ffp);
+            $value = preg_replace('/"' . $ffp . '"/', $w[0], $value);
         }
-        \preg_match_all("/'(.*?)'/", $value, $ff);
+        preg_match_all("/'(.*?)'/", $value, $ff);
         foreach ($ff[1] as $ffp) {
-            $w = \preg_split('/\\s+/', $ffp);
-            $value = \preg_replace("/'" . $ffp . "'/", $w[0], $value);
+            $w = preg_split('/\\s+/', $ffp);
+            $value = preg_replace("/'" . $ffp . "'/", $w[0], $value);
         }
         return $value;
     }
@@ -176,23 +175,23 @@ class NormalizeProperties
      */
     protected function processFontVariantProperty($value)
     {
-        if (\preg_match('/(normal|none)/', $value, $m)) {
+        if (preg_match('/(normal|none)/', $value, $m)) {
             $this->properties['FONT-VARIANT-LIGATURES'] = $m[1];
             $this->properties['FONT-VARIANT-CAPS'] = $m[1];
             $this->properties['FONT-VARIANT-NUMERIC'] = $m[1];
             $this->properties['FONT-VARIANT-ALTERNATES'] = $m[1];
             return;
         }
-        if (\preg_match_all('/(no-common-ligatures|\\bcommon-ligatures|no-discretionary-ligatures|\\bdiscretionary-ligatures|no-historical-ligatures|\\bhistorical-ligatures|no-contextual|\\bcontextual)/i', $value, $m)) {
-            $this->properties['FONT-VARIANT-LIGATURES'] = \implode(' ', $m[1]);
+        if (preg_match_all('/(no-common-ligatures|\\bcommon-ligatures|no-discretionary-ligatures|\\bdiscretionary-ligatures|no-historical-ligatures|\\bhistorical-ligatures|no-contextual|\\bcontextual)/i', $value, $m)) {
+            $this->properties['FONT-VARIANT-LIGATURES'] = implode(' ', $m[1]);
         }
-        if (\preg_match('/(all-small-caps|\\bsmall-caps|all-petite-caps|\\bpetite-caps|unicase|titling-caps)/i', $value, $m)) {
+        if (preg_match('/(all-small-caps|\\bsmall-caps|all-petite-caps|\\bpetite-caps|unicase|titling-caps)/i', $value, $m)) {
             $this->properties['FONT-VARIANT-CAPS'] = $m[1];
         }
-        if (\preg_match_all('/(lining-nums|oldstyle-nums|proportional-nums|tabular-nums|diagonal-fractions|stacked-fractions)/i', $value, $m)) {
-            $this->properties['FONT-VARIANT-NUMERIC'] = \implode(' ', $m[1]);
+        if (preg_match_all('/(lining-nums|oldstyle-nums|proportional-nums|tabular-nums|diagonal-fractions|stacked-fractions)/i', $value, $m)) {
+            $this->properties['FONT-VARIANT-NUMERIC'] = implode(' ', $m[1]);
         }
-        if (\preg_match('/(historical-forms)/i', $value, $m)) {
+        if (preg_match('/(historical-forms)/i', $value, $m)) {
             $this->properties['FONT-VARIANT-ALTERNATES'] = $m[1];
         }
     }
@@ -217,31 +216,31 @@ class NormalizeProperties
      */
     protected function processFontFamilyProperty($propertyKey, $value)
     {
-        foreach (\explode(',', $value) as $entry) {
+        foreach (explode(',', $value) as $entry) {
             // Try to parse invalid properties
             $candidates = [];
-            if (\preg_match_all('/"([^"]*)"|\'([^\']*)\'/', $entry, $matches)) {
+            if (preg_match_all('/"([^"]*)"|\'([^\']*)\'/', $entry, $matches)) {
                 // `"DejaVu Sans" 'Helvetica Neue'` → ['DejaVu Sans', 'Helvetica Neue']
                 foreach ($matches[0] as $i => $_unused) {
                     $inner = $matches[1][$i] !== '' ? $matches[1][$i] : $matches[2][$i];
-                    $candidates[] = \str_replace(' ', '', $inner);
+                    $candidates[] = str_replace(' ', '', $inner);
                 }
             }
-            $unquoted = \preg_replace('/"[^"]*"|\'[^\']*\'/', ' ', $entry);
+            $unquoted = preg_replace('/"[^"]*"|\'[^\']*\'/', ' ', $entry);
             // `dejavusans 'DejaVu Sans' helvetica` → "dejavusans   helvetica"
-            foreach (\preg_split('/\\s+/', \trim($unquoted)) as $word) {
+            foreach (preg_split('/\\s+/', trim($unquoted)) as $word) {
                 // `dejavusans   helvetica` → ['dejavusans', 'helvetica']
                 if ($word !== '') {
                     $candidates[] = $word;
                 }
             }
-            $candidates[] = \str_replace(' ', '', \trim($entry, " \t\n\r\x00\v\"'"));
+            $candidates[] = str_replace(' ', '', trim($entry, " \t\n\r\x00\v\"'"));
             foreach ($candidates as $candidate) {
-                $candidate = \strtolower(\trim($candidate, " \t\n\r\x00\v\"'"));
+                $candidate = strtolower(trim($candidate, " \t\n\r\x00\v\"'"));
                 if (empty($candidate)) {
                     continue;
                 }
-                if (isset($this->mpdf->fontdata[$candidate]) || \in_array($candidate, $this->mpdf->available_unifonts, \true) || \in_array($candidate, $this->mpdf->sans_fonts, \true) || \in_array($candidate, $this->mpdf->serif_fonts, \true) || \in_array($candidate, $this->mpdf->mono_fonts, \true) || $this->mpdf->onlyCoreFonts && \in_array($candidate, ['courier', 'times', 'helvetica', 'arial'], \true) || \in_array($candidate, ['sjis', 'uhc', 'big5', 'gb'], \true)) {
+                if (isset($this->mpdf->fontdata[$candidate]) || in_array($candidate, $this->mpdf->available_unifonts, \true) || in_array($candidate, $this->mpdf->sans_fonts, \true) || in_array($candidate, $this->mpdf->serif_fonts, \true) || in_array($candidate, $this->mpdf->mono_fonts, \true) || $this->mpdf->onlyCoreFonts && in_array($candidate, ['courier', 'times', 'helvetica', 'arial'], \true) || in_array($candidate, ['sjis', 'uhc', 'big5', 'gb'], \true)) {
                     $this->properties[$propertyKey] = $candidate;
                     return;
                 }
@@ -321,11 +320,11 @@ class NormalizeProperties
             $this->properties['BORDER-BOTTOM-COLOR'] = $e['B'];
             $this->properties['BORDER-LEFT-COLOR'] = $e['L'];
         } elseif ($key === 'BORDER-SPACING') {
-            $prop = \preg_split('/\\s+/', \trim($value));
-            if (\count($prop) === 1) {
+            $prop = preg_split('/\\s+/', trim($value));
+            if (count($prop) === 1) {
                 $this->properties['BORDER-SPACING-H'] = $prop[0];
                 $this->properties['BORDER-SPACING-V'] = $prop[0];
-            } elseif (\count($prop) === 2) {
+            } elseif (count($prop) === 2) {
                 $this->properties['BORDER-SPACING-H'] = $prop[0];
                 $this->properties['BORDER-SPACING-V'] = $prop[1];
             }
@@ -351,25 +350,25 @@ class NormalizeProperties
             // repeat
             'p' => \false,
         ];
-        if (\preg_match('/(-moz-)*(repeating-)*(linear|radial)-gradient\\(.*\\)/i', $s, $m)) {
+        if (preg_match('/(-moz-)*(repeating-)*(linear|radial)-gradient\\(.*\\)/i', $s, $m)) {
             $background['i'] = $m[0];
             return $background;
         }
-        if (\preg_match('/url\\(/i', $s)) {
+        if (preg_match('/url\\(/i', $s)) {
             // If color, set and strip it off
-            if (\preg_match('/^\\s*(#[0-9a-fA-F]{3,6}|(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl|spot)\\(.*?\\)|[a-zA-Z]{3,})\\s+(url\\(.*)/i', $s, $m)) {
-                $background['c'] = \strtolower($m[1]);
+            if (preg_match('/^\\s*(#[0-9a-fA-F]{3,6}|(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl|spot)\\(.*?\\)|[a-zA-Z]{3,})\\s+(url\\(.*)/i', $s, $m)) {
+                $background['c'] = strtolower($m[1]);
                 $s = $m[3];
             }
-            if (\preg_match('/url\\([\'\\"]{0,1}(.*?)[\'\\"]{0,1}\\)\\s*(.*)/i', $s, $m)) {
+            if (preg_match('/url\\([\'\\"]{0,1}(.*?)[\'\\"]{0,1}\\)\\s*(.*)/i', $s, $m)) {
                 $background['i'] = $m[1];
-                $s = \strtolower($m[2]);
-                if (\preg_match('/(repeat-x|repeat-y|no-repeat|repeat)/', $s, $m)) {
+                $s = strtolower($m[2]);
+                if (preg_match('/(repeat-x|repeat-y|no-repeat|repeat)/', $s, $m)) {
                     $background['r'] = $m[1];
                 }
                 // Remove repeat, attachment (discarded) and also any inherit
-                $s = \preg_replace('/(repeat-x|repeat-y|no-repeat|repeat|scroll|fixed|inherit)/', '', $s);
-                $bits = \preg_split('/\\s+/', \trim($s));
+                $s = preg_replace('/(repeat-x|repeat-y|no-repeat|repeat|scroll|fixed|inherit)/', '', $s);
+                $bits = preg_split('/\\s+/', trim($s));
                 $normalizedPosition = $this->normalizeBackgroundPosition($bits);
                 if ($normalizedPosition !== \false) {
                     $background['p'] = $normalizedPosition;
@@ -377,8 +376,8 @@ class NormalizeProperties
             }
             return $background;
         }
-        if (\preg_match('/^\\s*(#[0-9a-fA-F]{3,6}|(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl|spot)\\(.*?\\)|[a-zA-Z]{3,})/i', $s, $m)) {
-            $background['c'] = \strtolower($m[1]);
+        if (preg_match('/^\\s*(#[0-9a-fA-F]{3,6}|(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl|spot)\\(.*?\\)|[a-zA-Z]{3,})/i', $s, $m)) {
+            $background['c'] = strtolower($m[1]);
         }
         return $background;
     }
@@ -394,8 +393,8 @@ class NormalizeProperties
      */
     protected function expandShorthandProperty($value)
     {
-        $property = \preg_split('/\\s+/', \trim($value));
-        switch (\count($property)) {
+        $property = preg_split('/\\s+/', trim($value));
+        switch (count($property)) {
             case 0:
                 return [];
             case 1:
@@ -438,8 +437,8 @@ class NormalizeProperties
     protected function parseBorderRadiusCorner($val, $k)
     {
         $b = [];
-        $prop = \preg_split('/\\s+/', \trim($val));
-        if (\count($prop) === 1) {
+        $prop = preg_split('/\\s+/', trim($val));
+        if (count($prop) === 1) {
             $h = $v = $val;
         } else {
             $h = $prop[0];
@@ -475,37 +474,37 @@ class NormalizeProperties
     protected function parseBorderRadiusShorthand($val)
     {
         $border = [];
-        $radius = \explode('/', \trim($val));
-        $properties = \preg_split('/\\s+/', \trim($radius[0]));
+        $radius = explode('/', trim($val));
+        $properties = preg_split('/\\s+/', trim($radius[0]));
         // single radius
-        if (\count($properties) === 1) {
+        if (count($properties) === 1) {
             $border['TL-H'] = $border['TR-H'] = $border['BR-H'] = $border['BL-H'] = $properties[0];
-        } elseif (\count($properties) === 2) {
+        } elseif (count($properties) === 2) {
             $border['TL-H'] = $border['BR-H'] = $properties[0];
             $border['TR-H'] = $border['BL-H'] = $properties[1];
-        } elseif (\count($properties) === 3) {
+        } elseif (count($properties) === 3) {
             $border['TL-H'] = $properties[0];
             $border['TR-H'] = $border['BL-H'] = $properties[1];
             $border['BR-H'] = $properties[2];
-        } elseif (\count($properties) === 4) {
+        } elseif (count($properties) === 4) {
             $border['TL-H'] = $properties[0];
             $border['TR-H'] = $properties[1];
             $border['BR-H'] = $properties[2];
             $border['BL-H'] = $properties[3];
         }
         // Check for two radius e.g. 10px / 20px
-        if (\count($radius) === 2) {
-            $properties = \preg_split('/\\s+/', \trim($radius[1]));
-            if (\count($properties) === 1) {
+        if (count($radius) === 2) {
+            $properties = preg_split('/\\s+/', trim($radius[1]));
+            if (count($properties) === 1) {
                 $border['TL-V'] = $border['TR-V'] = $border['BR-V'] = $border['BL-V'] = $properties[0];
-            } elseif (\count($properties) === 2) {
+            } elseif (count($properties) === 2) {
                 $border['TL-V'] = $border['BR-V'] = $properties[0];
                 $border['TR-V'] = $border['BL-V'] = $properties[1];
-            } elseif (\count($properties) === 3) {
+            } elseif (count($properties) === 3) {
                 $border['TL-V'] = $properties[0];
                 $border['TR-V'] = $border['BL-V'] = $properties[1];
                 $border['BR-V'] = $properties[2];
-            } elseif (\count($properties) === 4) {
+            } elseif (count($properties) === 4) {
                 $border['TL-V'] = $properties[0];
                 $border['TR-V'] = $properties[1];
                 $border['BR-V'] = $properties[2];
@@ -531,18 +530,18 @@ class NormalizeProperties
     protected function normalizeBackgroundPosition($bits)
     {
         $position = '';
-        $numOfBits = \count($bits);
+        $numOfBits = count($bits);
         if ($numOfBits === 1) {
-            if (\false !== \strpos($bits[0], 'bottom')) {
+            if (\false !== strpos($bits[0], 'bottom')) {
                 $position = '50% 100%';
-            } elseif (\false !== \strpos($bits[0], 'top')) {
+            } elseif (\false !== strpos($bits[0], 'top')) {
                 $position = '50% 0%';
             } else {
                 $position = $bits[0] . ' 50%';
             }
         } elseif ($numOfBits === 2) {
             // Can be either right center or center right
-            if (\preg_match('/(top|bottom)/', $bits[0]) || \preg_match('/(left|right)/', $bits[1])) {
+            if (preg_match('/(top|bottom)/', $bits[0]) || preg_match('/(left|right)/', $bits[1])) {
                 $position = $bits[1] . ' ' . $bits[0];
             } else {
                 $position = $bits[0] . ' ' . $bits[1];
@@ -551,10 +550,10 @@ class NormalizeProperties
         if (empty($position)) {
             return \false;
         }
-        $position = \preg_replace('/(left|top)/', '0%', $position);
-        $position = \preg_replace('/(right|bottom)/', '100%', $position);
-        $position = \preg_replace('/(center)/', '50%', $position);
-        if (!\preg_match('/[\\-]{0,1}\\d+(in|cm|mm|pt|pc|em|ex|px|%)* [\\-]{0,1}\\d+(in|cm|mm|pt|pc|em|ex|px|%)*/', $position)) {
+        $position = preg_replace('/(left|top)/', '0%', $position);
+        $position = preg_replace('/(right|bottom)/', '100%', $position);
+        $position = preg_replace('/(center)/', '50%', $position);
+        if (!preg_match('/[\\-]{0,1}\\d+(in|cm|mm|pt|pc|em|ex|px|%)* [\\-]{0,1}\\d+(in|cm|mm|pt|pc|em|ex|px|%)*/', $position)) {
             return \false;
         }
         return $position;
@@ -570,20 +569,20 @@ class NormalizeProperties
      */
     protected function normalizeBorderString($bd)
     {
-        \preg_match_all("/\\((.*?)\\)/", $bd, $m);
+        preg_match_all("/\\((.*?)\\)/", $bd, $m);
         foreach ($m[1] as $i => $value) {
-            $sub = \str_replace(' ', '', $m[1][$i]);
-            $bd = \str_replace($m[1][$i], $sub, $bd);
+            $sub = str_replace(' ', '', $m[1][$i]);
+            $bd = str_replace($m[1][$i], $sub, $bd);
         }
-        $prop = \preg_split('/\\s+/', \trim($bd));
-        if (\count($prop) > 3) {
+        $prop = preg_split('/\\s+/', trim($bd));
+        if (count($prop) > 3) {
             return '';
         }
         $parts = $this->parseBorderParts($prop);
         $w = $parts['w'];
         $s = $parts['s'];
         $c = $parts['c'];
-        $s = \strtolower($s);
+        $s = strtolower($s);
         return $w . ' ' . $s . ' ' . $c;
     }
     /**
@@ -600,21 +599,21 @@ class NormalizeProperties
         $width = 'medium';
         $color = '#000000';
         $style = 'none';
-        switch (\count($prop)) {
+        switch (count($prop)) {
             case 1:
-                if (\in_array($prop[0], $this->mpdf->borderstyles, \true) || $prop[0] === 'none' || $prop[0] === 'hidden') {
+                if (in_array($prop[0], $this->mpdf->borderstyles, \true) || $prop[0] === 'none' || $prop[0] === 'hidden') {
                     $style = $prop[0];
-                } elseif (\is_array($this->colorConverter->convert($prop[0], $this->mpdf->PDFAXwarnings))) {
+                } elseif (is_array($this->colorConverter->convert($prop[0], $this->mpdf->PDFAXwarnings))) {
                     $color = $prop[0];
                 } else {
                     $width = $prop[0];
                 }
                 break;
             case 2:
-                if (\in_array($prop[1], $this->mpdf->borderstyles, \true) || $prop[1] === 'none' || $prop[1] === 'hidden') {
+                if (in_array($prop[1], $this->mpdf->borderstyles, \true) || $prop[1] === 'none' || $prop[1] === 'hidden') {
                     $width = $prop[0];
                     $style = $prop[1];
-                } elseif (\in_array($prop[0], $this->mpdf->borderstyles, \true) || $prop[0] === 'none' || $prop[0] === 'hidden') {
+                } elseif (in_array($prop[0], $this->mpdf->borderstyles, \true) || $prop[0] === 'none' || $prop[0] === 'hidden') {
                     $style = $prop[0];
                     $color = $prop[1];
                 } else {
@@ -623,15 +622,15 @@ class NormalizeProperties
                 }
                 break;
             case 3:
-                if (0 === \strpos($prop[0], '#')) {
+                if (0 === strpos($prop[0], '#')) {
                     $color = $prop[0];
                     $width = $prop[1];
                     $style = $prop[2];
-                } elseif (\substr($prop[0], 1, 1) === '#') {
+                } elseif (substr($prop[0], 1, 1) === '#') {
                     $style = $prop[0];
                     $color = $prop[1];
                     $width = $prop[2];
-                } elseif (\in_array($prop[0], $this->mpdf->borderstyles) || $prop[0] === 'none' || $prop[0] === 'hidden') {
+                } elseif (in_array($prop[0], $this->mpdf->borderstyles) || $prop[0] === 'none' || $prop[0] === 'hidden') {
                     $style = $prop[0];
                     $width = $prop[1];
                     $color = $prop[2];
@@ -676,23 +675,23 @@ class NormalizeProperties
                 }
                 break;
             case 'BACKGROUND-IMAGE':
-                if (\preg_match('/(-moz-)*(repeating-)*(linear|radial)-gradient\\(.*\\)/i', $value, $m)) {
+                if (preg_match('/(-moz-)*(repeating-)*(linear|radial)-gradient\\(.*\\)/i', $value, $m)) {
                     $this->properties['BACKGROUND-IMAGE'] = $m[0];
                     return;
                 }
-                if (\preg_match('/url\\([\'\\"]{0,1}(.*?)[\'\\"]{0,1}\\)/i', $value, $m)) {
+                if (preg_match('/url\\([\'\\"]{0,1}(.*?)[\'\\"]{0,1}\\)/i', $value, $m)) {
                     $this->properties['BACKGROUND-IMAGE'] = $m[1];
-                } elseif (\strtolower($value) === 'none') {
+                } elseif (strtolower($value) === 'none') {
                     $this->properties['BACKGROUND-IMAGE'] = '';
                 }
                 break;
             case 'BACKGROUND-REPEAT':
-                if (\preg_match('/(repeat-x|repeat-y|no-repeat|repeat)/i', $value, $m)) {
-                    $this->properties['BACKGROUND-REPEAT'] = \strtolower($m[1]);
+                if (preg_match('/(repeat-x|repeat-y|no-repeat|repeat)/i', $value, $m)) {
+                    $this->properties['BACKGROUND-REPEAT'] = strtolower($m[1]);
                 }
                 break;
             case 'BACKGROUND-POSITION':
-                $bits = \preg_split('/\\s+/', \trim($value));
+                $bits = preg_split('/\\s+/', trim($value));
                 $normalizedPosition = $this->normalizeBackgroundPosition($bits);
                 if ($normalizedPosition !== \false) {
                     $this->properties['BACKGROUND-POSITION'] = $normalizedPosition;
@@ -745,13 +744,13 @@ class NormalizeProperties
      */
     protected function processTextOutlineProperty($v)
     {
-        $prop = \preg_split('/\\s+/', \trim($v));
-        if (\strtolower(\trim($v)) === 'none') {
+        $prop = preg_split('/\\s+/', trim($v));
+        if (strtolower(trim($v)) === 'none') {
             $this->properties['TEXT-OUTLINE'] = 'none';
-        } elseif (\count($prop) === 2) {
+        } elseif (count($prop) === 2) {
             $this->properties['TEXT-OUTLINE-WIDTH'] = $prop[0];
             $this->properties['TEXT-OUTLINE-COLOR'] = $prop[1];
-        } elseif (\count($prop) === 3) {
+        } elseif (count($prop) === 3) {
             $this->properties['TEXT-OUTLINE-WIDTH'] = $prop[0];
             $this->properties['TEXT-OUTLINE-COLOR'] = $prop[2];
         }
@@ -767,11 +766,11 @@ class NormalizeProperties
      */
     protected function processPageSizeProperty($property, $value)
     {
-        $value = \preg_split('/\\s+/', \trim($value));
+        $value = preg_split('/\\s+/', trim($value));
         switch ($property) {
             case 'SIZE':
                 $size = $this->normalizePageSize($value);
-                if (\is_array($size)) {
+                if (is_array($size)) {
                     list($width, $height) = $size;
                     $this->properties['SIZE'] = ['W' => $width, 'H' => $height];
                 } elseif ($size) {
@@ -779,10 +778,10 @@ class NormalizeProperties
                 }
                 break;
             case 'SHEET-SIZE':
-                if (\count($value) === 2) {
+                if (count($value) === 2) {
                     $this->properties['SHEET-SIZE'] = [$this->sizeConverter->convert($value[0]), $this->sizeConverter->convert($value[1])];
                 } else {
-                    if (\preg_match('/([0-9a-zA-Z]*)-L/i', $value[0], $m)) {
+                    if (preg_match('/([0-9a-zA-Z]*)-L/i', $value[0], $m)) {
                         // e.g. A4-L = A$ landscape
                         $ft = PageFormat::getSizeFromName($m[1]);
                         $format = [$ft[1], $ft[0]];
@@ -806,21 +805,21 @@ class NormalizeProperties
      */
     protected function processImageOrientationProperty($v)
     {
-        if (!\preg_match('/([\\-]*[0-9.]+)(deg|grad|rad)/i', $v, $m)) {
+        if (!preg_match('/([\\-]*[0-9.]+)(deg|grad|rad)/i', $v, $m)) {
             return;
         }
         $angle = (float) $m[1];
-        if (\strtolower($m[2]) === 'grad') {
+        if (strtolower($m[2]) === 'grad') {
             $angle *= 360 / 400;
-        } elseif (\strtolower($m[2]) === 'rad') {
-            $angle = \rad2deg($angle);
+        } elseif (strtolower($m[2]) === 'rad') {
+            $angle = rad2deg($angle);
         }
         while ($angle < 0) {
             $angle += 360;
         }
         $angle %= 360;
         $angle /= 90;
-        $angle = \round($angle) * 90;
+        $angle = round($angle) * 90;
         $this->properties['IMAGE-ORIENTATION'] = $angle;
     }
     /**
@@ -834,25 +833,25 @@ class NormalizeProperties
      */
     protected function processTextAlignProperty($k, $v)
     {
-        if (\preg_match('/["\'](.){1}["\']/i', $v, $m)) {
-            $d = \array_search($m[1], $this->mpdf->decimal_align);
+        if (preg_match('/["\'](.){1}["\']/i', $v, $m)) {
+            $d = array_search($m[1], $this->mpdf->decimal_align);
             if ($d !== \false) {
                 $this->properties['TEXT-ALIGN'] = $d;
             }
-            if (\preg_match('/(center|left|right)/i', $v, $m)) {
-                $this->properties['TEXT-ALIGN'] .= \strtoupper(\substr($m[1], 0, 1));
+            if (preg_match('/(center|left|right)/i', $v, $m)) {
+                $this->properties['TEXT-ALIGN'] .= strtoupper(substr($m[1], 0, 1));
             } else {
                 $this->properties['TEXT-ALIGN'] .= 'R';
             }
             // default = R
-        } elseif (\preg_match('/["\'](\\\\[a-fA-F0-9]{1,6})["\']/i', $v, $m)) {
-            $utf8 = UtfString::codeHex2utf(\substr($m[1], 1, 6));
-            $d = \array_search($utf8, $this->mpdf->decimal_align);
+        } elseif (preg_match('/["\'](\\\\[a-fA-F0-9]{1,6})["\']/i', $v, $m)) {
+            $utf8 = UtfString::codeHex2utf(substr($m[1], 1, 6));
+            $d = array_search($utf8, $this->mpdf->decimal_align);
             if ($d !== \false) {
                 $this->properties['TEXT-ALIGN'] = $d;
             }
-            if (\preg_match('/(center|left|right)/i', $v, $m)) {
-                $this->properties['TEXT-ALIGN'] .= \strtoupper(\substr($m[1], 0, 1));
+            if (preg_match('/(center|left|right)/i', $v, $m)) {
+                $this->properties['TEXT-ALIGN'] .= strtoupper(substr($m[1], 0, 1));
             } else {
                 $this->properties['TEXT-ALIGN'] .= 'R';
             }
@@ -871,31 +870,31 @@ class NormalizeProperties
      */
     protected function processListStyleProperty($v)
     {
-        if (\preg_match('/none/i', $v, $m)) {
+        if (preg_match('/none/i', $v, $m)) {
             $this->properties['LIST-STYLE-TYPE'] = 'none';
             $this->properties['LIST-STYLE-IMAGE'] = 'none';
         }
-        if (\preg_match('/(lower-roman|upper-roman|lower-latin|lower-alpha|lower-greek|upper-latin|upper-alpha|decimal|disc|circle|square|arabic-indic|bengali|devanagari|gujarati|gurmukhi|kannada|malayalam|oriya|persian|tamil|telugu|thai|urdu|cambodian|khmer|lao|cjk-decimal|hebrew)/i', $v, $m)) {
-            $this->properties['LIST-STYLE-TYPE'] = \strtolower(\trim($m[1]));
-        } elseif (\preg_match('/U\\+([a-fA-F0-9]+)/i', $v, $m)) {
-            $this->properties['LIST-STYLE-TYPE'] = \strtolower(\trim($m[1]));
+        if (preg_match('/(lower-roman|upper-roman|lower-latin|lower-alpha|lower-greek|upper-latin|upper-alpha|decimal|disc|circle|square|arabic-indic|bengali|devanagari|gujarati|gurmukhi|kannada|malayalam|oriya|persian|tamil|telugu|thai|urdu|cambodian|khmer|lao|cjk-decimal|hebrew)/i', $v, $m)) {
+            $this->properties['LIST-STYLE-TYPE'] = strtolower(trim($m[1]));
+        } elseif (preg_match('/U\\+([a-fA-F0-9]+)/i', $v, $m)) {
+            $this->properties['LIST-STYLE-TYPE'] = strtolower(trim($m[1]));
         }
-        if (\preg_match('/url\\([\'\\"]{0,1}(.*?)[\'\\"]{0,1}\\)/i', $v, $m)) {
-            $this->properties['LIST-STYLE-IMAGE'] = \strtolower(\trim($m[1]));
+        if (preg_match('/url\\([\'\\"]{0,1}(.*?)[\'\\"]{0,1}\\)/i', $v, $m)) {
+            $this->properties['LIST-STYLE-IMAGE'] = strtolower(trim($m[1]));
         }
     }
     protected function normalizePageSize($value)
     {
         try {
-            return \array_map(function ($value) {
+            return array_map(function ($value) {
                 return (int) ($value / Mpdf::SCALE);
             }, PageFormat::getSizeFromName($value[0]));
         } catch (\OCA\Libresign\Vendor\Mpdf\MpdfException $e) {
             // noop
         }
-        if (\preg_match('/(auto|portrait|landscape)/', $value[0])) {
-            return \strtoupper($value[0]);
-        } elseif (\count($value) === 1 || \count($value) === 2) {
+        if (preg_match('/(auto|portrait|landscape)/', $value[0])) {
+            return strtoupper($value[0]);
+        } elseif (count($value) === 1 || count($value) === 2) {
             $width = $this->sizeConverter->convert($value[0]);
             $height = $this->sizeConverter->convert(isset($value[1]) ? $value[1] : $value[0]);
             if ($width <= 0 || $height <= 0) {

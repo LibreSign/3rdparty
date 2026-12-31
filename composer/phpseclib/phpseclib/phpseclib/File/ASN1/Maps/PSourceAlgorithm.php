@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * PSourceAlgorithm
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PSourceAlgorithm
 {

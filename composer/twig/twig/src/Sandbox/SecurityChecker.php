@@ -35,7 +35,7 @@ final class SecurityChecker
      * To be removed in 4.0 together with the $sandboxed state: a sandbox
      * environment is permanently sandboxed.
      */
-    public function setSandboxed(bool $sandboxed) : void
+    public function setSandboxed(bool $sandboxed): void
     {
         $this->sandboxed = $sandboxed;
     }
@@ -48,7 +48,7 @@ final class SecurityChecker
      *
      * To be removed in 4.0 together with the legacy stateful mechanisms.
      */
-    public function enterSandbox() : void
+    public function enterSandbox(): void
     {
         ++$this->sandboxDepth;
     }
@@ -57,25 +57,25 @@ final class SecurityChecker
      *
      * To be removed in 4.0 together with the legacy stateful mechanisms.
      */
-    public function leaveSandbox() : void
+    public function leaveSandbox(): void
     {
         --$this->sandboxDepth;
     }
-    public function isSandboxed(?Source $source = null) : bool
+    public function isSandboxed(?Source $source = null): bool
     {
         return $this->sandboxedGlobally || $this->sandboxed || 0 < $this->sandboxDepth || $this->isSourceSandboxed($source);
     }
     /**
      * To be removed in 4.0: only the deprecated SandboxExtension::isSandboxedGlobally() uses it.
      */
-    public function isSandboxedGlobally() : bool
+    public function isSandboxedGlobally(): bool
     {
         return $this->sandboxedGlobally;
     }
     /**
      * To be removed in 4.0 together with the deprecated SourcePolicyInterface.
      */
-    private function isSourceSandboxed(?Source $source) : bool
+    private function isSourceSandboxed(?Source $source): bool
     {
         if (null === $source || null === $this->sourcePolicy) {
             return \false;
@@ -85,11 +85,11 @@ final class SecurityChecker
     /**
      * To be removed in 4.0: a sandbox policy is fixed at construction.
      */
-    public function setSecurityPolicy(SecurityPolicyInterface $policy) : void
+    public function setSecurityPolicy(SecurityPolicyInterface $policy): void
     {
         $this->policy = $policy;
     }
-    public function getSecurityPolicy() : SecurityPolicyInterface
+    public function getSecurityPolicy(): SecurityPolicyInterface
     {
         return $this->policy;
     }
@@ -97,7 +97,7 @@ final class SecurityChecker
      * $source can only be null when called through the deprecated
      * SandboxExtension::checkSecurity() method; type it Source in 4.0.
      */
-    public function checkSecurity(array $tags, array $filters, array $functions, array $tests, ?Source $source) : void
+    public function checkSecurity(array $tags, array $filters, array $functions, array $tests, ?Source $source): void
     {
         if (!$this->isSandboxed($source)) {
             return;
@@ -114,7 +114,7 @@ final class SecurityChecker
             throw $e;
         }
     }
-    public function checkMethodAllowed(mixed $obj, mixed $method, int $lineno = -1, ?Source $source = null) : void
+    public function checkMethodAllowed(mixed $obj, mixed $method, int $lineno = -1, ?Source $source = null): void
     {
         if ($this->isSandboxed($source)) {
             try {
@@ -126,7 +126,7 @@ final class SecurityChecker
             }
         }
     }
-    public function checkPropertyAllowed(mixed $obj, mixed $property, int $lineno = -1, ?Source $source = null) : void
+    public function checkPropertyAllowed(mixed $obj, mixed $property, int $lineno = -1, ?Source $source = null): void
     {
         if ($this->isSandboxed($source)) {
             try {
@@ -141,7 +141,7 @@ final class SecurityChecker
     /**
      * @throws SecurityNotAllowedMethodError
      */
-    public function ensureToStringAllowed(mixed $obj, int $lineno = -1, ?Source $source = null) : mixed
+    public function ensureToStringAllowed(mixed $obj, int $lineno = -1, ?Source $source = null): mixed
     {
         return $this->doEnsureToStringAllowed($obj, $lineno, $source, new \SplObjectStorage());
     }
@@ -150,7 +150,7 @@ final class SecurityChecker
      *
      * @throws SecurityNotAllowedMethodError
      */
-    public function ensureSpreadAllowed(iterable $obj, int $lineno = -1, ?Source $source = null) : array
+    public function ensureSpreadAllowed(iterable $obj, int $lineno = -1, ?Source $source = null): array
     {
         $seen = new \SplObjectStorage();
         if ($obj instanceof \Traversable) {
@@ -160,7 +160,7 @@ final class SecurityChecker
         $this->ensureToStringAllowedForArray($obj, $lineno, $source, $seen);
         return $obj;
     }
-    private function doEnsureToStringAllowed(mixed $obj, int $lineno, ?Source $source, \SplObjectStorage $seen) : mixed
+    private function doEnsureToStringAllowed(mixed $obj, int $lineno, ?Source $source, \SplObjectStorage $seen): mixed
     {
         if (\is_array($obj)) {
             $this->ensureToStringAllowedForArray($obj, $lineno, $source, $seen);
@@ -210,7 +210,7 @@ final class SecurityChecker
     /**
      * Returns the items as an array, or as a rewindable iterator when an array cannot hold all of them with their keys.
      */
-    private static function replay(array $keys, array $values) : iterable
+    private static function replay(array $keys, array $values): iterable
     {
         $array = [];
         foreach ($keys as $i => $key) {
@@ -228,29 +228,29 @@ final class SecurityChecker
             public function __construct(private array $keys, private array $values)
             {
             }
-            public function current() : mixed
+            public function current(): mixed
             {
                 return $this->values[$this->position];
             }
-            public function key() : mixed
+            public function key(): mixed
             {
                 return $this->keys[$this->position];
             }
-            public function next() : void
+            public function next(): void
             {
                 ++$this->position;
             }
-            public function rewind() : void
+            public function rewind(): void
             {
                 $this->position = 0;
             }
-            public function valid() : bool
+            public function valid(): bool
             {
                 return $this->position < \count($this->keys);
             }
         };
     }
-    private function ensureToStringAllowedForArray(array $obj, int $lineno, ?Source $source, \SplObjectStorage $seen, array &$stack = []) : void
+    private function ensureToStringAllowedForArray(array $obj, int $lineno, ?Source $source, \SplObjectStorage $seen, array &$stack = []): void
     {
         foreach ($obj as $k => $v) {
             if (!$v) {

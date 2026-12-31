@@ -5,22 +5,21 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Exception\PdfCoreParsingException;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Exception\PdfCoreStructureException;
-/** @internal */
 class PageInfo
 {
     private PdfDocument $pdfDocument;
     /** @var array<int, PageDescriptor> */
     protected array $pagesInfo = [];
-    public static function new() : self
+    public static function new(): self
     {
         return new self();
     }
-    public function withPdfDocument(PdfDocument $pdfDocument) : self
+    public function withPdfDocument(PdfDocument $pdfDocument): self
     {
         $this->pdfDocument = $pdfDocument;
         return $this;
     }
-    public function acquirePagesInfo() : self
+    public function acquirePagesInfo(): self
     {
         $rootValue = $this->pdfDocument->getTrailerObject()['Root'] ?? null;
         if ($rootValue === null) {
@@ -28,10 +27,10 @@ class PageInfo
         }
         $rootRef = null;
         $rootRef = $rootValue->asObjectReferenceOrNull();
-        if (\is_array($rootRef)) {
+        if (is_array($rootRef)) {
             $rootRef = null;
         }
-        $root = \is_int($rootRef) ? $this->pdfDocument->getObject($rootRef) : null;
+        $root = is_int($rootRef) ? $this->pdfDocument->getObject($rootRef) : null;
         if ($root === null) {
             $root = $this->findFallbackCatalogObject();
         }
@@ -48,7 +47,7 @@ class PageInfo
         if ($pagesValue !== null) {
             $pages = $pagesValue->asObjectReferenceOrNull();
         }
-        if (\is_int($pages)) {
+        if (is_int($pages)) {
             $pagesObjectReachable = \false;
             try {
                 $pagesObjectReachable = $this->pdfDocument->getObject($pages) !== null;
@@ -64,7 +63,7 @@ class PageInfo
         } else {
             $pages = $this->findFallbackPagesRootOid($root->getOid());
         }
-        if (!\is_int($pages)) {
+        if (!is_int($pages)) {
             throw new PdfCoreStructureException('Could not resolve pages root from document catalog.');
         }
         try {
@@ -82,7 +81,7 @@ class PageInfo
      * @param  array<int, mixed>|null  $inheritedSize
      * @return array<int, PageDescriptor>
      */
-    protected function getPageInfo(int $oid, ?array $inheritedSize = null, array $visitedOids = []) : array
+    protected function getPageInfo(int $oid, ?array $inheritedSize = null, array $visitedOids = []): array
     {
         try {
             $object = $this->pdfDocument->getObject($oid);
@@ -94,13 +93,13 @@ class PageInfo
         }
         $pageDescriptors = [];
         $type = $object['Type']?->val();
-        if (!\is_string($type) || $type === '') {
+        if (!is_string($type) || $type === '') {
             throw new PdfCoreStructureException('Invalid page tree node: missing Type for object ' . $oid . '.');
         }
         switch ($type) {
             case 'Pages':
                 $kids = $object['Kids']?->asObjectReferenceOrNull();
-                if (!\is_array($kids)) {
+                if (!is_array($kids)) {
                     $kids = $this->deriveKidsFromParentReference($oid, $visitedOids);
                     if ($kids === []) {
                         throw new PdfCoreStructureException('Could not resolve Kids list for page tree object ' . $oid . '.');
@@ -109,7 +108,7 @@ class PageInfo
                 $currentSize = $inheritedSize;
                 if (isset($object['MediaBox'])) {
                     $mediaBox = $object['MediaBox']->val();
-                    if (\is_array($mediaBox)) {
+                    if (is_array($mediaBox)) {
                         $currentSize = $mediaBox;
                     }
                 }
@@ -119,12 +118,12 @@ class PageInfo
                         continue;
                     }
                     $descriptors = $this->getPageInfo((int) $kid, $currentSize, $visitedOids);
-                    \array_push($pageDescriptors, ...$descriptors);
+                    array_push($pageDescriptors, ...$descriptors);
                 }
                 break;
             case 'Page':
                 $pageSize = $inheritedSize ?? [];
-                if (isset($object['MediaBox']) && \is_array($object['MediaBox']->val())) {
+                if (isset($object['MediaBox']) && is_array($object['MediaBox']->val())) {
                     $pageSize = $object['MediaBox']->val();
                 }
                 return [new PageDescriptor($oid, $pageSize)];
@@ -133,7 +132,7 @@ class PageInfo
         }
         return $pageDescriptors;
     }
-    private function findFallbackCatalogObject() : ?PDFObject
+    private function findFallbackCatalogObject(): ?PDFObject
     {
         foreach ($this->discoverObjects() as $candidate) {
             $type = $candidate['Type']?->val();
@@ -141,14 +140,14 @@ class PageInfo
                 return $candidate;
             }
             $pagesRef = $candidate['Pages']?->asObjectReferenceOrNull();
-            $hasPagesReference = \is_int($pagesRef) || \is_array($pagesRef) && $pagesRef !== [];
+            $hasPagesReference = is_int($pagesRef) || is_array($pagesRef) && $pagesRef !== [];
             if (($type === null || $type === '') && $hasPagesReference) {
                 return $candidate;
             }
         }
         return null;
     }
-    private function findFallbackPagesRootOid(int $catalogOid) : ?int
+    private function findFallbackPagesRootOid(int $catalogOid): ?int
     {
         $fallback = null;
         foreach ($this->discoverObjects() as $candidate) {
@@ -159,14 +158,14 @@ class PageInfo
                 $fallback = $candidate->getOid();
             }
             $parentRef = $candidate['Parent']?->asObjectReferenceOrNull();
-            if (\is_int($parentRef) && $parentRef === $catalogOid) {
+            if (is_int($parentRef) && $parentRef === $catalogOid) {
                 return $candidate->getOid();
             }
         }
         return $fallback;
     }
     /** @return array<int, PageDescriptor> */
-    private function deriveLoosePageDescriptors() : array
+    private function deriveLoosePageDescriptors(): array
     {
         $descriptors = [];
         foreach ($this->discoverObjects() as $candidate) {
@@ -177,28 +176,28 @@ class PageInfo
                 continue;
             }
             $mediaBox = $candidate['MediaBox']?->val();
-            $pageSize = \is_array($mediaBox) ? $mediaBox : [];
+            $pageSize = is_array($mediaBox) ? $mediaBox : [];
             $descriptors[] = new PageDescriptor($candidate->getOid(), $pageSize);
         }
-        \usort($descriptors, static fn(PageDescriptor $left, PageDescriptor $right): int => $left->id <=> $right->id);
+        usort($descriptors, static fn(PageDescriptor $left, PageDescriptor $right): int => $left->id <=> $right->id);
         return $descriptors;
     }
     /** @return array<int, int> */
-    private function deriveKidsFromParentReference(int $parentOid, array $visitedOids) : array
+    private function deriveKidsFromParentReference(int $parentOid, array $visitedOids): array
     {
         $kids = [];
         foreach ($this->discoverObjects() as $candidate) {
             $childOid = $candidate->getOid();
             $parentRef = $candidate['Parent']?->asObjectReferenceOrNull();
-            if (\is_int($parentRef) && $parentRef === $parentOid) {
+            if (is_int($parentRef) && $parentRef === $parentOid) {
                 $kids[] = $childOid;
             }
         }
-        \sort($kids);
+        sort($kids);
         return $kids;
     }
     /** @return array<int, PDFObject> */
-    private function discoverObjects() : array
+    private function discoverObjects(): array
     {
         $objects = $this->pdfDocument->getPdfObjects();
         $xrefTable = $this->pdfDocument->getXrefTable();
@@ -222,7 +221,7 @@ class PageInfo
      * @param  array<int, PDFObject>  $objects
      * @return array<int, PDFObject>
      */
-    private function discoverObjectsFromRawBuffer(array $objects) : array
+    private function discoverObjectsFromRawBuffer(array $objects): array
     {
         if (!$this->pdfDocument->hasBuffer()) {
             return $objects;
@@ -231,7 +230,7 @@ class PageInfo
         if ($buffer === '') {
             return $objects;
         }
-        if (\preg_match_all('/(?:^|[\\r\\n\\x00])(\\d+)\\s+(\\d+)\\s+obj\\b/m', $buffer, $matches, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE) === 0) {
+        if (preg_match_all('/(?:^|[\r\n\x00])(\d+)\s+(\d+)\s+obj\b/m', $buffer, $matches, \PREG_SET_ORDER | \PREG_OFFSET_CAPTURE) === 0) {
             return $objects;
         }
         foreach ($matches as $match) {
@@ -252,13 +251,13 @@ class PageInfo
         }
         return $objects;
     }
-    public function getPageSize(int|PDFObject $page) : ?array
+    public function getPageSize(int|PDFObject $page): ?array
     {
-        if (\is_int($page)) {
+        if (is_int($page)) {
             if ($page < 0) {
                 return null;
             }
-            if ($page >= \count($this->pagesInfo)) {
+            if ($page >= count($this->pagesInfo)) {
                 return null;
             }
             return $this->pagesInfo[$page]->size;
@@ -270,12 +269,12 @@ class PageInfo
         }
         return null;
     }
-    public function getPage(int $i) : ?PDFObject
+    public function getPage(int $i): ?PDFObject
     {
         if ($i < 0) {
             return null;
         }
-        if ($i >= \count($this->pagesInfo)) {
+        if ($i >= count($this->pagesInfo)) {
             return null;
         }
         return $this->pdfDocument->getObject($this->pagesInfo[$i]->id);

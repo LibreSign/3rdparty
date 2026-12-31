@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Attribute\YieldReady;
  * Represents an empty node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 final class EmptyNode extends Node
@@ -24,7 +23,7 @@ final class EmptyNode extends Node
     {
         parent::__construct([], [], $lineno);
     }
-    public function setNode(string $name, Node $node) : void
+    public function setNode(string $name, Node $node): void
     {
         throw new \LogicException('EmptyNode cannot have children.');
     }

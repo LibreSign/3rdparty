@@ -22,14 +22,18 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * JWK Formatted RSA Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class JWK extends Progenitor
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         $key = parent::loadHelper($key);
         if ($key->kty != 'RSA') {
@@ -38,7 +42,7 @@ abstract class JWK extends Progenitor
         $count = $publicCount = 0;
         $vars = ['n', 'e', 'd', 'p', 'q', 'dp', 'dq', 'qi'];
         foreach ($vars as $var) {
-            if (!isset($key->{$var}) || !\is_string($key->{$var})) {
+            if (!isset($key->{$var}) || !is_string($key->{$var})) {
                 continue;
             }
             $count++;
@@ -71,7 +75,7 @@ abstract class JWK extends Progenitor
                     $components['coefficients'][2] = $value;
             }
         }
-        if ($count == \count($vars)) {
+        if ($count == count($vars)) {
             // @phpstan-ignore variable.undefined ($count reaching 8 means every loop iteration above assigned a $components entry.)
             return $components + ['isPublicKey' => \false];
         }
@@ -84,12 +88,26 @@ abstract class JWK extends Progenitor
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $n,
+        BigInteger $e,
+        #[\SensitiveParameter]
+        BigInteger $d,
+        #[\SensitiveParameter]
+        array $primes,
+        #[\SensitiveParameter]
+        array $exponents,
+        #[\SensitiveParameter]
+        array $coefficients,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         if (isset($password)) {
             throw new InvalidArgumentException('JWK private keys do not support encryption');
         }
-        if (\count($primes) != 2) {
+        if (count($primes) != 2) {
             throw new InvalidArgumentException('JWK does not support multi-prime RSA keys');
         }
         $key = ['kty' => 'RSA', 'n' => Strings::base64url_encode($n->toBytes()), 'e' => Strings::base64url_encode($e->toBytes()), 'd' => Strings::base64url_encode($d->toBytes()), 'p' => Strings::base64url_encode($primes[1]->toBytes()), 'q' => Strings::base64url_encode($primes[2]->toBytes()), 'dp' => Strings::base64url_encode($exponents[1]->toBytes()), 'dq' => Strings::base64url_encode($exponents[2]->toBytes()), 'qi' => Strings::base64url_encode($coefficients[2]->toBytes())];
@@ -98,7 +116,7 @@ abstract class JWK extends Progenitor
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
+    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []): string
     {
         $key = ['kty' => 'RSA', 'n' => Strings::base64url_encode($n->toBytes()), 'e' => Strings::base64url_encode($e->toBytes())];
         return self::wrapKey($key, $options);

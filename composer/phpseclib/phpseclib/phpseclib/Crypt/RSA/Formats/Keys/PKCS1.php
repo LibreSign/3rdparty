@@ -30,18 +30,22 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PKCS#1 Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS1 extends Progenitor
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         $components = match (\true) {
-            \str_contains($key, 'PUBLIC') => ['isPublicKey' => \true],
-            \str_contains($key, 'PRIVATE') => ['isPrivateKey' => \false],
+            str_contains($key, 'PUBLIC') => ['isPublicKey' => \true],
+            str_contains($key, 'PRIVATE') => ['isPrivateKey' => \false],
             default => [],
         };
         $key = parent::loadHelper($key, $password);
@@ -52,7 +56,7 @@ abstract class PKCS1 extends Progenitor
         } catch (\Exception) {
             $key = null;
         }
-        if (\is_array($key)) {
+        if (is_array($key)) {
             $components += ['modulus' => $key['modulus'], 'publicExponent' => $key['publicExponent'], 'privateExponent' => $key['privateExponent'], 'primes' => [1 => $key['prime1'], $key['prime2']], 'exponents' => [1 => $key['exponent1'], $key['exponent2']], 'coefficients' => [2 => $key['coefficient']]];
             if ($key['version'] == 'multi') {
                 foreach ($key['otherPrimeInfos'] as $primeInfo) {
@@ -72,7 +76,7 @@ abstract class PKCS1 extends Progenitor
             if ($val instanceof BigInteger) {
                 $val = self::makePositive($val);
             }
-            if (\is_array($val)) {
+            if (is_array($val)) {
                 foreach ($val as &$subval) {
                     if ($subval instanceof BigInteger) {
                         $subval = self::makePositive($subval);
@@ -85,9 +89,23 @@ abstract class PKCS1 extends Progenitor
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $n,
+        BigInteger $e,
+        #[\SensitiveParameter]
+        BigInteger $d,
+        #[\SensitiveParameter]
+        array $primes,
+        #[\SensitiveParameter]
+        array $exponents,
+        #[\SensitiveParameter]
+        array $coefficients,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
-        $num_primes = \count($primes);
+        $num_primes = count($primes);
         $key = ['version' => $num_primes == 2 ? 'two-prime' : 'multi', 'modulus' => $n, 'publicExponent' => $e, 'privateExponent' => $d, 'prime1' => $primes[1], 'prime2' => $primes[2], 'exponent1' => $exponents[1], 'exponent2' => $exponents[2], 'coefficient' => $coefficients[2]];
         for ($i = 3; $i <= $num_primes; $i++) {
             $key['otherPrimeInfos'][] = ['prime' => $primes[$i], 'exponent' => $exponents[$i], 'coefficient' => $coefficients[$i]];
@@ -98,7 +116,7 @@ abstract class PKCS1 extends Progenitor
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
+    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []): string
     {
         $key = ['modulus' => $n, 'publicExponent' => $e];
         $key = ASN1::encodeDER($key, Maps\RSAPublicKey::MAP);
@@ -107,7 +125,7 @@ abstract class PKCS1 extends Progenitor
     /**
      * Negative numbers make no sense in RSA so convert them to positiveAdd commentMore actions
      */
-    private static function makePositive(BigInteger $x) : BigInteger
+    private static function makePositive(BigInteger $x): BigInteger
     {
         return $x->isNegative() ? new BigInteger($x->toBytes(\true), 256) : $x;
     }

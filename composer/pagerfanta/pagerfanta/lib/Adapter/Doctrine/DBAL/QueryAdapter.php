@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Adapter\AdapterInterface;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class QueryAdapter implements AdapterInterface
 {
@@ -31,7 +30,7 @@ class QueryAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         $qb = $this->prepareCountQueryBuilder();
         return (int) $qb->executeQuery()->fetchOne();
@@ -42,12 +41,12 @@ class QueryAdapter implements AdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         $qb = clone $this->queryBuilder;
         return $qb->setMaxResults($length)->setFirstResult($offset)->executeQuery()->fetchAllAssociative();
     }
-    private function prepareCountQueryBuilder() : QueryBuilder
+    private function prepareCountQueryBuilder(): QueryBuilder
     {
         $qb = clone $this->queryBuilder;
         $callable = $this->countQueryBuilderModifier;

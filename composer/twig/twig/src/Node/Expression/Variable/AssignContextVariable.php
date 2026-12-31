@@ -11,7 +11,6 @@
 namespace OCA\Libresign\Vendor\Twig\Node\Expression\Variable;
 
 use OCA\Libresign\Vendor\Twig\Node\Expression\AssignNameExpression;
-/** @internal */
 final class AssignContextVariable extends AssignNameExpression
 {
 }

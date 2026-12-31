@@ -13,7 +13,7 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types\BaseType;
 final class Asn1NodeReader
 {
     /** @return list<array<array-key, mixed>> */
-    public function decode(string $encoded) : array
+    public function decode(string $encoded): array
     {
         return $this->normalize(ASN1::decodeBER($encoded));
     }
@@ -21,20 +21,20 @@ final class Asn1NodeReader
      * @param list<array<array-key, mixed>> $nodes
      * @return \Generator<array<array-key, mixed>>
      */
-    public function walk(array $nodes) : \Generator
+    public function walk(array $nodes): \Generator
     {
         $pending = $nodes;
         while ($pending !== []) {
-            $node = \array_shift($pending);
-            (yield $node);
-            \array_unshift($pending, ...$this->children($node['content'] ?? null));
+            $node = array_shift($pending);
+            yield $node;
+            array_unshift($pending, ...$this->children($node['content'] ?? null));
         }
     }
     /** @return list<array<array-key, mixed>> */
-    public function children(mixed $content) : array
+    public function children(mixed $content): array
     {
-        if (\is_array($content)) {
-            return \array_values(\array_filter($content, 'is_array'));
+        if (is_array($content)) {
+            return array_values(array_filter($content, 'is_array'));
         }
         if (!$content instanceof Constructed) {
             return [];
@@ -42,15 +42,15 @@ final class Asn1NodeReader
         $children = [];
         $encoded = $content->getEncodedWithoutHeader();
         $offset = 0;
-        while ($offset < \strlen($encoded)) {
+        while ($offset < strlen($encoded)) {
             try {
-                $child = ASN1::decodeBER(\substr($encoded, $offset));
+                $child = ASN1::decodeBER(substr($encoded, $offset));
             } catch (UnexpectedValueException) {
                 break;
             }
             $headerLength = $child['headerlength'] ?? null;
             $length = $child['length'] ?? null;
-            if (!\is_int($headerLength) || !\is_int($length)) {
+            if (!is_int($headerLength) || !is_int($length)) {
                 break;
             }
             $children[] = $child;
@@ -59,7 +59,7 @@ final class Asn1NodeReader
         return $children;
     }
     /** @param array<array-key, mixed> $node */
-    public function content(array $node) : array|Constructed|string|null
+    public function content(array $node): array|Constructed|string|null
     {
         if (!isset($node['content'])) {
             return null;
@@ -69,22 +69,22 @@ final class Asn1NodeReader
         }
         if ($node['content'] instanceof BaseType) {
             $content = ASN1::convertToPrimitive($node['content']);
-            return \is_string($content) ? $content : null;
+            return is_string($content) ? $content : null;
         }
-        return \is_array($node['content']) || \is_string($node['content']) ? $node['content'] : null;
+        return is_array($node['content']) || is_string($node['content']) ? $node['content'] : null;
     }
     /** @param array<array-key, mixed> $node */
-    public function type(array $node) : ?int
+    public function type(array $node): ?int
     {
-        return isset($node['type']) && \is_int($node['type']) ? $node['type'] : null;
+        return isset($node['type']) && is_int($node['type']) ? $node['type'] : null;
     }
-    public function matchesOid(mixed $candidate, string $expected) : bool
+    public function matchesOid(mixed $candidate, string $expected): bool
     {
-        return \is_string($candidate) && ASN1::getOIDFromName($candidate) === ASN1::getOIDFromName($expected);
+        return is_string($candidate) && ASN1::getOIDFromName($candidate) === ASN1::getOIDFromName($expected);
     }
     /** @return list<array<array-key, mixed>> */
-    private function normalize(array $decoded) : array
+    private function normalize(array $decoded): array
     {
-        return isset($decoded['type']) ? [$decoded] : \array_values(\array_filter($decoded, 'is_array'));
+        return isset($decoded['type']) ? [$decoded] : array_values(array_filter($decoded, 'is_array'));
     }
 }

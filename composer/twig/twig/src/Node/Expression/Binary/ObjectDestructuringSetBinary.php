@@ -41,7 +41,7 @@ class ObjectDestructuringSetBinary extends AbstractBinary
         }
         parent::__construct($left, $right, $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         $var = '$' . $compiler->getVarName();
@@ -67,7 +67,7 @@ class ObjectDestructuringSetBinary extends AbstractBinary
         }
         $compiler->raw('], ' . $var . ' = null][0]');
     }
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('=');
     }

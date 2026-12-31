@@ -10,7 +10,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * Country.
  *
  * @final
- * @internal
  */
 class Postal implements \JsonSerializable
 {
@@ -41,7 +40,7 @@ class Postal implements \JsonSerializable
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = [];
         if ($this->code !== null) {

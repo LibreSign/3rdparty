@@ -14,32 +14,31 @@ use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
  * PDF fixture, then independently classified by pyHanko's diff policy.
  *
  * These are structural DocMDP expectations; certificate trust is orthogonal.
- * @internal
  */
 final class DocMdpCorpusTest extends TestCase
 {
     /**
      * @return iterable<string,array{string,bool}>
      */
-    public static function certifiedPdfCases() : iterable
+    public static function certifiedPdfCases(): iterable
     {
-        (yield 'P1 certified without updates' => ['pyhanko-p1-certified.pdf', \false]);
-        (yield 'P1 with genuine DSS' => ['pyhanko-p1-dss.pdf', \true]);
-        (yield 'P1 DSS introducing an Info dictionary' => ['pyhanko-p1-noinfo-dss.pdf', \true]);
-        (yield 'P1 with genuine VRI and DSS' => ['pyhanko-p1-dss-vri.pdf', \true]);
-        (yield 'P1 with document timestamp' => ['pyhanko-p1-timestamp.pdf', \true]);
-        (yield 'P1 with unauthorized catalog action' => ['pyhanko-p1-action.pdf', \false]);
-        (yield 'P1 with DSS and unauthorized action' => ['pyhanko-p1-dss-action.pdf', \false]);
-        (yield 'P1 with DSS and invalid VRI value' => ['pyhanko-p1-dss-invalid-vri-null.pdf', \false]);
-        (yield 'P1 with DSS and invalid VRI entry' => ['pyhanko-p1-dss-invalid-vri-dict.pdf', \false]);
-        (yield 'P2 with genuine DSS' => ['pyhanko-p2-dss.pdf', \true]);
-        (yield 'P3 with genuine DSS' => ['pyhanko-p3-dss.pdf', \true]);
+        yield 'P1 certified without updates' => ['pyhanko-p1-certified.pdf', \false];
+        yield 'P1 with genuine DSS' => ['pyhanko-p1-dss.pdf', \true];
+        yield 'P1 DSS introducing an Info dictionary' => ['pyhanko-p1-noinfo-dss.pdf', \true];
+        yield 'P1 with genuine VRI and DSS' => ['pyhanko-p1-dss-vri.pdf', \true];
+        yield 'P1 with document timestamp' => ['pyhanko-p1-timestamp.pdf', \true];
+        yield 'P1 with unauthorized catalog action' => ['pyhanko-p1-action.pdf', \false];
+        yield 'P1 with DSS and unauthorized action' => ['pyhanko-p1-dss-action.pdf', \false];
+        yield 'P1 with DSS and invalid VRI value' => ['pyhanko-p1-dss-invalid-vri-null.pdf', \false];
+        yield 'P1 with DSS and invalid VRI entry' => ['pyhanko-p1-dss-invalid-vri-dict.pdf', \false];
+        yield 'P2 with genuine DSS' => ['pyhanko-p2-dss.pdf', \true];
+        yield 'P3 with genuine DSS' => ['pyhanko-p3-dss.pdf', \true];
     }
     #[DataProvider('certifiedPdfCases')]
-    public function testOnlyAllowsDocumentValidationUpdates(string $file, bool $expected) : void
+    public function testOnlyAllowsDocumentValidationUpdates(string $file, bool $expected): void
     {
         $path = __DIR__ . '/../../../Fixtures/docmdp/' . $file;
-        $content = \file_get_contents($path);
+        $content = file_get_contents($path);
         self::assertIsString($content, $file);
         $signatures = (new PdfSignatureExtractor())->extractFromString($content);
         self::assertNotEmpty($signatures, $file);

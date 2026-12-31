@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * ConnectionClosedException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class ConnectionClosedException extends UnexpectedValueException
 {

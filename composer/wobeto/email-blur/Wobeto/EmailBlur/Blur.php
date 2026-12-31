@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Wobeto\EmailBlur;
 
 use http\Exception\InvalidArgumentException;
-/** @internal */
 class Blur
 {
     protected string $email;
@@ -11,7 +10,7 @@ class Blur
     protected bool $show_domain = \false;
     public function __construct(string $email)
     {
-        if (!\filter_var($email, \FILTER_VALIDATE_EMAIL)) {
+        if (!filter_var($email, \FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('E-mail is invalid');
         }
         $this->email = $email;
@@ -28,22 +27,22 @@ class Blur
     }
     public function make()
     {
-        list($prefix, $domain) = \explode('@', $this->email);
+        list($prefix, $domain) = explode('@', $this->email);
         $prefix = $this->maskEmailPrefix($prefix);
         if ($this->show_domain === \false) {
             $domain = $this->maskEmailDomain($domain);
         }
         return $prefix . '@' . $domain;
     }
-    private function maskEmailPrefix(string $prefix) : string
+    private function maskEmailPrefix(string $prefix): string
     {
-        $length = \strlen($prefix) > 3 ? 3 : 1;
-        return \substr($prefix, 0, $length) . \str_repeat('*', $this->total_mask);
+        $length = strlen($prefix) > 3 ? 3 : 1;
+        return substr($prefix, 0, $length) . str_repeat('*', $this->total_mask);
     }
-    private function maskEmailDomain(string $domain) : string
+    private function maskEmailDomain(string $domain): string
     {
-        $domain = \explode('.', $domain);
-        \array_shift($domain);
-        return \str_repeat('*', $this->total_mask) . '.' . \implode('.', $domain);
+        $domain = explode('.', $domain);
+        array_shift($domain);
+        return str_repeat('*', $this->total_mask) . '.' . implode('.', $domain);
     }
 }

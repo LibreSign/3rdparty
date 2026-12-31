@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\Time
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\CmsSignedData;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\X509PathValidator;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\SignatureTrustVerification;
-/** @internal */
 final readonly class OpenSslSignatureTrustVerifier implements TimeAwareSignatureTrustVerifierInterface
 {
     public function __construct(
@@ -24,18 +23,18 @@ final readonly class OpenSslSignatureTrustVerifier implements TimeAwareSignature
     )
     {
     }
-    public function verify(string $signatureHex, SignatureValidationOptionsDto $options) : SignatureTrustVerification
+    public function verify(string $signatureHex, SignatureValidationOptionsDto $options): SignatureTrustVerification
     {
         return $this->verifyChain($signatureHex, $options, null);
     }
     /**
      * Validates the chain at $validationTime (e.g. a timestamp's genTime) instead of now.
      */
-    public function verifyAt(string $signatureHex, SignatureValidationOptionsDto $options, \DateTimeImmutable $validationTime) : SignatureTrustVerification
+    public function verifyAt(string $signatureHex, SignatureValidationOptionsDto $options, \DateTimeImmutable $validationTime): SignatureTrustVerification
     {
         return $this->verifyChain($signatureHex, $options, $validationTime);
     }
-    private function verifyChain(string $signatureHex, SignatureValidationOptionsDto $options, ?\DateTimeImmutable $validationTime) : SignatureTrustVerification
+    private function verifyChain(string $signatureHex, SignatureValidationOptionsDto $options, ?\DateTimeImmutable $validationTime): SignatureTrustVerification
     {
         if (!$options->checkTrustChain) {
             return new SignatureTrustVerification(\true);
@@ -52,40 +51,40 @@ final readonly class OpenSslSignatureTrustVerifier implements TimeAwareSignature
         if ($signerIndex === null) {
             return new SignatureTrustVerification(\false, 'Could not identify signer certificate from CMS payload.');
         }
-        $trustStoreContents = @\file_get_contents($trustStore);
-        $trustedDer = \is_string($trustStoreContents) ? X509PathValidator::certificatesFromBundle($trustStoreContents) : [];
+        $trustStoreContents = @file_get_contents($trustStore);
+        $trustedDer = is_string($trustStoreContents) ? X509PathValidator::certificatesFromBundle($trustStoreContents) : [];
         $untrustedDer = $certificatesDer;
         unset($untrustedDer[$signerIndex]);
         $error = $this->pathValidator->validate($certificatesDer[$signerIndex], $untrustedDer, $trustedDer, $validationTime ?? new \DateTimeImmutable());
         return new SignatureTrustVerification($error === null, $error);
     }
-    private function resolveTrustStore(SignatureValidationOptionsDto $options) : ?string
+    private function resolveTrustStore(SignatureValidationOptionsDto $options): ?string
     {
         $explicitPath = $options->trustStorePath;
         if ($explicitPath !== null) {
-            return \is_file($explicitPath) ? $explicitPath : null;
+            return is_file($explicitPath) ? $explicitPath : null;
         }
         if ($options->policy === 'br-iti') {
-            $directory = $options->trustAnchorsDirectory ?? \rtrim(\sys_get_temp_dir(), '/') . '/signer-php/trust-anchors';
+            $directory = $options->trustAnchorsDirectory ?? rtrim(sys_get_temp_dir(), '/') . '/signer-php/trust-anchors';
             $urls = $options->trustAnchorsUrls ?? [];
             if ($urls !== []) {
                 $bundle = $this->trustAnchorBundleProvider->resolveBundle($directory, $urls);
-                if ($bundle !== null && \is_file($bundle)) {
+                if ($bundle !== null && is_file($bundle)) {
                     return $bundle;
                 }
             }
             // The ICP-Brasil policy must not silently substitute unrelated system trust anchors.
             return null;
         }
-        $locations = \openssl_get_cert_locations();
+        $locations = openssl_get_cert_locations();
         $configuredFile = $locations['ini_cafile'] ?? '';
         if ($configuredFile !== '') {
             // An administrator's explicit CA configuration is authoritative; do not widen trust on failure.
-            return \is_file($configuredFile) ? $configuredFile : null;
+            return is_file($configuredFile) ? $configuredFile : null;
         }
         $candidates = ['/etc/ssl/certs/ca-certificates.crt', '/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/ca-bundle.pem', $locations['default_cert_file'] ?? '', '/etc/ssl/cert.pem'];
         foreach ($candidates as $candidate) {
-            if (\is_file($candidate)) {
+            if (is_file($candidate)) {
                 return $candidate;
             }
         }
@@ -98,7 +97,7 @@ final readonly class OpenSslSignatureTrustVerifier implements TimeAwareSignature
      *
      * @param  array<int, string>  $certificatesDer
      */
-    private function signerCertificateIndex(string $signatureHex, array $certificatesDer) : ?int
+    private function signerCertificateIndex(string $signatureHex, array $certificatesDer): ?int
     {
         try {
             $signerInfo = CmsSignedData::fromHex($signatureHex)->signerInfos[0] ?? null;
@@ -119,11 +118,11 @@ final readonly class OpenSslSignatureTrustVerifier implements TimeAwareSignature
         }
         return $match;
     }
-    private function derToPem(string $der) : ?string
+    private function derToPem(string $der): ?string
     {
         if ($der === '') {
             return null;
         }
-        return "-----BEGIN CERTIFICATE-----\n" . \chunk_split(\base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
+        return "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
     }
 }

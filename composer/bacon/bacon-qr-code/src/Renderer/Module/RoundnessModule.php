@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\BaconQrCode\Renderer\Module\EdgeIterator\EdgeIterator;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\Path\Path;
 /**
  * Rounds the corners of module groups.
- * @internal
  */
 final class RoundnessModule implements ModuleInterface
 {
@@ -23,12 +22,12 @@ final class RoundnessModule implements ModuleInterface
         }
         $this->intensity = $intensity / 2;
     }
-    public function createPath(ByteMatrix $matrix) : Path
+    public function createPath(ByteMatrix $matrix): Path
     {
         $path = new Path();
         foreach (new EdgeIterator($matrix) as $edge) {
             $points = $edge->getSimplifiedPoints();
-            $length = \count($points);
+            $length = count($points);
             $currentPoint = $points[0];
             $nextPoint = $points[1];
             $horizontal = $currentPoint[1] === $nextPoint[1];

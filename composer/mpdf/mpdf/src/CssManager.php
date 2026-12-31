@@ -6,7 +6,6 @@ use OCA\Libresign\Vendor\Mpdf\Css\CssMerger;
 use OCA\Libresign\Vendor\Mpdf\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\Mpdf\Utils\Arrays;
 use OCA\Libresign\Vendor\Mpdf\Css\CssParser;
-/** @internal */
 class CssManager
 {
     /**
@@ -107,7 +106,7 @@ class CssManager
      */
     public function readCss($html)
     {
-        if (!\is_array($this->cascadeCSS)) {
+        if (!is_array($this->cascadeCSS)) {
             $this->cascadeCSS = [];
         }
         $html = $this->cssParser->parse($html);

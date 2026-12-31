@@ -23,30 +23,29 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * SSH2 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class SSH2
 {
     /**
      * Loads a signature
      */
-    public static function load(string $sig) : array
+    public static function load(string $sig): array
     {
         $result = Strings::unpackSSH2('ss', $sig);
         [$type, $blob] = $result;
-        if ($type != 'ssh-dss' || \strlen($blob) != 40) {
+        if ($type != 'ssh-dss' || strlen($blob) != 40) {
             throw new UnexpectedValueException('Both R and S must be less than or equal to 20 bytes in length');
         }
-        return ['r' => new BigInteger(\substr($blob, 0, 20), 256), 's' => new BigInteger(\substr($blob, 20), 256)];
+        return ['r' => new BigInteger(substr($blob, 0, 20), 256), 's' => new BigInteger(substr($blob, 20), 256)];
     }
     /**
      * Returns a signature in the appropriate format
      */
-    public static function save(BigInteger $r, BigInteger $s) : string
+    public static function save(BigInteger $r, BigInteger $s): string
     {
         if ($r->getLength() > 160 || $s->getLength() > 160) {
             throw new LengthException('Both R and S must be less than or equal to 20 bytes in length');
         }
-        return Strings::packSSH2('ss', 'ssh-dss', \str_pad($r->toBytes(), 20, "\x00", \STR_PAD_LEFT) . \str_pad($s->toBytes(), 20, "\x00", \STR_PAD_LEFT));
+        return Strings::packSSH2('ss', 'ssh-dss', str_pad($r->toBytes(), 20, "\x00", \STR_PAD_LEFT) . str_pad($s->toBytes(), 20, "\x00", \STR_PAD_LEFT));
     }
 }

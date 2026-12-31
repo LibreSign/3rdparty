@@ -37,7 +37,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Encoding\PostScriptGlyphs;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Exception\EncodingNotFoundException;
 /**
  * Class Encoding
- * @internal
  */
 class Encoding extends PDFObject
 {
@@ -87,7 +86,7 @@ class Encoding extends PDFObject
             }
         }
     }
-    public function getDetails(bool $deep = \true) : array
+    public function getDetails(bool $deep = \true): array
     {
         $details = [];
         $details['BaseEncoding'] = $this->has('BaseEncoding') ? (string) $this->get('BaseEncoding') : 'Ansi';
@@ -95,7 +94,7 @@ class Encoding extends PDFObject
         $details += parent::getDetails($deep);
         return $details;
     }
-    public function translateChar($dec) : ?int
+    public function translateChar($dec): ?int
     {
         if (isset($this->mapping[$dec])) {
             $dec = $this->mapping[$dec];
@@ -107,13 +106,13 @@ class Encoding extends PDFObject
      *
      * @throws \Exception On PHP 7.4+ an exception is thrown if encoding class doesn't exist.
      */
-    public function __toString() : string
+    public function __toString(): string
     {
         try {
             return $this->getEncodingClass();
         } catch (\Exception $e) {
             // prior to PHP 7.4 toString has to return an empty string.
-            if (\version_compare(\PHP_VERSION, '7.4.0', '<')) {
+            if (version_compare(\PHP_VERSION, '7.4.0', '<')) {
                 return '';
             }
             throw $e;
@@ -122,16 +121,16 @@ class Encoding extends PDFObject
     /**
      * @throws EncodingNotFoundException
      */
-    protected function getEncodingClass() : string
+    protected function getEncodingClass(): string
     {
         // Load reference table charset.
-        $baseEncoding = \preg_replace('/[^A-Z0-9]/is', '', $this->get('BaseEncoding')->getContent());
+        $baseEncoding = preg_replace('/[^A-Z0-9]/is', '', $this->get('BaseEncoding')->getContent());
         // Check for empty BaseEncoding field value
         if (!\is_string($baseEncoding) || 0 == \strlen($baseEncoding)) {
             $baseEncoding = 'StandardEncoding';
         }
         $className = '\\OCA\\Libresign\\Vendor\\Smalot\\PdfParser\\Encoding\\' . $baseEncoding;
-        if (!\class_exists($className)) {
+        if (!class_exists($className)) {
             throw new EncodingNotFoundException('Missing encoding data for: "' . $baseEncoding . '".');
         }
         return $className;

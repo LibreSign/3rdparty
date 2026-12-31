@@ -48,7 +48,6 @@ use OCA\Libresign\Vendor\MaxMind\WebService\Client as WsClient;
  * If the request fails, the client class throws an exception.
  *
  * @final
- * @internal
  */
 class Client implements ProviderInterface
 {
@@ -101,7 +100,7 @@ class Client implements ProviderInterface
         $options['userAgent'] = $this->userAgent();
         $this->client = new WsClient($accountId, $licenseKey, $options);
     }
-    private function userAgent() : string
+    private function userAgent(): string
     {
         return 'GeoIP2-API/' . self::VERSION;
     }
@@ -132,7 +131,7 @@ class Client implements ProviderInterface
      * @throws \RuntimeException         with web-service-common 0.11.1, if the cURL version
      *                                   cannot be determined or the cURL handle cannot be initialized
      */
-    public function city(string $ipAddress = 'me') : City
+    public function city(string $ipAddress = 'me'): City
     {
         return $this->responseFor('city', City::class, $ipAddress);
     }
@@ -163,7 +162,7 @@ class Client implements ProviderInterface
      * @throws \RuntimeException         with web-service-common 0.11.1, if the cURL version
      *                                   cannot be determined or the cURL handle cannot be initialized
      */
-    public function country(string $ipAddress = 'me') : Country
+    public function country(string $ipAddress = 'me'): Country
     {
         return $this->responseFor('country', Country::class, $ipAddress);
     }
@@ -195,7 +194,7 @@ class Client implements ProviderInterface
      * @throws \RuntimeException         with web-service-common 0.11.1, if the cURL version
      *                                   cannot be determined or the cURL handle cannot be initialized
      */
-    public function insights(string $ipAddress = 'me') : Insights
+    public function insights(string $ipAddress = 'me'): Insights
     {
         return $this->responseFor('insights', Insights::class, $ipAddress);
     }
@@ -219,12 +218,12 @@ class Client implements ProviderInterface
      *
      * @return TModel the corresponding model object, matching the passed class string
      */
-    private function responseFor(string $endpoint, string $class, string $ipAddress) : City|Country|Insights
+    private function responseFor(string $endpoint, string $class, string $ipAddress): City|Country|Insights
     {
-        if ($ipAddress !== 'me' && !\filter_var($ipAddress, \FILTER_VALIDATE_IP)) {
+        if ($ipAddress !== 'me' && !filter_var($ipAddress, \FILTER_VALIDATE_IP)) {
             throw new \InvalidArgumentException("The value \"{$ipAddress}\" is not a valid IP address.");
         }
-        $path = \implode('/', [self::$basePath, $endpoint, $ipAddress]);
+        $path = implode('/', [self::$basePath, $endpoint, $ipAddress]);
         try {
             $service = (new \ReflectionClass($class))->getShortName();
             $body = $this->client->get('GeoIP ' . $service, $path);

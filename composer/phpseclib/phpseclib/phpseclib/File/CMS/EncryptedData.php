@@ -48,7 +48,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData\SearchableKey;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
- * @internal
  */
 class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
@@ -56,16 +55,22 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
     private Constructed|array $cms;
     public string $cek;
     // content encryption key
-    public function __construct(#[\SensitiveParameter] string $data, string $encryptionAlgorithm = 'aes128-CBC-PAD', #[\SensitiveParameter] ?string $key = null)
+    public function __construct(
+        #[\SensitiveParameter]
+        string $data,
+        string $encryptionAlgorithm = 'aes128-CBC-PAD',
+        #[\SensitiveParameter]
+        ?string $key = null
+    )
     {
         $cipher = self::getPBES2EncryptionObject($encryptionAlgorithm);
         $keyLength = $cipher->getKeyLength() >> 3;
-        if (isset($key) && \strlen($key) != $keyLength) {
-            throw new LengthException('key is ' . \strlen($key) . " bytes long; it should be {$keyLength} bytes long");
+        if (isset($key) && strlen($key) != $keyLength) {
+            throw new LengthException('key is ' . strlen($key) . " bytes long; it should be {$keyLength} bytes long");
         }
-        $this->cek = $key ?? \random_bytes($keyLength);
+        $this->cek = $key ?? random_bytes($keyLength);
         $cipher->setKey($this->cek);
-        $iv = \random_bytes($cipher->getBlockLengthInBytes());
+        $iv = random_bytes($cipher->getBlockLengthInBytes());
         $cipher->setIV($iv);
         $encrypted = $cipher->encrypt($data);
         $this->cms = ['contentType' => 'id-encryptedData', 'content' => [
@@ -76,11 +81,11 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
             'encryptedContentInfo' => ['contentType' => 'id-data', 'contentEncryptionAlgorithm' => ['algorithm' => $encryptionAlgorithm, 'parameters' => new OctetString($iv)], 'encryptedContent' => $encrypted],
         ]];
     }
-    public static function load(string|array|Constructed $encoded) : self
+    public static function load(string|array|Constructed $encoded): self
     {
         $r = new \ReflectionClass(self::class);
         $cms = $r->newInstanceWithoutConstructor();
-        $cms->cms = \is_string($encoded) ? self::loadString($encoded) : $encoded;
+        $cms->cms = is_string($encoded) ? self::loadString($encoded) : $encoded;
         if (!isset($cms->cms['content']['recipientInfos'])) {
             return $cms;
         }
@@ -90,7 +95,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
                 $recipient =& $cms->cms['content']['recipientInfos'][$i];
                 $key = $recipient->index;
                 if ($recipient instanceof Choice) {
-                    $encoded = \chr(ASN1::TYPE_SEQUENCE | 0x20) . \substr($recipient->value->getEncoded(), 1);
+                    $encoded = chr(ASN1::TYPE_SEQUENCE | 0x20) . substr($recipient->value->getEncoded(), 1);
                     $recipient[$key] = match ($key) {
                         'ktri' => KeyTransRecipient::load($encoded),
                         'kari' => KeyAgreeRecipient::load($encoded),
@@ -104,8 +109,8 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
                         $recipient[$key]->depth = $recipient->depth + 1;
                         $recipient[$key]->key = $key;
                     }
-                } elseif (\is_array($recipient)) {
-                    $key = \array_key_first($recipient);
+                } elseif (is_array($recipient)) {
+                    $key = array_key_first($recipient);
                     $value = $recipient[$key];
                     $recipient[$key] = match ($key) {
                         'ktri' => new KeyTransRecipient($value),
@@ -119,7 +124,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
                     $recipient[$key]->cms = $cms;
                     if ($recipient[$key] instanceof KeyAgreeRecipient) {
                         $encryptedKeys =& $recipient[$key]['recipientEncryptedKeys'];
-                        for ($i = 0; $i < \count($encryptedKeys); $i++) {
+                        for ($i = 0; $i < count($encryptedKeys); $i++) {
                             $encryptedKeys[$i]->cms = $cms;
                             $encryptedKeys[$i]->recipient = $recipient[$key];
                         }
@@ -133,7 +138,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         }
         return $cms;
     }
-    private static function loadString(string $encoded) : Constructed
+    private static function loadString(string $encoded): Constructed
     {
         $decoded = ASN1::decodeBER($encoded);
         $cms = ASN1::mapConstructed($decoded, Maps\ContentInfo::MAP);
@@ -160,79 +165,82 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $cms['content']->key = 'content';
         return $cms;
     }
-    public function withKey(#[\SensitiveParameter] string $key) : self
+    public function withKey(
+        #[\SensitiveParameter]
+        string $key
+    ): self
     {
         $this->cek = $key;
         return $this;
     }
-    public function getAlgorithm() : string
+    public function getAlgorithm(): string
     {
         return (string) $this->cms['content']['encryptedContentInfo']['contentEncryptionAlgorithm']['algorithm'];
     }
-    public function getKey() : string
+    public function getKey(): string
     {
         return $this->cek;
     }
-    public function getKeyLength() : int
+    public function getKeyLength(): int
     {
         $cea = ASN1::decodeBER((string) $this->cms['content']['encryptedContentInfo']['contentEncryptionAlgorithm']);
         $cea = ASN1::map($cea, ASN1\Maps\AlgorithmIdentifier::MAP);
         $contentCipher = self::getPBES2EncryptionObject((string) $cea['algorithm']);
         return $contentCipher->getKeyLength();
     }
-    public function getKeyLengthInBytes() : int
+    public function getKeyLengthInBytes(): int
     {
         return $this->getKeyLength() >> 3;
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         $this->compile();
         return $this->cms[$offset];
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->cms[$offset]);
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->cms[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->cms[$offset]);
     }
-    public function count() : int
+    public function count(): int
     {
-        return \is_array($this->cms) ? \count($this->cms) : $this->cms->count();
+        return is_array($this->cms) ? count($this->cms) : $this->cms->count();
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->compile();
         $this->cms->rewind();
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->compile();
         return $this->cms->current();
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->compile();
         return $this->cms->key();
     }
-    public function next() : void
+    public function next(): void
     {
         $this->compile();
         $this->cms->next();
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->compile();
         return $this->cms->valid();
     }
-    public function toString(array $options = []) : string
+    public function toString(array $options = []): string
     {
-        if (isset($this->cms['content']['recipientInfos']) && \count($this->cms['content']['recipientInfos'])) {
+        if (isset($this->cms['content']['recipientInfos']) && count($this->cms['content']['recipientInfos'])) {
             $map = Maps\EnvelopedData::MAP;
             $this->cms['contentType'] = new OID('id-envelopedData');
         } else {
@@ -250,13 +258,13 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         if ($options['binary'] ?? CMS::$binary) {
             return $cms;
         }
-        return "-----BEGIN CMS-----\r\n" . \chunk_split(Strings::base64_encode($cms), 64) . '-----END CMS-----';
+        return "-----BEGIN CMS-----\r\n" . chunk_split(Strings::base64_encode($cms), 64) . '-----END CMS-----';
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString();
     }
-    public function compile() : void
+    public function compile(): void
     {
         if (!$this->cms instanceof Constructed) {
             $temp = self::load($this->toString(['binary' => \true]));
@@ -269,23 +277,23 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $temp = self::load($this->toString(['binary' => \true]))->cms['content'];
         $content =& $this->cms['content'];
         foreach ($temp as $key => $val) {
-            if ($key == 'recipientInfos' && !\is_array($content['recipientInfos'])) {
+            if ($key == 'recipientInfos' && !is_array($content['recipientInfos'])) {
                 continue;
             }
             $content[$key] = $val;
         }
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         $this->compile();
         return $this->cms->__debugInfo();
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         $this->compile();
         return $this->cms instanceof Constructed ? $this->cms->toArray($convertPrimitives) : $this->cms;
     }
-    private function calculateVersion() : void
+    private function calculateVersion(): void
     {
         // based on https://www.rfc-editor.org/rfc/rfc5652#page-19
         $this->compile();
@@ -328,7 +336,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $this->cms['content']['version'] = 'v0';
     }
     /** @return DerivableKey[] */
-    public function getRecipients() : array
+    public function getRecipients(): array
     {
         $this->compile();
         $result = [];
@@ -349,11 +357,11 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
     }
     // returns all SearchableKeys matching $keyIdentifier
     /** @return SearchableKey[] */
-    public function findRecipients(string|X509 $keyIdentifier) : array
+    public function findRecipients(string|X509 $keyIdentifier): array
     {
         $this->compile();
         $recipients = [];
-        if (\is_string($keyIdentifier)) {
+        if (is_string($keyIdentifier)) {
             foreach ($this->cms['content']['recipientInfos'] as $recipient) {
                 if (isset($recipient['kekri']) && $recipient['kekri']['kekid']['keyIdentifier'] == $keyIdentifier) {
                     $recipients[] = $recipient['kekri'];
@@ -379,17 +387,20 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         return $recipients;
     }
     // return the first SearchableKey matching $keyIdentifier or null if none are found
-    public function findRecipient(string|X509 $keyIdentifier) : ?SearchableKey
+    public function findRecipient(string|X509 $keyIdentifier): ?SearchableKey
     {
         $recipients = $this->findRecipients($keyIdentifier);
-        return \count($recipients) ? $recipients[0] : null;
+        return count($recipients) ? $recipients[0] : null;
     }
-    public function deriveFromKey(#[\SensitiveParameter] string|EC\PrivateKey|RSA\PrivateKey $key) : self
+    public function deriveFromKey(
+        #[\SensitiveParameter]
+        string|EC\PrivateKey|RSA\PrivateKey $key
+    ): self
     {
         $this->compile();
         foreach ($this->cms['content']['recipientInfos'] as $recipient) {
             switch (\true) {
-                case isset($recipient['kekri']) && \is_string($key):
+                case isset($recipient['kekri']) && is_string($key):
                     try {
                         $recipient['kekri']->withKey($key);
                         return $this;
@@ -415,7 +426,10 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         }
         throw new BadDecryptionException('Unable to perform decryption with key');
     }
-    public function deriveFromPassword(#[\SensitiveParameter] string $password) : self
+    public function deriveFromPassword(
+        #[\SensitiveParameter]
+        string $password
+    ): self
     {
         $this->compile();
         foreach ($this->cms['content']['recipientInfos'] as $recipient) {
@@ -429,7 +443,11 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         }
         throw new BadDecryptionException('Unable to perform decryption with password');
     }
-    public function createNewRecipientFromPassword(#[\SensitiveParameter] string $password, string $encryptionAlgorithm = 'aes128-CBC-PAD') : PasswordRecipient
+    public function createNewRecipientFromPassword(
+        #[\SensitiveParameter]
+        string $password,
+        string $encryptionAlgorithm = 'aes128-CBC-PAD'
+    ): PasswordRecipient
     {
         // to decrypt with openssl cli do this:
         // openssl cms -decrypt -inform PEM -in enveloped.pem -out plaintext.txt -pwri_password 'password'
@@ -447,14 +465,14 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $kdf = $params['keyDerivationFunc'];
         $kea = ['algorithm' => 'id-alg-PWRI-KEK', 'parameters' => $params['encryptionScheme']];
         // see https://datatracker.ietf.org/doc/html/rfc3211
-        $keyCheck = ~\substr($this->cek, 0, 3);
+        $keyCheck = ~substr($this->cek, 0, 3);
         $contentCipher = self::getPBES2EncryptionObject((string) $this->cms['content']['encryptedContentInfo']['contentEncryptionAlgorithm']['algorithm']);
-        $length = \max($keyCipher->getBlockLengthInBytes(), 2 * $contentCipher->getBlockLengthInBytes()) - \strlen($this->cek) - 4;
+        $length = max($keyCipher->getBlockLengthInBytes(), 2 * $contentCipher->getBlockLengthInBytes()) - strlen($this->cek) - 4;
         if ($length < 0) {
             throw new LengthException('The content encryption key should be the same length or shorter than the key encryption key');
         }
-        $padding = $length ? \random_bytes($length) : '';
-        $cekBlock = \chr(\strlen($this->cek)) . $keyCheck . $this->cek . $padding;
+        $padding = $length ? random_bytes($length) : '';
+        $cekBlock = chr(strlen($this->cek)) . $keyCheck . $this->cek . $padding;
         $encryptedKey = $keyCipher->encrypt($cekBlock);
         $encryptedKey = $keyCipher->encrypt($encryptedKey);
         $recipient = [
@@ -471,7 +489,12 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $this->calculateVersion();
         return $recipient;
     }
-    public function createNewRecipientFromKeyWithIdentifier(#[\SensitiveParameter] string $key, string $identifier, ?\DateTimeInterface $date = null) : KEKRecipient
+    public function createNewRecipientFromKeyWithIdentifier(
+        #[\SensitiveParameter]
+        string $key,
+        string $identifier,
+        ?\DateTimeInterface $date = null
+    ): KEKRecipient
     {
         // to decrypt with openssl cli do this:
         // openssl cms -decrypt -in enveloped.pem -secretkey <hex-kek> -secretkeyid <hex-key-id> -out plaintext.txt
@@ -479,8 +502,8 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         if (!isset($this->cek)) {
             throw new InvalidStateException('A content encryption key is unavailable');
         }
-        $keyLength = \strlen($key);
-        if (!\in_array($keyLength, [16, 24, 32])) {
+        $keyLength = strlen($key);
+        if (!in_array($keyLength, [16, 24, 32])) {
             throw new LengthException('Key length must be 16, 24, 32');
         }
         $kekid = ['keyIdentifier' => $identifier];
@@ -499,7 +522,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $this->calculateVersion();
         return $recipient;
     }
-    public function createNewRecipientFromX509(X509 $x509, int $type = CMS::ISSUER_AND_DN) : KeyTransRecipient|KeyAgreeRecipient
+    public function createNewRecipientFromX509(X509 $x509, int $type = CMS::ISSUER_AND_DN): KeyTransRecipient|KeyAgreeRecipient
     {
         // @phpstan-ignore isset.initializedProperty (EncryptedData::load() bypasses the constructor; recipient creation requires a content key, just like the password and KEK recipient paths.)
         if (!isset($this->cek)) {
@@ -517,12 +540,12 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
             if (!($publicKey->getPadding() & RSA::ENCRYPTION_OAEP)) {
                 $algorithm = ['algorithm' => 'rsaEncryption', 'parameters' => new ASN1\Types\ExplicitNull()];
             } else {
-                $hash = \str_replace('-', '/', (string) $publicKey->getHash());
-                if (\str_starts_with($hash, 'sha')) {
+                $hash = str_replace('-', '/', (string) $publicKey->getHash());
+                if (str_starts_with($hash, 'sha')) {
                     $hash = "id-{$hash}";
                 }
-                $mgfHash = \str_replace('-', '/', (string) $publicKey->getMGFHash());
-                if (\str_starts_with($mgfHash, 'sha')) {
+                $mgfHash = str_replace('-', '/', (string) $publicKey->getMGFHash());
+                if (str_starts_with($mgfHash, 'sha')) {
                     $mgfHash = "id-{$mgfHash}";
                 }
                 $algorithm = ['algorithm' => 'id-RSAES-OAEP', 'parameters' => ['hashAlgorithm' => ['algorithm' => $hash], 'maskGenAlgorithm' => ['algorithm' => 'id-mgf1', 'parameters' => ['algorithm' => $mgfHash]], 'pSourceAlgorithm' => ['algorithm' => 'id-pSpecified', 'parameters' => new OctetString($publicKey->getLabel())]]];
@@ -546,7 +569,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
             $privateKey = EC::createKey($publicKey->getCurve());
             $secret = \OCA\Libresign\Vendor\phpseclib4\Crypt\DH::computeSecret($privateKey, $publicKey);
             $parameters = new ASN1\Element(ASN1::encodeDER(['algorithm' => 'id-aes128-wrap'], Maps\AlgorithmIdentifier::MAP));
-            $sharedInfo = ['keyInfo' => $parameters, 'suppPubInfo' => \pack('N', 128)];
+            $sharedInfo = ['keyInfo' => $parameters, 'suppPubInfo' => pack('N', 128)];
             $sharedInfo = ASN1::encodeDER($sharedInfo, Maps\ECCCMSSharedInfo::MAP);
             $hash = $publicKey->getHash();
             $kek = self::ANSIX963KDF($secret, 16, $sharedInfo, $hash);
@@ -563,7 +586,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $this->calculateVersion();
         return $recipient;
     }
-    private function placeRecipient(Recipient $recipient, string $type) : void
+    private function placeRecipient(Recipient $recipient, string $type): void
     {
         if (isset($this->cms['content']['recipientInfos'])) {
             $this->compile();
@@ -573,7 +596,7 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
             unset($this->cms['content']['recipientInfos'][0]);
         }
         $recipients =& $this->cms['content']['recipientInfos'];
-        $idx = \count($recipients);
+        $idx = count($recipients);
         $recipient->compile();
         $recipients[$idx] = new Choice($type, $recipient);
         $recipient->cms = $this;
@@ -584,10 +607,15 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $recipient->depth = $recipients[$idx]->depth + 1;
         $recipients[$idx][$type] = $recipient;
     }
-    public function wrapAES(#[\SensitiveParameter] string $kek, #[\SensitiveParameter] string $cek) : string
+    public function wrapAES(
+        #[\SensitiveParameter]
+        string $kek,
+        #[\SensitiveParameter]
+        string $cek
+    ): string
     {
-        $p = \str_split($cek, 8);
-        $n = \count($p);
+        $p = str_split($cek, 8);
+        $n = count($p);
         // from https://datatracker.ietf.org/doc/html/rfc3394.html#section-2.2.3.1
         $iv = "\xa6\xa6\xa6\xa6\xa6\xa6\xa6\xa6";
         $aes = new AES('ecb');
@@ -600,58 +628,69 @@ class EncryptedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         for ($j = 0; $j <= 5; $j++) {
             for ($i = 0; $i < $n; $i++) {
                 $b = $aes->encrypt($a . $r[$i]);
-                $t = \pack('J', $n * $j + $i + 1);
-                $a = \substr($b, 0, 8) ^ $t;
-                $r[$i] = \substr($b, 8);
+                $t = pack('J', $n * $j + $i + 1);
+                $a = substr($b, 0, 8) ^ $t;
+                $r[$i] = substr($b, 8);
             }
         }
         // 3) Output the results.
-        return $a . \implode('', $r);
+        return $a . implode('', $r);
     }
     // from https://www.rfc-editor.org/rfc/rfc3217#section-3.1
-    public static function wrapDES(#[\SensitiveParameter] string $kek, #[\SensitiveParameter] string $cek) : string
+    public static function wrapDES(
+        #[\SensitiveParameter]
+        string $kek,
+        #[\SensitiveParameter]
+        string $cek
+    ): string
     {
-        $icv = \substr(\sha1($cek, \true), 0, 8);
+        $icv = substr(sha1($cek, \true), 0, 8);
         $cekicv = $cek . $icv;
-        $iv = \random_bytes(8);
+        $iv = random_bytes(8);
         $cipher = new TripleDES('cbc');
         $cipher->disablePadding();
         $cipher->setKey($kek);
         $cipher->setIV($iv);
         $temp1 = $cipher->encrypt($cekicv);
         $temp2 = $iv . $temp1;
-        $temp3 = \strrev($temp2);
+        $temp3 = strrev($temp2);
         $cipher->setIV("Jݢ,y\xe8!\x05");
         return $cipher->encrypt($temp3);
     }
     // from https://www.secg.org/sec1-v2.pdf#page=38
     // $keydatalen should be the bytelength
-    public static function ANSIX963KDF(#[\SensitiveParameter] string $z, int $keydatalen, string $sharedinfo, \OCA\Libresign\Vendor\phpseclib4\Crypt\Hash $hash) : string
+    public static function ANSIX963KDF(
+        #[\SensitiveParameter]
+        string $z,
+        int $keydatalen,
+        string $sharedinfo,
+        \OCA\Libresign\Vendor\phpseclib4\Crypt\Hash $hash
+    ): string
     {
         $counter = "\x00\x00\x00\x01";
         $hashlen = $hash->getLengthInBytes();
         $k = '';
-        for ($i = 1; $i <= \ceil($keydatalen / $hashlen); $i++) {
+        for ($i = 1; $i <= ceil($keydatalen / $hashlen); $i++) {
             $k .= $hash->hash($z . $counter . $sharedinfo);
             Strings::increment_str($counter);
         }
-        return \substr($k, 0, $keydatalen);
+        return substr($k, 0, $keydatalen);
     }
-    public function addCertificate(X509 $cert) : void
+    public function addCertificate(X509 $cert): void
     {
         if (!isset($this->cms['content']['recipientInfos'])) {
             throw new BadMethodCallException('Certificates can only be added if recipients exist');
         }
         $this->cms['content']['originatorInfo']['certs'][] = ['certificate' => $cert];
     }
-    public function addCRL(CRL $crl) : void
+    public function addCRL(CRL $crl): void
     {
         if (!isset($this->cms['content']['recipientInfos'])) {
             throw new BadMethodCallException('CRLs can only be added if recipients exist');
         }
         $this->cms['content']['originatorInfo']['crls'][] = $crl;
     }
-    public function getCertificates() : array
+    public function getCertificates(): array
     {
         // EncryptedData does not have anywhere to add certs - just EnvelopedData
         if (!isset($this->cms['content']['recipientInfos'])) {

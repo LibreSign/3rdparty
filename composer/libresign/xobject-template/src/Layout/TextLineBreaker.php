@@ -15,7 +15,7 @@ final readonly class TextLineBreaker
     /**
      * @return list<string>
      */
-    public function wrap(string $text, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens, string $whiteSpace) : array
+    public function wrap(string $text, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens, string $whiteSpace): array
     {
         if ($whiteSpace === 'nowrap' || $maxWidth <= 0.0) {
             return [$text];
@@ -26,7 +26,7 @@ final readonly class TextLineBreaker
      * @param array<int, string> $words
      * @return list<string>
      */
-    public function wrapWords(array $words, string $text, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens) : array
+    public function wrapWords(array $words, string $text, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens): array
     {
         if ($words === []) {
             return [$text];
@@ -49,22 +49,22 @@ final readonly class TextLineBreaker
         }
         return $lines;
     }
-    private function fitsOnCurrentLine(string $currentLine, string $word, float $maxWidth, string $fontAlias, float $fontSize) : bool
+    private function fitsOnCurrentLine(string $currentLine, string $word, float $maxWidth, string $fontAlias, float $fontSize): bool
     {
         $candidate = $this->appendWord($currentLine, $word);
         return $this->fontMetrics->measureString($fontAlias, $fontSize, $candidate) <= $maxWidth;
     }
-    private function appendWord(string $currentLine, string $word) : string
+    private function appendWord(string $currentLine, string $word): string
     {
         return $currentLine === '' ? $word : $currentLine . ' ' . $word;
     }
     /**
      * @param list<string> $lines
      */
-    private function appendBrokenWord(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens, array &$lines, string &$currentLine) : void
+    private function appendBrokenWord(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens, array &$lines, string &$currentLine): void
     {
         $segments = $this->breakWord($word, $maxWidth, $fontAlias, $fontSize, $hyphens);
-        $currentLine = \array_pop($segments) ?? '';
+        $currentLine = array_pop($segments) ?? '';
         foreach ($segments as $segment) {
             $lines[] = $segment;
         }
@@ -72,7 +72,7 @@ final readonly class TextLineBreaker
     /**
      * @return list<string>
      */
-    private function breakWord(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens) : array
+    private function breakWord(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens): array
     {
         if ($hyphens === 'break') {
             return $this->breakWordAutomatically($word, $maxWidth, $fontAlias, $fontSize, '');
@@ -89,21 +89,21 @@ final readonly class TextLineBreaker
     /**
      * @return list<string>|null
      */
-    private function resolveManualBreaks(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens) : ?array
+    private function resolveManualBreaks(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $hyphens): ?array
     {
         if ($hyphens !== 'manual') {
             return null;
         }
-        if (!\str_contains($word, "­")) {
+        if (!str_contains($word, "­")) {
             return null;
         }
-        $manualBreaks = \explode("­", $word);
+        $manualBreaks = explode("­", $word);
         return $this->packManualSegments($manualBreaks, $maxWidth, $fontAlias, $fontSize);
     }
     /**
      * @return list<string>
      */
-    private function breakWordAutomatically(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $suffix) : array
+    private function breakWordAutomatically(string $word, float $maxWidth, string $fontAlias, float $fontSize, string $suffix): array
     {
         $characters = $this->splitCharacters($word);
         if ($characters === []) {
@@ -112,13 +112,13 @@ final readonly class TextLineBreaker
         $segments = [];
         $hyphenWidth = $this->fontMetrics->measureString($fontAlias, $fontSize, $suffix);
         $offset = 0;
-        $characterCount = \count($characters);
+        $characterCount = count($characters);
         while (isset($characters[$offset])) {
-            $segment = $this->resolveAutoSegment(\array_slice($characters, $offset), $maxWidth, $fontAlias, $fontSize, $hyphenWidth);
+            $segment = $this->resolveAutoSegment(array_slice($characters, $offset), $maxWidth, $fontAlias, $fontSize, $hyphenWidth);
             $segmentCharacters = $this->splitCharacters($segment);
-            $fallbackCount = \count($this->splitCharacters($characters[$offset]));
-            $consumedCount = \max(\count($segmentCharacters) + $fallbackCount - 1, $fallbackCount);
-            $offset = \min($offset + $consumedCount, $characterCount);
+            $fallbackCount = count($this->splitCharacters($characters[$offset]));
+            $consumedCount = max(count($segmentCharacters) + $fallbackCount - 1, $fallbackCount);
+            $offset = min($offset + $consumedCount, $characterCount);
             $segments[] = isset($characters[$offset]) ? $segment . $suffix : $segment;
         }
         return $segments;
@@ -127,10 +127,10 @@ final readonly class TextLineBreaker
      * @param list<string> $remaining
      * @return string
      */
-    private function resolveAutoSegment(array $remaining, float $maxWidth, string $fontAlias, float $fontSize, float $hyphenWidth) : string
+    private function resolveAutoSegment(array $remaining, float $maxWidth, string $fontAlias, float $fontSize, float $hyphenWidth): string
     {
         $segment = '';
-        $remainingCount = \count($remaining);
+        $remainingCount = count($remaining);
         foreach ($remaining as $index => $character) {
             $candidate = $segment . $character;
             $hasMoreCharacters = $index + 1 < $remainingCount;
@@ -149,11 +149,11 @@ final readonly class TextLineBreaker
      * @param list<string> $segments
      * @return list<string>
      */
-    private function packManualSegments(array $segments, float $maxWidth, string $fontAlias, float $fontSize) : array
+    private function packManualSegments(array $segments, float $maxWidth, string $fontAlias, float $fontSize): array
     {
         $packed = [];
         $current = '';
-        $lastIndex = \count($segments) - 1;
+        $lastIndex = count($segments) - 1;
         $hyphenWidth = $this->fontMetrics->measureString($fontAlias, $fontSize, '-');
         foreach ($segments as $index => $segment) {
             $candidate = $current . $segment;
@@ -168,24 +168,24 @@ final readonly class TextLineBreaker
         if ($current !== '') {
             $packed[] = $current;
         }
-        return $packed === [] ? [\implode('', $segments)] : $packed;
+        return $packed === [] ? [implode('', $segments)] : $packed;
     }
     /**
      * @return list<string>
      */
-    private function splitWords(string $text) : array
+    private function splitWords(string $text): array
     {
-        $words = \preg_split('/\\s+/u', $text) ?: [];
-        return \array_values(\array_filter($words, static fn(string $word): bool => $word !== ''));
+        $words = preg_split('/\s+/u', $text) ?: [];
+        return array_values(array_filter($words, static fn(string $word): bool => $word !== ''));
     }
     /**
      * @return list<string>
      */
-    private function splitCharacters(string $text) : array
+    private function splitCharacters(string $text): array
     {
         // A fallback line break must not split a combining sequence or
         // another extended grapheme cluster into separate rendered lines.
-        \preg_match_all('/\\X/u', $text, $matches);
+        preg_match_all('/\X/u', $text, $matches);
         return $matches[0];
     }
 }

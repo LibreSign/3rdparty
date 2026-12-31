@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\PdfParser;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\PdfParserException;
 /**
  * A class defining a PDF data type
- * @internal
  */
 class PdfType
 {

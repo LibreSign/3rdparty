@@ -24,7 +24,6 @@ namespace OCA\Libresign\Vendor\mikehaertl\shellcommand;
  *
  * @author Michael Härtl <haertl.mike@gmail.com>
  * @license http://www.opensource.org/licenses/MIT
- * @internal
  */
 class Command
 {
@@ -127,9 +126,9 @@ class Command
      */
     public function __construct($options = null)
     {
-        if (\is_array($options)) {
+        if (is_array($options)) {
             $this->setOptions($options);
-        } elseif (\is_string($options)) {
+        } elseif (is_string($options)) {
             $this->setCommand($options);
         }
     }
@@ -144,12 +143,12 @@ class Command
     public function setOptions($options)
     {
         foreach ($options as $key => $value) {
-            if (\property_exists($this, $key)) {
+            if (property_exists($this, $key)) {
                 $this->{$key} = $value;
             } else {
-                $method = 'set' . \ucfirst($key);
-                if (\method_exists($this, $method)) {
-                    \call_user_func(array($this, $method), $value);
+                $method = 'set' . ucfirst($key);
+                if (method_exists($this, $method)) {
+                    call_user_func(array($this, $method), $value);
                 } else {
                     throw new \Exception("Unknown configuration option '{$key}'");
                 }
@@ -167,7 +166,7 @@ class Command
     public function setCommand($command)
     {
         if ($this->escapeCommand) {
-            $command = \escapeshellcmd($command);
+            $command = escapeshellcmd($command);
         }
         if ($this->getIsWindows()) {
             // Make sure to switch to correct drive like "E:" first if we have
@@ -183,7 +182,7 @@ class Command
             }
             // Absolute path. If it's a relative path, let it slide.
             if ($position) {
-                $command = \sprintf($command[$position - 1] . ': && cd %s && %s', \escapeshellarg(\dirname($command)), \escapeshellarg(\basename($command)));
+                $command = sprintf($command[$position - 1] . ': && cd %s && %s', escapeshellarg(dirname($command)), escapeshellarg(basename($command)));
             }
         }
         $this->_command = $command;
@@ -242,7 +241,7 @@ class Command
      */
     public function getArgs()
     {
-        return \implode(' ', $this->_args);
+        return implode(' ', $this->_args);
     }
     /**
      * @param string $key the argument key to add e.g. `--feature` or
@@ -263,33 +262,33 @@ class Command
         $doEscape = $escape !== null ? $escape : $this->escapeArgs;
         $useLocale = $doEscape && $this->locale !== null;
         if ($useLocale) {
-            $locale = \setlocale(\LC_CTYPE, 0);
+            $locale = setlocale(\LC_CTYPE, 0);
             // Returns current locale setting
-            \setlocale(\LC_CTYPE, $this->locale);
+            setlocale(\LC_CTYPE, $this->locale);
         }
         if ($value === null) {
-            $this->_args[] = $doEscape ? \escapeshellarg($key) : $key;
+            $this->_args[] = $doEscape ? escapeshellarg($key) : $key;
         } else {
-            if (\substr($key, -1) === '=') {
+            if (substr($key, -1) === '=') {
                 $separator = '=';
-                $argKey = \substr($key, 0, -1);
+                $argKey = substr($key, 0, -1);
             } else {
                 $separator = ' ';
                 $argKey = $key;
             }
-            $argKey = $doEscape ? \escapeshellarg($argKey) : $argKey;
-            if (\is_array($value)) {
+            $argKey = $doEscape ? escapeshellarg($argKey) : $argKey;
+            if (is_array($value)) {
                 $params = array();
                 foreach ($value as $v) {
-                    $params[] = $doEscape ? \escapeshellarg($v) : $v;
+                    $params[] = $doEscape ? escapeshellarg($v) : $v;
                 }
-                $this->_args[] = $argKey . $separator . \implode(' ', $params);
+                $this->_args[] = $argKey . $separator . implode(' ', $params);
             } else {
-                $this->_args[] = $argKey . $separator . ($doEscape ? \escapeshellarg($value) : $value);
+                $this->_args[] = $argKey . $separator . ($doEscape ? escapeshellarg($value) : $value);
             }
         }
         if ($useLocale) {
-            \setlocale(\LC_CTYPE, $locale);
+            setlocale(\LC_CTYPE, $locale);
         }
         return $this;
     }
@@ -301,7 +300,7 @@ class Command
      */
     public function getOutput($trim = \true, $characters = " \t\n\r\x00\v\f")
     {
-        return $trim ? \trim($this->_stdOut, $characters) : $this->_stdOut;
+        return $trim ? trim($this->_stdOut, $characters) : $this->_stdOut;
     }
     /**
      * @param bool $trim whether to `trim()` the return value. The default is `true`.
@@ -312,7 +311,7 @@ class Command
      */
     public function getError($trim = \true, $characters = " \t\n\r\x00\v\f")
     {
-        return $trim ? \trim($this->_error, $characters) : $this->_error;
+        return $trim ? trim($this->_error, $characters) : $this->_error;
     }
     /**
      * @param bool $trim whether to `trim()` the return value. The default is `true`.
@@ -322,7 +321,7 @@ class Command
      */
     public function getStdErr($trim = \true, $characters = " \t\n\r\x00\v\f")
     {
-        return $trim ? \trim($this->_stdErr, $characters) : $this->_stdErr;
+        return $trim ? trim($this->_stdErr, $characters) : $this->_stdErr;
     }
     /**
      * @return int|null the exit code or null if command was not executed yet
@@ -352,16 +351,16 @@ class Command
         }
         if ($this->useExec) {
             $execCommand = $this->captureStdErr ? "{$command} 2>&1" : $command;
-            \exec($execCommand, $output, $this->_exitCode);
-            $this->_stdOut = \implode("\n", $output);
+            exec($execCommand, $output, $this->_exitCode);
+            $this->_stdOut = implode("\n", $output);
             if ($this->_exitCode !== 0) {
                 $this->_stdErr = $this->_stdOut;
                 $this->_error = empty($this->_stdErr) ? 'Command failed' : $this->_stdErr;
                 return \false;
             }
         } else {
-            $isInputStream = $this->_stdIn !== null && \is_resource($this->_stdIn) && \in_array(\get_resource_type($this->_stdIn), array('file', 'stream'));
-            $isInputString = \is_string($this->_stdIn);
+            $isInputStream = $this->_stdIn !== null && is_resource($this->_stdIn) && in_array(get_resource_type($this->_stdIn), array('file', 'stream'));
+            $isInputString = is_string($this->_stdIn);
             $hasInput = $isInputStream || $isInputString;
             $hasTimeout = $this->timeout !== null && $this->timeout > 0;
             $descriptors = array(1 => array('pipe', 'w'), 2 => array('pipe', $this->getIsWindows() ? 'a' : 'w'));
@@ -370,18 +369,18 @@ class Command
             }
             // Issue #20 Set non-blocking mode to fix hanging processes
             $nonBlocking = $this->nonBlockingMode === null ? !$this->getIsWindows() : $this->nonBlockingMode;
-            $startTime = $hasTimeout ? \time() : 0;
-            $process = \proc_open($command, $descriptors, $pipes, $this->procCwd, $this->procEnv, $this->procOptions);
-            if (\is_resource($process)) {
+            $startTime = $hasTimeout ? time() : 0;
+            $process = proc_open($command, $descriptors, $pipes, $this->procCwd, $this->procEnv, $this->procOptions);
+            if (is_resource($process)) {
                 if ($nonBlocking) {
-                    \stream_set_blocking($pipes[1], \false);
-                    \stream_set_blocking($pipes[2], \false);
+                    stream_set_blocking($pipes[1], \false);
+                    stream_set_blocking($pipes[2], \false);
                     if ($hasInput) {
                         $writtenBytes = 0;
                         $isInputOpen = \true;
-                        \stream_set_blocking($pipes[0], \false);
+                        stream_set_blocking($pipes[0], \false);
                         if ($isInputStream) {
-                            \stream_set_blocking($this->_stdIn, \false);
+                            stream_set_blocking($this->_stdIn, \false);
                         }
                     }
                     // Due to the non-blocking streams we now have to check in
@@ -390,7 +389,7 @@ class Command
                     // until there's nothing left to write/read.
                     $isRunning = \true;
                     while ($isRunning) {
-                        $status = \proc_get_status($process);
+                        $status = proc_get_status($process);
                         $isRunning = $status['running'];
                         // We first write to stdIn if we have an input. For big
                         // inputs it will only write until the input buffer of
@@ -402,20 +401,18 @@ class Command
                         // input pipe.
                         if ($isRunning && $hasInput && $isInputOpen) {
                             if ($isInputStream) {
-                                $written = \stream_copy_to_stream($this->_stdIn, $pipes[0], 16 * 1024, $writtenBytes);
+                                $written = stream_copy_to_stream($this->_stdIn, $pipes[0], 16 * 1024, $writtenBytes);
                                 if ($written === \false || $written === 0) {
                                     $isInputOpen = \false;
-                                    \fclose($pipes[0]);
+                                    fclose($pipes[0]);
                                 } else {
                                     $writtenBytes += $written;
                                 }
+                            } else if ($writtenBytes < strlen($this->_stdIn)) {
+                                $writtenBytes += fwrite($pipes[0], substr($this->_stdIn, $writtenBytes));
                             } else {
-                                if ($writtenBytes < \strlen($this->_stdIn)) {
-                                    $writtenBytes += \fwrite($pipes[0], \substr($this->_stdIn, $writtenBytes));
-                                } else {
-                                    $isInputOpen = \false;
-                                    \fclose($pipes[0]);
-                                }
+                                $isInputOpen = \false;
+                                fclose($pipes[0]);
                             }
                         }
                         // Read out the output buffers because if they are full
@@ -427,16 +424,16 @@ class Command
                         // verified - but it does not hurt either and works as
                         // expected.
                         //
-                        while (($out = \fgets($pipes[1])) !== \false) {
+                        while (($out = fgets($pipes[1])) !== \false) {
                             $this->_stdOut .= $out;
                         }
-                        while (($err = \fgets($pipes[2])) !== \false) {
+                        while (($err = fgets($pipes[2])) !== \false) {
                             $this->_stdErr .= $err;
                         }
-                        $runTime = $hasTimeout ? \time() - $startTime : 0;
+                        $runTime = $hasTimeout ? time() - $startTime : 0;
                         if ($isRunning && $hasTimeout && $runTime >= $this->timeout) {
                             // Only send a SIGTERM and handle status in the next cycle
-                            \proc_terminate($process);
+                            proc_terminate($process);
                         }
                         if (!$isRunning) {
                             $this->_exitCode = $status['exitcode'];
@@ -451,29 +448,29 @@ class Command
                                     $this->_stdErr = 'Command unexpectedly terminated without error message';
                                 }
                             }
-                            \fclose($pipes[1]);
-                            \fclose($pipes[2]);
-                            \proc_close($process);
+                            fclose($pipes[1]);
+                            fclose($pipes[2]);
+                            proc_close($process);
                         } else {
                             // The command is still running. Let's wait some
                             // time before we start the next cycle.
-                            \usleep(10000);
+                            usleep(10000);
                         }
                     }
                 } else {
                     if ($hasInput) {
                         if ($isInputStream) {
-                            \stream_copy_to_stream($this->_stdIn, $pipes[0]);
+                            stream_copy_to_stream($this->_stdIn, $pipes[0]);
                         } elseif ($isInputString) {
-                            \fwrite($pipes[0], $this->_stdIn);
+                            fwrite($pipes[0], $this->_stdIn);
                         }
-                        \fclose($pipes[0]);
+                        fclose($pipes[0]);
                     }
-                    $this->_stdOut = \stream_get_contents($pipes[1]);
-                    $this->_stdErr = \stream_get_contents($pipes[2]);
-                    \fclose($pipes[1]);
-                    \fclose($pipes[2]);
-                    $this->_exitCode = \proc_close($process);
+                    $this->_stdOut = stream_get_contents($pipes[1]);
+                    $this->_stdErr = stream_get_contents($pipes[2]);
+                    fclose($pipes[1]);
+                    fclose($pipes[2]);
+                    $this->_exitCode = proc_close($process);
                 }
                 if ($this->_exitCode !== 0) {
                     $this->_error = $this->_stdErr ? $this->_stdErr : "Failed without error message: {$command} (Exit code: {$this->_exitCode})";
@@ -492,7 +489,7 @@ class Command
      */
     public function getIsWindows()
     {
-        return \strncasecmp(\PHP_OS, 'WIN', 3) === 0;
+        return strncasecmp(\PHP_OS, 'WIN', 3) === 0;
     }
     /**
      * @return string the current command string to execute

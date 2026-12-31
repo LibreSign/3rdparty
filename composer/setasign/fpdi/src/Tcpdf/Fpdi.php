@@ -31,7 +31,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfTypeException;
  * This class let you import pages of existing PDF documents into a reusable structure for TCPDF.
  *
  * @method _encrypt_data(int $n, string $s) string
- * @internal
  */
 class Fpdi extends \OCA\Libresign\Vendor\TCPDF
 {

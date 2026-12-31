@@ -43,7 +43,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementXRef;
 use OCA\Libresign\Vendor\Smalot\PdfParser\RawData\RawDataParser;
 /**
  * Class Parser
- * @internal
  */
 class Parser
 {
@@ -61,18 +60,18 @@ class Parser
         $this->config = $config ?: new Config();
         $this->rawDataParser = new RawDataParser($cfg, $this->config);
     }
-    public function getConfig() : Config
+    public function getConfig(): Config
     {
         return $this->config;
     }
     /**
      * @throws \Exception
      */
-    public function parseFile(string $filename) : Document
+    public function parseFile(string $filename): Document
     {
         // parseContent() holds the only reference to the file content, which
         // enables it to release the content.
-        return $this->parseContent(\file_get_contents($filename));
+        return $this->parseContent(file_get_contents($filename));
     }
     /**
      * @param string $content PDF content to parse
@@ -80,7 +79,7 @@ class Parser
      * @throws \Exception if secured PDF file was detected
      * @throws \Exception if no object list was found
      */
-    public function parseContent(string $content) : Document
+    public function parseContent(string $content): Document
     {
         // Normalize the raw data and decode the cross-reference/trailer table.
         list($xref, $pdfData) = $this->rawDataParser->parseHeaderAndXref($content);
@@ -111,13 +110,13 @@ class Parser
     {
         $trailer = [];
         foreach ($structure as $name => $values) {
-            $name = \ucfirst($name);
-            if (\is_numeric($values)) {
+            $name = ucfirst($name);
+            if (is_numeric($values)) {
                 $trailer[$name] = new ElementNumeric($values);
             } elseif (\is_array($values)) {
                 $value = $this->parseTrailer($values, null);
                 $trailer[$name] = new ElementArray($value, null);
-            } elseif (\false !== \strpos($values, '_')) {
+            } elseif (\false !== strpos($values, '_')) {
                 $trailer[$name] = new ElementXRef($values, $document);
             } else {
                 $trailer[$name] = $this->parseHeaderElement('(', $values, $document);
@@ -150,7 +149,7 @@ class Parser
                     $content = isset($part[3][0]) ? $part[3][0] : $part[1];
                     if ($header->get('Type')->equals('ObjStm')) {
                         list($objectNumbers, $byteOffsets, $firstObjectOffset) = $this->getObjectStreamIndex($header, $content);
-                        $content = \substr($content, $firstObjectOffset);
+                        $content = substr($content, $firstObjectOffset);
                         $table = [];
                         foreach ($byteOffsets as $key => $byteOffset) {
                             // A byte offset with as many digits as PHP_INT_MAX or more
@@ -158,13 +157,13 @@ class Parser
                             $position = \strlen($byteOffset) < \strlen((string) \PHP_INT_MAX) ? (int) $byteOffset : \PHP_INT_MAX;
                             $table[$position] = $objectNumbers[$key];
                         }
-                        \ksort($table);
-                        $ids = \array_values($table);
-                        $positions = \array_keys($table);
+                        ksort($table);
+                        $ids = array_values($table);
+                        $positions = array_keys($table);
                         foreach ($positions as $index => $position) {
                             $id = $ids[$index] . '_0';
                             $next_position = isset($positions[$index + 1]) ? $positions[$index + 1] : \strlen($content);
-                            $sub_content = \substr($content, $position, (int) $next_position - (int) $position);
+                            $sub_content = substr($content, $position, (int) $next_position - (int) $position);
                             $sub_header = Header::parse($sub_content, $document);
                             $object = PDFObject::factory($document, $sub_header, '', $this->config);
                             $this->objects[$id] = $object;
@@ -208,20 +207,20 @@ class Parser
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=53 ISO 32000-1:2008, 7.5.7 (object streams)
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=54 ISO 32000-1:2008, 7.5.7, Table 16 (N, First)
      */
-    private function getObjectStreamIndex(Header $header, string $content) : array
+    private function getObjectStreamIndex(Header $header, string $content): array
     {
         // \G lets a pair start where the previous one ends. White-space is \s
         // and the null character.
         $pattern = '/\\G[\\s\\0]*(\\d+)[\\s\\0]+(\\d+)[\\s\\0]*/';
-        \preg_match_all($pattern, $content, $index);
-        $length = \strlen(\implode('', $index[0]));
+        preg_match_all($pattern, $content, $index);
+        $length = \strlen(implode('', $index[0]));
         $first = $this->getObjectStreamInteger($header, 'First', $length - 1);
-        if (null === $first || \false === \strpbrk(\substr($content, $first, $length - $first), '0123456789') || 0 < $first && 2 === \strspn($content, '0123456789', $first - 1, 2)) {
+        if (null === $first || \false === strpbrk(substr($content, $first, $length - $first), '0123456789') || 0 < $first && 2 === strspn($content, '0123456789', $first - 1, 2)) {
             return [$index[1], $index[2], $length];
         }
-        \preg_match_all($pattern, \substr($content, 0, $first), $indexInFrontOfFirst);
+        preg_match_all($pattern, substr($content, 0, $first), $indexInFrontOfFirst);
         $numberOfObjects = $this->getObjectStreamInteger($header, 'N', \strlen($content));
-        if ($first !== \strlen(\implode('', $indexInFrontOfFirst[0])) || null !== $numberOfObjects && \count($indexInFrontOfFirst[0]) !== $numberOfObjects) {
+        if ($first !== \strlen(implode('', $indexInFrontOfFirst[0])) || null !== $numberOfObjects && \count($indexInFrontOfFirst[0]) !== $numberOfObjects) {
             return [$index[1], $index[2], $length];
         }
         return [$indexInFrontOfFirst[1], $indexInFrontOfFirst[2], $first];
@@ -233,7 +232,7 @@ class Parser
      *
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=54 ISO 32000-1:2008, 7.5.7, Table 16 (N, First)
      */
-    private function getObjectStreamInteger(Header $header, string $name, int $max) : ?int
+    private function getObjectStreamInteger(Header $header, string $name, int $max): ?int
     {
         $element = $header->get($name);
         if (!$element instanceof ElementNumeric) {
@@ -245,7 +244,7 @@ class Parser
     /**
      * @throws \Exception
      */
-    protected function parseHeader(array $structure, ?Document $document) : Header
+    protected function parseHeader(array $structure, ?Document $document): Header
     {
         $elements = [];
         $count = \count($structure);

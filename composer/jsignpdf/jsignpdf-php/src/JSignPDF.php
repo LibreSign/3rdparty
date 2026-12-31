@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\KeystoreProvider;
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\SignatureField;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  */
 class JSignPDF
 {
@@ -20,11 +19,11 @@ class JSignPDF
         $this->service = new JSignService();
         $this->param = $param;
     }
-    public static function instance(?JSignParam $param = null) : self
+    public static function instance(?JSignParam $param = null): self
     {
         return new self($param);
     }
-    public function sign() : string
+    public function sign(): string
     {
         if (!$this->param instanceof JSignParam) {
             throw new Exception('Invalid JSignParam instance');
@@ -35,7 +34,7 @@ class JSignPDF
      * Appends a document timestamp without signing. Only the PDF and the TSA
      * options are used: no certificate is needed.
      */
-    public function timestamp() : string
+    public function timestamp(): string
     {
         if (!$this->param instanceof JSignParam) {
             throw new Exception('Invalid JSignParam instance');
@@ -47,14 +46,14 @@ class JSignPDF
      *
      * @return list<KeystoreProvider>
      */
-    public function getKeystoreProviders() : array
+    public function getKeystoreProviders(): array
     {
         if (!$this->param instanceof JSignParam) {
             throw new Exception('Invalid JSignParam instance');
         }
         return $this->service->getKeystoreProviders($this->param);
     }
-    public function getVersion() : string
+    public function getVersion(): string
     {
         if (!$this->param instanceof JSignParam) {
             throw new Exception('Invalid JSignParam instance');
@@ -64,14 +63,14 @@ class JSignPDF
     /**
      * @return list<SignatureField>
      */
-    public function getSignatureFields() : array
+    public function getSignatureFields(): array
     {
         if (!$this->param instanceof JSignParam) {
             throw new Exception('Invalid JSignParam instance');
         }
         return $this->service->getSignatureFields($this->param);
     }
-    public function setParam(JSignParam $param) : void
+    public function setParam(JSignParam $param): void
     {
         $this->param = $param;
     }

@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Legacy\OpenSslPkcs12
  * configured with the same allowLegacyPkcs12 option. Decoding does not validate
  * certificates: an archive read here can still be rejected when signing, for example
  * because the certificate has expired.
- * @internal
  */
 final readonly class Pkcs12Reader
 {
@@ -28,7 +27,12 @@ final readonly class Pkcs12Reader
      *
      * @throws InvalidCertificateException
      */
-    public function read(#[\SensitiveParameter] string $content, #[\SensitiveParameter] string $password) : array
+    public function read(
+        #[\SensitiveParameter]
+        string $content,
+        #[\SensitiveParameter]
+        string $password
+    ): array
     {
         return self::requireIdentity((new OpenSslPkcs12Reader($this->allowLegacyPkcs12))->read($content, $password));
     }
@@ -42,11 +46,16 @@ final readonly class Pkcs12Reader
      *
      * @throws InvalidCertificateException
      */
-    public function normalize(#[\SensitiveParameter] string $content, #[\SensitiveParameter] string $password) : string
+    public function normalize(
+        #[\SensitiveParameter]
+        string $content,
+        #[\SensitiveParameter]
+        string $password
+    ): string
     {
         self::drainErrors();
         $native = [];
-        if (\openssl_pkcs12_read($content, $native, $password)) {
+        if (openssl_pkcs12_read($content, $native, $password)) {
             self::requireIdentity($native);
             return $content;
         }
@@ -57,9 +66,9 @@ final readonly class Pkcs12Reader
             $options['extracerts'] = $bundle['extracerts'];
         }
         $exported = '';
-        if (!\openssl_pkcs12_export($bundle['cert'], $exported, $bundle['pkey'], $password, $options)) {
+        if (!openssl_pkcs12_export($bundle['cert'], $exported, $bundle['pkey'], $password, $options)) {
             $errors = self::drainErrors();
-            throw InvalidCertificateException::because(InvalidCertificateReason::ExportFailed, 'Could not re-export PKCS#12 certificate: ' . ($errors === [] ? 'unknown error' : \implode('; ', $errors)));
+            throw InvalidCertificateException::because(InvalidCertificateReason::ExportFailed, 'Could not re-export PKCS#12 certificate: ' . ($errors === [] ? 'unknown error' : implode('; ', $errors)));
         }
         self::drainErrors();
         return $exported;
@@ -70,21 +79,24 @@ final readonly class Pkcs12Reader
      *
      * @throws InvalidCertificateException
      */
-    private static function requireIdentity(#[\SensitiveParameter] array $bundle) : array
+    private static function requireIdentity(
+        #[\SensitiveParameter]
+        array $bundle
+    ): array
     {
         $cert = $bundle['cert'] ?? null;
         $pkey = $bundle['pkey'] ?? null;
-        if (!\is_string($cert) || $cert === '' || !\is_string($pkey) || $pkey === '') {
+        if (!is_string($cert) || $cert === '' || !is_string($pkey) || $pkey === '') {
             throw InvalidCertificateException::because(InvalidCertificateReason::MissingCertificateOrKey, 'Could not decode PKCS#12 certificate: the archive must contain a certificate and its private key.');
         }
         $chain = $bundle['extracerts'] ?? [];
-        return ['cert' => $cert, 'pkey' => $pkey, 'extracerts' => \is_array($chain) ? \array_values(\array_filter($chain, \is_string(...))) : []];
+        return ['cert' => $cert, 'pkey' => $pkey, 'extracerts' => is_array($chain) ? array_values(array_filter($chain, is_string(...))) : []];
     }
     /** @return list<string> */
-    private static function drainErrors() : array
+    private static function drainErrors(): array
     {
         $errors = [];
-        while (($error = \openssl_error_string()) !== \false) {
+        while (($error = openssl_error_string()) !== \false) {
             $errors[] = $error;
         }
         return $errors;

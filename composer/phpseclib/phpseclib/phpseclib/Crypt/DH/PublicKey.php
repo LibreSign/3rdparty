@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * DH Public Key
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 final class PublicKey extends DH
 {
@@ -26,7 +25,7 @@ final class PublicKey extends DH
     /**
      * Returns the public key
      */
-    public function toString(string $type, array $options = []) : string
+    public function toString(string $type, array $options = []): string
     {
         $type = self::validatePlugin('Keys', $type, 'savePublicKey');
         return $type::savePublicKey($this->prime, $this->base, $this->publicKey, $options);
@@ -34,7 +33,7 @@ final class PublicKey extends DH
     /**
      * Returns the public key as a BigInteger
      */
-    public function toBigInteger() : BigInteger
+    public function toBigInteger(): BigInteger
     {
         return $this->publicKey;
     }

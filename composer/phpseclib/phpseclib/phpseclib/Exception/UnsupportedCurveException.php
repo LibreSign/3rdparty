@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * UnsupportedCurveException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UnsupportedCurveException extends UnsupportedValueException
 {

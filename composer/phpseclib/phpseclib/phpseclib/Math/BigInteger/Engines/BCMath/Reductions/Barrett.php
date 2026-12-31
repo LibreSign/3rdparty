@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\BCMath\Base;
  * PHP Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Barrett extends Base
 {
@@ -50,12 +49,12 @@ abstract class Barrett extends Base
      * (x >> 1) + (x >> 1) != x / 2 + x / 2.  If x is even, they're the same, but if x is odd, they're not.  See the in-line
      * comments for details.
      */
-    protected static function reduce(string $n, string $m) : string
+    protected static function reduce(string $n, string $m): string
     {
         static $cache = [self::VARIABLE => [], self::DATA => []];
-        $m_length = \strlen($m);
-        if (\strlen($n) > 2 * $m_length) {
-            return \bcmod($n, $m, 0);
+        $m_length = strlen($m);
+        if (strlen($n) > 2 * $m_length) {
+            return bcmod($n, $m, 0);
         }
         // if (m.length >> 1) + 2 <= m.length then m is too small and n can't be reduced
         if ($m_length < 5) {
@@ -69,11 +68,11 @@ abstract class Barrett extends Base
             $m .= '0';
             $m_length++;
         }
-        if (($key = \array_search($m, $cache[self::VARIABLE])) === \false) {
+        if (($key = array_search($m, $cache[self::VARIABLE])) === \false) {
             $cache[self::VARIABLE][] = $m;
-            $lhs = '1' . \str_repeat('0', $m_length + ($m_length >> 1));
-            $u = \bcdiv($lhs, $m, 0);
-            $m1 = \bcsub($lhs, \bcmul($u, $m, 0), 0);
+            $lhs = '1' . str_repeat('0', $m_length + ($m_length >> 1));
+            $u = bcdiv($lhs, $m, 0);
+            $m1 = bcsub($lhs, bcmul($u, $m, 0), 0);
             $cache[self::DATA][] = [
                 'u' => $u,
                 // m.length >> 1 (technically (m.length >> 1) + 1)
@@ -83,39 +82,39 @@ abstract class Barrett extends Base
             ['u' => $u, 'm1' => $m1] = $cache[self::DATA][$key];
         }
         $cutoff = $m_length + ($m_length >> 1);
-        $lsd = \substr($n, -$cutoff);
-        $msd = \substr($n, 0, -$cutoff);
-        $temp = \bcmul($msd, $m1, 0);
+        $lsd = substr($n, -$cutoff);
+        $msd = substr($n, 0, -$cutoff);
+        $temp = bcmul($msd, $m1, 0);
         // m.length + (m.length >> 1)
-        $n = \bcadd($lsd, $temp, 0);
+        $n = bcadd($lsd, $temp, 0);
         // m.length + (m.length >> 1) + 1 (so basically we're adding two same length numbers)
         //if ($m_length & 1) {
         //    return self::regularBarrett($n, $m);
         //}
         // (m.length + (m.length >> 1) + 1) - (m.length - 1) == (m.length >> 1) + 2
-        $temp = \substr($n, 0, -$m_length + 1);
+        $temp = substr($n, 0, -$m_length + 1);
         // if even: ((m.length >> 1) + 2) + (m.length >> 1) == m.length + 2
         // if odd:  ((m.length >> 1) + 2) + (m.length >> 1) == (m.length - 1) + 2 == m.length + 1
-        $temp = \bcmul($temp, $u, 0);
+        $temp = bcmul($temp, $u, 0);
         // if even: (m.length + 2) - ((m.length >> 1) + 1) = m.length - (m.length >> 1) + 1
         // if odd:  (m.length + 1) - ((m.length >> 1) + 1) = m.length - (m.length >> 1)
-        $temp = \substr($temp, 0, -($m_length >> 1) - 1);
+        $temp = substr($temp, 0, -($m_length >> 1) - 1);
         // if even: (m.length - (m.length >> 1) + 1) + m.length = 2 * m.length - (m.length >> 1) + 1
         // if odd:  (m.length - (m.length >> 1)) + m.length     = 2 * m.length - (m.length >> 1)
-        $temp = \bcmul($temp, $m, 0);
+        $temp = bcmul($temp, $m, 0);
         // at this point, if m had an odd number of digits, we'd be subtracting a 2 * m.length - (m.length >> 1) digit
         // number from a m.length + (m.length >> 1) + 1 digit number.  ie. there'd be an extra digit and the while loop
         // following this comment would loop a lot (hence our calling _regularBarrett() in that situation).
-        $result = \bcsub($n, $temp, 0);
+        $result = bcsub($n, $temp, 0);
         //if (bccomp($result, '0') < 0) {
         if ($result[0] == '-') {
-            $temp = '1' . \str_repeat('0', $m_length + 1);
-            $result = \bcadd($result, $temp, 0);
+            $temp = '1' . str_repeat('0', $m_length + 1);
+            $result = bcadd($result, $temp, 0);
         }
-        while (\bccomp($result, $m, 0) >= 0) {
-            $result = \bcsub($result, $m, 0);
+        while (bccomp($result, $m, 0) >= 0) {
+            $result = bcsub($result, $m, 0);
         }
-        return $correctionNeeded && $result != '0' ? \substr($result, 0, -1) : $result;
+        return $correctionNeeded && $result != '0' ? substr($result, 0, -1) : $result;
     }
     /**
      * (Regular) Barrett Modular Reduction
@@ -123,32 +122,32 @@ abstract class Barrett extends Base
      * For numbers with more than four digits BigInteger::_barrett() is faster.  The difference between that and this
      * is that this function does not fold the denominator into a smaller form.
      */
-    private static function regularBarrett(string $x, string $n) : string
+    private static function regularBarrett(string $x, string $n): string
     {
         static $cache = [self::VARIABLE => [], self::DATA => []];
-        $n_length = \strlen($n);
-        if (\strlen($x) > 2 * $n_length) {
-            return \bcmod($x, $n, 0);
+        $n_length = strlen($n);
+        if (strlen($x) > 2 * $n_length) {
+            return bcmod($x, $n, 0);
         }
-        if (($key = \array_search($n, $cache[self::VARIABLE])) === \false) {
-            $key = \count($cache[self::VARIABLE]);
+        if (($key = array_search($n, $cache[self::VARIABLE])) === \false) {
+            $key = count($cache[self::VARIABLE]);
             $cache[self::VARIABLE][] = $n;
-            $lhs = '1' . \str_repeat('0', 2 * $n_length);
-            $cache[self::DATA][] = \bcdiv($lhs, $n, 0);
+            $lhs = '1' . str_repeat('0', 2 * $n_length);
+            $cache[self::DATA][] = bcdiv($lhs, $n, 0);
         }
-        $temp = \substr($x, 0, -$n_length + 1);
-        $temp = \bcmul($temp, $cache[self::DATA][$key], 0);
-        $temp = \substr($temp, 0, -$n_length - 1);
-        $r1 = \substr($x, -$n_length - 1);
-        $r2 = \substr(\bcmul($temp, $n, 0), -$n_length - 1);
-        $result = \bcsub($r1, $r2);
+        $temp = substr($x, 0, -$n_length + 1);
+        $temp = bcmul($temp, $cache[self::DATA][$key], 0);
+        $temp = substr($temp, 0, -$n_length - 1);
+        $r1 = substr($x, -$n_length - 1);
+        $r2 = substr(bcmul($temp, $n, 0), -$n_length - 1);
+        $result = bcsub($r1, $r2);
         //if (bccomp($result, '0') < 0) {
         if ($result[0] == '-') {
-            $q = '1' . \str_repeat('0', $n_length + 1);
-            $result = \bcadd($result, $q, 0);
+            $q = '1' . str_repeat('0', $n_length + 1);
+            $result = bcadd($result, $q, 0);
         }
-        while (\bccomp($result, $n, 0) >= 0) {
-            $result = \bcsub($result, $n, 0);
+        while (bccomp($result, $n, 0) >= 0) {
+            $result = bcsub($result, $n, 0);
         }
         return $result;
     }

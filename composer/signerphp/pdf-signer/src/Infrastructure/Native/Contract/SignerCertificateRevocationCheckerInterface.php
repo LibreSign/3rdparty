@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract;
 
-/** @internal */
 interface SignerCertificateRevocationCheckerInterface
 {
     /**
@@ -12,5 +11,5 @@ interface SignerCertificateRevocationCheckerInterface
      *
      * @param  list<string>  $chainPem
      */
-    public function assertNotRevoked(string $certificatePem, array $chainPem) : void;
+    public function assertNotRevoked(string $certificatePem, array $chainPem): void;
 }

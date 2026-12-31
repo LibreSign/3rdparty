@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\NotValidResultCountException;
  * @template T
  *
  * @implements CursorAdapterInterface<T>
- * @internal
  */
 class CountingCursorAdapter implements CursorAdapterInterface, CountableAdapterInterface
 {
@@ -34,7 +33,7 @@ class CountingCursorAdapter implements CursorAdapterInterface, CountableAdapterI
      *
      * @throws NotValidResultCountException if the number of results is less than zero
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         if ($this->counter instanceof CountableAdapterInterface) {
             return $this->counter->getNbResults();
@@ -46,7 +45,7 @@ class CountingCursorAdapter implements CursorAdapterInterface, CountableAdapterI
         }
         return $count;
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return $this->adapter->supportsBackwardNavigation();
     }
@@ -55,7 +54,7 @@ class CountingCursorAdapter implements CursorAdapterInterface, CountableAdapterI
      *
      * @return CursorSlice<T>
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         return $this->adapter->getSlice($cursor, $limit);
     }

@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidCursorException;
  * @template T
  *
  * @implements CursorAdapterInterface<T>
- * @internal
  */
 class ArrayCursorAdapter implements CursorAdapterInterface, CountableAdapterInterface
 {
@@ -40,17 +39,17 @@ class ArrayCursorAdapter implements CursorAdapterInterface, CountableAdapterInte
      */
     public function __construct(array $array, callable $keyExtractor)
     {
-        $this->items = \array_values($array);
+        $this->items = array_values($array);
         $this->keyExtractor = $keyExtractor;
     }
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return \count($this->items);
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return \true;
     }
@@ -62,7 +61,7 @@ class ArrayCursorAdapter implements CursorAdapterInterface, CountableAdapterInte
      * @throws InvalidCursorException   if the cursor does not point to an item in the array
      * @throws InvalidArgumentException if the key extractor does not return unique, valid cursor fields for every item
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         if (!$cursor instanceof Cursor) {
             return $this->createSlice(0, $limit);
@@ -71,7 +70,7 @@ class ArrayCursorAdapter implements CursorAdapterInterface, CountableAdapterInte
         if (Direction::Next === $cursor->direction) {
             return $this->createSlice($position + 1, $limit);
         }
-        return $this->createSlice(\max(0, $position - $limit), \min($limit, $position));
+        return $this->createSlice(max(0, $position - $limit), min($limit, $position));
     }
     /**
      * @param int<0, max> $start
@@ -79,21 +78,21 @@ class ArrayCursorAdapter implements CursorAdapterInterface, CountableAdapterInte
      *
      * @return CursorSlice<T>
      */
-    private function createSlice(int $start, int $length) : CursorSlice
+    private function createSlice(int $start, int $length): CursorSlice
     {
         $items = \array_slice($this->items, $start, $length);
         if ([] === $items) {
             return new CursorSlice([]);
         }
         $end = $start + \count($items);
-        return new CursorSlice($items, $start > 0 ? $this->createCursor($items[0], Direction::Previous) : null, $end < \count($this->items) ? $this->createCursor($items[\array_key_last($items)], Direction::Next) : null);
+        return new CursorSlice($items, $start > 0 ? $this->createCursor($items[0], Direction::Previous) : null, $end < \count($this->items) ? $this->createCursor($items[array_key_last($items)], Direction::Next) : null);
     }
     /**
      * @param T $item
      *
      * @throws InvalidArgumentException if the key extractor does not return valid cursor fields
      */
-    private function createCursor(mixed $item, Direction $direction) : Cursor
+    private function createCursor(mixed $item, Direction $direction): Cursor
     {
         $keyExtractor = $this->keyExtractor;
         return new Cursor($keyExtractor($item), $direction);
@@ -103,21 +102,21 @@ class ArrayCursorAdapter implements CursorAdapterInterface, CountableAdapterInte
      *
      * @throws InvalidCursorException if the cursor does not point to an item in the array
      */
-    private function findPosition(Cursor $cursor) : int
+    private function findPosition(Cursor $cursor): int
     {
         $this->positions ??= $this->indexPositions();
-        return $this->positions[\serialize($cursor->fields)] ?? throw new InvalidCursorException('The cursor does not point to an item in the array.');
+        return $this->positions[serialize($cursor->fields)] ?? throw new InvalidCursorException('The cursor does not point to an item in the array.');
     }
     /**
      * @return array<string, int<0, max>>
      *
      * @throws InvalidArgumentException if the key extractor does not return unique, valid cursor fields for every item
      */
-    private function indexPositions() : array
+    private function indexPositions(): array
     {
         $positions = [];
         foreach ($this->items as $position => $item) {
-            $key = \serialize($this->createCursor($item, Direction::Next)->fields);
+            $key = serialize($this->createCursor($item, Direction::Next)->fields);
             if (isset($positions[$key])) {
                 throw new InvalidArgumentException(\sprintf('The cursor fields for the items at positions %d and %d are the same, the key extractor must return unique fields for each item.', $positions[$key], $position));
             }

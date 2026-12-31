@@ -28,7 +28,7 @@ class Php82
      *
      * @see https://github.com/php/php-src/blob/838f6bffff6363a204a2597cbfbaad1d7ee3f2b6/main/php_odbc_utils.c#L31-L57
      */
-    public static function odbc_connection_string_is_quoted(string $str) : bool
+    public static function odbc_connection_string_is_quoted(string $str): bool
     {
         if ('' === $str || '{' !== $str[0]) {
             return \false;
@@ -58,13 +58,13 @@ class Php82
      *
      * @see https://github.com/php/php-src/blob/838f6bffff6363a204a2597cbfbaad1d7ee3f2b6/main/php_odbc_utils.c#L59-L73
      */
-    public static function odbc_connection_string_should_quote(string $str) : bool
+    public static function odbc_connection_string_should_quote(string $str): bool
     {
-        return \false !== \strpbrk($str, '[]{}(),;?*=!@ ');
+        return \false !== strpbrk($str, '[]{}(),;?*=!@ ');
     }
-    public static function odbc_connection_string_quote(string $str) : string
+    public static function odbc_connection_string_quote(string $str): string
     {
-        return '{' . \str_replace('}', '}}', $str) . '}';
+        return '{' . str_replace('}', '}}', $str) . '}';
     }
     /**
      * Implementation closely based on the original C code - including the GOTOs
@@ -72,7 +72,7 @@ class Php82
      *
      * @see https://github.com/php/php-src/blob/master/Zend/zend_ini.c
      */
-    public static function ini_parse_quantity(string $value) : int
+    public static function ini_parse_quantity(string $value): int
     {
         // Avoid dependency on ctype_space()
         $ctype_space = " \t\v\r\n\f";
@@ -81,11 +81,11 @@ class Php82
         $digits = $str;
         $overflow = \false;
         /* Ignore leading whitespace, but keep it for error messages. */
-        while ($digits < $str_end && \false !== \strpos($ctype_space, $value[$digits])) {
+        while ($digits < $str_end && \false !== strpos($ctype_space, $value[$digits])) {
             ++$digits;
         }
         /* Ignore trailing whitespace, but keep it for error messages. */
-        while ($digits < $str_end && \false !== \strpos($ctype_space, $value[$str_end - 1])) {
+        while ($digits < $str_end && \false !== strpos($ctype_space, $value[$str_end - 1])) {
             --$str_end;
         }
         if ($digits === $str_end) {
@@ -100,12 +100,12 @@ class Php82
         }
         if ($digits === $str_end || $value[$digits] < '0' || $value[$digits] > '9') {
             $message = \sprintf('Invalid quantity "%s": no valid leading digits, interpreting as "0" for backwards compatibility', self::escapeString($value));
-            \trigger_error($message, \E_USER_WARNING);
+            trigger_error($message, \E_USER_WARNING);
             return 0;
         }
         $base = 10;
         $allowed_digits = '0123456789';
-        if ('0' === $value[$digits] && ($digits + 1 === $str_end || \false === \strpos($allowed_digits, $value[$digits + 1]))) {
+        if ('0' === $value[$digits] && ($digits + 1 === $str_end || \false === strpos($allowed_digits, $value[$digits + 1]))) {
             if ($digits + 1 === $str_end) {
                 return 0;
             }
@@ -134,18 +134,18 @@ class Php82
                     break;
                 default:
                     $message = \sprintf('Invalid prefix "0%s", interpreting as "0" for backwards compatibility', $value[$digits + 1]);
-                    \trigger_error($message, \E_USER_WARNING);
+                    trigger_error($message, \E_USER_WARNING);
                     return 0;
             }
             $digits += 2;
             if ($digits === $str_end) {
                 $message = \sprintf('Invalid quantity "%s": no digits after base prefix, interpreting as "0" for backwards compatibility', self::escapeString($value));
-                \trigger_error($message, \E_USER_WARNING);
+                trigger_error($message, \E_USER_WARNING);
                 return 0;
             }
             $digits_consumed = $digits;
             /* Ignore leading whitespace. */
-            while ($digits_consumed < $str_end && \false !== \strpos($ctype_space, $value[$digits_consumed])) {
+            while ($digits_consumed < $str_end && \false !== strpos($ctype_space, $value[$digits_consumed])) {
                 ++$digits_consumed;
             }
             if ($digits_consumed !== $str_end && ('+' === $value[$digits_consumed] || '-' === $value[$digits_consumed])) {
@@ -170,7 +170,7 @@ class Php82
             }
             if ($digits !== $digits_consumed) {
                 $message = \sprintf('Invalid quantity "%s": no digits after base prefix, interpreting as "0" for backwards compatibility', self::escapeString($value));
-                \trigger_error($message, \E_USER_WARNING);
+                trigger_error($message, \E_USER_WARNING);
                 return 0;
             }
         }
@@ -190,7 +190,7 @@ class Php82
             ++$digits;
         }
         $digits_end = $digits;
-        while ($digits_end < $str_end && \false !== \strpos($allowed_digits, $value[$digits_end])) {
+        while ($digits_end < $str_end && \false !== strpos($allowed_digits, $value[$digits_end])) {
             ++$digits_end;
         }
         // Mimic strtoul() on a zend_ulong using two half-width limbs, as PHP has no unsigned integers
@@ -198,7 +198,7 @@ class Php82
         $mask = (1 << $bits) - 1;
         $high = $low = 0;
         for ($i = $digits; $i < $digits_end; ++$i) {
-            $low = $low * $base + \hexdec($value[$i]);
+            $low = $low * $base + hexdec($value[$i]);
             $high = $high * $base + ($low >> $bits);
             $low &= $mask;
             if ($high > $mask) {
@@ -222,11 +222,11 @@ class Php82
         }
         if ($digits_end === $digits) {
             $message = \sprintf('Invalid quantity "%s": no valid leading digits, interpreting as "0" for backwards compatibility', self::escapeString($value));
-            \trigger_error($message, \E_USER_WARNING);
+            trigger_error($message, \E_USER_WARNING);
             return 0;
         }
         /* Allow for whitespace between integer portion and any suffix character */
-        while ($digits_end < $str_end && \false !== \strpos($ctype_space, $value[$digits_end])) {
+        while ($digits_end < $str_end && \false !== strpos($ctype_space, $value[$digits_end])) {
             ++$digits_end;
         }
         /* No exponent suffix. */
@@ -249,10 +249,10 @@ class Php82
             default:
                 /* Unknown suffix */
                 $invalid = self::escapeString($value);
-                $interpreted = self::escapeString(\substr($value, $str, $digits_end - $str));
+                $interpreted = self::escapeString(substr($value, $str, $digits_end - $str));
                 $chr = self::escapeString($value[$str_end - 1]);
                 $message = \sprintf('Invalid quantity "%s": unknown multiplier "%s", interpreting as "%s" for backwards compatibility', $invalid, $chr, $interpreted);
-                \trigger_error($message, \E_USER_WARNING);
+                trigger_error($message, \E_USER_WARNING);
                 return $retval;
         }
         $factor = 1 << $shift;
@@ -271,8 +271,8 @@ class Php82
         }
         if ($digits_end !== $str_end - 1) {
             /* More than one character in suffix */
-            $message = \sprintf('Invalid quantity "%s", interpreting as "%s%s" for backwards compatibility', self::escapeString($value), self::escapeString(\substr($value, $str, $digits_end - $str)), self::escapeString($value[$str_end - 1]));
-            \trigger_error($message, \E_USER_WARNING);
+            $message = \sprintf('Invalid quantity "%s", interpreting as "%s%s" for backwards compatibility', self::escapeString($value), self::escapeString(substr($value, $str, $digits_end - $str)), self::escapeString($value[$str_end - 1]));
+            trigger_error($message, \E_USER_WARNING);
             return $retval;
         }
         end:
@@ -281,14 +281,14 @@ class Php82
              * additional conversions. Not specifying the allowed range
              * because the caller may do narrower range checks. */
             $message = \sprintf('Invalid quantity "%s": value is out of range, using overflow result for backwards compatibility', self::escapeString($value));
-            \trigger_error($message, \E_USER_WARNING);
+            trigger_error($message, \E_USER_WARNING);
         }
         return $retval;
     }
     /**
      * Escape the string to avoid null bytes and to make non-printable chars visible.
      */
-    private static function escapeString(string $string) : string
+    private static function escapeString(string $string): string
     {
         $escaped = '';
         for ($n = 0, $len = \strlen($string); $n < $len; ++$n) {
@@ -296,28 +296,28 @@ class Php82
             if ($c < 32 || '\\' === $string[$n] || $c > 126) {
                 switch ($string[$n]) {
                     case "\n":
-                        $escaped .= '\\n';
+                        $escaped .= '\n';
                         break;
                     case "\r":
-                        $escaped .= '\\r';
+                        $escaped .= '\r';
                         break;
                     case "\t":
-                        $escaped .= '\\t';
+                        $escaped .= '\t';
                         break;
                     case "\f":
-                        $escaped .= '\\f';
+                        $escaped .= '\f';
                         break;
                     case "\v":
-                        $escaped .= '\\v';
+                        $escaped .= '\v';
                         break;
                     case '\\':
                         $escaped .= '\\\\';
                         break;
                     case "\x1b":
-                        $escaped .= '\\e';
+                        $escaped .= '\e';
                         break;
                     default:
-                        $escaped .= '\\x' . \strtoupper(\sprintf('%02x', $c));
+                        $escaped .= '\x' . strtoupper(\sprintf('%02x', $c));
                 }
             } else {
                 $escaped .= $string[$n];

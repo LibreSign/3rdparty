@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\PositionRouteGeneratorInterfa
 use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\RouteGeneratorInterface;
 /**
  * A view which can render pagers independent of their pagination strategy.
- * @internal
  */
 interface PagerViewInterface extends ViewInterface
 {
@@ -27,11 +26,11 @@ interface PagerViewInterface extends ViewInterface
      *
      * @throws InvalidArgumentException if the pager is not supported by this view
      */
-    public function render(PagerfantaInterface|PagerInterface $pager, callable $routeGenerator, array $options = []) : string;
+    public function render(PagerfantaInterface|PagerInterface $pager, callable $routeGenerator, array $options = []): string;
     /**
      * Checks whether this view can render the given pager.
      *
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager
      */
-    public function supports(PagerfantaInterface|PagerInterface $pager) : bool;
+    public function supports(PagerfantaInterface|PagerInterface $pager): bool;
 }

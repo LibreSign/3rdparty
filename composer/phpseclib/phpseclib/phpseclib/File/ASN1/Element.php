@@ -20,7 +20,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * will also bypass the normal encoding rules in ASN1::encodeDER()
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Element implements \Stringable
 {
@@ -31,19 +30,19 @@ class Element implements \Stringable
     public function __construct(public string $value)
     {
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
-        return ['value' => \bin2hex($this->value)];
+        return ['value' => bin2hex($this->value)];
     }
-    public function __toString() : string
-    {
-        return $this->value;
-    }
-    public function getEncoded() : string
+    public function __toString(): string
     {
         return $this->value;
     }
-    public function addMetadata(array $metadata) : void
+    public function getEncoded(): string
+    {
+        return $this->value;
+    }
+    public function addMetadata(array $metadata): void
     {
         $this->metadata = $metadata;
     }

@@ -37,7 +37,7 @@ final class CallableParameters
      *
      * @return list<\ReflectionParameter>|null
      */
-    public static function fromNode(Node $node, Environment $env) : ?array
+    public static function fromNode(Node $node, Environment $env): ?array
     {
         if (!$node instanceof FilterExpression && !$node instanceof FunctionExpression && !$node instanceof TestExpression) {
             return null;
@@ -70,7 +70,7 @@ final class CallableParameters
      * @param \ReflectionClass|null $scope resolves the relative types `self`/`parent`/`static` (which
      *                                     older PHP versions report verbatim instead of the declaring class)
      */
-    public static function isStringCoercionSafe(?\ReflectionType $type, ?\ReflectionClass $scope = null) : bool
+    public static function isStringCoercionSafe(?\ReflectionType $type, ?\ReflectionClass $scope = null): bool
     {
         if (null === $type) {
             return \false;
@@ -111,19 +111,19 @@ final class CallableParameters
         $class = match ($name) {
             'self', 'static' => $scope,
             'parent' => $scope ? $scope->getParentClass() ?: null : null,
-            default => \class_exists($name, \false) ? new \ReflectionClass($name) : null,
+            default => class_exists($name, \false) ? new \ReflectionClass($name) : null,
         };
         // Interfaces and non-final classes are open: a subtype could add
         // Stringable/Traversable, so only a final non-coercible class is safe
         if (null === $class) {
             return \false;
         }
-        if (\is_a($class->getName(), \Stringable::class, \true) || \is_a($class->getName(), \Traversable::class, \true)) {
+        if (is_a($class->getName(), \Stringable::class, \true) || is_a($class->getName(), \Traversable::class, \true)) {
             return \false;
         }
         return $class->isFinal();
     }
-    private static function resolveTwigCallable(Node $node, Environment $env) : ?TwigCallableInterface
+    private static function resolveTwigCallable(Node $node, Environment $env): ?TwigCallableInterface
     {
         if ($node->hasAttribute('twig_callable')) {
             return $node->getAttribute('twig_callable');

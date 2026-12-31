@@ -7,29 +7,28 @@ use Exception;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValue;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  **/
 class Trailer
 {
     private string $buffer;
     private int $trailerPos;
-    public static function new() : static
+    public static function new(): static
     {
         return new static();
     }
-    public function withBuffer(string $buffer) : self
+    public function withBuffer(string $buffer): self
     {
         $this->buffer = $buffer;
         return $this;
     }
-    public function withTrailerPosition(int $trailerPos) : self
+    public function withTrailerPosition(int $trailerPos): self
     {
         $this->trailerPos = $trailerPos;
         return $this;
     }
-    public function getTrailer() : PDFValue
+    public function getTrailer(): PDFValue
     {
-        if (\preg_match('/trailer\\s*(.*)\\s*startxref/ms', $this->buffer, $matches, 0, $this->trailerPos) !== 1) {
+        if (preg_match('/trailer\s*(.*)\s*startxref/ms', $this->buffer, $matches, 0, $this->trailerPos) !== 1) {
             throw new Exception('Trailer not found.');
         }
         $trailerStr = $matches[1];

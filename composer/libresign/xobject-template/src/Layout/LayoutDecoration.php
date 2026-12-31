@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Layout;
 
-/** @internal */
 final readonly class LayoutDecoration
 {
     public function __construct(public float $x, public float $y, public float $width, public float $height, public ?string $fillColor = null, public ?string $strokeColor = null, public float $strokeWidth = 0.0, public float $borderRadius = 0.0)

@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Extension\SandboxExtension;
 use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\ContextVariable;
 use OCA\Libresign\Vendor\Twig\Template;
-/** @internal */
 class GetAttrExpression extends AbstractExpression implements SupportDefinedTestInterface, CoercesChildrenToStringInterface
 {
     use SupportDefinedTestDeprecationTrait;
@@ -35,12 +34,12 @@ class GetAttrExpression extends AbstractExpression implements SupportDefinedTest
         }
         parent::__construct($nodes, ['type' => $type, 'ignore_strict_check' => \false, 'optimizable' => !$nullSafe, 'null_safe' => $nullSafe, 'is_short_circuited' => \false, 'var_name' => null], $lineno);
     }
-    public function enableDefinedTest() : void
+    public function enableDefinedTest(): void
     {
         $this->definedTest = \true;
         $this->changeIgnoreStrictCheck($this);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $env = $compiler->getEnvironment();
         $arrayAccessSandbox = \false;
@@ -63,7 +62,7 @@ class GetAttrExpression extends AbstractExpression implements SupportDefinedTest
         if ($this->getAttribute('ignore_strict_check')) {
             $this->getNode('node')->setAttribute('ignore_strict_check', \true);
         }
-        if (null === ($nullSafeNode = $nullSafe ? $this : null)) {
+        if (null === $nullSafeNode = $nullSafe ? $this : null) {
             $node = $this->getNode('node');
             while ($node instanceof self) {
                 if ($node->getAttribute('null_safe')) {
@@ -99,7 +98,7 @@ class GetAttrExpression extends AbstractExpression implements SupportDefinedTest
             $compiler->raw(')');
         }
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         $names = [];
         // the host PHP method may coerce any argument to string
@@ -117,7 +116,7 @@ class GetAttrExpression extends AbstractExpression implements SupportDefinedTest
      * arrays and known string-keyed ArrayAccess implementations receive a string,
      * while object-key implementations receive the object unchanged.
      */
-    private function compileArrayKey(Compiler $compiler, string $var) : void
+    private function compileArrayKey(Compiler $compiler, string $var): void
     {
         $attribute = $this->getNode('attribute');
         if ($attribute instanceof ConstantExpression) {
@@ -127,7 +126,7 @@ class GetAttrExpression extends AbstractExpression implements SupportDefinedTest
         $key = '$' . $compiler->getVarName();
         $compiler->raw('((' . $key . ' = ')->subcompile($attribute)->raw(') instanceof \\Stringable && (is_array(' . $var . ') || ' . $var . ' instanceof \\ArrayObject || ' . $var . ' instanceof \\ArrayIterator) ? (string) ' . $key . ' : ' . $key . ')');
     }
-    private function changeIgnoreStrictCheck(self $node) : void
+    private function changeIgnoreStrictCheck(self $node): void
     {
         $node->setAttribute('optimizable', \false);
         $node->setAttribute('ignore_strict_check', \true);
@@ -135,15 +134,15 @@ class GetAttrExpression extends AbstractExpression implements SupportDefinedTest
             $this->changeIgnoreStrictCheck($node->getNode('node'));
         }
     }
-    private function markAsShortCircuited() : void
+    private function markAsShortCircuited(): void
     {
         $this->setAttribute('is_short_circuited', \true);
     }
-    private function isShortCircuited() : bool
+    private function isShortCircuited(): bool
     {
         return $this->getAttribute('is_short_circuited');
     }
-    private function getVarName(Compiler $compiler) : string
+    private function getVarName(Compiler $compiler): string
     {
         if (null === $this->getAttribute('var_name')) {
             $this->setAttribute('var_name', $compiler->getVarName());

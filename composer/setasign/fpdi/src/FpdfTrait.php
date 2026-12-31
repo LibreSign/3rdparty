@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfIndirectObject;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfNull;
 /**
  * This trait is used for the implementation of FPDI in FPDF and tFPDF.
- * @internal
  */
 trait FpdfTrait
 {

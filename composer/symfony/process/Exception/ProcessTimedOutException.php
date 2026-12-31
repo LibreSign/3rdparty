@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Process;
  * Exception that is thrown when a process times out.
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
- * @internal
  */
 class ProcessTimedOutException extends RuntimeException
 {
@@ -25,19 +24,19 @@ class ProcessTimedOutException extends RuntimeException
     {
         parent::__construct(\sprintf('The process "%s" exceeded the timeout of %s seconds.', $process->getCommandLine(), $this->getExceededTimeout()));
     }
-    public function getProcess() : Process
+    public function getProcess(): Process
     {
         return $this->process;
     }
-    public function isGeneralTimeout() : bool
+    public function isGeneralTimeout(): bool
     {
         return self::TYPE_GENERAL === $this->timeoutType;
     }
-    public function isIdleTimeout() : bool
+    public function isIdleTimeout(): bool
     {
         return self::TYPE_IDLE === $this->timeoutType;
     }
-    public function getExceededTimeout() : ?float
+    public function getExceededTimeout(): ?float
     {
         return match ($this->timeoutType) {
             self::TYPE_GENERAL => $this->process->getTimeout(),

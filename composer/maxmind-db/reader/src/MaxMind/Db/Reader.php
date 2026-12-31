@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\MaxMind\Db\Reader\Util;
  * differ.
  *
  * @final
- * @internal
  */
 class Reader
 {
@@ -85,16 +84,16 @@ class Reader
         if (\func_num_args() !== 1) {
             throw new \ArgumentCountError(\sprintf('%s() expects exactly 1 parameter, %d given', __METHOD__, \func_num_args()));
         }
-        if (\is_dir($database)) {
+        if (is_dir($database)) {
             // This matches the error that the C extension throws.
             throw new InvalidDatabaseException("Error opening database file ({$database}). Is this a valid MaxMind DB file?");
         }
-        $fileHandle = @\fopen($database, 'rb');
+        $fileHandle = @fopen($database, 'rb');
         if ($fileHandle === \false) {
             throw new \InvalidArgumentException("The file \"{$database}\" does not exist or is not readable.");
         }
         $this->fileHandle = $fileHandle;
-        $fstat = \fstat($fileHandle);
+        $fstat = fstat($fileHandle);
         if ($fstat === \false) {
             throw new \UnexpectedValueException("Error determining the size of \"{$database}\".");
         }
@@ -158,7 +157,7 @@ class Reader
      * @return array{0:mixed, 1:int} an array where the first element is the record and the
      *                               second the network prefix length for the record
      */
-    public function getWithPrefixLen(string $ipAddress) : array
+    public function getWithPrefixLen(string $ipAddress): array
     {
         if (\func_num_args() !== 1) {
             throw new \ArgumentCountError(\sprintf('%s() expects exactly 1 parameter, %d given', __METHOD__, \func_num_args()));
@@ -188,13 +187,13 @@ class Reader
      *
      * @return array{0:int, 1:int}
      */
-    private function findAddressInTree(string $ipAddress) : array
+    private function findAddressInTree(string $ipAddress): array
     {
-        $packedAddr = @\inet_pton($ipAddress);
+        $packedAddr = @inet_pton($ipAddress);
         if ($packedAddr === \false) {
             throw new \InvalidArgumentException("The value \"{$ipAddress}\" is not a valid IP address.");
         }
-        $rawAddress = \unpack('C*', $packedAddr);
+        $rawAddress = unpack('C*', $packedAddr);
         if ($rawAddress === \false) {
             throw new InvalidDatabaseException('Could not unpack the unsigned char of the packed in_addr representation.');
         }
@@ -231,7 +230,7 @@ class Reader
     /**
      * @throws InvalidDatabaseException
      */
-    private function ipV4StartNode() : int
+    private function ipV4StartNode(): int
     {
         // If we have an IPv4 database, the start node is the first node
         if ($this->metadata->ipVersion === 4) {
@@ -246,13 +245,13 @@ class Reader
     /**
      * @throws InvalidDatabaseException
      */
-    private function readNode(int $nodeNumber, int $index) : int
+    private function readNode(int $nodeNumber, int $index): int
     {
         $baseOffset = $nodeNumber * $this->metadata->nodeByteSize;
         switch ($this->metadata->recordSize) {
             case 24:
                 $bytes = Util::read($this->fileHandle, $baseOffset + $index * 3, 3);
-                $rc = \unpack('N', "\x00" . $bytes);
+                $rc = unpack('N', "\x00" . $bytes);
                 if ($rc === \false) {
                     throw new InvalidDatabaseException('Could not unpack the unsigned long of the node.');
                 }
@@ -265,7 +264,7 @@ class Reader
                 } else {
                     $middle = 0xf & \ord($bytes[0]);
                 }
-                $rc = \unpack('N', \chr($middle) . \substr($bytes, $index, 3));
+                $rc = unpack('N', \chr($middle) . substr($bytes, $index, 3));
                 if ($rc === \false) {
                     throw new InvalidDatabaseException('Could not unpack the unsigned long of the node.');
                 }
@@ -273,7 +272,7 @@ class Reader
                 return $node;
             case 32:
                 $bytes = Util::read($this->fileHandle, $baseOffset + $index * 4, 4);
-                $rc = \unpack('N', $bytes);
+                $rc = unpack('N', $bytes);
                 if ($rc === \false) {
                     throw new InvalidDatabaseException('Could not unpack the unsigned long of the node.');
                 }
@@ -305,18 +304,18 @@ class Reader
      *
      * @throws InvalidDatabaseException
      */
-    private function findMetadataStart(string $filename) : int
+    private function findMetadataStart(string $filename): int
     {
         $handle = $this->fileHandle;
         $fileSize = $this->fileSize;
         $marker = self::$METADATA_START_MARKER;
         $markerLength = self::$METADATA_START_MARKER_LENGTH;
-        $minStart = $fileSize - \min(self::$METADATA_MAX_SIZE, $fileSize);
+        $minStart = $fileSize - min(self::$METADATA_MAX_SIZE, $fileSize);
         for ($offset = $fileSize - $markerLength; $offset >= $minStart; --$offset) {
-            if (\fseek($handle, $offset) !== 0) {
+            if (fseek($handle, $offset) !== 0) {
                 break;
             }
-            $value = \fread($handle, $markerLength);
+            $value = fread($handle, $markerLength);
             if ($value === $marker) {
                 return $offset + $markerLength;
             }
@@ -331,7 +330,7 @@ class Reader
      *
      * @return Metadata object for the database
      */
-    public function metadata() : Metadata
+    public function metadata(): Metadata
     {
         if (\func_num_args()) {
             throw new \ArgumentCountError(\sprintf('%s() expects exactly 0 parameters, %d given', __METHOD__, \func_num_args()));
@@ -348,7 +347,7 @@ class Reader
      *
      * @throws \BadMethodCallException if the database has already been closed
      */
-    public function close() : void
+    public function close(): void
     {
         if (\func_num_args()) {
             throw new \ArgumentCountError(\sprintf('%s() expects exactly 0 parameters, %d given', __METHOD__, \func_num_args()));
@@ -356,6 +355,6 @@ class Reader
         if (!\is_resource($this->fileHandle)) {
             throw new \BadMethodCallException('Attempt to close a closed MaxMind DB.');
         }
-        \fclose($this->fileHandle);
+        fclose($this->fileHandle);
     }
 }

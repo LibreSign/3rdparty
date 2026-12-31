@@ -20,10 +20,9 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedAlgorithmException;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
-/** @internal */
 class PasswordRecipient extends Recipient implements DerivableKey, SearchableKey
 {
-    protected static function loadString(string $encoded) : Constructed
+    protected static function loadString(string $encoded): Constructed
     {
         //ASN1::disableCacheInvalidation();
         $rules = [];
@@ -33,7 +32,7 @@ class PasswordRecipient extends Recipient implements DerivableKey, SearchableKey
         //ASN1::enableCacheInvalidation();
         return $recipient;
     }
-    public static function mapInAlgoParams(Constructed $algorithm) : void
+    public static function mapInAlgoParams(Constructed $algorithm): void
     {
         if (!isset($algorithm['parameters'])) {
             return;
@@ -53,7 +52,10 @@ class PasswordRecipient extends Recipient implements DerivableKey, SearchableKey
             ASN1::enableCacheInvalidation();
         }
     }
-    public function withPassword(#[\SensitiveParameter] string $password) : self
+    public function withPassword(
+        #[\SensitiveParameter]
+        string $password
+    ): self
     {
         if ($this->recipient['keyEncryptionAlgorithm']['algorithm'] != 'id-alg-PWRI-KEK') {
             throw new UnsupportedAlgorithmException('id-alg-PWRI-KEK is the only supported keyEncryptionAlgorithm (' . $this->recipient['keyEncryptionAlgorithm']['algorithm'] . ' found)');
@@ -64,16 +66,16 @@ class PasswordRecipient extends Recipient implements DerivableKey, SearchableKey
         self::setupPBKDF2($this->recipient['keyDerivationAlgorithm'], $password, $keyCipher);
         $blockSize = $keyCipher->getBlockLengthInBytes();
         $encrypted = (string) $this->recipient['encryptedKey'];
-        $keyCipher->setIV(\substr($encrypted, 0, $blockSize));
-        $result = $keyCipher->decrypt(\substr($encrypted, $blockSize));
-        $keyCipher->setIV(\substr($result, -$keyCipher->getBlockLengthInBytes()));
-        $result = $keyCipher->decrypt(\substr($encrypted, 0, $blockSize)) . $result;
+        $keyCipher->setIV(substr($encrypted, 0, $blockSize));
+        $result = $keyCipher->decrypt(substr($encrypted, $blockSize));
+        $keyCipher->setIV(substr($result, -$keyCipher->getBlockLengthInBytes()));
+        $result = $keyCipher->decrypt(substr($encrypted, 0, $blockSize)) . $result;
         $keyCipher->setIV((string) $this->recipient['keyEncryptionAlgorithm']['parameters']['parameters']);
         $result = $keyCipher->decrypt($result);
-        $length = \ord($result[0]);
-        $cek = \substr($result, 4, $length);
-        $keyCheck = ~\substr($result, 1, 3);
-        if (\substr($cek, 0, 3) != $keyCheck) {
+        $length = ord($result[0]);
+        $cek = substr($result, 4, $length);
+        $keyCheck = ~substr($result, 1, 3);
+        if (substr($cek, 0, 3) != $keyCheck) {
             throw new UnexpectedValueException('keyCheck failed');
         }
         //if (!$this->cms instanceof Constructed) {
@@ -81,7 +83,7 @@ class PasswordRecipient extends Recipient implements DerivableKey, SearchableKey
         //}
         return $this;
     }
-    public function toString() : string
+    public function toString(): string
     {
         $recipient = ASN1::encodeDER($this->recipient, Maps\PasswordRecipientInfo::MAP);
         return $recipient;

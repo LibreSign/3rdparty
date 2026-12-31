@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Jeidison\JSignPDF\Tests\Builder;
 
 use OCA\Libresign\Vendor\Jeidison\JSignPDF\Sign\JSignParam;
-/** @internal */
 class JSignParamBuilder
 {
     private $params;
@@ -22,8 +21,8 @@ class JSignParamBuilder
     public function withDefault()
     {
         $params = JSignParam::instance();
-        $params->setCertificate(\file_get_contents(__DIR__ . \DIRECTORY_SEPARATOR . '..' . \DIRECTORY_SEPARATOR . 'resources' . \DIRECTORY_SEPARATOR . 'certificado.pfx'));
-        $params->setPdf(\file_get_contents(__DIR__ . \DIRECTORY_SEPARATOR . '..' . \DIRECTORY_SEPARATOR . 'resources' . \DIRECTORY_SEPARATOR . 'pdf-test.pdf'));
+        $params->setCertificate(file_get_contents(__DIR__ . \DIRECTORY_SEPARATOR . '..' . \DIRECTORY_SEPARATOR . 'resources' . \DIRECTORY_SEPARATOR . 'certificado.pfx'));
+        $params->setPdf(file_get_contents(__DIR__ . \DIRECTORY_SEPARATOR . '..' . \DIRECTORY_SEPARATOR . 'resources' . \DIRECTORY_SEPARATOR . 'pdf-test.pdf'));
         $params->setPassword('123');
         return $params;
     }

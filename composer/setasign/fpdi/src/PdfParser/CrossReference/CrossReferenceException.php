@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\CrossReference;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\PdfParserException;
 /**
  * Exception used by the CrossReference and Reader classes.
- * @internal
  */
 class CrossReferenceException extends PdfParserException
 {

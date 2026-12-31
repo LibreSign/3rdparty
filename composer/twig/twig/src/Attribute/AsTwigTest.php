@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\Twig\TwigTest;
  *     {% if value is foo(arg1) %}
  *
  * @see TwigTest
- * @internal
  */
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class AsTwigTest

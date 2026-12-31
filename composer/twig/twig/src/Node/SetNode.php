@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\ConstantExpression;
  * Represents a set node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class SetNode extends Node implements NodeCaptureInterface
@@ -48,7 +47,7 @@ class SetNode extends Node implements NodeCaptureInterface
         }
         parent::__construct(['names' => $names, 'values' => $values], ['capture' => $capture, 'safe' => $safe], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this);
         if (\count($this->getNode('names')) > 1) {
@@ -76,20 +75,18 @@ class SetNode extends Node implements NodeCaptureInterface
                     $compiler->subcompile($value);
                 }
                 $compiler->raw(']');
-            } else {
-                if ($this->getAttribute('safe')) {
-                    if ($this->getNode('values') instanceof ConstantExpression) {
-                        if ('' === $this->getNode('values')->getAttribute('value')) {
-                            $compiler->raw('""');
-                        } else {
-                            $compiler->raw('new Markup(')->subcompile($this->getNode('values'))->raw(', $this->env->getCharset())');
-                        }
+            } else if ($this->getAttribute('safe')) {
+                if ($this->getNode('values') instanceof ConstantExpression) {
+                    if ('' === $this->getNode('values')->getAttribute('value')) {
+                        $compiler->raw('""');
                     } else {
-                        $compiler->raw("('' === \$tmp = ")->subcompile($this->getNode('values'))->raw(") ? '' : new Markup(\$tmp, \$this->env->getCharset())");
+                        $compiler->raw('new Markup(')->subcompile($this->getNode('values'))->raw(', $this->env->getCharset())');
                     }
                 } else {
-                    $compiler->subcompile($this->getNode('values'));
+                    $compiler->raw("('' === \$tmp = ")->subcompile($this->getNode('values'))->raw(") ? '' : new Markup(\$tmp, \$this->env->getCharset())");
                 }
+            } else {
+                $compiler->subcompile($this->getNode('values'));
             }
             $compiler->raw(';');
         }

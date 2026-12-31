@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Exception\RuntimeException;
  * @author Nicolas Grekas <p@tchwork.com>
  *
  * @implements \IteratorAggregate<int, string>
- * @internal
  */
 class InputStream implements \IteratorAggregate
 {
@@ -27,7 +26,7 @@ class InputStream implements \IteratorAggregate
     /**
      * Sets a callback that is called when the write buffer becomes empty.
      */
-    public function onEmpty(?callable $onEmpty = null) : void
+    public function onEmpty(?callable $onEmpty = null): void
     {
         $this->onEmpty = null !== $onEmpty ? $onEmpty(...) : null;
     }
@@ -37,7 +36,7 @@ class InputStream implements \IteratorAggregate
      * @param resource|string|int|float|bool|\Traversable|null $input The input to append as scalar,
      *                                                                stream resource or \Traversable
      */
-    public function write(mixed $input) : void
+    public function write(mixed $input): void
     {
         if (null === $input) {
             return;
@@ -50,32 +49,32 @@ class InputStream implements \IteratorAggregate
     /**
      * Closes the write buffer.
      */
-    public function close() : void
+    public function close(): void
     {
         $this->open = \false;
     }
     /**
      * Tells whether the write buffer is closed or not.
      */
-    public function isClosed() : bool
+    public function isClosed(): bool
     {
         return !$this->open;
     }
-    public function getIterator() : \Traversable
+    public function getIterator(): \Traversable
     {
         $this->open = \true;
         while ($this->open || $this->input) {
             if (!$this->input) {
-                (yield '');
+                yield '';
                 continue;
             }
-            $current = \array_shift($this->input);
+            $current = array_shift($this->input);
             if ($current instanceof \Iterator) {
                 yield from $current;
             } else {
-                (yield $current);
+                yield $current;
             }
-            if (!$this->input && $this->open && null !== ($onEmpty = $this->onEmpty)) {
+            if (!$this->input && $this->open && null !== $onEmpty = $this->onEmpty) {
                 $this->write($onEmpty($this));
             }
         }

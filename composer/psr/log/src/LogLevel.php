@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Psr\Log;
 
 /**
  * Describes log levels.
- * @internal
  */
 class LogLevel
 {

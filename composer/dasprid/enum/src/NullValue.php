@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\DASPRiD\Enum;
 use OCA\Libresign\Vendor\DASPRiD\Enum\Exception\CloneNotSupportedException;
 use OCA\Libresign\Vendor\DASPRiD\Enum\Exception\SerializeNotSupportedException;
 use OCA\Libresign\Vendor\DASPRiD\Enum\Exception\UnserializeNotSupportedException;
-/** @internal */
 final class NullValue
 {
     /**
@@ -16,16 +15,16 @@ final class NullValue
     private function __construct()
     {
     }
-    public static function instance() : self
+    public static function instance(): self
     {
-        return self::$instance ?: (self::$instance = new self());
+        return self::$instance ?: self::$instance = new self();
     }
     /**
      * Forbid cloning enums.
      *
      * @throws CloneNotSupportedException
      */
-    public final function __clone()
+    final public function __clone()
     {
         throw new CloneNotSupportedException();
     }
@@ -34,7 +33,7 @@ final class NullValue
      *
      * @throws SerializeNotSupportedException
      */
-    public final function __sleep() : array
+    final public function __sleep(): array
     {
         throw new SerializeNotSupportedException();
     }
@@ -43,7 +42,7 @@ final class NullValue
      *
      * @throws SerializeNotSupportedException
      */
-    public final function __serialize() : array
+    final public function __serialize(): array
     {
         throw new SerializeNotSupportedException();
     }
@@ -52,7 +51,7 @@ final class NullValue
      *
      * @throws UnserializeNotSupportedException
      */
-    public final function __wakeup() : void
+    final public function __wakeup(): void
     {
         throw new UnserializeNotSupportedException();
     }
@@ -61,7 +60,7 @@ final class NullValue
      *
      * @throws UnserializeNotSupportedException
      */
-    public final function __unserialize($arg) : void
+    final public function __unserialize($arg): void
     {
         throw new UnserializeNotSupportedException();
     }

@@ -34,7 +34,6 @@ use OCA\Libresign\Vendor\Mpdf\Writer\OptionalContentWriter;
 use OCA\Libresign\Vendor\Mpdf\Writer\PageWriter;
 use OCA\Libresign\Vendor\Mpdf\Writer\ResourceWriter;
 use OCA\Libresign\Vendor\Psr\Log\LoggerInterface;
-/** @internal */
 class ServiceFactory
 {
     /**

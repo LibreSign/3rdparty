@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\Mpdf\Mpdf;
 use OCA\Libresign\Vendor\Mpdf\Otl;
 use OCA\Libresign\Vendor\Mpdf\SizeConverter;
 use OCA\Libresign\Vendor\Mpdf\TableOfContents;
-/** @internal */
 abstract class Tag
 {
     use Strict;
@@ -73,14 +72,14 @@ abstract class Tag
     }
     public function getTagName()
     {
-        $tag = \get_class($this);
-        return \strtoupper(\str_replace('OCA\Libresign\Vendor\\Mpdf\\Tag\\', '', $tag));
+        $tag = get_class($this);
+        return strtoupper(str_replace('OCA\Libresign\Vendor\\Mpdf\\Tag\\', '', $tag));
     }
     protected function getAlign($property)
     {
-        $property = \strtolower($property);
-        return \array_key_exists($property, self::ALIGN) ? self::ALIGN[$property] : '';
+        $property = strtolower($property);
+        return array_key_exists($property, self::ALIGN) ? self::ALIGN[$property] : '';
     }
-    public abstract function open($attr, &$ahtml, &$ihtml);
-    public abstract function close(&$ahtml, &$ihtml);
+    abstract public function open($attr, &$ahtml, &$ihtml);
+    abstract public function close(&$ahtml, &$ihtml);
 }

@@ -33,7 +33,7 @@ final class PageRouteGeneratorWrapper implements PositionRouteGeneratorInterface
      *
      * @param PositionRouteGeneratorInterface|(callable(int $page): string) $routeGenerator
      */
-    public static function wrap(PositionRouteGeneratorInterface|callable $routeGenerator) : PositionRouteGeneratorInterface
+    public static function wrap(PositionRouteGeneratorInterface|callable $routeGenerator): PositionRouteGeneratorInterface
     {
         if ($routeGenerator instanceof PositionRouteGeneratorInterface) {
             return $routeGenerator;
@@ -43,10 +43,10 @@ final class PageRouteGeneratorWrapper implements PositionRouteGeneratorInterface
     /**
      * @throws InvalidArgumentException if the position is not a page position
      */
-    public function __invoke(Position $position) : string
+    public function __invoke(Position $position): string
     {
         if (!$position instanceof PagePosition) {
-            throw new InvalidArgumentException(\sprintf('The "%s" route generator only supports "%s" positions, "%s" given.', self::class, PagePosition::class, \get_debug_type($position)));
+            throw new InvalidArgumentException(\sprintf('The "%s" route generator only supports "%s" positions, "%s" given.', self::class, PagePosition::class, get_debug_type($position)));
         }
         $decorated = $this->decorated;
         return $decorated($position->page);

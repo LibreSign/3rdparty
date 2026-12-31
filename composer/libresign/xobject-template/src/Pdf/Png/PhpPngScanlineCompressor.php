@@ -8,8 +8,8 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Png;
 /** @internal */
 final class PhpPngScanlineCompressor implements PngScanlineCompressorInterface
 {
-    public function compress(string $scanlines) : string|false
+    public function compress(string $scanlines): string|false
     {
-        return \gzcompress($scanlines);
+        return gzcompress($scanlines);
     }
 }

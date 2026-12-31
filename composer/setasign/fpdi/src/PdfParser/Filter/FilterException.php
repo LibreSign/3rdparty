@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Filter;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\PdfParserException;
 /**
  * Exception for filters
- * @internal
  */
 class FilterException extends PdfParserException
 {

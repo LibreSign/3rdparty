@@ -9,14 +9,13 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Exception\UnsignedPdfEx
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Parser\PdfSignatureExtractor;
 use OCA\Libresign\Vendor\PHPUnit\Framework\Attributes\DataProvider;
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
-/** @internal */
 final class PdfSignatureExtractorRealPdfTest extends TestCase
 {
     #[DataProvider('signedPdfProvider')]
-    public function testExtractsExpectedMetadataFromRealSignedPdf(string $fixture, string $expectedField, string $expectedSignatureType, string $expectedHashAlgorithm) : void
+    public function testExtractsExpectedMetadataFromRealSignedPdf(string $fixture, string $expectedField, string $expectedSignatureType, string $expectedHashAlgorithm): void
     {
         $extractor = new PdfSignatureExtractor();
-        $content = \file_get_contents($this->fixturePath($fixture));
+        $content = file_get_contents($this->fixturePath($fixture));
         $this->assertIsString($content);
         $signatures = $extractor->extractFromString($content);
         // Business rule: any signed PDF must yield at least one signature.
@@ -28,10 +27,10 @@ final class PdfSignatureExtractorRealPdfTest extends TestCase
         // Business rule parity with Poppler's "Total document signed" for our corpus.
         $this->assertTrue($leaf->metadata->coversEntireDocument, $fixture);
     }
-    public function testThrowsUnsignedExceptionForRealUnsignedPdf() : void
+    public function testThrowsUnsignedExceptionForRealUnsignedPdf(): void
     {
         $extractor = new PdfSignatureExtractor();
-        $content = \file_get_contents($this->fixturePath('small_valid.pdf'));
+        $content = file_get_contents($this->fixturePath('small_valid.pdf'));
         $this->assertIsString($content);
         $this->expectException(UnsignedPdfException::class);
         $extractor->extractFromString($content);
@@ -39,12 +38,12 @@ final class PdfSignatureExtractorRealPdfTest extends TestCase
     /**
      * @return iterable<string, array{0:string,1:string,2:string,3:string}>
      */
-    public static function signedPdfProvider() : iterable
+    public static function signedPdfProvider(): iterable
     {
-        (yield 'real_jsignpdf_level1' => ['real_jsignpdf_level1.pdf', 'Signature1', 'adbe.pkcs7.detached', 'SHA-256']);
-        (yield 'small_valid_signed' => ['small_valid-signed.pdf', 'Signature1', 'adbe.pkcs7.detached', 'SHA-256']);
+        yield 'real_jsignpdf_level1' => ['real_jsignpdf_level1.pdf', 'Signature1', 'adbe.pkcs7.detached', 'SHA-256'];
+        yield 'small_valid_signed' => ['small_valid-signed.pdf', 'Signature1', 'adbe.pkcs7.detached', 'SHA-256'];
     }
-    private function fixturePath(string $file) : string
+    private function fixturePath(string $file): string
     {
         return __DIR__ . '/../../Fixtures/pdfs/' . $file;
     }

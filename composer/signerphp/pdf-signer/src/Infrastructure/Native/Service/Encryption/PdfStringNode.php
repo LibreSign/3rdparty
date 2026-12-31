@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 
 /**
  * A literal or hexadecimal string, holding its decoded bytes.
- * @internal
  */
 final readonly class PdfStringNode implements PdfNode
 {

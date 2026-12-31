@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model;
  * Certification in the linked revision history, distinct from signatures
  * that are active in the final document. Inconclusive results are never
  * sufficient to authorize modifications or additional signatures.
- * @internal
  */
 final class PdfSignatureHistory
 {

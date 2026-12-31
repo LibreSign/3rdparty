@@ -23,7 +23,12 @@ final class LegacyPkcs12Reader
     private const MAX_SAFES = 8;
     private const MAX_BAGS = 32;
     /** @return array{cert: string, pkey: string, extracerts: list<string>}|null */
-    public function read(#[\SensitiveParameter] string $content, #[\SensitiveParameter] string $password) : ?array
+    public function read(
+        #[\SensitiveParameter]
+        string $content,
+        #[\SensitiveParameter]
+        string $password
+    ): ?array
     {
         try {
             $budget = new Pkcs12ImportBudget();
@@ -32,7 +37,7 @@ final class LegacyPkcs12Reader
                 return null;
             }
             $safes = Asn1Node::readExact($authenticated)->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-            if (\count($safes) > self::MAX_SAFES) {
+            if (count($safes) > self::MAX_SAFES) {
                 return null;
             }
             $certificates = [];
@@ -45,7 +50,7 @@ final class LegacyPkcs12Reader
                         return null;
                     }
                     $fields = $bag->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-                    if (\count($fields) < 2 || \count($fields) > 3 || isset($fields[2]) && $fields[2]->tag !== Asn1Node::TAG_SET) {
+                    if (count($fields) < 2 || count($fields) > 3 || isset($fields[2]) && $fields[2]->tag !== Asn1Node::TAG_SET) {
                         return null;
                     }
                     $value = self::unwrap($fields[1]);
@@ -58,7 +63,7 @@ final class LegacyPkcs12Reader
                             break;
                         case self::CERT_BAG:
                             $der = self::decodeCertificate($value);
-                            $certificates[\hash('sha256', $der)] = self::pem('CERTIFICATE', $der);
+                            $certificates[hash('sha256', $der)] = self::pem('CERTIFICATE', $der);
                             break;
                         default:
                             // No nested safe contents, arbitrary key formats or other bag types.
@@ -69,17 +74,17 @@ final class LegacyPkcs12Reader
             if ($privateKey === null) {
                 return null;
             }
-            $key = @\openssl_pkey_get_private($privateKey, '');
+            $key = @openssl_pkey_get_private($privateKey, '');
             if ($key === \false) {
                 return null;
             }
             $leaf = null;
             $chain = [];
             foreach ($certificates as $certificate) {
-                if (@\openssl_x509_read($certificate) === \false) {
+                if (@openssl_x509_read($certificate) === \false) {
                     return null;
                 }
-                if (@\openssl_x509_check_private_key($certificate, $key)) {
+                if (@openssl_x509_check_private_key($certificate, $key)) {
                     if ($leaf !== null) {
                         return null;
                     }
@@ -94,18 +99,23 @@ final class LegacyPkcs12Reader
             return null;
         }
     }
-    private static function unwrap(Asn1Node $node) : Asn1Node
+    private static function unwrap(Asn1Node $node): Asn1Node
     {
         $children = $node->expectTag(0xa0)->children();
-        if (\count($children) !== 1) {
+        if (count($children) !== 1) {
             throw new \UnexpectedValueException('Invalid PKCS#12 explicit wrapper.');
         }
         return $children[0];
     }
-    private function decodeSafe(Asn1Node $safe, #[\SensitiveParameter] string $password, Pkcs12ImportBudget $budget) : string
+    private function decodeSafe(
+        Asn1Node $safe,
+        #[\SensitiveParameter]
+        string $password,
+        Pkcs12ImportBudget $budget
+    ): string
     {
         $fields = $safe->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($fields) !== 2) {
+        if (count($fields) !== 2) {
             throw new \UnexpectedValueException('Invalid PKCS#12 ContentInfo.');
         }
         $value = self::unwrap($fields[1]);
@@ -117,47 +127,59 @@ final class LegacyPkcs12Reader
             throw new \UnexpectedValueException('Unsupported PKCS#12 ContentInfo.');
         }
         $fields = $value->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($fields) !== 2 || $fields[0]->expectTag(Asn1Node::TAG_INTEGER)->content !== "\x00") {
+        if (count($fields) !== 2 || $fields[0]->expectTag(Asn1Node::TAG_INTEGER)->content !== "\x00") {
             throw new \UnexpectedValueException('Unsupported PKCS#12 EncryptedData.');
         }
         $info = $fields[1]->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($info) !== 3 || $info[0]->oid() !== self::DATA || ($info[2]->tag & ~0x20) !== 0x80) {
+        if (count($info) !== 3 || $info[0]->oid() !== self::DATA || ($info[2]->tag & ~0x20) !== 0x80) {
             throw new \UnexpectedValueException('Invalid PKCS#12 encrypted content.');
         }
         return $this->decrypt($info[1], $info[2]->octets(), $password, $budget);
     }
-    private function decodeKey(Asn1Node $value, #[\SensitiveParameter] string $password, Pkcs12ImportBudget $budget) : string
+    private function decodeKey(
+        Asn1Node $value,
+        #[\SensitiveParameter]
+        string $password,
+        Pkcs12ImportBudget $budget
+    ): string
     {
         $fields = $value->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($fields) !== 2) {
+        if (count($fields) !== 2) {
             throw new \UnexpectedValueException('Invalid encrypted PKCS#8 key.');
         }
         $der = $this->decrypt($fields[0], self::octets($fields[1]), $password, $budget);
         $keyInfo = Asn1Node::readExact($der)->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($keyInfo) < 3 || \count($keyInfo) > 5 || !\in_array($keyInfo[0]->expectTag(Asn1Node::TAG_INTEGER)->content, ["\x00", "\x01"], \true) || $keyInfo[1]->tag !== Asn1Node::TAG_SEQUENCE || $keyInfo[2]->tag !== Asn1Node::TAG_OCTET_STRING) {
+        if (count($keyInfo) < 3 || count($keyInfo) > 5 || !in_array($keyInfo[0]->expectTag(Asn1Node::TAG_INTEGER)->content, ["\x00", "\x01"], \true) || $keyInfo[1]->tag !== Asn1Node::TAG_SEQUENCE || $keyInfo[2]->tag !== Asn1Node::TAG_OCTET_STRING) {
             throw new \UnexpectedValueException('Expected an unencrypted PKCS#8 private key.');
         }
         return self::pem('PRIVATE KEY', $der);
     }
-    private static function decodeCertificate(Asn1Node $value) : string
+    private static function decodeCertificate(Asn1Node $value): string
     {
         $fields = $value->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($fields) !== 2 || $fields[0]->oid() !== self::X509_CERTIFICATE) {
+        if (count($fields) !== 2 || $fields[0]->oid() !== self::X509_CERTIFICATE) {
             throw new \UnexpectedValueException('Unsupported PKCS#12 certificate bag.');
         }
         return self::octets(self::unwrap($fields[1]));
     }
-    private static function octets(Asn1Node $node) : string
+    private static function octets(Asn1Node $node): string
     {
         if (($node->tag & ~0x20) !== Asn1Node::TAG_OCTET_STRING) {
             throw new \UnexpectedValueException('Expected a PKCS#12 OCTET STRING.');
         }
         return $node->octets();
     }
-    private function decrypt(Asn1Node $identifier, #[\SensitiveParameter] string $ciphertext, #[\SensitiveParameter] string $password, Pkcs12ImportBudget $budget) : string
+    private function decrypt(
+        Asn1Node $identifier,
+        #[\SensitiveParameter]
+        string $ciphertext,
+        #[\SensitiveParameter]
+        string $password,
+        Pkcs12ImportBudget $budget
+    ): string
     {
         $fields = $identifier->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($fields) !== 2) {
+        if (count($fields) !== 2) {
             throw new \UnexpectedValueException('Invalid PKCS#12 PBE identifier.');
         }
         $oid = $fields[0]->oid();
@@ -169,11 +191,11 @@ final class LegacyPkcs12Reader
             default => throw new \UnexpectedValueException('Unsupported legacy PKCS#12 PBE algorithm.'),
         };
         $parameters = $fields[1]->expectTag(Asn1Node::TAG_SEQUENCE)->children();
-        if (\count($parameters) !== 2) {
+        if (count($parameters) !== 2) {
             throw new \UnexpectedValueException('Invalid legacy PKCS#12 PBE parameters.');
         }
         $salt = $parameters[0]->expectTag(Asn1Node::TAG_OCTET_STRING)->content;
-        if ($salt === '' || \strlen($salt) > 64 || $ciphertext === '' || \strlen($ciphertext) % 8 !== 0) {
+        if ($salt === '' || strlen($salt) > 64 || $ciphertext === '' || strlen($ciphertext) % 8 !== 0) {
             throw new \UnexpectedValueException('Invalid legacy PKCS#12 PBE salt or ciphertext.');
         }
         // SHA-1 takes one 20-byte hash block for the IV and one or two for the key.
@@ -183,8 +205,12 @@ final class LegacyPkcs12Reader
         $cipher->setPassword($password, 'pkcs12', 'sha1', $salt, $iterations);
         return $cipher->decrypt($ciphertext);
     }
-    private static function pem(string $type, #[\SensitiveParameter] string $der) : string
+    private static function pem(
+        string $type,
+        #[\SensitiveParameter]
+        string $der
+    ): string
     {
-        return "-----BEGIN {$type}-----\n" . \chunk_split(\base64_encode($der), 64, "\n") . "-----END {$type}-----\n";
+        return "-----BEGIN {$type}-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END {$type}-----\n";
     }
 }

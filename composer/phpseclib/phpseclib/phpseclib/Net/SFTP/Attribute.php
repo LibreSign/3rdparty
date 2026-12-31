@@ -39,7 +39,7 @@ abstract class Attribute
     public const EXTENDED = \PHP_INT_SIZE == 4 ? -1 << 31 : 0x80000000;
     /**
      */
-    public static function getConstants() : array
+    public static function getConstants(): array
     {
         $reflectionClass = new \ReflectionClass(static::class);
         return $reflectionClass->getConstants();

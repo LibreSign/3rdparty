@@ -43,7 +43,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Pure-PHP FIPS 186-4 compliant implementation of DSA.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class DSA extends AsymmetricKey
 {
@@ -88,7 +87,7 @@ abstract class DSA extends AsymmetricKey
     /**
      * Create DSA parameters
      */
-    public static function createParameters(int $L = 2048, int $N = 224) : Parameters
+    public static function createParameters(int $L = 2048, int $N = 224): Parameters
     {
         self::initialize_static_variables();
         $class = new \ReflectionClass(static::class);
@@ -151,40 +150,40 @@ abstract class DSA extends AsymmetricKey
      *
      * Returns the private key, from which the publickey can be extracted
      */
-    public static function createKey(int|Parameters ...$args) : PrivateKey
+    public static function createKey(int|Parameters ...$args): PrivateKey
     {
         self::initialize_static_variables();
         if (self::$forcedEngine == 'libsodium') {
             throw new BadConfigurationException('Engine ' . self::$forcedEngine . ' is forced but unsupported for DSA');
         }
-        if (self::$forcedEngine == 'OpenSSL' && !\defined('OPENSSL_KEYTYPE_DSA')) {
+        if (self::$forcedEngine == 'OpenSSL' && !defined('OPENSSL_KEYTYPE_DSA')) {
             throw new BadConfigurationException("Engine OpenSSL is forced but unsupported for DSA");
         }
         $class = new \ReflectionClass(static::class);
         if ($class->isFinal()) {
             throw new BadMethodCallException('createKey() should not be called from final classes (' . static::class . ')');
         }
-        if (\count($args) == 2 && \is_int($args[0]) && \is_int($args[1])) {
+        if (count($args) == 2 && is_int($args[0]) && is_int($args[1])) {
             $params = self::createParameters($args[0], $args[1]);
-        } elseif (\count($args) == 1 && $args[0] instanceof Parameters) {
+        } elseif (count($args) == 1 && $args[0] instanceof Parameters) {
             $params = $args[0];
-        } elseif (!\count($args)) {
+        } elseif (!count($args)) {
             $params = self::createParameters();
         } else {
             throw new InvalidArgumentException('Valid parameters are either two integers (L and N), a single DSA object or no parameters at all.');
         }
         // at this point the only two supported values for self::$forcedEngine are OpenSSL, PHP and null
         // if it's either OpenSSL or null we'll use OpenSSL (if it's available)
-        if (self::$forcedEngine !== 'PHP' && \defined('OPENSSL_KEYTYPE_DSA')) {
+        if (self::$forcedEngine !== 'PHP' && defined('OPENSSL_KEYTYPE_DSA')) {
             $config = [];
             if (self::$configFile) {
                 $config['config'] = self::$configFile;
             }
-            $dsa = \openssl_pkey_new($config + ['private_key_type' => \OPENSSL_KEYTYPE_DSA, 'dsa' => ['p' => $params->p->toBytes(), 'q' => $params->q->toBytes(), 'g' => $params->g->toBytes()]]);
-            if ($dsa && \openssl_pkey_export($dsa, $privatekeystr, null, $config)) {
+            $dsa = openssl_pkey_new($config + ['private_key_type' => \OPENSSL_KEYTYPE_DSA, 'dsa' => ['p' => $params->p->toBytes(), 'q' => $params->q->toBytes(), 'g' => $params->g->toBytes()]]);
+            if ($dsa && openssl_pkey_export($dsa, $privatekeystr, null, $config)) {
                 // clear the buffer of error strings stemming from a minimalistic openssl.cnf
                 // https://github.com/php/php-src/issues/11054 talks about other errors this'll pick up
-                while (\openssl_error_string() !== \false) {
+                while (openssl_error_string() !== \false) {
                 }
                 $key = DSA::load($privatekeystr)->withHash($params->hash->getHash())->withSignatureFormat($params->shortFormat);
                 $key->format = null;
@@ -207,7 +206,10 @@ abstract class DSA extends AsymmetricKey
     /**
      * OnLoad Handler
      */
-    protected static function onLoad(#[\SensitiveParameter] array $components) : Parameters|PrivateKey|PublicKey
+    protected static function onLoad(
+        #[\SensitiveParameter]
+        array $components
+    ): Parameters|PrivateKey|PublicKey
     {
         // FIPS 186-4 4.1 and 4.5: 1 < g < p, 0 < x < q, and 1 < y < p. Values out of range
         // make the arithmetic fail (p = 0 or q = 0 is a DivisionByZeroError).
@@ -252,10 +254,10 @@ abstract class DSA extends AsymmetricKey
     /**
      * Bit String to Integer
      */
-    protected function bits2int(string $in) : BigInteger
+    protected function bits2int(string $in): BigInteger
     {
         $v = new BigInteger($in, 256);
-        $vlen = \strlen($in) << 3;
+        $vlen = strlen($in) << 3;
         $qlen = $this->q->getLength();
         if ($vlen > $qlen) {
             return $v->bitwise_rightShift($vlen - $qlen);
@@ -277,7 +279,7 @@ abstract class DSA extends AsymmetricKey
      *
      * More specifically, this L (the length of DSA Prime P) and N (the length of DSA Group Order q)
      */
-    public function getLength() : array
+    public function getLength(): array
     {
         return ['L' => $this->p->getLength(), 'N' => $this->q->getLength()];
     }
@@ -289,7 +291,7 @@ abstract class DSA extends AsymmetricKey
      *
      * @see self::getPublicKey()
      */
-    public function getParameters() : Parameters
+    public function getParameters(): Parameters
     {
         $type = self::validatePlugin('Keys', 'PKCS1', 'saveParameters');
         $key = $type::saveParameters($this->p, $this->q, $this->g);
@@ -300,7 +302,7 @@ abstract class DSA extends AsymmetricKey
      *
      * Valid values are: ASN1, SSH2, Raw
      */
-    public function withSignatureFormat(string $format) : static
+    public function withSignatureFormat(string $format): static
     {
         $new = clone $this;
         $new->shortFormat = $format;
@@ -311,7 +313,7 @@ abstract class DSA extends AsymmetricKey
      * Returns the signature format currently being used
      *
      */
-    public function getSignatureFormat() : string
+    public function getSignatureFormat(): string
     {
         return $this->shortFormat;
     }

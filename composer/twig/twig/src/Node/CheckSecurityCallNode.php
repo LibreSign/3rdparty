@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * the constructor resolves `use` traits before the sandbox could check them.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class CheckSecurityCallNode extends Node

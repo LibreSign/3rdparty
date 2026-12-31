@@ -26,7 +26,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\LogicException;
  * @template T
  *
  * @implements CursorAdapterInterface<T>
- * @internal
  */
 class SelectableCursorAdapter implements CursorAdapterInterface
 {
@@ -49,9 +48,9 @@ class SelectableCursorAdapter implements CursorAdapterInterface
         $normalized = [];
         foreach ($sortFields as $field => $order) {
             $order = match (\true) {
-                $order instanceof \OCA\Libresign\Vendor\SortDirection => \OCA\Libresign\Vendor\SortDirection::Ascending === $order ? 'ASC' : 'DESC',
+                $order instanceof \SortDirection => \SortDirection::Ascending === $order ? 'ASC' : 'DESC',
                 $order instanceof Order => $order->value,
-                default => \strtoupper($order),
+                default => strtoupper($order),
             };
             if ('ASC' !== $order && 'DESC' !== $order) {
                 throw new InvalidArgumentException(\sprintf('The order of the "%s" sort field must be "ASC" or "DESC", "%s" given.', $field, $order));
@@ -60,7 +59,7 @@ class SelectableCursorAdapter implements CursorAdapterInterface
         }
         $this->sortFields = $normalized;
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return \true;
     }
@@ -72,7 +71,7 @@ class SelectableCursorAdapter implements CursorAdapterInterface
      * @throws InvalidCursorException if the cursor fields do not match the sort fields
      * @throws LogicException         if an item has a non-scalar or null value for a sort field
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         $reverse = $cursor instanceof Cursor && Direction::Previous === $cursor->direction;
         $criteria = clone $this->criteria;
@@ -84,12 +83,12 @@ class SelectableCursorAdapter implements CursorAdapterInterface
         if ($cursor instanceof Cursor) {
             $criteria->andWhere($this->createKeysetExpression($cursor, $reverse));
         }
-        return CursorSlice::fromLookahead(\array_values($this->selectable->matching($criteria)->toArray()), $limit, $cursor, $this->createCursor(...));
+        return CursorSlice::fromLookahead(array_values($this->selectable->matching($criteria)->toArray()), $limit, $cursor, $this->createCursor(...));
     }
     /**
      * @return array<string, 'ASC'|'DESC'>|array<string, Order>|array<string, \SortDirection>
      */
-    private function createOrderings(bool $reverse) : array
+    private function createOrderings(bool $reverse): array
     {
         $orderings = [];
         foreach ($this->sortFields as $field => $order) {
@@ -99,11 +98,11 @@ class SelectableCursorAdapter implements CursorAdapterInterface
             $orderings[$field] = $order;
         }
         if ($this->supportsSortDirection()) {
-            return \array_map(static fn(string $order): \OCA\Libresign\Vendor\SortDirection => 'ASC' === $order ? \OCA\Libresign\Vendor\SortDirection::Ascending : \OCA\Libresign\Vendor\SortDirection::Descending, $orderings);
+            return array_map(static fn(string $order): \SortDirection => 'ASC' === $order ? \SortDirection::Ascending : \SortDirection::Descending, $orderings);
         }
         // The Order enum was added in doctrine/collections 2.2, and passing strings is deprecated since then
-        if (\enum_exists(Order::class)) {
-            return \array_map(static fn(string $order): Order => Order::from($order), $orderings);
+        if (enum_exists(Order::class)) {
+            return array_map(static fn(string $order): Order => Order::from($order), $orderings);
         }
         return $orderings;
     }
@@ -114,19 +113,19 @@ class SelectableCursorAdapter implements CursorAdapterInterface
      * version is detected with the Criteria::getOrderings() method, which was removed in 3.0 and restored with a return type
      * in 3.1.
      */
-    private function supportsSortDirection() : bool
+    private function supportsSortDirection(): bool
     {
-        return self::$supportsSortDirection ??= \enum_exists(\OCA\Libresign\Vendor\SortDirection::class) && \method_exists(Criteria::class, 'getOrderings') && (new \ReflectionMethod(Criteria::class, 'getOrderings'))->hasReturnType();
+        return self::$supportsSortDirection ??= enum_exists(\SortDirection::class) && method_exists(Criteria::class, 'getOrderings') && (new \ReflectionMethod(Criteria::class, 'getOrderings'))->hasReturnType();
     }
     /**
      * Creates the keyset expression for the cursor, expanded to `(a > :a) OR (a = :a AND b > :b) OR ...`.
      *
      * @throws InvalidCursorException if the cursor fields do not match the sort fields
      */
-    private function createKeysetExpression(Cursor $cursor, bool $reverse) : Expression
+    private function createKeysetExpression(Cursor $cursor, bool $reverse): Expression
     {
-        if (\count($cursor->fields) !== \count($this->sortFields) || [] !== \array_diff_key($this->sortFields, $cursor->fields)) {
-            throw new InvalidCursorException(\sprintf('The cursor fields must match the sort fields "%s".', \implode('", "', \array_keys($this->sortFields))));
+        if (\count($cursor->fields) !== \count($this->sortFields) || [] !== array_diff_key($this->sortFields, $cursor->fields)) {
+            throw new InvalidCursorException(\sprintf('The cursor fields must match the sort fields "%s".', implode('", "', array_keys($this->sortFields))));
         }
         $expr = Criteria::expr();
         $conditions = [];
@@ -147,19 +146,19 @@ class SelectableCursorAdapter implements CursorAdapterInterface
      *
      * @throws LogicException if the item has a non-scalar or null value for a sort field
      */
-    private function createCursor(mixed $item, Direction $direction) : Cursor
+    private function createCursor(mixed $item, Direction $direction): Cursor
     {
         if (!\is_array($item) && !\is_object($item)) {
-            throw new LogicException(\sprintf('The items must be arrays or objects to read their sort fields, "%s" given.', \get_debug_type($item)));
+            throw new LogicException(\sprintf('The items must be arrays or objects to read their sort fields, "%s" given.', get_debug_type($item)));
         }
         // Read the values the same way the criteria are matched, raw field access is optional in doctrine/collections 2.x and always used in 3.0
         // @phpstan-ignore-next-line function.alreadyNarrowedType
-        $rawFieldAccessFlag = \method_exists($this->criteria, 'isRawFieldValueAccessEnabled') ? [$this->criteria->isRawFieldValueAccessEnabled()] : [];
+        $rawFieldAccessFlag = method_exists($this->criteria, 'isRawFieldValueAccessEnabled') ? [$this->criteria->isRawFieldValueAccessEnabled()] : [];
         $fields = [];
-        foreach (\array_keys($this->sortFields) as $field) {
+        foreach (array_keys($this->sortFields) as $field) {
             $value = ClosureExpressionVisitor::getObjectFieldValue($item, $field, ...$rawFieldAccessFlag);
             if (null === $value || !\is_scalar($value)) {
-                throw new LogicException(\sprintf('The "%s" sort field must have a scalar value for every item, "%s" given.', $field, \get_debug_type($value)));
+                throw new LogicException(\sprintf('The "%s" sort field must have a scalar value for every item, "%s" given.', $field, get_debug_type($value)));
             }
             $fields[$field] = $value;
         }

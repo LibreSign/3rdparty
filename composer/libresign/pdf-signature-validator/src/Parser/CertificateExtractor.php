@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Parser;
  * Extracts X.509 certificates from PKCS#7/CMS signature structures.
  *
  * Uses PHP OpenSSL functions for reliable PKCS#7 parsing and certificate extraction.
- * @internal
  */
 final class CertificateExtractor
 {
@@ -19,7 +18,7 @@ final class CertificateExtractor
      * @param string $binarySignature Decoded PKCS#7/CMS signature blob
      * @return list<string> List of PEM-encoded certificates
      */
-    public function extractCertificates(string $binarySignature) : array
+    public function extractCertificates(string $binarySignature): array
     {
         // Convert binary signature to PEM PKCS#7 format
         $pem = $this->derToPem($binarySignature, 'PKCS7');
@@ -29,15 +28,15 @@ final class CertificateExtractor
         // Use OpenSSL to extract certificates from PKCS#7
         /** @var array<int, mixed> $rawCertificates */
         $rawCertificates = [];
-        if (!\openssl_pkcs7_read($pem, $rawCertificates)) {
+        if (!openssl_pkcs7_read($pem, $rawCertificates)) {
             return [];
         }
         /** @var list<string> $certificates */
-        $certificates = \array_values(\array_filter($rawCertificates, static fn(mixed $entry): bool => \is_string($entry)));
+        $certificates = array_values(array_filter($rawCertificates, static fn(mixed $entry): bool => is_string($entry)));
         // Filter to only certificate PEMs (skip intermediate data)
         $result = [];
         foreach ($certificates as $cert) {
-            if (\strpos($cert, 'BEGIN CERTIFICATE') !== \false) {
+            if (strpos($cert, 'BEGIN CERTIFICATE') !== \false) {
                 $result[] = $cert;
             }
         }
@@ -46,14 +45,14 @@ final class CertificateExtractor
     /**
      * Extract certificate serial number from PKCS#7/CMS.
      */
-    public function extractCertificateSerial(string $binarySignature) : ?string
+    public function extractCertificateSerial(string $binarySignature): ?string
     {
         $certificates = $this->extractCertificates($binarySignature);
         if ($certificates === []) {
             return null;
         }
         try {
-            $cert = \openssl_x509_parse($certificates[0], \false);
+            $cert = openssl_x509_parse($certificates[0], \false);
             if ($cert === \false || !isset($cert['serialNumber'])) {
                 return null;
             }
@@ -65,13 +64,13 @@ final class CertificateExtractor
     /**
      * Convert DER/BER binary to PEM format.
      */
-    private function derToPem(string $der, string $type) : ?string
+    private function derToPem(string $der, string $type): ?string
     {
         if ($der === '' || $der === '0') {
             return null;
         }
         $pem = "-----BEGIN {$type}-----\n";
-        $pem .= \chunk_split(\base64_encode($der), 64, "\n");
+        $pem .= chunk_split(base64_encode($der), 64, "\n");
         $pem .= "-----END {$type}-----\n";
         return $pem;
     }

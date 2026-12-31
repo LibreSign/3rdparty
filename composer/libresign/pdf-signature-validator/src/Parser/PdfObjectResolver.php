@@ -33,7 +33,7 @@ final class PdfObjectResolver
      *
      * @param PDFValue|null $value an inline dictionary or a reference
      */
-    public function dictionary(?PDFValue $value) : ?PDFValueObject
+    public function dictionary(?PDFValue $value): ?PDFValueObject
     {
         if (!$value instanceof PDFValue || $this->isNull($value)) {
             return null;
@@ -46,7 +46,7 @@ final class PdfObjectResolver
             return $object;
         }
         $entries = $this->entries($object);
-        if (\count($entries) === 1 && $entries[0] instanceof PDFValue && $this->isNull($entries[0])) {
+        if (count($entries) === 1 && $entries[0] instanceof PDFValue && $this->isNull($entries[0])) {
             return null;
         }
         throw new RuntimeException('Expected a dictionary.');
@@ -54,7 +54,7 @@ final class PdfObjectResolver
     /**
      * The /Type of an object, or null when the object is not a dictionary.
      */
-    public function typeOf(int $objectNumber) : ?string
+    public function typeOf(int $objectNumber): ?string
     {
         $object = $this->resolve($objectNumber);
         return $this->isWrappedValue($object) ? null : $this->name($this->get($object, 'Type'));
@@ -64,14 +64,14 @@ final class PdfObjectResolver
      * 32000-1, 7.3.5), so keys are compared decoded. Two keys that decode
      * to the same name are a duplicate key (7.3.7).
      */
-    public function get(?PDFValueObject $dictionary, string $key) : ?PDFValue
+    public function get(?PDFValueObject $dictionary, string $key): ?PDFValue
     {
-        $found = \array_filter($this->entries($dictionary), fn(int|string $rawKey): bool => $this->decodeName((string) $rawKey) === $key, \ARRAY_FILTER_USE_KEY);
-        if (\count($found) > 1) {
-            throw new RuntimeException(\sprintf('The /%s key is repeated.', $key));
+        $found = array_filter($this->entries($dictionary), fn(int|string $rawKey): bool => $this->decodeName((string) $rawKey) === $key, \ARRAY_FILTER_USE_KEY);
+        if (count($found) > 1) {
+            throw new RuntimeException(sprintf('The /%s key is repeated.', $key));
         }
         /** @var mixed $value */
-        $value = \reset($found);
+        $value = reset($found);
         return $value instanceof PDFValue ? $value : null;
     }
     /**
@@ -81,7 +81,7 @@ final class PdfObjectResolver
      *
      * @return list<PDFValue>
      */
-    public function items(?PDFValue $value) : array
+    public function items(?PDFValue $value): array
     {
         if (!$value instanceof PDFValue || $this->isNull($value)) {
             return [];
@@ -91,11 +91,11 @@ final class PdfObjectResolver
             if (!$item instanceof PDFValue) {
                 throw new RuntimeException('Unexpected array item.');
             }
-            if (!$item instanceof PDFValueSimple || \preg_match('/^\\s*(?:\\d+\\s+\\d+\\s+R\\s*)+$/', (string) $item) !== 1) {
+            if (!$item instanceof PDFValueSimple || preg_match('/^\s*(?:\d+\s+\d+\s+R\s*)+$/', (string) $item) !== 1) {
                 $items[] = $item;
                 continue;
             }
-            \preg_match_all('/\\d+\\s+\\d+\\s+R/', (string) $item, $matches);
+            preg_match_all('/\d+\s+\d+\s+R/', (string) $item, $matches);
             foreach ($matches[0] as $reference) {
                 $items[] = new PDFValueSimple($reference);
             }
@@ -108,39 +108,39 @@ final class PdfObjectResolver
      *
      * @return list<int>
      */
-    public function integers(?PDFValue $value) : array
+    public function integers(?PDFValue $value): array
     {
         if (!$value instanceof PDFValueList) {
             throw new RuntimeException('Expected an array of integers.');
         }
         $numbers = [];
         foreach ($value->val(\true) as $item) {
-            if (!\is_string($item) || \preg_match('/^\\+?\\d+\\z/', $item) !== 1) {
+            if (!is_string($item) || preg_match('/^\+?\d+\z/', $item) !== 1) {
                 throw new RuntimeException('Expected an array of integers.');
             }
             $numbers[] = (int) $item;
         }
         return $numbers;
     }
-    public function reference(int|PDFValue|null $value) : ?int
+    public function reference(int|PDFValue|null $value): ?int
     {
-        if (\is_int($value)) {
+        if (is_int($value)) {
             return $value;
         }
         if (!$value instanceof PDFValueSimple) {
             return null;
         }
         $objectNumber = $value->asObjectReferenceOrNull();
-        return \is_int($objectNumber) ? $objectNumber : null;
+        return is_int($objectNumber) ? $objectNumber : null;
     }
-    public function name(?PDFValue $value) : ?string
+    public function name(?PDFValue $value): ?string
     {
         return $value instanceof PDFValueType ? $this->decodeName((string) $value->val()) : null;
     }
     /**
      * ISO 32000-1, 7.3.9: a null entry is the same as an omitted one.
      */
-    public function isNull(PDFValue $value) : bool
+    public function isNull(PDFValue $value): bool
     {
         return $value instanceof PDFValueSimple && (string) $value->val() === 'null';
     }
@@ -149,13 +149,13 @@ final class PdfObjectResolver
      *
      * @return array<array-key, mixed>
      */
-    private function arrayEntries(PDFValue $value) : array
+    private function arrayEntries(PDFValue $value): array
     {
         if ($value instanceof PDFValueList) {
             return $value->val();
         }
         $entries = $this->entries($this->resolve($value));
-        if (!\array_is_list($entries)) {
+        if (!array_is_list($entries)) {
             throw new RuntimeException('Expected an array.');
         }
         return $entries;
@@ -165,7 +165,7 @@ final class PdfObjectResolver
      * 32000-1, 7.3.10). pdf-core reads that generation from the object header.
      * An object number on its own comes from the cross-reference table.
      */
-    private function resolve(int|PDFValue $value) : PDFValueObject
+    private function resolve(int|PDFValue $value): PDFValueObject
     {
         $objectNumber = $this->reference($value);
         if ($objectNumber === null) {
@@ -173,10 +173,10 @@ final class PdfObjectResolver
         }
         $object = $this->document->getObject($objectNumber);
         if (!$object instanceof PDFObject) {
-            throw new RuntimeException(\sprintf('Object %d is missing.', $objectNumber));
+            throw new RuntimeException(sprintf('Object %d is missing.', $objectNumber));
         }
-        if ($value instanceof PDFValue && \preg_match('/^\\s*\\d+\\s+(\\d+)\\s+R\\s*$/', (string) $value, $matches) === 1 && (int) $matches[1] !== $object->getGeneration()) {
-            throw new RuntimeException(\sprintf('Object %d has another generation.', $objectNumber));
+        if ($value instanceof PDFValue && preg_match('/^\s*\d+\s+(\d+)\s+R\s*$/', (string) $value, $matches) === 1 && (int) $matches[1] !== $object->getGeneration()) {
+            throw new RuntimeException(sprintf('Object %d has another generation.', $objectNumber));
         }
         return $object->getValue();
     }
@@ -184,26 +184,26 @@ final class PdfObjectResolver
      * A name writes a character as #xx (7.3.5) and cannot hold a raw %, which
      * starts a comment, so this is the same as URL percent decoding.
      */
-    private function decodeName(string $name) : string
+    private function decodeName(string $name): string
     {
-        return \rawurldecode(\strtr($name, '#', '%'));
+        return rawurldecode(strtr($name, '#', '%'));
     }
     /**
      * pdf-core stores an indirect object that is not a dictionary, such as an
      * array, a number or null, as a dictionary keyed 0, 1, 2 and so on.
      */
-    private function isWrappedValue(PDFValueObject $object) : bool
+    private function isWrappedValue(PDFValueObject $object): bool
     {
         $entries = $this->entries($object);
-        return $entries !== [] && \array_is_list($entries);
+        return $entries !== [] && array_is_list($entries);
     }
     /**
      * @return array<array-key, mixed>
      */
-    private function entries(?PDFValueObject $object) : array
+    private function entries(?PDFValueObject $object): array
     {
         /** @var mixed $entries */
         $entries = $object?->val();
-        return \is_array($entries) ? $entries : [];
+        return is_array($entries) ? $entries : [];
     }
 }

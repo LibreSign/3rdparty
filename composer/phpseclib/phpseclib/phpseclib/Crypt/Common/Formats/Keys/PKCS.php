@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\Common\Formats\Keys;
  * PKCS1 Formatted Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS
 {
@@ -41,14 +40,14 @@ abstract class PKCS
     /**
      * Require base64-encoded PEM's be supplied
      */
-    public static function requirePEM() : void
+    public static function requirePEM(): void
     {
         self::$format = self::MODE_PEM;
     }
     /**
      * Require raw DER's be supplied
      */
-    public static function requireDER() : void
+    public static function requireDER(): void
     {
         self::$format = self::MODE_DER;
     }
@@ -57,7 +56,7 @@ abstract class PKCS
      *
      * This is the default setting
      */
-    public static function requireAny() : void
+    public static function requireAny(): void
     {
         self::$format = self::MODE_ANY;
     }

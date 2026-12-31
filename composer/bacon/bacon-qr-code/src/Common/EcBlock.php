@@ -8,7 +8,6 @@ namespace OCA\Libresign\Vendor\BaconQrCode\Common;
  *
  * This includes the number of data codewords, and the number of times a block with these parameters is used
  * consecutively in the QR code version's format.
- * @internal
  */
 final class EcBlock
 {
@@ -18,14 +17,14 @@ final class EcBlock
     /**
      * Returns how many times the block is used.
      */
-    public function getCount() : int
+    public function getCount(): int
     {
         return $this->count;
     }
     /**
      * Returns the number of data codewords.
      */
-    public function getDataCodewords() : int
+    public function getDataCodewords(): int
     {
         return $this->dataCodewords;
     }

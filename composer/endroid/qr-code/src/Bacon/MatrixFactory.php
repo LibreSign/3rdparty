@@ -8,13 +8,12 @@ use OCA\Libresign\Vendor\Endroid\QrCode\Matrix\Matrix;
 use OCA\Libresign\Vendor\Endroid\QrCode\Matrix\MatrixFactoryInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Matrix\MatrixInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\QrCodeInterface;
-/** @internal */
 final readonly class MatrixFactory implements MatrixFactoryInterface
 {
-    public function create(QrCodeInterface $qrCode) : MatrixInterface
+    public function create(QrCodeInterface $qrCode): MatrixInterface
     {
         $baconErrorCorrectionLevel = ErrorCorrectionLevelConverter::convertToBaconErrorCorrectionLevel($qrCode->getErrorCorrectionLevel());
-        $baconMatrix = Encoder::encode($qrCode->getData(), $baconErrorCorrectionLevel, \strval($qrCode->getEncoding()))->getMatrix();
+        $baconMatrix = Encoder::encode($qrCode->getData(), $baconErrorCorrectionLevel, strval($qrCode->getEncoding()))->getMatrix();
         $blockValues = [];
         $columnCount = $baconMatrix->getWidth();
         $rowCount = $baconMatrix->getHeight();

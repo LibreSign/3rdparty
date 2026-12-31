@@ -16,7 +16,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField;
  * Finite Field Integer
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Integer implements \JsonSerializable
 {
@@ -30,13 +29,13 @@ abstract class Integer implements \JsonSerializable
      *
      * @return array{hex: string}
      */
-    public function jsonSerialize() : mixed
+    public function jsonSerialize(): mixed
     {
         return ['hex' => $this->toHex()];
     }
     /**
      * Converts an Integer to a hex string (eg. base-16).
      */
-    public abstract function toHex() : string;
-    public abstract function toBytes() : string;
+    abstract public function toHex(): string;
+    abstract public function toBytes(): string;
 }

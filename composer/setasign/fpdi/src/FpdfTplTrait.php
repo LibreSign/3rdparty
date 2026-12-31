@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi;
  * Trait FpdfTplTrait
  *
  * This trait adds a templating feature to FPDF and tFPDF.
- * @internal
  */
 trait FpdfTplTrait
 {

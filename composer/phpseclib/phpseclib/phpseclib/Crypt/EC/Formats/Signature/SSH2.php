@@ -24,14 +24,13 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * SSH2 Signature Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class SSH2
 {
     /**
      * Loads a signature
      */
-    public static function load(string $sig, ?BaseCurve $curve = null) : array
+    public static function load(string $sig, ?BaseCurve $curve = null): array
     {
         [$type, $blob] = Strings::unpackSSH2('ss', $sig);
         switch ($type) {
@@ -51,7 +50,7 @@ abstract class SSH2
      *
      * @return string
      */
-    public static function save(BigInteger $r, BigInteger $s, string $curve) : string
+    public static function save(BigInteger $r, BigInteger $s, string $curve): string
     {
         $curve = match ($curve) {
             'secp256r1' => 'nistp256',

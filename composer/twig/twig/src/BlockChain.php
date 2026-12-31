@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\Twig;
 use OCA\Libresign\Vendor\Twig\Error\RuntimeError;
 /**
  * Composes blocks from several templates without composing their bodies or macros.
- * @internal
  */
 final class BlockChain
 {
@@ -47,7 +46,7 @@ final class BlockChain
                 $template = $env->load($template);
             }
             if (!$template instanceof TemplateWrapper) {
-                throw new \TypeError(\sprintf('Block chain templates must be strings, "%s" or "%s" instances, "%s" given.', TemplateWrapper::class, self::class, \get_debug_type($template)));
+                throw new \TypeError(\sprintf('Block chain templates must be strings, "%s" or "%s" instances, "%s" given.', TemplateWrapper::class, self::class, get_debug_type($template)));
             }
             if (!$template->isOwnedBy($env)) {
                 throw new \LogicException('A block chain cannot contain templates from different Twig environments.');
@@ -61,7 +60,7 @@ final class BlockChain
     /**
      * @param array<string, mixed> $context
      */
-    public function hasBlock(string $name, array $context = []) : bool
+    public function hasBlock(string $name, array $context = []): bool
     {
         $blocks = $this->fixed ? $this->blocks : $this->resolveBlocks($context + $this->context + $this->env->getGlobals());
         return isset($blocks[$name]);
@@ -71,9 +70,9 @@ final class BlockChain
      *
      * @return string[]
      */
-    public function getBlockNames(array $context = []) : array
+    public function getBlockNames(array $context = []): array
     {
-        return \array_keys($this->fixed ? $this->blocks : $this->resolveBlocks($context + $this->context + $this->env->getGlobals()));
+        return array_keys($this->fixed ? $this->blocks : $this->resolveBlocks($context + $this->context + $this->env->getGlobals()));
     }
     /**
      * Returns the source of the template that defines a block and the line of its tag in that template.
@@ -82,7 +81,7 @@ final class BlockChain
      *
      * @return array{Source, int|null}
      */
-    public function getBlockSource(string $name, array $context = []) : array
+    public function getBlockSource(string $name, array $context = []): array
     {
         $blocks = $this->fixed ? $this->blocks : $this->resolveBlocks($context + $this->context + $this->env->getGlobals());
         if (!isset($blocks[$name])) {
@@ -97,7 +96,7 @@ final class BlockChain
      *
      * @return iterable<scalar|\Stringable|null>
      */
-    public function streamBlock(string $name, array $context = []) : iterable
+    public function streamBlock(string $name, array $context = []): iterable
     {
         $context += $this->context + $this->env->getGlobals();
         $blocks = $this->fixed ? $this->blocks : $this->resolveBlocks($context);
@@ -109,7 +108,7 @@ final class BlockChain
     /**
      * @param array<string, mixed> $context
      */
-    public function renderBlock(string $name, array $context = []) : string
+    public function renderBlock(string $name, array $context = []): string
     {
         $context += $this->context + $this->env->getGlobals();
         $blocks = $this->fixed ? $this->blocks : $this->resolveBlocks($context);
@@ -121,7 +120,7 @@ final class BlockChain
     /**
      * @param array<string, mixed> $context
      */
-    public function displayBlock(string $name, array $context = []) : void
+    public function displayBlock(string $name, array $context = []): void
     {
         $context += $this->context + $this->env->getGlobals();
         $blocks = $this->fixed ? $this->blocks : $this->resolveBlocks($context);
@@ -135,7 +134,7 @@ final class BlockChain
      *
      * @return array<string, array{Template, string}>
      */
-    private function resolveBlocks(array $context) : array
+    private function resolveBlocks(array $context): array
     {
         [$lineage, $fixed] = $this->resolveLineage($context);
         $stale = $lineage !== $this->lineage;
@@ -172,7 +171,7 @@ final class BlockChain
      *
      * @return array{list<Template|self>, bool}
      */
-    private function resolveLineage(array $context) : array
+    private function resolveLineage(array $context): array
     {
         $lineage = [];
         $fixed = \true;
@@ -183,7 +182,7 @@ final class BlockChain
             }
             $seen = [];
             do {
-                if (isset($seen[$id = \spl_object_id($template)])) {
+                if (isset($seen[$id = spl_object_id($template)])) {
                     throw new \LogicException(\sprintf('Circular template inheritance detected while building a block chain from "%s".', $template->getTemplateName()));
                 }
                 $seen[$id] = \true;
@@ -195,11 +194,11 @@ final class BlockChain
         }
         return [$lineage, $fixed];
     }
-    private function entryTemplate() : Template
+    private function entryTemplate(): Template
     {
         return ($template = $this->templates[0]) instanceof self ? $template->entryTemplate() : $template;
     }
-    private function throwUnknownBlock(string $name) : never
+    private function throwUnknownBlock(string $name): never
     {
         throw new RuntimeError(\sprintf('Block "%s" on template "%s" does not exist.', $name, $this->entryTemplate()->getTemplateName()), -1, $this->entryTemplate()->getSourceContext());
     }

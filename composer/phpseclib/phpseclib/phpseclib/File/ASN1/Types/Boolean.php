@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * Boolean
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Boolean implements BaseType
 {

@@ -75,7 +75,7 @@ class RawDataParser
     public function __construct($cfg = [], ?Config $config = null)
     {
         // merge given array with default values
-        $this->cfg = \array_merge($this->cfg, $cfg);
+        $this->cfg = array_merge($this->cfg, $cfg);
         $this->filterHelper = new FilterHelper();
         $this->config = $config ?: new Config();
     }
@@ -90,7 +90,7 @@ class RawDataParser
      *
      * @throws \Exception
      */
-    protected function decodeStream(string $pdfData, array $xref, array $sdic, string $stream) : array
+    protected function decodeStream(string $pdfData, array $xref, array $sdic, string $stream): array
     {
         // get stream length and filters
         $slength = \strlen($stream);
@@ -104,7 +104,7 @@ class RawDataParser
                     // get declared stream length
                     $declength = (int) $sdic[$k + 1][1];
                     if ($declength < $slength) {
-                        $stream = \substr($stream, 0, $declength);
+                        $stream = substr($stream, 0, $declength);
                         $slength = $declength;
                     }
                 } elseif ('Filter' == $v[1] && isset($sdic[$k + 1])) {
@@ -155,16 +155,16 @@ class RawDataParser
      *
      * @throws \Exception
      */
-    protected function decodeXref(string $pdfData, int $startxref, array $xref = [], array $visitedOffsets = []) : array
+    protected function decodeXref(string $pdfData, int $startxref, array $xref = [], array $visitedOffsets = []): array
     {
         $startxref += 4;
         // 4 is the length of the word 'xref'
         // skip initial white space chars
-        $offset = $startxref + \strspn($pdfData, $this->config->getPdfWhitespaces(), $startxref);
+        $offset = $startxref + strspn($pdfData, $this->config->getPdfWhitespaces(), $startxref);
         // initialize object number
         $obj_num = 0;
         // search for cross-reference entries or subsection
-        while (\preg_match('/([0-9]+)[\\x20]([0-9]+)[\\x20]?([nf]?)(\\r\\n|[\\x20]?[\\r\\n])/', $pdfData, $matches, \PREG_OFFSET_CAPTURE, $offset) > 0) {
+        while (preg_match('/([0-9]+)[\\x20]([0-9]+)[\\x20]?([nf]?)(\\r\\n|[\\x20]?[\\r\\n])/', $pdfData, $matches, \PREG_OFFSET_CAPTURE, $offset) > 0) {
             if ($matches[0][1] != $offset) {
                 // we are on another section
                 break;
@@ -187,31 +187,31 @@ class RawDataParser
             }
         }
         // get trailer data
-        if (\preg_match('/trailer[\\s]*<<(.*)>>/isU', $pdfData, $matches, \PREG_OFFSET_CAPTURE, $offset) > 0) {
+        if (preg_match('/trailer[\\s]*<<(.*)>>/isU', $pdfData, $matches, \PREG_OFFSET_CAPTURE, $offset) > 0) {
             $trailer_data = $matches[1][0];
             if (!isset($xref['trailer']) || empty($xref['trailer'])) {
                 // get only the last updated version
                 $xref['trailer'] = [];
                 // parse trailer_data
-                if (\preg_match('/Size[\\s]+([0-9]+)/i', $trailer_data, $matches) > 0) {
+                if (preg_match('/Size[\\s]+([0-9]+)/i', $trailer_data, $matches) > 0) {
                     $xref['trailer']['size'] = (int) $matches[1];
                 }
-                if (\preg_match('/Root[\\s]+([0-9]+)[\\s]+([0-9]+)[\\s]+R/i', $trailer_data, $matches) > 0) {
+                if (preg_match('/Root[\\s]+([0-9]+)[\\s]+([0-9]+)[\\s]+R/i', $trailer_data, $matches) > 0) {
                     $xref['trailer']['root'] = (int) $matches[1] . '_' . (int) $matches[2];
                 }
-                if (\preg_match('/Encrypt[\\s]+([0-9]+)[\\s]+([0-9]+)[\\s]+R/i', $trailer_data, $matches) > 0) {
+                if (preg_match('/Encrypt[\\s]+([0-9]+)[\\s]+([0-9]+)[\\s]+R/i', $trailer_data, $matches) > 0) {
                     $xref['trailer']['encrypt'] = (int) $matches[1] . '_' . (int) $matches[2];
                 }
-                if (\preg_match('/Info[\\s]+([0-9]+)[\\s]+([0-9]+)[\\s]+R/i', $trailer_data, $matches) > 0) {
+                if (preg_match('/Info[\\s]+([0-9]+)[\\s]+([0-9]+)[\\s]+R/i', $trailer_data, $matches) > 0) {
                     $xref['trailer']['info'] = (int) $matches[1] . '_' . (int) $matches[2];
                 }
-                if (\preg_match('/ID[\\s]*[\\[][\\s]*[<]([^>]*)[>][\\s]*[<]([^>]*)[>]/i', $trailer_data, $matches) > 0) {
+                if (preg_match('/ID[\\s]*[\\[][\\s]*[<]([^>]*)[>][\\s]*[<]([^>]*)[>]/i', $trailer_data, $matches) > 0) {
                     $xref['trailer']['id'] = [];
                     $xref['trailer']['id'][0] = $matches[1];
                     $xref['trailer']['id'][1] = $matches[2];
                 }
             }
-            if (\preg_match('/Prev[\\s]+([0-9]+)/i', $trailer_data, $matches) > 0) {
+            if (preg_match('/Prev[\\s]+([0-9]+)/i', $trailer_data, $matches) > 0) {
                 $offset = (int) $matches[1];
                 if (0 != $offset) {
                     // get previous xref
@@ -235,7 +235,7 @@ class RawDataParser
      *
      * @throws \Exception if unknown PNG predictor detected
      */
-    protected function decodeXrefStream(string $pdfData, int $startxref, array $xref = [], array $visitedOffsets = []) : array
+    protected function decodeXrefStream(string $pdfData, int $startxref, array $xref = [], array $visitedOffsets = []): array
     {
         // try to read Cross-Reference Stream
         $xrefobj = $this->getRawObject($pdfData, $startxref);
@@ -307,14 +307,14 @@ class RawDataParser
                 $rowlen = $columns + 1;
                 // convert the stream into an array of integers
                 /** @var array<int> */
-                $sdata = \unpack('C*', $xrefcrs[1][3][0]);
+                $sdata = unpack('C*', $xrefcrs[1][3][0]);
                 // TODO: Handle the case when unpack returns false
                 // split the rows
-                $sdata = \array_chunk($sdata, $rowlen);
+                $sdata = array_chunk($sdata, $rowlen);
                 // initialize decoded array
                 $ddata = [];
                 // initialize first row with zeros
-                $prev_row = \array_fill(0, $rowlen, 0);
+                $prev_row = array_fill(0, $rowlen, 0);
                 // for each row apply PNG unpredictor
                 foreach ($sdata as $k => $row) {
                     // initialize new row
@@ -355,10 +355,10 @@ class RawDataParser
                                 // initial estimate
                                 $p = $row_left + $row_up - $row_upleft;
                                 // distances
-                                $pa = \abs($p - $row_left);
-                                $pb = \abs($p - $row_up);
-                                $pc = \abs($p - $row_upleft);
-                                $pmin = \min($pa, $pb, $pc);
+                                $pa = abs($p - $row_left);
+                                $pb = abs($p - $row_up);
+                                $pc = abs($p - $row_upleft);
+                                $pmin = min($pa, $pb, $pc);
                                 // return minimum distance
                                 switch ($pmin) {
                                     case $pa:
@@ -383,12 +383,12 @@ class RawDataParser
                 // complete decoding
             } else {
                 // number of bytes in a row
-                $rowlen = \array_sum($wb);
+                $rowlen = array_sum($wb);
                 if (0 < $rowlen) {
                     // convert the stream into an array of integers
-                    $sdata = \unpack('C*', $xrefcrs[1][3][0]);
+                    $sdata = unpack('C*', $xrefcrs[1][3][0]);
                     // split the rows
-                    $ddata = \array_chunk($sdata, $rowlen);
+                    $ddata = array_chunk($sdata, $rowlen);
                 } else {
                     // if the row length is zero, $ddata should be an empty array as well
                     $ddata = [];
@@ -455,7 +455,7 @@ class RawDataParser
                     --$index_blocks[0][1];
                     if (0 == $index_blocks[0][1]) {
                         // remove the actual used /Index entry
-                        \array_shift($index_blocks);
+                        array_shift($index_blocks);
                         if (0 < \count($index_blocks)) {
                             // load the first object number of the following /Index entry
                             $obj_num = $index_blocks[0][0];
@@ -474,12 +474,12 @@ class RawDataParser
         }
         return $xref;
     }
-    protected function getObjectHeaderPattern(array $objRefs) : string
+    protected function getObjectHeaderPattern(array $objRefs): string
     {
         // consider all whitespace character (PDF specifications)
         return '/' . $objRefs[0] . $this->config->getPdfWhitespacesRegex() . $objRefs[1] . $this->config->getPdfWhitespacesRegex() . 'obj/';
     }
-    protected function getObjectHeaderLen(array $objRefs) : int
+    protected function getObjectHeaderLen(array $objRefs): int
     {
         // "4 0 obj"
         // 2 whitespaces + strlen("obj") = 5
@@ -497,13 +497,13 @@ class RawDataParser
      *
      * @throws \Exception if invalid object reference found
      */
-    protected function getIndirectObject(string $pdfData, array $xref, string $objRef, int $offset = 0, bool $decoding = \true) : array
+    protected function getIndirectObject(string $pdfData, array $xref, string $objRef, int $offset = 0, bool $decoding = \true): array
     {
         /*
          * build indirect object header
          */
         // $objHeader = "[object number] [generation number] obj"
-        $objRefArr = \explode('_', $objRef);
+        $objRefArr = explode('_', $objRef);
         if (2 !== \count($objRefArr)) {
             throw new \Exception('Invalid object reference for $obj.');
         }
@@ -512,10 +512,10 @@ class RawDataParser
          * check if we are in position
          */
         // ignore whitespace characters at offset
-        $offset += \strspn($pdfData, $this->config->getPdfWhitespaces(), $offset);
+        $offset += strspn($pdfData, $this->config->getPdfWhitespaces(), $offset);
         // ignore leading zeros for object number
-        $offset += \strspn($pdfData, '0', $offset);
-        if (0 == \preg_match($this->getObjectHeaderPattern($objRefArr), \substr($pdfData, $offset, $objHeaderLen))) {
+        $offset += strspn($pdfData, '0', $offset);
+        if (0 == preg_match($this->getObjectHeaderPattern($objRefArr), substr($pdfData, $offset, $objHeaderLen))) {
             // an indirect reference to an undefined object shall be considered a reference to the null object
             return ['null', 'null', $offset];
         }
@@ -542,7 +542,7 @@ class RawDataParser
             ++$i;
         } while ('endobj' !== $element[0] && $offset !== $oldOffset);
         // remove closing delimiter
-        \array_pop($objContentArr);
+        array_pop($objContentArr);
         /*
          * return raw object content
          */
@@ -558,7 +558,7 @@ class RawDataParser
      *
      * @throws \Exception
      */
-    protected function getObjectVal(string $pdfData, $xref, array $obj) : array
+    protected function getObjectVal(string $pdfData, $xref, array $obj): array
     {
         if ('objref' == $obj[0]) {
             // reference to indirect object
@@ -579,14 +579,14 @@ class RawDataParser
      * to discard a container whose nesting exceeds the configured limit, keeping the
      * surrounding structure balanced.
      */
-    private function skipBalancedDelimiters(string $pdfData, int $offset, string $open, string $close) : int
+    private function skipBalancedDelimiters(string $pdfData, int $offset, string $open, string $close): int
     {
         $length = \strlen($pdfData);
         $openLen = \strlen($open);
         $closeLen = \strlen($close);
         $level = 0;
         while ($offset < $length) {
-            if (\substr($pdfData, $offset, $closeLen) === $close) {
+            if (substr($pdfData, $offset, $closeLen) === $close) {
                 --$level;
                 $offset += $closeLen;
                 if ($level <= 0) {
@@ -594,7 +594,7 @@ class RawDataParser
                 }
                 continue;
             }
-            if (\substr($pdfData, $offset, $openLen) === $open) {
+            if (substr($pdfData, $offset, $openLen) === $open) {
                 ++$level;
                 $offset += $openLen;
                 continue;
@@ -613,14 +613,14 @@ class RawDataParser
      *
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=26 ISO 32000-1:2008, 7.3.6 (array objects) and 7.3.7 (dictionary objects)
      */
-    protected function getRawObject(string $pdfData, int $offset = 0, ?array $headerDic = null, int $depth = 0) : array
+    protected function getRawObject(string $pdfData, int $offset = 0, ?array $headerDic = null, int $depth = 0): array
     {
         $objtype = '';
         // object type to be returned
         $objval = '';
         // object value to be returned
         // skip initial white space chars
-        $offset += \strspn($pdfData, $this->config->getPdfWhitespaces(), $offset);
+        $offset += strspn($pdfData, $this->config->getPdfWhitespaces(), $offset);
         // get first char
         $char = $pdfData[$offset];
         // Bound the structural nesting depth. Arrays and dictionaries recurse into
@@ -642,7 +642,7 @@ class RawDataParser
             case '%':
                 // \x25 PERCENT SIGN
                 // skip comment and search for next token
-                $next = \strcspn($pdfData, "\r\n", $offset);
+                $next = strcspn($pdfData, "\r\n", $offset);
                 if ($next > 0) {
                     $offset += $next;
                     // A comment is not a nesting level, so $depth is passed on unchanged.
@@ -654,9 +654,9 @@ class RawDataParser
                 // name object
                 $objtype = $char;
                 ++$offset;
-                $span = \strcspn($pdfData, "\x00\t\n\f\r \n\t\r\v\f()<>[]{}/%", $offset, 256);
+                $span = strcspn($pdfData, "\x00\t\n\f\r \n\t\r\v\f()<>[]{}/%", $offset, 256);
                 if ($span > 0) {
-                    $objval = \substr($pdfData, $offset, $span);
+                    $objval = substr($pdfData, $offset, $span);
                     // unescaped value
                     $offset += $span;
                 }
@@ -693,7 +693,7 @@ class RawDataParser
                         }
                         ++$strpos;
                     }
-                    $objval = \substr($pdfData, $offset, $strpos - $offset - 1);
+                    $objval = substr($pdfData, $offset, $strpos - $offset - 1);
                     $offset = $strpos;
                 }
                 break;
@@ -715,7 +715,7 @@ class RawDataParser
                         $objval[] = $element;
                     } while (']' != $element[0] && $offset != $oldOffset);
                     // remove closing delimiter
-                    \array_pop($objval);
+                    array_pop($objval);
                 }
                 break;
             case '<':
@@ -737,76 +737,76 @@ class RawDataParser
                             $objval[] = $element;
                         } while ('>>' != $element[0] && $offset != $oldOffset);
                         // remove closing delimiter
-                        \array_pop($objval);
+                        array_pop($objval);
                     }
                 } else {
                     // hexadecimal string object
                     $objtype = $char;
                     ++$offset;
-                    $span = \strspn($pdfData, "0123456789abcdefABCDEF\t\n\f\r ", $offset);
+                    $span = strspn($pdfData, "0123456789abcdefABCDEF\t\n\f\r ", $offset);
                     $dataToCheck = $pdfData[$offset + $span] ?? null;
                     if ('<' == $char && $span > 0 && '>' == $dataToCheck) {
                         // remove white space characters
-                        $objval = \strtr(\substr($pdfData, $offset, $span), $this->config->getPdfWhitespaces(), '');
+                        $objval = strtr(substr($pdfData, $offset, $span), $this->config->getPdfWhitespaces(), '');
                         $offset += $span + 1;
-                    } elseif (\false !== ($endpos = \strpos($pdfData, '>', $offset))) {
+                    } elseif (\false !== $endpos = strpos($pdfData, '>', $offset)) {
                         $offset = $endpos + 1;
                     }
                 }
                 break;
             default:
-                if ('endobj' == \substr($pdfData, $offset, 6)) {
+                if ('endobj' == substr($pdfData, $offset, 6)) {
                     // indirect object
                     $objtype = 'endobj';
                     $offset += 6;
-                } elseif ('null' == \substr($pdfData, $offset, 4)) {
+                } elseif ('null' == substr($pdfData, $offset, 4)) {
                     // null object
                     $objtype = 'null';
                     $offset += 4;
                     $objval = 'null';
-                } elseif ('true' == \substr($pdfData, $offset, 4)) {
+                } elseif ('true' == substr($pdfData, $offset, 4)) {
                     // boolean true object
                     $objtype = 'boolean';
                     $offset += 4;
                     $objval = 'true';
-                } elseif ('false' == \substr($pdfData, $offset, 5)) {
+                } elseif ('false' == substr($pdfData, $offset, 5)) {
                     // boolean false object
                     $objtype = 'boolean';
                     $offset += 5;
                     $objval = 'false';
-                } elseif ('stream' == \substr($pdfData, $offset, 6)) {
+                } elseif ('stream' == substr($pdfData, $offset, 6)) {
                     // start stream object
                     $objtype = 'stream';
                     $offset += 6;
-                    if (1 == \preg_match('/^( *[\\r]?[\\n])/isU', \substr($pdfData, $offset, 4), $matches)) {
+                    if (1 == preg_match('/^( *[\\r]?[\\n])/isU', substr($pdfData, $offset, 4), $matches)) {
                         $offset += \strlen($matches[0]);
                         // we get stream length here to later help preg_match test less data
                         $streamLen = (int) $this->getHeaderValue($headerDic, 'Length', 'numeric', 0);
                         $skip = \false === $this->config->getRetainImageContent() && 'XObject' == $this->getHeaderValue($headerDic, 'Type', '/') && 'Image' == $this->getHeaderValue($headerDic, 'Subtype', '/');
-                        $pregResult = \preg_match('/(endstream)[\\x09\\x0a\\x0c\\x0d\\x20]/isU', $pdfData, $matches, \PREG_OFFSET_CAPTURE, $offset + $streamLen);
+                        $pregResult = preg_match('/(endstream)[\\x09\\x0a\\x0c\\x0d\\x20]/isU', $pdfData, $matches, \PREG_OFFSET_CAPTURE, $offset + $streamLen);
                         if (1 == $pregResult) {
-                            $objval = $skip ? '' : \substr($pdfData, $offset, $matches[0][1] - $offset);
+                            $objval = $skip ? '' : substr($pdfData, $offset, $matches[0][1] - $offset);
                             $offset = $matches[1][1];
                         }
                     }
-                } elseif ('endstream' == \substr($pdfData, $offset, 9)) {
+                } elseif ('endstream' == substr($pdfData, $offset, 9)) {
                     // end stream object
                     $objtype = 'endstream';
                     $offset += 9;
-                } elseif (1 == \preg_match('/^([0-9]+)[\\s]+([0-9]+)[\\s]+R/iU', \substr($pdfData, $offset, 33), $matches)) {
+                } elseif (1 == preg_match('/^([0-9]+)[\\s]+([0-9]+)[\\s]+R/iU', substr($pdfData, $offset, 33), $matches)) {
                     // indirect object reference
                     $objtype = 'objref';
                     $offset += \strlen($matches[0]);
                     $objval = (int) $matches[1] . '_' . (int) $matches[2];
-                } elseif (1 == \preg_match('/^([0-9]+)[\\s]+([0-9]+)[\\s]+obj/iU', \substr($pdfData, $offset, 33), $matches)) {
+                } elseif (1 == preg_match('/^([0-9]+)[\\s]+([0-9]+)[\\s]+obj/iU', substr($pdfData, $offset, 33), $matches)) {
                     // object start
                     $objtype = 'obj';
                     $objval = (int) $matches[1] . '_' . (int) $matches[2];
                     $offset += \strlen($matches[0]);
-                } elseif (($numlen = \strspn($pdfData, '+-.0123456789', $offset)) > 0) {
+                } elseif (($numlen = strspn($pdfData, '+-.0123456789', $offset)) > 0) {
                     // numeric object
                     $objtype = 'numeric';
-                    $objval = \substr($pdfData, $offset, $numlen);
+                    $objval = substr($pdfData, $offset, $numlen);
                     $offset += $numlen;
                 }
                 break;
@@ -857,7 +857,7 @@ class RawDataParser
      * @throws \Exception if it was unable to find startxref
      * @throws \Exception if it was unable to find xref
      */
-    protected function getXrefData(string $pdfData, int $offset = 0, array $xref = [], array $visitedOffsets = []) : array
+    protected function getXrefData(string $pdfData, int $offset = 0, array $xref = [], array $visitedOffsets = []): array
     {
         // Check for circular references to prevent infinite loops
         if (\in_array($offset, $visitedOffsets, \true)) {
@@ -871,21 +871,21 @@ class RawDataParser
         // for the 'xref' keyword
         // See: https://github.com/smalot/pdfparser/issues/673
         $bumpOffset = $offset;
-        while (\preg_match('/\\s/', \substr($pdfData, $bumpOffset, 1))) {
+        while (preg_match('/\\s/', substr($pdfData, $bumpOffset, 1))) {
             ++$bumpOffset;
         }
         // Find all startxref tables from this $offset forward
-        $startxrefPreg = \preg_match_all('/(?<=[\\r\\n])startxref[\\s]*[\\r\\n]+([0-9]+)[\\s]*[\\r\\n]+%%EOF/i', $pdfData, $startxrefMatches, \PREG_SET_ORDER, $offset);
+        $startxrefPreg = preg_match_all('/(?<=[\\r\\n])startxref[\\s]*[\\r\\n]+([0-9]+)[\\s]*[\\r\\n]+%%EOF/i', $pdfData, $startxrefMatches, \PREG_SET_ORDER, $offset);
         if (0 == $startxrefPreg) {
             // No startxref tables were found
             throw new \Exception('Unable to find startxref');
         } elseif (0 == $offset) {
             // Use the last startxref in the document
             $startxref = (int) $startxrefMatches[\count($startxrefMatches) - 1][1];
-        } elseif (\strpos($pdfData, 'xref', $bumpOffset) == $bumpOffset) {
+        } elseif (strpos($pdfData, 'xref', $bumpOffset) == $bumpOffset) {
             // Already pointing at the xref table
             $startxref = $bumpOffset;
-        } elseif (\preg_match('/([0-9]+[\\s][0-9]+[\\s]obj)/i', $pdfData, $matches, 0, $bumpOffset)) {
+        } elseif (preg_match('/([0-9]+[\\s][0-9]+[\\s]obj)/i', $pdfData, $matches, 0, $bumpOffset)) {
             // Cross-Reference Stream object
             $startxref = $bumpOffset;
         } else {
@@ -896,13 +896,13 @@ class RawDataParser
             throw new \Exception('Unable to find xref (PDF corrupted?)');
         }
         // check xref position
-        if (\strpos($pdfData, 'xref', $startxref) == $startxref) {
+        if (strpos($pdfData, 'xref', $startxref) == $startxref) {
             // Cross-Reference
             $xref = $this->decodeXref($pdfData, $startxref, $xref, $visitedOffsets);
         } else {
             // Check if the $pdfData might have the wrong line-endings
-            $pdfDataUnix = \str_replace("\r\n", "\n", $pdfData);
-            if ($startxref < \strlen($pdfDataUnix) && \strpos($pdfDataUnix, 'xref', $startxref) == $startxref) {
+            $pdfDataUnix = str_replace("\r\n", "\n", $pdfData);
+            if ($startxref < \strlen($pdfDataUnix) && strpos($pdfDataUnix, 'xref', $startxref) == $startxref) {
                 // Return Unix-line-ending flag
                 $xref = ['Unix' => \true];
             } else {
@@ -929,10 +929,10 @@ class RawDataParser
      * @throws EmptyPdfException if empty PDF data given
      * @throws MissingPdfHeaderException if PDF data missing `%PDF-` header
      */
-    public function parseData(string $data) : array
+    public function parseData(string $data): array
     {
         list($xref, $pdfData) = $this->parseHeaderAndXref($data);
-        return [$xref, \iterator_to_array($this->iterateIndirectObjects($pdfData, $xref))];
+        return [$xref, iterator_to_array($this->iterateIndirectObjects($pdfData, $xref))];
     }
     /**
      * Normalizes the raw PDF data and decodes the cross-reference/trailer data.
@@ -957,22 +957,22 @@ class RawDataParser
      * @throws EmptyPdfException if empty PDF data given
      * @throws MissingPdfHeaderException if PDF data missing `%PDF-` header
      */
-    public function parseHeaderAndXref(string $data) : array
+    public function parseHeaderAndXref(string $data): array
     {
         if (empty($data)) {
             throw new EmptyPdfException('Empty PDF data given.');
         }
         // find the pdf header starting position
-        if (\false === ($trimpos = \strpos($data, '%PDF-'))) {
+        if (\false === $trimpos = strpos($data, '%PDF-')) {
             throw new MissingPdfHeaderException('Invalid PDF data: Missing `%PDF-` header.');
         }
         // get PDF content string
-        $pdfData = $trimpos > 0 ? \substr($data, $trimpos) : $data;
+        $pdfData = $trimpos > 0 ? substr($data, $trimpos) : $data;
         // get xref and trailer data
         $xref = $this->getXrefData($pdfData);
         // If we found Unix line-endings
         if (isset($xref['Unix'])) {
-            $pdfData = \str_replace("\r\n", "\n", $pdfData);
+            $pdfData = str_replace("\r\n", "\n", $pdfData);
             $xref = $this->getXrefData($pdfData);
         }
         return [$xref, $pdfData];
@@ -994,7 +994,7 @@ class RawDataParser
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=53 ISO 32000-1:2008, 7.5.7 (object streams)
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=59 ISO 32000-1:2008, 7.5.8.3, Table 18 (types of cross-reference stream entries)
      */
-    public function iterateIndirectObjects(string $pdfData, array $xref) : \Generator
+    public function iterateIndirectObjects(string $pdfData, array $xref): \Generator
     {
         // $xref['xref'] is missing, if the cross-reference data contains no
         // object which is in use.
@@ -1005,7 +1005,7 @@ class RawDataParser
             // $xref['xref'] is keyed by object reference, so each object is
             // decoded exactly once.
             if ($offset > 0) {
-                (yield $obj => $this->getIndirectObject($pdfData, $xref, $obj, $offset, \true));
+                yield $obj => $this->getIndirectObject($pdfData, $xref, $obj, $offset, \true);
             }
         }
     }

@@ -39,32 +39,32 @@ class BinaryOperatorExpressionParser extends AbstractExpressionParser implements
     /**
      * @return AbstractBinary
      */
-    public function parse(Parser $parser, AbstractExpression $left, Token $token) : AbstractExpression
+    public function parse(Parser $parser, AbstractExpression $left, Token $token): AbstractExpression
     {
         $right = $parser->parseExpression(InfixAssociativity::Left === $this->getAssociativity() ? $this->getPrecedence() + 1 : $this->getPrecedence());
         return new $this->nodeClass($left, $right, $token->getLine());
     }
-    public function getAssociativity() : InfixAssociativity
+    public function getAssociativity(): InfixAssociativity
     {
         return $this->associativity;
     }
-    public function getName() : string
+    public function getName(): string
     {
         return $this->name;
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return $this->description ?? '';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return $this->precedence;
     }
-    public function getPrecedenceChange() : ?PrecedenceChange
+    public function getPrecedenceChange(): ?PrecedenceChange
     {
         return $this->precedenceChange;
     }
-    public function getAliases() : array
+    public function getAliases(): array
     {
         return $this->aliases;
     }

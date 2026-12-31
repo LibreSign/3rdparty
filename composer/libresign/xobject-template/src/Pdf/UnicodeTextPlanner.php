@@ -21,14 +21,14 @@ final readonly class UnicodeTextPlanner
      * @param list<TrueTypeFont> $fonts
      * @return array{positioned: bool, glyphs: list<Glyph>}|null
      */
-    public function plan(string $text, array $fonts) : ?array
+    public function plan(string $text, array $fonts): ?array
     {
         $runs = $this->selector->runs($text, $fonts);
         if ($runs === null) {
             return null;
         }
-        $complex = \preg_match('/[\\p{Arabic}\\p{Hebrew}\\p{M}]/u', $text) === 1;
-        if ($complex && \count($runs) > 1) {
+        $complex = preg_match('/[\p{Arabic}\p{Hebrew}\p{M}]/u', $text) === 1;
+        if ($complex && count($runs) > 1) {
             return ['positioned' => \true, 'glyphs' => $this->complexShaper->shapeWithFonts($text, $fonts)];
         }
         $glyphs = [];
@@ -42,14 +42,14 @@ final readonly class UnicodeTextPlanner
                 $glyphs[] = $glyph;
             }
         }
-        return ['positioned' => $complex || \count($runs) > 1, 'glyphs' => $glyphs];
+        return ['positioned' => $complex || count($runs) > 1, 'glyphs' => $glyphs];
     }
     /**
      * @return list<array{
      *   glyph: int, unicode: list<int>, advance: int, dx: int, dy: int, cluster: int, logical: int
      * }>
      */
-    private function directGlyphs(string $text, TrueTypeFont $font) : array
+    private function directGlyphs(string $text, TrueTypeFont $font): array
     {
         $result = [];
         foreach ((new DirectGlyphShaper())->shape($text) as $index => $glyph) {

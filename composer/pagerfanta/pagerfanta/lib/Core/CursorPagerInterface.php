@@ -16,13 +16,12 @@ use OCA\Libresign\Vendor\Pagerfanta\Position\CursorPosition;
  * @extends PagerInterface<T, CursorPosition>
  *
  * @method CursorPagerInterface<T> withPosition(?CursorPosition $position)
- * @internal
  */
 interface CursorPagerInterface extends PagerInterface
 {
     /**
      * @return CursorPosition|null The position of the current page, or null when on the first page
      */
-    public function getCurrentPosition() : ?CursorPosition;
-    public function supportsBackwardNavigation() : bool;
+    public function getCurrentPosition(): ?CursorPosition;
+    public function supportsBackwardNavigation(): bool;
 }

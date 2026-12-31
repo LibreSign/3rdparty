@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Attribute\YieldReady;
  * Represents a body node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class BodyNode extends Node

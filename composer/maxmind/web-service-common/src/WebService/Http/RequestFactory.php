@@ -21,10 +21,10 @@ class RequestFactory
     /**
      * @throws \RuntimeException if the cURL handle cannot be initialized
      */
-    private function getCurlHandle() : \CurlHandle
+    private function getCurlHandle(): \CurlHandle
     {
         if ($this->ch === null) {
-            $ch = \curl_init();
+            $ch = curl_init();
             if ($ch === \false) {
                 throw new \RuntimeException('Unable to initialize cURL handle');
             }
@@ -37,7 +37,7 @@ class RequestFactory
      *
      * @throws \RuntimeException if the cURL handle cannot be initialized
      */
-    public function request(string $url, array $options) : Request
+    public function request(string $url, array $options): Request
     {
         $options['curlHandle'] = $this->getCurlHandle();
         // @phpstan-ignore argument.type (options array is built dynamically by Client)

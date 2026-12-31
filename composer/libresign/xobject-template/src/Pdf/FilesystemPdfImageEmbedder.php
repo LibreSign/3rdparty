@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Png\PngPdfImageFactory;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Png\PngPdfImageFactoryInterface;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Svg\SvgPdfXObjectFactory;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Svg\SvgPdfXObjectFactoryInterface;
-/** @internal */
 final readonly class FilesystemPdfImageEmbedder implements PdfImageEmbedderInterface
 {
     private FilesystemImageSourceReaderInterface $sourceReader;
@@ -28,7 +27,7 @@ final readonly class FilesystemPdfImageEmbedder implements PdfImageEmbedderInter
         $this->pngImageFactory = $pngImageFactory ?? new PngPdfImageFactory();
         $this->svgXObjectFactory = $svgXObjectFactory ?? new SvgPdfXObjectFactory();
     }
-    public function embed(string $source) : EmbeddedPdfImage
+    public function embed(string $source): EmbeddedPdfImage
     {
         $contents = $this->sourceReader->read($source);
         if ($this->isSvgSource($source, $contents)) {
@@ -39,15 +38,15 @@ final readonly class FilesystemPdfImageEmbedder implements PdfImageEmbedderInter
         return match ($mime) {
             'image/jpeg' => $this->jpegImageFactory->create($contents, $imageInfo),
             'image/png' => $this->pngImageFactory->create($contents),
-            default => throw new InvalidArgumentException(\sprintf('Unsupported image format "%s".', $mime)),
+            default => throw new InvalidArgumentException(sprintf('Unsupported image format "%s".', $mime)),
         };
     }
-    private function isSvgSource(string $source, string $contents) : bool
+    private function isSvgSource(string $source, string $contents): bool
     {
-        if (\preg_match('/\\.svgz?$/i', $source) === 1) {
+        if (preg_match('/\.svgz?$/i', $source) === 1) {
             return \true;
         }
-        $trimmed = \ltrim($contents);
-        return \str_starts_with($trimmed, '<svg') || \str_starts_with($trimmed, '<?xml') && \str_contains($trimmed, '<svg');
+        $trimmed = ltrim($contents);
+        return str_starts_with($trimmed, '<svg') || str_starts_with($trimmed, '<?xml') && str_contains($trimmed, '<svg');
     }
 }

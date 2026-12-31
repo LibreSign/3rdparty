@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\C
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\SignatureCryptoVerification;
 /**
  * Verifies a detached CMS signature over the signed ByteRange in PHP (no `openssl` binary).
- * @internal
  */
 final class OpenSslSignatureCryptoVerifier implements SignatureCryptoVerifierInterface
 {
@@ -22,12 +21,12 @@ final class OpenSslSignatureCryptoVerifier implements SignatureCryptoVerifierInt
     public function __construct(?ProcessRunnerInterface $processRunner = null, private readonly CmsSignatureVerifier $cmsVerifier = new CmsSignatureVerifier())
     {
     }
-    public function verify(string $signedContent, string $signatureHex) : SignatureCryptoVerification
+    public function verify(string $signedContent, string $signatureHex): SignatureCryptoVerification
     {
-        if ($signatureHex === '' || \preg_match('/\\A[0]+\\z/', $signatureHex) === 1) {
+        if ($signatureHex === '' || preg_match('/\A[0]+\z/', $signatureHex) === 1) {
             return new SignatureCryptoVerification(\false, 'Empty signature contents.');
         }
-        if (\strlen($signatureHex) % 2 !== 0 || !\ctype_xdigit($signatureHex)) {
+        if (strlen($signatureHex) % 2 !== 0 || !ctype_xdigit($signatureHex)) {
             return new SignatureCryptoVerification(\false, 'Invalid signature hex payload.');
         }
         try {

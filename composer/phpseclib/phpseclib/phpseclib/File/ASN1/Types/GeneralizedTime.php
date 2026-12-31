@@ -17,18 +17,17 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Generalized Time
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class GeneralizedTime extends \DateTime implements BaseType
 {
     use Common;
     public const TYPE = 24;
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->format('Y-m-d H:i:s');
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
-        return \array_diff_key((array) $this, ['metadata' => 1]);
+        return array_diff_key((array) $this, ['metadata' => 1]);
     }
 }

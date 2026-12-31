@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Adapter;
 use OCA\Libresign\Vendor\Pagerfanta\Exception\NotValidResultCountException;
 /**
  * An adapter which can report the total number of results in the list.
- * @internal
  */
 interface CountableAdapterInterface
 {
@@ -17,5 +16,5 @@ interface CountableAdapterInterface
      *
      * @throws NotValidResultCountException if the number of results is less than zero
      */
-    public function getNbResults() : int;
+    public function getNbResults(): int;
 }

@@ -29,28 +29,32 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * XML Formatted RSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class XML
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
-        if (!\class_exists('DOMDocument')) {
+        if (!class_exists('DOMDocument')) {
             throw new BadConfigurationException('The dom extension is not setup correctly on this system');
         }
         $components = ['isPublicKey' => \false, 'primes' => [], 'exponents' => [], 'coefficients' => []];
-        $use_errors = \libxml_use_internal_errors(\true);
+        $use_errors = libxml_use_internal_errors(\true);
         $dom = new \DOMDocument();
-        if (!\str_starts_with($key, '<?xml')) {
+        if (!str_starts_with($key, '<?xml')) {
             $key = '<xml>' . $key . '</xml>';
         }
         if (!$dom->loadXML($key)) {
-            $e = \libxml_get_last_error();
+            $e = libxml_get_last_error();
             $message = 'Error loading XML - ' . $e->message;
-            \libxml_use_internal_errors($use_errors);
+            libxml_use_internal_errors($use_errors);
             throw new UnexpectedValueException($message, $e->code);
         }
         $xpath = new \DOMXPath($dom);
@@ -88,14 +92,14 @@ abstract class XML
                     $components['privateExponent'] = $value;
             }
         }
-        \libxml_use_internal_errors($use_errors);
+        libxml_use_internal_errors($use_errors);
         foreach ($components as $key => $value) {
-            if (\is_array($value) && !\count($value)) {
+            if (is_array($value) && !count($value)) {
                 unset($components[$key]);
             }
         }
         if (isset($components['modulus']) && isset($components['publicExponent'])) {
-            if (\count($components) == 3) {
+            if (count($components) == 3) {
                 $components['isPublicKey'] = \true;
             }
             return $components;
@@ -105,9 +109,23 @@ abstract class XML
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $n,
+        BigInteger $e,
+        #[\SensitiveParameter]
+        BigInteger $d,
+        #[\SensitiveParameter]
+        array $primes,
+        #[\SensitiveParameter]
+        array $exponents,
+        #[\SensitiveParameter]
+        array $coefficients,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
-        if (\count($primes) != 2) {
+        if (count($primes) != 2) {
             throw new InvalidArgumentException('XML does not support multi-prime RSA keys');
         }
         if (isset($password)) {
@@ -118,7 +136,7 @@ abstract class XML
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
+    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []): string
     {
         return "<RSAKeyValue>\r\n" . '  <Modulus>' . Strings::base64_encode($n->toBytes()) . "</Modulus>\r\n" . '  <Exponent>' . Strings::base64_encode($e->toBytes()) . "</Exponent>\r\n" . '</RSAKeyValue>';
     }

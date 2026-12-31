@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\MaxMind\Db\Reader;
  * This class provides the metadata for the MaxMind DB file.
  *
  * @final
- * @internal
  */
 class Metadata
 {
@@ -98,9 +97,9 @@ class Metadata
             throw new \ArgumentCountError(\sprintf('%s() expects exactly 1 parameter, %d given', __METHOD__, \func_num_args()));
         }
         $nodeCount = $metadata['node_count'] ?? null;
-        if (\is_string($nodeCount) && \preg_match('/\\A(?:0|[1-9][0-9]*)\\z/', $nodeCount)) {
+        if (\is_string($nodeCount) && preg_match('/\A(?:0|[1-9][0-9]*)\z/', $nodeCount)) {
             $maxInteger = (string) \PHP_INT_MAX;
-            if (\strlen($nodeCount) > \strlen($maxInteger) || \strlen($nodeCount) === \strlen($maxInteger) && \strcmp($nodeCount, $maxInteger) > 0) {
+            if (\strlen($nodeCount) > \strlen($maxInteger) || \strlen($nodeCount) === \strlen($maxInteger) && strcmp($nodeCount, $maxInteger) > 0) {
                 throw new UnsupportedPlatformException('The database node count exceeds the platform limit.');
             }
         }
@@ -110,7 +109,7 @@ class Metadata
             }
         }
         $buildEpoch = $metadata['build_epoch'] ?? null;
-        if ((!\is_int($buildEpoch) || $buildEpoch < 0) && (!\is_string($buildEpoch) || !\preg_match('/\\A[0-9]+\\z/', $buildEpoch))) {
+        if ((!\is_int($buildEpoch) || $buildEpoch < 0) && (!\is_string($buildEpoch) || !preg_match('/\A[0-9]+\z/', $buildEpoch))) {
             throw new InvalidDatabaseException('Metadata build_epoch must be an unsigned integer.');
         }
         if (!\in_array($metadata['record_size'], [24, 28, 32], \true)) {
@@ -135,9 +134,9 @@ class Metadata
                 }
             }
         }
-        $nodeByteSize = \intdiv($metadata['record_size'], 4);
+        $nodeByteSize = intdiv($metadata['record_size'], 4);
         // The data section starts after the search tree and its 16-byte separator.
-        if ($metadata['node_count'] > \intdiv(\PHP_INT_MAX - 16, $nodeByteSize)) {
+        if ($metadata['node_count'] > intdiv(\PHP_INT_MAX - 16, $nodeByteSize)) {
             throw new UnsupportedPlatformException('The database search tree exceeds the platform limit.');
         }
         $this->binaryFormatMajorVersion = $metadata['binary_format_major_version'];

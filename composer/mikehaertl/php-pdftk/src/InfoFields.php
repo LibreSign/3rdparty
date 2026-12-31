@@ -10,7 +10,6 @@ use ArrayObject;
  * @author Burak USGURLU <burak@uskur.com.tr>
  * @license http://www.opensource.org/licenses/MIT
  * @extends ArrayObject<string, mixed>
- * @internal
  */
 class InfoFields extends ArrayObject
 {
@@ -29,11 +28,11 @@ class InfoFields extends ArrayObject
         $this->_array = $this->parseData($this->_string);
         parent::__construct($this->_array, $flags, $iterator_class);
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->_string;
     }
-    public function __toArray() : array
+    public function __toArray(): array
     {
         return $this->_array;
     }
@@ -60,11 +59,11 @@ class InfoFields extends ArrayObject
      * BookmarkLevel: 1
      * BookmarkPageNumber: 2
      */
-    private function parseData(string $dataString) : array
+    private function parseData(string $dataString): array
     {
         $output = array();
-        foreach (\explode(\PHP_EOL, $dataString) as $line) {
-            $trimmedLine = \trim($line);
+        foreach (explode(\PHP_EOL, $dataString) as $line) {
+            $trimmedLine = trim($line);
             // Parse blocks of the form:
             // AbcBegin
             // AbcData1: Value1
@@ -73,7 +72,7 @@ class InfoFields extends ArrayObject
             // AbcData1: Value3
             // AbcData2: Value4
             // ...
-            if (\preg_match('/^(\\w+)Begin$/', $trimmedLine, $matches)) {
+            if (preg_match('/^(\w+)Begin$/', $trimmedLine, $matches)) {
                 // Previous group ended - if any - so add it to output
                 if (!empty($group) && !empty($groupData)) {
                     $output[$group][] = $groupData;
@@ -89,7 +88,7 @@ class InfoFields extends ArrayObject
             }
             if (!empty($group)) {
                 // Check for AbcData1: Value1
-                if (\preg_match("/^{$group}(\\w+): ?(.*)\$/", $trimmedLine, $matches)) {
+                if (preg_match("/^{$group}(\\w+): ?(.*)\$/", $trimmedLine, $matches)) {
                     $groupData[$matches[1]] = $matches[2];
                     continue;
                 } else {
@@ -101,7 +100,7 @@ class InfoFields extends ArrayObject
                     $group = null;
                 }
             }
-            if (\preg_match('/([^:]*): ?(.*)/', $trimmedLine, $matches)) {
+            if (preg_match('/([^:]*): ?(.*)/', $trimmedLine, $matches)) {
                 $output[$matches[1]] = $matches[2];
             }
         }

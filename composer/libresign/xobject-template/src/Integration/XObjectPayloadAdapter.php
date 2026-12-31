@@ -6,7 +6,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Integration;
 
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto\CompileResult;
-/** @internal */
 final class XObjectPayloadAdapter
 {
     /**
@@ -18,7 +17,7 @@ final class XObjectPayloadAdapter
      *     bbox: array{0: float, 1: float, 2: float, 3: float}
      * }
      */
-    public function toXObjectPayload(CompileResult $result) : array
+    public function toXObjectPayload(CompileResult $result): array
     {
         return ['stream' => $result->contentStream, 'resources' => $result->resources, 'bbox' => $result->bbox];
     }

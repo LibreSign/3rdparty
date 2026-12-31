@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
  * Represents a profile leave node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class LeaveProfileNode extends Node
@@ -26,7 +25,7 @@ class LeaveProfileNode extends Node
     {
         parent::__construct([], ['var_name' => $varName]);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->write("\n")->write(\sprintf("\$%s->leave(\$%s);\n\n", $this->getAttribute('var_name'), $this->getAttribute('var_name') . '_prof'));
     }

@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Symfony\Component\Process\Exception;
  * RuntimeException for the Process Component.
  *
  * @author Johannes M. Schmitt <schmittjoh@gmail.com>
- * @internal
  */
 class RuntimeException extends \RuntimeException implements ExceptionInterface
 {

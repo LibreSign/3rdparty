@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\Unary\NotUnary;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\ContextVariable;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigTest;
-/** @internal */
 class NullCoalesceExpression extends ConditionalExpression
 {
     /**
@@ -43,7 +42,7 @@ class NullCoalesceExpression extends ConditionalExpression
         }
         parent::__construct($test, $left, $right, $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         /*
          * This optimizes only one case. PHP 7 also supports more complex expressions

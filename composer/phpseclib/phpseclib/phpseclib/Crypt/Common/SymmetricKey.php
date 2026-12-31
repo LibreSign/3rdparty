@@ -53,7 +53,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField;
  *
  * @author  Jim Wigginton <terrafrost@php.net>
  * @author  Hans-Juergen Petrich <petrich@tronic-media.com>
- * @internal
  */
 abstract class SymmetricKey
 {
@@ -431,7 +430,7 @@ abstract class SymmetricKey
      */
     public function __construct(string $mode)
     {
-        $mode = \strtolower($mode);
+        $mode = strtolower($mode);
         if (!isset(self::MODE_MAP[$mode])) {
             throw new InvalidArgumentException('No valid mode has been specified');
         }
@@ -468,7 +467,7 @@ abstract class SymmetricKey
     /**
      * Initialize static variables
      */
-    protected static function initialize_static_variables() : void
+    protected static function initialize_static_variables(): void
     {
         self::$use_reg_intval = \PHP_VERSION_ID < 80500 || \PHP_INT_SIZE == 8;
     }
@@ -479,7 +478,7 @@ abstract class SymmetricKey
      *
      * {@internal Can be overwritten by a sub class, but does not have to be}
      */
-    public function setIV(string $iv) : void
+    public function setIV(string $iv): void
     {
         if ($this->mode == self::MODE_ECB) {
             throw new BadMethodCallException('This mode does not require an IV.');
@@ -490,8 +489,8 @@ abstract class SymmetricKey
         if (!$this->usesIV()) {
             throw new BadMethodCallException('This algorithm does not use an IV.');
         }
-        if (\strlen($iv) != $this->block_size) {
-            throw new LengthException('Received initialization vector of size ' . \strlen($iv) . ', but size ' . $this->block_size . ' is required');
+        if (strlen($iv) != $this->block_size) {
+            throw new LengthException('Received initialization vector of size ' . strlen($iv) . ', but size ' . $this->block_size . ' is required');
         }
         $this->iv = $this->origIV = $iv;
         $this->changed = \true;
@@ -501,7 +500,7 @@ abstract class SymmetricKey
      *
      * Once enabled Poly1305 cannot be disabled.
      */
-    public function enablePoly1305() : void
+    public function enablePoly1305(): void
     {
         if ($this->mode == self::MODE_GCM) {
             throw new BadMethodCallException('Poly1305 cannot be used in GCM mode');
@@ -514,12 +513,15 @@ abstract class SymmetricKey
      * Once enabled Poly1305 cannot be disabled. If $key is not passed then an attempt to call createPoly1305Key
      * will be made.
      */
-    public function setPoly1305Key(#[\SensitiveParameter] ?string $key = null) : void
+    public function setPoly1305Key(
+        #[\SensitiveParameter]
+        ?string $key = null
+    ): void
     {
         if ($this->mode == self::MODE_GCM) {
             throw new BadMethodCallException('Poly1305 cannot be used in GCM mode');
         }
-        if (!\is_string($key) || \strlen($key) != 32) {
+        if (!is_string($key) || strlen($key) != 32) {
             throw new LengthException('The Poly1305 key must be 32 bytes long (256 bits)');
         }
         if (!isset(self::$poly1305Field)) {
@@ -534,7 +536,7 @@ abstract class SymmetricKey
      *
      * setNonce() is only required when gcm is used
      */
-    public function setNonce(string $nonce) : void
+    public function setNonce(string $nonce): void
     {
         if ($this->mode != self::MODE_GCM) {
             throw new BadMethodCallException('Nonces are only used in GCM mode.');
@@ -547,7 +549,7 @@ abstract class SymmetricKey
      *
      * setAAD() is only used by gcm or in poly1305 mode
      */
-    public function setAAD(string $aad) : void
+    public function setAAD(string $aad): void
     {
         if ($this->mode != self::MODE_GCM && !$this->usePoly1305) {
             throw new BadMethodCallException('Additional authenticated data is only utilized in GCM mode or with Poly1305');
@@ -557,42 +559,42 @@ abstract class SymmetricKey
     /**
      * Returns whether or not the algorithm uses an IV
      */
-    public function usesIV() : bool
+    public function usesIV(): bool
     {
         return $this->mode != self::MODE_GCM && $this->mode != self::MODE_ECB;
     }
     /**
      * Returns whether or not the algorithm uses a nonce
      */
-    public function usesNonce() : bool
+    public function usesNonce(): bool
     {
         return $this->mode == self::MODE_GCM;
     }
     /**
      * Returns the current key length in bits
      */
-    public function getKeyLength() : int
+    public function getKeyLength(): int
     {
         return $this->key_length << 3;
     }
     /**
      * Returns the current key length in bytes
      */
-    public function getKeyLengthInBytes() : int
+    public function getKeyLengthInBytes(): int
     {
         return $this->key_length;
     }
     /**
      * Returns the current block length in bits
      */
-    public function getBlockLength() : int
+    public function getBlockLength(): int
     {
         return $this->block_size << 3;
     }
     /**
      * Returns the current block length in bytes
      */
-    public function getBlockLengthInBytes() : int
+    public function getBlockLengthInBytes(): int
     {
         return $this->block_size;
     }
@@ -601,10 +603,10 @@ abstract class SymmetricKey
      *
      * Keys with explicitly set lengths need to be treated accordingly
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         $this->explicit_key_length = $length >> 3;
-        if (isset($this->key) && \strlen($this->key) != $this->explicit_key_length) {
+        if (isset($this->key) && strlen($this->key) != $this->explicit_key_length) {
             throw new LengthException('Key has already been set and is not ' . $this->explicit_key_length . ' bytes long');
         }
     }
@@ -620,13 +622,16 @@ abstract class SymmetricKey
      *
      * {@internal Could, but not must, extend by the child Crypt_* class}
      */
-    public function setKey(#[\SensitiveParameter] string $key) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key
+    ): void
     {
-        if (isset($this->explicit_key_length) && \strlen($key) != $this->explicit_key_length) {
-            throw new LengthException('Key length has already been set to ' . $this->explicit_key_length . ' bytes and this key is ' . \strlen($key) . ' bytes');
+        if (isset($this->explicit_key_length) && strlen($key) != $this->explicit_key_length) {
+            throw new LengthException('Key length has already been set to ' . $this->explicit_key_length . ' bytes and this key is ' . strlen($key) . ' bytes');
         }
         $this->key = $key;
-        $this->key_length = \strlen($key);
+        $this->key_length = strlen($key);
         $this->setEngine();
     }
     /**
@@ -646,10 +651,15 @@ abstract class SymmetricKey
      *
      * @see Crypt/Hash.php
      */
-    public function setPassword(#[\SensitiveParameter] string $password, string $method = 'pbkdf2', int|string ...$func_args) : void
+    public function setPassword(
+        #[\SensitiveParameter]
+        string $password,
+        string $method = 'pbkdf2',
+        int|string ...$func_args
+    ): void
     {
         $key = '';
-        $method = \strtolower($method);
+        $method = strtolower($method);
         switch ($method) {
             case 'bcrypt':
                 if (!isset($func_args[0])) {
@@ -662,15 +672,15 @@ abstract class SymmetricKey
                     throw new ResourceLimitException('Iteration count too high');
                 }
                 $key = Blowfish::bcrypt_pbkdf($password, $salt, $keylen + $this->block_size, $rounds);
-                $this->setKey(\substr($key, 0, $keylen));
-                $this->setIV(\substr($key, $keylen));
+                $this->setKey(substr($key, 0, $keylen));
+                $this->setIV(substr($key, $keylen));
                 return;
             case 'pkcs12':
             // from https://tools.ietf.org/html/rfc7292#appendix-B.2
             case 'pbkdf1':
             case 'pbkdf2':
                 // Hash function
-                $hash = isset($func_args[0]) ? \strtolower($func_args[0]) : 'sha1';
+                $hash = isset($func_args[0]) ? strtolower($func_args[0]) : 'sha1';
                 $hashObj = new Hash();
                 $hashObj->setHash($hash);
                 // WPA and WPA2 use the SSID as the salt
@@ -706,7 +716,7 @@ abstract class SymmetricKey
                         
                         -- https://tools.ietf.org/html/rfc7292#appendix-B.1
                         */
-                        $password = "\x00" . \chunk_split($password, 1, "\x00") . "\x00";
+                        $password = "\x00" . chunk_split($password, 1, "\x00") . "\x00";
                         /*
                         This standard specifies 3 different values for the ID byte mentioned
                         above:
@@ -723,24 +733,24 @@ abstract class SymmetricKey
                         // Construct a string, D (the "diversifier"), by concatenating v/8
                         // copies of ID.
                         $blockLength = $hashObj->getBlockLengthInBytes();
-                        $d1 = \str_repeat(\chr(1), $blockLength);
-                        $d2 = \str_repeat(\chr(2), $blockLength);
+                        $d1 = str_repeat(chr(1), $blockLength);
+                        $d2 = str_repeat(chr(2), $blockLength);
                         // S and P are v * ceil(length / v) bytes long - not just v bytes - so long salts and
                         // passwords aren't truncated
-                        $sLength = $blockLength * (int) \ceil(\strlen($salt) / $blockLength);
+                        $sLength = $blockLength * (int) ceil(strlen($salt) / $blockLength);
                         $s = '';
-                        if (\strlen($salt)) {
-                            while (\strlen($s) < $sLength) {
+                        if (strlen($salt)) {
+                            while (strlen($s) < $sLength) {
                                 $s .= $salt;
                             }
                         }
-                        $s = \substr($s, 0, $sLength);
-                        $pLength = $blockLength * (int) \ceil(\strlen($password) / $blockLength);
+                        $s = substr($s, 0, $sLength);
+                        $pLength = $blockLength * (int) ceil(strlen($password) / $blockLength);
                         $p = '';
-                        while (\strlen($p) < $pLength) {
+                        while (strlen($p) < $pLength) {
                             $p .= $password;
                         }
-                        $p = \substr($p, 0, $pLength);
+                        $p = substr($p, 0, $pLength);
                         $i = $s . $p;
                         $this->setKey(self::pkcs12helper($dkLen, $hashObj, $i, $d1, $count));
                         if ($this->usesIV()) {
@@ -755,27 +765,27 @@ abstract class SymmetricKey
                         for ($i = 0; $i < $count; ++$i) {
                             $t = $hashObj->hash($t);
                         }
-                        $key = \substr($t, 0, $dkLen);
-                        $this->setKey(\substr($key, 0, $dkLen >> 1));
+                        $key = substr($t, 0, $dkLen);
+                        $this->setKey(substr($key, 0, $dkLen >> 1));
                         if ($this->usesIV()) {
-                            $this->setIV(\substr($key, $dkLen >> 1));
+                            $this->setIV(substr($key, $dkLen >> 1));
                         }
                         return;
-                    case !\in_array($hash, \hash_algos()):
+                    case !in_array($hash, hash_algos()):
                         $i = 1;
                         $hashObj->setKey($password);
-                        while (\strlen($key) < $dkLen) {
-                            $f = $u = $hashObj->hash($salt . \pack('N', $i++));
+                        while (strlen($key) < $dkLen) {
+                            $f = $u = $hashObj->hash($salt . pack('N', $i++));
                             for ($j = 2; $j <= $count; ++$j) {
                                 $u = $hashObj->hash($u);
                                 $f ^= $u;
                             }
                             $key .= $f;
                         }
-                        $key = \substr($key, 0, $dkLen);
+                        $key = substr($key, 0, $dkLen);
                         break;
                     default:
-                        $key = \hash_pbkdf2($hash, $password, $salt, $count, $dkLen, \true);
+                        $key = hash_pbkdf2($hash, $password, $salt, $count, $dkLen, \true);
                 }
                 break;
             default:
@@ -801,7 +811,10 @@ abstract class SymmetricKey
      *
      * @see self::decrypt()
      */
-    public function encrypt(#[\SensitiveParameter] string $plaintext) : string
+    public function encrypt(
+        #[\SensitiveParameter]
+        string $plaintext
+    ): string
     {
         if ($this->paddable) {
             $plaintext = $this->pad($plaintext);
@@ -835,13 +848,13 @@ abstract class SymmetricKey
         if ($this->engine === self::ENGINE_OPENSSL) {
             switch ($this->mode) {
                 case self::MODE_STREAM:
-                    return \openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA);
+                    return openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA);
                 case self::MODE_ECB:
-                    return \openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
+                    return openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
                 case self::MODE_CBC:
-                    $result = \openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING, $this->encryptIV);
+                    $result = openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING, $this->encryptIV);
                     if ($this->continuousBuffer) {
-                        $this->encryptIV = \substr($result, -$this->block_size);
+                        $this->encryptIV = substr($result, -$this->block_size);
                     }
                     return $result;
                 case self::MODE_CTR:
@@ -857,7 +870,7 @@ abstract class SymmetricKey
                         $iv = $this->encryptIV;
                         $pos = 0;
                     }
-                    $len = \strlen($plaintext);
+                    $len = strlen($plaintext);
                     if ($pos) {
                         $orig_pos = $pos;
                         $max = $this->block_size - $pos;
@@ -871,42 +884,42 @@ abstract class SymmetricKey
                             $len = 0;
                         }
                         // ie. $i = min($max, $len), $len-= $i, $pos+= $i, $pos%= $blocksize
-                        $ciphertext = \substr($iv, $orig_pos) ^ $plaintext;
-                        $iv = \substr_replace($iv, $ciphertext, $orig_pos, $i);
-                        $plaintext = \substr($plaintext, $i);
+                        $ciphertext = substr($iv, $orig_pos) ^ $plaintext;
+                        $iv = substr_replace($iv, $ciphertext, $orig_pos, $i);
+                        $plaintext = substr($plaintext, $i);
                     }
                     $overflow = $len % $this->block_size;
                     if ($overflow) {
-                        $ciphertext .= \openssl_encrypt(\substr($plaintext, 0, -$overflow) . \str_repeat("\x00", $this->block_size), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                        $ciphertext .= openssl_encrypt(substr($plaintext, 0, -$overflow) . str_repeat("\x00", $this->block_size), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
                         $iv = Strings::pop($ciphertext, $this->block_size);
-                        $block = $iv ^ \substr($plaintext, -$overflow);
-                        $iv = \substr_replace($iv, $block, 0, $overflow);
+                        $block = $iv ^ substr($plaintext, -$overflow);
+                        $iv = substr_replace($iv, $block, 0, $overflow);
                         $ciphertext .= $block;
                         $pos = $overflow;
                     } elseif ($len) {
-                        $ciphertext .= \openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
-                        $iv = \substr($ciphertext, -$this->block_size);
+                        $ciphertext .= openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                        $iv = substr($ciphertext, -$this->block_size);
                     }
                     return $ciphertext;
                 case self::MODE_CFB8:
-                    $ciphertext = \openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $this->encryptIV);
+                    $ciphertext = openssl_encrypt($plaintext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $this->encryptIV);
                     if ($this->continuousBuffer) {
-                        if (($len = \strlen($ciphertext)) >= $this->block_size) {
-                            $this->encryptIV = \substr($ciphertext, -$this->block_size);
+                        if (($len = strlen($ciphertext)) >= $this->block_size) {
+                            $this->encryptIV = substr($ciphertext, -$this->block_size);
                         } else {
-                            $this->encryptIV = \substr($this->encryptIV, $len - $this->block_size) . \substr($ciphertext, -$len);
+                            $this->encryptIV = substr($this->encryptIV, $len - $this->block_size) . substr($ciphertext, -$len);
                         }
                     }
                     return $ciphertext;
                 case self::MODE_OFB8:
                     $ciphertext = '';
-                    $len = \strlen($plaintext);
+                    $len = strlen($plaintext);
                     $iv = $this->encryptIV;
                     for ($i = 0; $i < $len; ++$i) {
-                        $xor = \openssl_encrypt($iv, $this->cipher_name_openssl_ecb, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING, $this->decryptIV);
+                        $xor = openssl_encrypt($iv, $this->cipher_name_openssl_ecb, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING, $this->decryptIV);
                         // @phpstan-ignore binaryOp.invalid (Valid ECB block/key; preserve the established OpenSSL success contract.)
                         $ciphertext .= $plaintext[$i] ^ $xor;
-                        $iv = \substr($iv, 1) . $xor[0];
+                        $iv = substr($iv, 1) . $xor[0];
                     }
                     if ($this->continuousBuffer) {
                         $this->encryptIV = $iv;
@@ -925,14 +938,14 @@ abstract class SymmetricKey
         $ciphertext = '';
         switch ($this->mode) {
             case self::MODE_ECB:
-                for ($i = 0; $i < \strlen($plaintext); $i += $block_size) {
-                    $ciphertext .= $this->encryptBlock(\substr($plaintext, $i, $block_size));
+                for ($i = 0; $i < strlen($plaintext); $i += $block_size) {
+                    $ciphertext .= $this->encryptBlock(substr($plaintext, $i, $block_size));
                 }
                 break;
             case self::MODE_CBC:
                 $xor = $this->encryptIV;
-                for ($i = 0; $i < \strlen($plaintext); $i += $block_size) {
-                    $block = \substr($plaintext, $i, $block_size);
+                for ($i = 0; $i < strlen($plaintext); $i += $block_size) {
+                    $block = substr($plaintext, $i, $block_size);
                     // @phpstan-ignore binaryOp.invalid (setup() throws before clearing $changed when there is no IV, so the working IV is set here)
                     $block = $this->encryptBlock($block ^ $xor);
                     $xor = $block;
@@ -944,10 +957,10 @@ abstract class SymmetricKey
                 break;
             case self::MODE_CTR:
                 $xor = $this->encryptIV;
-                if (\strlen($buffer['ciphertext'])) {
-                    for ($i = 0; $i < \strlen($plaintext); $i += $block_size) {
-                        $block = \substr($plaintext, $i, $block_size);
-                        if (\strlen($block) > \strlen($buffer['ciphertext'])) {
+                if (strlen($buffer['ciphertext'])) {
+                    for ($i = 0; $i < strlen($plaintext); $i += $block_size) {
+                        $block = substr($plaintext, $i, $block_size);
+                        if (strlen($block) > strlen($buffer['ciphertext'])) {
                             $buffer['ciphertext'] .= $this->encryptBlock($xor);
                             Strings::increment_str($xor);
                         }
@@ -955,8 +968,8 @@ abstract class SymmetricKey
                         $ciphertext .= $block ^ $key;
                     }
                 } else {
-                    for ($i = 0; $i < \strlen($plaintext); $i += $block_size) {
-                        $block = \substr($plaintext, $i, $block_size);
+                    for ($i = 0; $i < strlen($plaintext); $i += $block_size) {
+                        $block = substr($plaintext, $i, $block_size);
                         $key = $this->encryptBlock($xor);
                         Strings::increment_str($xor);
                         $ciphertext .= $block ^ $key;
@@ -964,9 +977,9 @@ abstract class SymmetricKey
                 }
                 if ($this->continuousBuffer) {
                     $this->encryptIV = $xor;
-                    if ($start = \strlen($plaintext) % $block_size) {
+                    if ($start = strlen($plaintext) % $block_size) {
                         // @phpstan-ignore variable.undefined ($start is only non-zero for non-empty plaintext, in which case the taken CTR branch's loop body assigned $key at least once.)
-                        $buffer['ciphertext'] = \substr($key, $start) . $buffer['ciphertext'];
+                        $buffer['ciphertext'] = substr($key, $start) . $buffer['ciphertext'];
                     }
                 }
                 break;
@@ -980,7 +993,7 @@ abstract class SymmetricKey
                     $iv = $this->encryptIV;
                     $pos = 0;
                 }
-                $len = \strlen($plaintext);
+                $len = strlen($plaintext);
                 $i = 0;
                 if ($pos) {
                     $orig_pos = $pos;
@@ -995,47 +1008,47 @@ abstract class SymmetricKey
                         $len = 0;
                     }
                     // ie. $i = min($max, $len), $len-= $i, $pos+= $i, $pos%= $blocksize
-                    $ciphertext = \substr($iv, $orig_pos) ^ $plaintext;
-                    $iv = \substr_replace($iv, $ciphertext, $orig_pos, $i);
+                    $ciphertext = substr($iv, $orig_pos) ^ $plaintext;
+                    $iv = substr_replace($iv, $ciphertext, $orig_pos, $i);
                 }
                 while ($len >= $block_size) {
-                    $iv = $this->encryptBlock($iv) ^ \substr($plaintext, $i, $block_size);
+                    $iv = $this->encryptBlock($iv) ^ substr($plaintext, $i, $block_size);
                     $ciphertext .= $iv;
                     $len -= $block_size;
                     $i += $block_size;
                 }
                 if ($len) {
                     $iv = $this->encryptBlock($iv);
-                    $block = $iv ^ \substr($plaintext, $i);
-                    $iv = \substr_replace($iv, $block, 0, $len);
+                    $block = $iv ^ substr($plaintext, $i);
+                    $iv = substr_replace($iv, $block, 0, $len);
                     $ciphertext .= $block;
                     $pos = $len;
                 }
                 break;
             case self::MODE_CFB8:
                 $ciphertext = '';
-                $len = \strlen($plaintext);
+                $len = strlen($plaintext);
                 $iv = $this->encryptIV;
                 for ($i = 0; $i < $len; ++$i) {
                     $ciphertext .= $c = $plaintext[$i] ^ $this->encryptBlock($iv);
-                    $iv = \substr($iv, 1) . $c;
+                    $iv = substr($iv, 1) . $c;
                 }
                 if ($this->continuousBuffer) {
                     if ($len >= $block_size) {
-                        $this->encryptIV = \substr($ciphertext, -$block_size);
+                        $this->encryptIV = substr($ciphertext, -$block_size);
                     } else {
-                        $this->encryptIV = \substr($this->encryptIV, $len - $block_size) . \substr($ciphertext, -$len);
+                        $this->encryptIV = substr($this->encryptIV, $len - $block_size) . substr($ciphertext, -$len);
                     }
                 }
                 break;
             case self::MODE_OFB8:
                 $ciphertext = '';
-                $len = \strlen($plaintext);
+                $len = strlen($plaintext);
                 $iv = $this->encryptIV;
                 for ($i = 0; $i < $len; ++$i) {
                     $xor = $this->encryptBlock($iv);
                     $ciphertext .= $plaintext[$i] ^ $xor;
-                    $iv = \substr($iv, 1) . $xor[0];
+                    $iv = substr($iv, 1) . $xor[0];
                 }
                 if ($this->continuousBuffer) {
                     $this->encryptIV = $iv;
@@ -1043,10 +1056,10 @@ abstract class SymmetricKey
                 break;
             case self::MODE_OFB:
                 $xor = $this->encryptIV;
-                if (\strlen($buffer['xor'])) {
-                    for ($i = 0; $i < \strlen($plaintext); $i += $block_size) {
-                        $block = \substr($plaintext, $i, $block_size);
-                        if (\strlen($block) > \strlen($buffer['xor'])) {
+                if (strlen($buffer['xor'])) {
+                    for ($i = 0; $i < strlen($plaintext); $i += $block_size) {
+                        $block = substr($plaintext, $i, $block_size);
+                        if (strlen($block) > strlen($buffer['xor'])) {
                             $xor = $this->encryptBlock($xor);
                             $buffer['xor'] .= $xor;
                         }
@@ -1054,17 +1067,17 @@ abstract class SymmetricKey
                         $ciphertext .= $block ^ $key;
                     }
                 } else {
-                    for ($i = 0; $i < \strlen($plaintext); $i += $block_size) {
+                    for ($i = 0; $i < strlen($plaintext); $i += $block_size) {
                         $xor = $this->encryptBlock($xor);
-                        $ciphertext .= \substr($plaintext, $i, $block_size) ^ $xor;
+                        $ciphertext .= substr($plaintext, $i, $block_size) ^ $xor;
                     }
                     $key = $xor;
                 }
                 if ($this->continuousBuffer) {
                     $this->encryptIV = $xor;
-                    if ($start = \strlen($plaintext) % $block_size) {
+                    if ($start = strlen($plaintext) % $block_size) {
                         // @phpstan-ignore variable.undefined ($start is only non-zero for non-empty plaintext: the buffered-branch loop assigns $key, and the else branch assigns $key unconditionally after its loop.)
-                        $buffer['xor'] = \substr($key, $start) . $buffer['xor'];
+                        $buffer['xor'] = substr($key, $start) . $buffer['xor'];
                     }
                 }
                 break;
@@ -1084,10 +1097,10 @@ abstract class SymmetricKey
      *
      * @see self::encrypt()
      */
-    public function decrypt(string $ciphertext) : string
+    public function decrypt(string $ciphertext): string
     {
-        if ($this->paddable && \strlen($ciphertext) % $this->block_size) {
-            throw new BadDecryptionException('The ciphertext length (' . \strlen($ciphertext) . ') needs to be a multiple of the block size (' . $this->block_size . ')');
+        if ($this->paddable && strlen($ciphertext) % $this->block_size) {
+            throw new BadDecryptionException('The ciphertext length (' . strlen($ciphertext) . ') needs to be a multiple of the block size (' . $this->block_size . ')');
         }
         $this->setup();
         // enablePoly1305() only makes for a Poly1305 key with ciphers that can create one themselves (ChaCha20 and
@@ -1112,7 +1125,7 @@ abstract class SymmetricKey
                 $cipher->encryptIV = $this->iv = $this->encryptIV = $this->decryptIV = $oldIV;
                 $newtag = $cipher->encrypt($s);
             }
-            if (!\hash_equals(\substr($newtag, 0, \strlen($this->oldtag)), $this->oldtag)) {
+            if (!hash_equals(substr($newtag, 0, strlen($this->oldtag)), $this->oldtag)) {
                 $this->oldtag = null;
                 throw new BadDecryptionException('Derived authentication tag and supplied authentication tag do not match');
             }
@@ -1131,16 +1144,16 @@ abstract class SymmetricKey
         if ($this->engine === self::ENGINE_OPENSSL) {
             switch ($this->mode) {
                 case self::MODE_STREAM:
-                    $plaintext = \openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA);
+                    $plaintext = openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA);
                     break;
                 case self::MODE_ECB:
-                    $plaintext = \openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
+                    $plaintext = openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
                     break;
                 case self::MODE_CBC:
                     $offset = $this->block_size;
-                    $plaintext = \openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING, $this->decryptIV);
+                    $plaintext = openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING, $this->decryptIV);
                     if ($this->continuousBuffer) {
-                        $this->decryptIV = \substr($ciphertext, -$offset, $this->block_size);
+                        $this->decryptIV = substr($ciphertext, -$offset, $this->block_size);
                     }
                     break;
                 case self::MODE_CTR:
@@ -1157,7 +1170,7 @@ abstract class SymmetricKey
                         $iv = $this->decryptIV;
                         $pos = 0;
                     }
-                    $len = \strlen($ciphertext);
+                    $len = strlen($ciphertext);
                     if ($pos) {
                         $orig_pos = $pos;
                         $max = $this->block_size - $pos;
@@ -1171,45 +1184,45 @@ abstract class SymmetricKey
                             $len = 0;
                         }
                         // ie. $i = min($max, $len), $len-= $i, $pos+= $i, $pos%= $this->blocksize
-                        $plaintext = \substr($iv, $orig_pos) ^ $ciphertext;
-                        $iv = \substr_replace($iv, \substr($ciphertext, 0, $i), $orig_pos, $i);
-                        $ciphertext = \substr($ciphertext, $i);
+                        $plaintext = substr($iv, $orig_pos) ^ $ciphertext;
+                        $iv = substr_replace($iv, substr($ciphertext, 0, $i), $orig_pos, $i);
+                        $ciphertext = substr($ciphertext, $i);
                     }
                     $overflow = $len % $this->block_size;
                     if ($overflow) {
-                        $plaintext .= \openssl_decrypt(\substr($ciphertext, 0, -$overflow), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                        $plaintext .= openssl_decrypt(substr($ciphertext, 0, -$overflow), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
                         if ($len - $overflow) {
-                            $iv = \substr($ciphertext, -$overflow - $this->block_size, -$overflow);
+                            $iv = substr($ciphertext, -$overflow - $this->block_size, -$overflow);
                         }
-                        $iv = \openssl_encrypt(\str_repeat("\x00", $this->block_size), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                        $iv = openssl_encrypt(str_repeat("\x00", $this->block_size), $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
                         // @phpstan-ignore binaryOp.invalid (Validated CFB key/IV and complete block; established OpenSSL success contract.)
-                        $plaintext .= $iv ^ \substr($ciphertext, -$overflow);
-                        $iv = \substr_replace($iv, \substr($ciphertext, -$overflow), 0, $overflow);
+                        $plaintext .= $iv ^ substr($ciphertext, -$overflow);
+                        $iv = substr_replace($iv, substr($ciphertext, -$overflow), 0, $overflow);
                         $pos = $overflow;
                     } elseif ($len) {
-                        $plaintext .= \openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
-                        $iv = \substr($ciphertext, -$this->block_size);
+                        $plaintext .= openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $iv);
+                        $iv = substr($ciphertext, -$this->block_size);
                     }
                     break;
                 case self::MODE_CFB8:
-                    $plaintext = \openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $this->decryptIV);
+                    $plaintext = openssl_decrypt($ciphertext, $this->cipher_name_openssl, $this->key, \OPENSSL_RAW_DATA, $this->decryptIV);
                     if ($this->continuousBuffer) {
-                        if (($len = \strlen($ciphertext)) >= $this->block_size) {
-                            $this->decryptIV = \substr($ciphertext, -$this->block_size);
+                        if (($len = strlen($ciphertext)) >= $this->block_size) {
+                            $this->decryptIV = substr($ciphertext, -$this->block_size);
                         } else {
-                            $this->decryptIV = \substr($this->decryptIV, $len - $this->block_size) . \substr($ciphertext, -$len);
+                            $this->decryptIV = substr($this->decryptIV, $len - $this->block_size) . substr($ciphertext, -$len);
                         }
                     }
                     break;
                 case self::MODE_OFB8:
                     $plaintext = '';
-                    $len = \strlen($ciphertext);
+                    $len = strlen($ciphertext);
                     $iv = $this->decryptIV;
                     for ($i = 0; $i < $len; ++$i) {
-                        $xor = \openssl_encrypt($iv, $this->cipher_name_openssl_ecb, $this->key, \OPENSSL_RAW_DATA, $this->decryptIV);
+                        $xor = openssl_encrypt($iv, $this->cipher_name_openssl_ecb, $this->key, \OPENSSL_RAW_DATA, $this->decryptIV);
                         // @phpstan-ignore binaryOp.invalid (Valid ECB block/key; preserve the established OpenSSL success contract.)
                         $plaintext .= $ciphertext[$i] ^ $xor;
-                        $iv = \substr($iv, 1) . $xor[0];
+                        $iv = substr($iv, 1) . $xor[0];
                     }
                     if ($this->continuousBuffer) {
                         $this->decryptIV = $iv;
@@ -1230,14 +1243,14 @@ abstract class SymmetricKey
         $plaintext = '';
         switch ($this->mode) {
             case self::MODE_ECB:
-                for ($i = 0; $i < \strlen($ciphertext); $i += $block_size) {
-                    $plaintext .= $this->decryptBlock(\substr($ciphertext, $i, $block_size));
+                for ($i = 0; $i < strlen($ciphertext); $i += $block_size) {
+                    $plaintext .= $this->decryptBlock(substr($ciphertext, $i, $block_size));
                 }
                 break;
             case self::MODE_CBC:
                 $xor = $this->decryptIV;
-                for ($i = 0; $i < \strlen($ciphertext); $i += $block_size) {
-                    $block = \substr($ciphertext, $i, $block_size);
+                for ($i = 0; $i < strlen($ciphertext); $i += $block_size) {
+                    $block = substr($ciphertext, $i, $block_size);
                     // @phpstan-ignore binaryOp.invalid (setup() throws before clearing $changed when there is no IV, so the working IV is set here)
                     $plaintext .= $this->decryptBlock($block) ^ $xor;
                     $xor = $block;
@@ -1248,10 +1261,10 @@ abstract class SymmetricKey
                 break;
             case self::MODE_CTR:
                 $xor = $this->decryptIV;
-                if (\strlen($buffer['ciphertext'])) {
-                    for ($i = 0; $i < \strlen($ciphertext); $i += $block_size) {
-                        $block = \substr($ciphertext, $i, $block_size);
-                        if (\strlen($block) > \strlen($buffer['ciphertext'])) {
+                if (strlen($buffer['ciphertext'])) {
+                    for ($i = 0; $i < strlen($ciphertext); $i += $block_size) {
+                        $block = substr($ciphertext, $i, $block_size);
+                        if (strlen($block) > strlen($buffer['ciphertext'])) {
                             $buffer['ciphertext'] .= $this->encryptBlock($xor);
                             Strings::increment_str($xor);
                         }
@@ -1259,8 +1272,8 @@ abstract class SymmetricKey
                         $plaintext .= $block ^ $key;
                     }
                 } else {
-                    for ($i = 0; $i < \strlen($ciphertext); $i += $block_size) {
-                        $block = \substr($ciphertext, $i, $block_size);
+                    for ($i = 0; $i < strlen($ciphertext); $i += $block_size) {
+                        $block = substr($ciphertext, $i, $block_size);
                         $key = $this->encryptBlock($xor);
                         Strings::increment_str($xor);
                         $plaintext .= $block ^ $key;
@@ -1268,9 +1281,9 @@ abstract class SymmetricKey
                 }
                 if ($this->continuousBuffer) {
                     $this->decryptIV = $xor;
-                    if ($start = \strlen($ciphertext) % $block_size) {
+                    if ($start = strlen($ciphertext) % $block_size) {
                         // @phpstan-ignore variable.undefined ($start is only non-zero for non-empty ciphertext, in which case the taken CTR branch's loop body assigned $key at least once.)
-                        $buffer['ciphertext'] = \substr($key, $start) . $buffer['ciphertext'];
+                        $buffer['ciphertext'] = substr($key, $start) . $buffer['ciphertext'];
                     }
                 }
                 break;
@@ -1282,7 +1295,7 @@ abstract class SymmetricKey
                     $iv = $this->decryptIV;
                     $pos = 0;
                 }
-                $len = \strlen($ciphertext);
+                $len = strlen($ciphertext);
                 $i = 0;
                 if ($pos) {
                     $orig_pos = $pos;
@@ -1297,12 +1310,12 @@ abstract class SymmetricKey
                         $len = 0;
                     }
                     // ie. $i = min($max, $len), $len-= $i, $pos+= $i, $pos%= $blocksize
-                    $plaintext = \substr($iv, $orig_pos) ^ $ciphertext;
-                    $iv = \substr_replace($iv, \substr($ciphertext, 0, $i), $orig_pos, $i);
+                    $plaintext = substr($iv, $orig_pos) ^ $ciphertext;
+                    $iv = substr_replace($iv, substr($ciphertext, 0, $i), $orig_pos, $i);
                 }
                 while ($len >= $block_size) {
                     $iv = $this->encryptBlock($iv);
-                    $cb = \substr($ciphertext, $i, $block_size);
+                    $cb = substr($ciphertext, $i, $block_size);
                     $plaintext .= $iv ^ $cb;
                     $iv = $cb;
                     $len -= $block_size;
@@ -1310,35 +1323,35 @@ abstract class SymmetricKey
                 }
                 if ($len) {
                     $iv = $this->encryptBlock($iv);
-                    $plaintext .= $iv ^ \substr($ciphertext, $i);
-                    $iv = \substr_replace($iv, \substr($ciphertext, $i), 0, $len);
+                    $plaintext .= $iv ^ substr($ciphertext, $i);
+                    $iv = substr_replace($iv, substr($ciphertext, $i), 0, $len);
                     $pos = $len;
                 }
                 break;
             case self::MODE_CFB8:
                 $plaintext = '';
-                $len = \strlen($ciphertext);
+                $len = strlen($ciphertext);
                 $iv = $this->decryptIV;
                 for ($i = 0; $i < $len; ++$i) {
                     $plaintext .= $ciphertext[$i] ^ $this->encryptBlock($iv);
-                    $iv = \substr($iv, 1) . $ciphertext[$i];
+                    $iv = substr($iv, 1) . $ciphertext[$i];
                 }
                 if ($this->continuousBuffer) {
                     if ($len >= $block_size) {
-                        $this->decryptIV = \substr($ciphertext, -$block_size);
+                        $this->decryptIV = substr($ciphertext, -$block_size);
                     } else {
-                        $this->decryptIV = \substr($this->decryptIV, $len - $block_size) . \substr($ciphertext, -$len);
+                        $this->decryptIV = substr($this->decryptIV, $len - $block_size) . substr($ciphertext, -$len);
                     }
                 }
                 break;
             case self::MODE_OFB8:
                 $plaintext = '';
-                $len = \strlen($ciphertext);
+                $len = strlen($ciphertext);
                 $iv = $this->decryptIV;
                 for ($i = 0; $i < $len; ++$i) {
                     $xor = $this->encryptBlock($iv);
                     $plaintext .= $ciphertext[$i] ^ $xor;
-                    $iv = \substr($iv, 1) . $xor[0];
+                    $iv = substr($iv, 1) . $xor[0];
                 }
                 if ($this->continuousBuffer) {
                     $this->decryptIV = $iv;
@@ -1346,10 +1359,10 @@ abstract class SymmetricKey
                 break;
             case self::MODE_OFB:
                 $xor = $this->decryptIV;
-                if (\strlen($buffer['xor'])) {
-                    for ($i = 0; $i < \strlen($ciphertext); $i += $block_size) {
-                        $block = \substr($ciphertext, $i, $block_size);
-                        if (\strlen($block) > \strlen($buffer['xor'])) {
+                if (strlen($buffer['xor'])) {
+                    for ($i = 0; $i < strlen($ciphertext); $i += $block_size) {
+                        $block = substr($ciphertext, $i, $block_size);
+                        if (strlen($block) > strlen($buffer['xor'])) {
                             $xor = $this->encryptBlock($xor);
                             $buffer['xor'] .= $xor;
                         }
@@ -1357,17 +1370,17 @@ abstract class SymmetricKey
                         $plaintext .= $block ^ $key;
                     }
                 } else {
-                    for ($i = 0; $i < \strlen($ciphertext); $i += $block_size) {
+                    for ($i = 0; $i < strlen($ciphertext); $i += $block_size) {
                         $xor = $this->encryptBlock($xor);
-                        $plaintext .= \substr($ciphertext, $i, $block_size) ^ $xor;
+                        $plaintext .= substr($ciphertext, $i, $block_size) ^ $xor;
                     }
                     $key = $xor;
                 }
                 if ($this->continuousBuffer) {
                     $this->decryptIV = $xor;
-                    if ($start = \strlen($ciphertext) % $block_size) {
+                    if ($start = strlen($ciphertext) % $block_size) {
                         // @phpstan-ignore variable.undefined ($start is only non-zero for non-empty ciphertext: the buffered-branch loop assigns $key, and the else branch assigns $key unconditionally after its loop.)
-                        $buffer['xor'] = \substr($key, $start) . $buffer['xor'];
+                        $buffer['xor'] = substr($key, $start) . $buffer['xor'];
                     }
                 }
                 break;
@@ -1384,7 +1397,7 @@ abstract class SymmetricKey
      *
      * @see self::encrypt()
      */
-    public function getTag(int $length = 16) : string
+    public function getTag(int $length = 16): string
     {
         if ($this->mode != self::MODE_GCM && !$this->usePoly1305) {
             throw new BadMethodCallException('Authentication tags are only utilized in GCM mode or with Poly1305');
@@ -1400,7 +1413,7 @@ abstract class SymmetricKey
         if ($length < 4 || $length > 16) {
             throw new LengthException('The authentication tag must be between 4 and 16 bytes long');
         }
-        return $length == 16 ? $this->newtag : \substr($this->newtag, 0, $length);
+        return $length == 16 ? $this->newtag : substr($this->newtag, 0, $length);
     }
     /**
      * Sets the authentication tag
@@ -1409,12 +1422,12 @@ abstract class SymmetricKey
      *
      * @see self::decrypt()
      */
-    public function setTag(string $tag) : void
+    public function setTag(string $tag): void
     {
         if ($this->mode != self::MODE_GCM && !$this->usePoly1305) {
             throw new BadMethodCallException('Authentication tags are only utilized in GCM mode or with Poly1305');
         }
-        $length = \strlen($tag);
+        $length = strlen($tag);
         if ($length < 4 || $length > 16) {
             throw new LengthException('The authentication tag must be between 4 and 16 bytes long');
         }
@@ -1431,7 +1444,12 @@ abstract class SymmetricKey
      * @see self::encrypt()
      * @see self::decrypt()
      */
-    private function openssl_ctr_process(#[\SensitiveParameter] string $plaintext, string &$encryptIV, array &$buffer) : string
+    private function openssl_ctr_process(
+        #[\SensitiveParameter]
+        string $plaintext,
+        string &$encryptIV,
+        array &$buffer
+    ): string
     {
         $ciphertext = '';
         $block_size = $this->block_size;
@@ -1441,38 +1459,38 @@ abstract class SymmetricKey
             // the next block of keystream
             $xor = $encryptIV;
             $otp = $buffer['ciphertext'];
-            while (\strlen($otp) < \strlen($plaintext)) {
-                $otp .= \openssl_encrypt($xor, $this->cipher_name_openssl_ecb, $key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
+            while (strlen($otp) < strlen($plaintext)) {
+                $otp .= openssl_encrypt($xor, $this->cipher_name_openssl_ecb, $key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
                 Strings::increment_str($xor);
             }
             $ciphertext = $plaintext ^ $otp;
             if ($this->continuousBuffer) {
                 $encryptIV = $xor;
-                Strings::shift($otp, \strlen($plaintext));
+                Strings::shift($otp, strlen($plaintext));
                 $buffer['ciphertext'] = $otp;
             }
             return $ciphertext;
         }
-        if (\strlen($buffer['ciphertext'])) {
-            $ciphertext = $plaintext ^ Strings::shift($buffer['ciphertext'], \strlen($plaintext));
-            $plaintext = \substr($plaintext, \strlen($ciphertext));
-            if (!\strlen($plaintext)) {
+        if (strlen($buffer['ciphertext'])) {
+            $ciphertext = $plaintext ^ Strings::shift($buffer['ciphertext'], strlen($plaintext));
+            $plaintext = substr($plaintext, strlen($ciphertext));
+            if (!strlen($plaintext)) {
                 return $ciphertext;
             }
         }
-        $overflow = \strlen($plaintext) % $block_size;
+        $overflow = strlen($plaintext) % $block_size;
         if ($overflow) {
             $plaintext2 = Strings::pop($plaintext, $overflow);
             // ie. trim $plaintext to a multiple of $block_size and put rest of $plaintext in $plaintext2
-            $encrypted = \openssl_encrypt($plaintext . \str_repeat("\x00", $block_size), $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
+            $encrypted = openssl_encrypt($plaintext . str_repeat("\x00", $block_size), $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
             $temp = Strings::pop($encrypted, $block_size);
             $ciphertext .= $encrypted . ($plaintext2 ^ $temp);
             if ($this->continuousBuffer) {
-                $buffer['ciphertext'] = \substr($temp, $overflow);
+                $buffer['ciphertext'] = substr($temp, $overflow);
                 $encryptIV = $temp;
             }
-        } elseif (!\strlen($buffer['ciphertext'])) {
-            $ciphertext .= \openssl_encrypt($plaintext . \str_repeat("\x00", $block_size), $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
+        } elseif (!strlen($buffer['ciphertext'])) {
+            $ciphertext .= openssl_encrypt($plaintext . str_repeat("\x00", $block_size), $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
             $temp = Strings::pop($ciphertext, $block_size);
             if ($this->continuousBuffer) {
                 $encryptIV = $temp;
@@ -1480,7 +1498,7 @@ abstract class SymmetricKey
         }
         if ($this->continuousBuffer) {
             // @phpstan-ignore parameterByRef.type (CRYPT-006 remains open; failed companion ECB may corrupt native CTR state. See CRYPT-006-native-ctr-failure-state.md.)
-            $encryptIV = \openssl_decrypt($encryptIV, $this->cipher_name_openssl_ecb, $key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
+            $encryptIV = openssl_decrypt($encryptIV, $this->cipher_name_openssl_ecb, $key, \OPENSSL_RAW_DATA | \OPENSSL_ZERO_PADDING);
             if ($overflow) {
                 Strings::increment_str($encryptIV);
             }
@@ -1497,34 +1515,39 @@ abstract class SymmetricKey
      * @see self::encrypt()
      * @see self::decrypt()
      */
-    private function openssl_ofb_process(#[\SensitiveParameter] string $plaintext, string &$encryptIV, array &$buffer) : string
+    private function openssl_ofb_process(
+        #[\SensitiveParameter]
+        string $plaintext,
+        string &$encryptIV,
+        array &$buffer
+    ): string
     {
-        if (\strlen($buffer['xor'])) {
+        if (strlen($buffer['xor'])) {
             $ciphertext = $plaintext ^ $buffer['xor'];
-            $buffer['xor'] = \substr($buffer['xor'], \strlen($ciphertext));
-            $plaintext = \substr($plaintext, \strlen($ciphertext));
+            $buffer['xor'] = substr($buffer['xor'], strlen($ciphertext));
+            $plaintext = substr($plaintext, strlen($ciphertext));
         } else {
             $ciphertext = '';
         }
         $block_size = $this->block_size;
-        $len = \strlen($plaintext);
+        $len = strlen($plaintext);
         $key = $this->key;
         $overflow = $len % $block_size;
-        if (\strlen($plaintext)) {
+        if (strlen($plaintext)) {
             if ($overflow) {
-                $ciphertext .= \openssl_encrypt(\substr($plaintext, 0, -$overflow) . \str_repeat("\x00", $block_size), $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
+                $ciphertext .= openssl_encrypt(substr($plaintext, 0, -$overflow) . str_repeat("\x00", $block_size), $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
                 $xor = Strings::pop($ciphertext, $block_size);
                 if ($this->continuousBuffer) {
                     $encryptIV = $xor;
                 }
-                $ciphertext .= Strings::shift($xor, $overflow) ^ \substr($plaintext, -$overflow);
+                $ciphertext .= Strings::shift($xor, $overflow) ^ substr($plaintext, -$overflow);
                 if ($this->continuousBuffer) {
                     $buffer['xor'] = $xor;
                 }
             } else {
-                $ciphertext .= \openssl_encrypt($plaintext, $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
+                $ciphertext .= openssl_encrypt($plaintext, $this->cipher_name_openssl, $key, \OPENSSL_RAW_DATA, $encryptIV);
                 if ($this->continuousBuffer) {
-                    $encryptIV = \substr($ciphertext, -$block_size) ^ \substr($plaintext, -$block_size);
+                    $encryptIV = substr($ciphertext, -$block_size) ^ substr($plaintext, -$block_size);
                 }
             }
         }
@@ -1535,7 +1558,7 @@ abstract class SymmetricKey
      *
      * May need to be overwritten by classes extending this one in some cases
      */
-    protected function openssl_translate_mode() : ?string
+    protected function openssl_translate_mode(): ?string
     {
         return match ($this->mode) {
             self::MODE_ECB => 'ecb',
@@ -1561,7 +1584,7 @@ abstract class SymmetricKey
      *
      * @see self::disablePadding()
      */
-    public function enablePadding() : void
+    public function enablePadding(): void
     {
         $this->padding = \true;
     }
@@ -1570,7 +1593,7 @@ abstract class SymmetricKey
      *
      * @see self::enablePadding()
      */
-    public function disablePadding() : void
+    public function disablePadding(): void
     {
         $this->padding = \false;
     }
@@ -1612,7 +1635,7 @@ abstract class SymmetricKey
      *
      * @see self::disableContinuousBuffer()
      */
-    public function enableContinuousBuffer() : void
+    public function enableContinuousBuffer(): void
     {
         if ($this->mode == self::MODE_ECB) {
             return;
@@ -1632,7 +1655,7 @@ abstract class SymmetricKey
      *
      * @see self::enableContinuousBuffer()
      */
-    public function disableContinuousBuffer() : void
+    public function disableContinuousBuffer(): void
     {
         if ($this->mode == self::MODE_ECB) {
             return;
@@ -1650,10 +1673,10 @@ abstract class SymmetricKey
      * the engine is selected again every time the key or the nonce change: the list is only built
      * once.
      */
-    protected static function isValidOpenSSLCipher(string $method) : bool
+    protected static function isValidOpenSSLCipher(string $method): bool
     {
         if (!isset(self::$openssl_cipher_methods)) {
-            self::$openssl_cipher_methods = \array_fill_keys(\openssl_get_cipher_methods(), \true);
+            self::$openssl_cipher_methods = array_fill_keys(openssl_get_cipher_methods(), \true);
         }
         return isset(self::$openssl_cipher_methods[$method]);
     }
@@ -1662,12 +1685,12 @@ abstract class SymmetricKey
      *
      * @see self::__construct()
      */
-    protected function isValidEngineHelper(int $engine) : bool
+    protected function isValidEngineHelper(int $engine): bool
     {
         switch ($engine) {
             case self::ENGINE_OPENSSL:
                 $this->openssl_emulate_ctr = \false;
-                $result = isset($this->cipher_name_openssl) && \extension_loaded('openssl');
+                $result = isset($this->cipher_name_openssl) && extension_loaded('openssl');
                 if (!$result) {
                     return \false;
                 }
@@ -1687,7 +1710,7 @@ abstract class SymmetricKey
                 }
                 return \false;
             case self::ENGINE_EVAL:
-                return \method_exists($this, 'setupInlineCrypt');
+                return method_exists($this, 'setupInlineCrypt');
             case self::ENGINE_INTERNAL:
                 return \true;
         }
@@ -1698,14 +1721,14 @@ abstract class SymmetricKey
      *
      * @see self::__construct()
      */
-    public function isValidEngine(string $engine) : bool
+    public function isValidEngine(string $engine): bool
     {
         static $reverseMap;
         if (!isset($reverseMap)) {
-            $reverseMap = \array_map(\strtolower(...), self::ENGINE_MAP);
-            $reverseMap = \array_flip($reverseMap);
+            $reverseMap = array_map(strtolower(...), self::ENGINE_MAP);
+            $reverseMap = array_flip($reverseMap);
         }
-        $engine = \strtolower($engine);
+        $engine = strtolower($engine);
         if (!isset($reverseMap[$engine])) {
             return \false;
         }
@@ -1728,14 +1751,14 @@ abstract class SymmetricKey
      *
      * @see self::__construct()
      */
-    public function setPreferredEngine(string $engine) : void
+    public function setPreferredEngine(string $engine): void
     {
         static $reverseMap;
         if (!isset($reverseMap)) {
-            $reverseMap = \array_map(\strtolower(...), self::ENGINE_MAP);
-            $reverseMap = \array_flip($reverseMap);
+            $reverseMap = array_map(strtolower(...), self::ENGINE_MAP);
+            $reverseMap = array_flip($reverseMap);
         }
-        $engine = \strtolower($engine);
+        $engine = strtolower($engine);
         $this->preferredEngine = $reverseMap[$engine] ?? self::ENGINE_LIBSODIUM;
         $this->setEngine();
     }
@@ -1744,7 +1767,7 @@ abstract class SymmetricKey
      *
      * @see self::setEngine()
      */
-    public function getEngine() : string
+    public function getEngine(): string
     {
         $this->setEngine();
         return self::ENGINE_MAP[$this->engine];
@@ -1754,13 +1777,13 @@ abstract class SymmetricKey
      *
      * @see self::__construct()
      */
-    protected function setEngine() : void
+    protected function setEngine(): void
     {
         $this->engine = 0;
         $candidateEngines = [self::ENGINE_LIBSODIUM, self::ENGINE_OPENSSL_AEAD, self::ENGINE_OPENSSL, self::ENGINE_EVAL];
         if (isset($this->preferredEngine)) {
             $temp = [$this->preferredEngine];
-            $candidateEngines = \array_merge($temp, \array_diff($candidateEngines, $temp));
+            $candidateEngines = array_merge($temp, array_diff($candidateEngines, $temp));
         }
         foreach ($candidateEngines as $engine) {
             if ($this->isValidEngineHelper($engine)) {
@@ -1778,13 +1801,13 @@ abstract class SymmetricKey
      *
      * Note: Must be extended by the child \phpseclib4\Crypt\* class
      */
-    protected abstract function encryptBlock(string $in) : string;
+    abstract protected function encryptBlock(string $in): string;
     /**
      * Decrypts a block
      *
      * Note: Must be extended by the child \phpseclib4\Crypt\* class
      */
-    protected abstract function decryptBlock(string $in) : string;
+    abstract protected function decryptBlock(string $in): string;
     /**
      * Setup the key (expansion)
      *
@@ -1794,7 +1817,7 @@ abstract class SymmetricKey
      *
      * @see self::setup()
      */
-    protected abstract function setupKey() : void;
+    abstract protected function setupKey(): void;
     /**
      * Setup the self::ENGINE_INTERNAL $engine
      *
@@ -1820,12 +1843,12 @@ abstract class SymmetricKey
      * @see self::setIV()
      * @see self::disableContinuousBuffer()
      */
-    protected function setup() : void
+    protected function setup(): void
     {
         if (!$this->changed) {
             return;
         }
-        if ($this->usePoly1305 && !isset($this->poly1305Key) && \method_exists($this, 'createPoly1305Key')) {
+        if ($this->usePoly1305 && !isset($this->poly1305Key) && method_exists($this, 'createPoly1305Key')) {
             $this->createPoly1305Key();
         }
         $this->enbuffer = $this->debuffer = ['ciphertext' => '', 'xor' => '', 'pos' => 0];
@@ -1834,14 +1857,14 @@ abstract class SymmetricKey
             if (!isset($this->nonce)) {
                 throw new InvalidStateException('No nonce has been defined - call setNonce() first');
             }
-            if ($this->mode == self::MODE_GCM && !\in_array($this->engine, [self::ENGINE_LIBSODIUM, self::ENGINE_OPENSSL_AEAD])) {
+            if ($this->mode == self::MODE_GCM && !in_array($this->engine, [self::ENGINE_LIBSODIUM, self::ENGINE_OPENSSL_AEAD])) {
                 $this->setupGCM();
             }
         } else {
             $this->iv = $this->origIV;
         }
-        if (!isset($this->iv) && !\in_array($this->mode, [self::MODE_STREAM, self::MODE_ECB])) {
-            if ($this->mode != self::MODE_GCM || !\in_array($this->engine, [self::ENGINE_LIBSODIUM, self::ENGINE_OPENSSL_AEAD])) {
+        if (!isset($this->iv) && !in_array($this->mode, [self::MODE_STREAM, self::MODE_ECB])) {
+            if ($this->mode != self::MODE_GCM || !in_array($this->engine, [self::ENGINE_LIBSODIUM, self::ENGINE_OPENSSL_AEAD])) {
                 throw new InvalidStateException('No IV has been defined - call setIV() first');
             }
         }
@@ -1876,9 +1899,12 @@ abstract class SymmetricKey
      *
      * @see self::unpad()
      */
-    protected function pad(#[\SensitiveParameter] string $text) : string
+    protected function pad(
+        #[\SensitiveParameter]
+        string $text
+    ): string
     {
-        $length = \strlen($text);
+        $length = strlen($text);
         if (!$this->padding) {
             if ($length % $this->block_size == 0) {
                 return $text;
@@ -1887,7 +1913,7 @@ abstract class SymmetricKey
             }
         }
         $pad = $this->block_size - $length % $this->block_size;
-        return \str_pad($text, $length + $pad, \chr($pad));
+        return str_pad($text, $length + $pad, chr($pad));
     }
     /**
      * Unpads a string.
@@ -1897,16 +1923,19 @@ abstract class SymmetricKey
      *
      * @see self::pad()
      */
-    protected function unpad(#[\SensitiveParameter] string $text) : string
+    protected function unpad(
+        #[\SensitiveParameter]
+        string $text
+    ): string
     {
         if (!$this->padding) {
             return $text;
         }
-        $length = \ord($text[-1]);
+        $length = ord($text[-1]);
         if (!$length | $length > $this->block_size) {
             throw new BadDecryptionException("The ciphertext has an invalid padding length ({$length}) compared to the block size ({$this->block_size})");
         }
-        return \substr($text, 0, -$length);
+        return substr($text, 0, -$length);
     }
     /**
      * Setup the performance-optimized function for de/encrypt()
@@ -2074,7 +2103,7 @@ abstract class SymmetricKey
      * @see self::setupInlineCrypt()
      * @see self::encrypt()
      */
-    protected function createInlineCryptFunction(array $cipher_code) : \Closure
+    protected function createInlineCryptFunction(array $cipher_code): \Closure
     {
         $block_size = $this->block_size;
         // optional
@@ -2520,20 +2549,20 @@ PHP
      *
      * On ARM CPUs converting floats to ints doesn't always work
      */
-    protected static function safe_intval(int|float $x) : int
+    protected static function safe_intval(int|float $x): int
     {
-        if (\is_int($x)) {
+        if (is_int($x)) {
             return $x;
         }
         if (self::$use_reg_intval) {
-            return \intval($x);
+            return intval($x);
         }
-        return (int) (\fmod($x, 0x80000000) & 0x7fffffff | (\fmod(\floor($x / 0x80000000), 2) & 1) << 31);
+        return (int) (fmod($x, 0x80000000) & 0x7fffffff | (fmod(floor($x / 0x80000000), 2) & 1) << 31);
     }
     /**
      * eval()'able string for in-line float to int
      */
-    protected static function safe_intval_inline() : string
+    protected static function safe_intval_inline(): string
     {
         if (self::$use_reg_intval) {
             return \PHP_INT_SIZE == 4 ? 'intval(%s)' : '%s';
@@ -2547,7 +2576,7 @@ PHP
      * See steps 1-2 of https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-38d.pdf#page=23
      * for more info
      */
-    private function setupGCM() : void
+    private function setupGCM(): void
     {
         // don't keep on re-calculating $this->h
         if (!isset($this->h) || $this->hKey != $this->key) {
@@ -2557,10 +2586,10 @@ PHP
             $this->h = self::$gcmField->newInteger(Strings::switchEndianness($cipher->encrypt("\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00")));
             $this->hKey = $this->key;
         }
-        if (\strlen($this->nonce) == 12) {
+        if (strlen($this->nonce) == 12) {
             $this->iv = $this->nonce . "\x00\x00\x00\x01";
         } else {
-            $this->iv = $this->ghash(self::nullPad128($this->nonce) . \str_repeat("\x00", 8) . self::len64($this->nonce));
+            $this->iv = $this->ghash(self::nullPad128($this->nonce) . str_repeat("\x00", 8) . self::len64($this->nonce));
         }
     }
     /**
@@ -2572,11 +2601,11 @@ PHP
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    private function ghash(string $x) : string
+    private function ghash(string $x): string
     {
         $h = $this->h;
         $y = ["\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"];
-        $x = \str_split($x, 16);
+        $x = str_split($x, 16);
         $n = 0;
         // the switchEndianness calls are necessary because the multiplication algorithm in BinaryField/Integer
         // interprets strings as polynomials in big endian order whereas in GCM they're interpreted in little
@@ -2590,7 +2619,7 @@ PHP
             $t = $y[$n] ^ $xn;
             $temp = self::$gcmField->newInteger($t);
             $y[++$n] = $temp->multiply($h)->toBytes();
-            $y[$n] = \substr($y[$n], 1);
+            $y[$n] = substr($y[$n], 1);
         }
         $y[$n] = Strings::switchEndianness($y[$n]);
         return $y[$n];
@@ -2602,9 +2631,9 @@ PHP
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    private static function len64(string $str) : string
+    private static function len64(string $str): string
     {
-        return "\x00\x00\x00\x00" . \pack('N', 8 * \strlen($str));
+        return "\x00\x00\x00\x00" . pack('N', 8 * strlen($str));
     }
     /**
      * NULL pads a string to be a multiple of 128
@@ -2613,10 +2642,10 @@ PHP
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    protected static function nullPad128(string $str) : string
+    protected static function nullPad128(string $str): string
     {
-        $len = \strlen($str);
-        return $str . \str_repeat("\x00", 16 * (int) \ceil($len / 16) - $len);
+        $len = strlen($str);
+        return $str . str_repeat("\x00", 16 * (int) ceil($len / 16) - $len);
     }
     /**
      * Calculates Poly1305 MAC
@@ -2627,57 +2656,57 @@ PHP
      * @see self::decrypt()
      * @see self::encrypt()
      */
-    protected function poly1305(string $text) : string
+    protected function poly1305(string $text): string
     {
         $s = $this->poly1305Key;
         // strlen($this->poly1305Key) == 32
         $r = Strings::shift($s, 16);
-        $r = \strrev($r);
+        $r = strrev($r);
         $r &= "\x0f\xff\xff\xfc\x0f\xff\xff\xfc\x0f\xff\xff\xfc\x0f\xff\xff\xff";
-        $s = \strrev($s);
+        $s = strrev($s);
         $r = self::$poly1305Field->newInteger(new BigInteger($r, 256));
         $s = self::$poly1305Field->newInteger(new BigInteger($s, 256));
         $a = self::$poly1305Field->newInteger(new BigInteger());
-        $blocks = \str_split($text, 16);
+        $blocks = str_split($text, 16);
         foreach ($blocks as $block) {
-            $n = \strrev($block . \chr(1));
+            $n = strrev($block . chr(1));
             $n = self::$poly1305Field->newInteger(new BigInteger($n, 256));
             $a = $a->add($n);
             $a = $a->multiply($r);
         }
         $r = $a->toBigInteger()->add($s->toBigInteger());
         $mask = "\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff";
-        return \strrev($r->toBytes()) & $mask;
+        return strrev($r->toBytes()) & $mask;
     }
     /**
      * Return the mode
      *
      * You can do $obj instanceof AES or whatever to get the cipher but you can't do that to get the mode
      */
-    public function getMode() : string
+    public function getMode(): string
     {
-        return \array_flip(self::MODE_MAP)[$this->mode];
+        return array_flip(self::MODE_MAP)[$this->mode];
     }
     /**
      * Is the continuous buffer enabled?
      */
-    public function continuousBufferEnabled() : bool
+    public function continuousBufferEnabled(): bool
     {
         return $this->continuousBuffer;
     }
-    public function setMetaData(string $key, mixed $value) : void
+    public function setMetaData(string $key, mixed $value): void
     {
         $this->metadata[$key] = $value;
     }
-    public function getMetaData(string $key) : mixed
+    public function getMetaData(string $key): mixed
     {
         return $this->metadata[$key];
     }
-    public function hasMetaData(string $key) : bool
+    public function hasMetaData(string $key): bool
     {
         return isset($this->metadata[$key]);
     }
-    public function deleteMetaData(string $key) : void
+    public function deleteMetaData(string $key): void
     {
         unset($this->metadata[$key]);
     }

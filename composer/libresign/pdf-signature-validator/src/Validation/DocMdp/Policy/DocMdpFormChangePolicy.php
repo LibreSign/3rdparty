@@ -9,9 +9,7 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ActiveSignature;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\SignatureInventory;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpDocumentGraph;
-/** Form values and active approval-signature additions at P=2 or P=3.
- * @internal
- */
+/** Form values and active approval-signature additions at P=2 or P=3. */
 final class DocMdpFormChangePolicy
 {
     public function __construct(private readonly DocMdpFormValuePolicy $values = new DocMdpFormValuePolicy(), private readonly DocMdpSignatureFieldPolicy $signatureFields = new DocMdpSignatureFieldPolicy())
@@ -21,14 +19,14 @@ final class DocMdpFormChangePolicy
      * @return array{accepted:array<int,true>,approvals:array<int,true>,timestamps:array<int,true>,
      *     oldAppearances:array<int,true>,newAppearances:array<int,true>}|null
      */
-    public function inspect(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, SignatureInventory $inventory, int $eof, int $end) : ?array
+    public function inspect(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, SignatureInventory $inventory, int $eof, int $end): ?array
     {
-        if (!$inventory->isConclusive || \array_diff_key($before->fields, $after->fields) !== []) {
+        if (!$inventory->isConclusive || array_diff_key($before->fields, $after->fields) !== []) {
             return null;
         }
         $signatures = $this->revisionSignatures($inventory, $eof, $end);
         $result = ['accepted' => [], 'approvals' => [], 'timestamps' => [], 'oldAppearances' => [], 'newAppearances' => []];
-        foreach (\array_keys($after->fields) as $number) {
+        foreach (array_keys($after->fields) as $number) {
             $change = isset($before->fields[$number]) ? $this->inspectExistingField($before, $after, $number, $signatures) : $this->inspectNewField($before, $after, $number, $signatures);
             if ($change === null) {
                 return null;
@@ -42,7 +40,7 @@ final class DocMdpFormChangePolicy
         return $result;
     }
     /** @return array<int,ActiveSignature> */
-    private function revisionSignatures(SignatureInventory $inventory, int $eof, int $end) : array
+    private function revisionSignatures(SignatureInventory $inventory, int $eof, int $end): array
     {
         $signatures = [];
         foreach ($inventory->activeSignatures as $signature) {
@@ -56,7 +54,7 @@ final class DocMdpFormChangePolicy
      * @param array<int,ActiveSignature> $signatures
      * @return array{accepted:array<int,true>,approvals:array<int,true>,timestamps:array<int,true>,oldAppearances:array<int,true>,newAppearances:array<int,true>}|null
      */
-    private function inspectNewField(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, array $signatures) : ?array
+    private function inspectNewField(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, array $signatures): ?array
     {
         if (!$this->signatureFields->allowsNewField($before, $after, $number)) {
             return null;
@@ -74,7 +72,7 @@ final class DocMdpFormChangePolicy
      * @param array<int,ActiveSignature> $signatures
      * @return array{accepted:array<int,true>,approvals:array<int,true>,timestamps:array<int,true>,oldAppearances:array<int,true>,newAppearances:array<int,true>}|null
      */
-    private function inspectExistingField(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, array $signatures) : ?array
+    private function inspectExistingField(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, array $signatures): ?array
     {
         $old = $before->fields[$number];
         $field = $after->fields[$number];
@@ -95,7 +93,7 @@ final class DocMdpFormChangePolicy
      * @param array<int,ActiveSignature> $signatures
      * @return array{accepted:array<int,true>,approvals:array<int,true>,timestamps:array<int,true>,oldAppearances:array<int,true>,newAppearances:array<int,true>}|null
      */
-    private function inspectExistingSignatureField(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, array $signatures) : ?array
+    private function inspectExistingSignatureField(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, array $signatures): ?array
     {
         if (!$this->signatureFields->allowsExistingField($before, $after, $number)) {
             return null;

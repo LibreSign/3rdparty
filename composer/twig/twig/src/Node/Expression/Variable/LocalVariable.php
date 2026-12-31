@@ -11,7 +11,6 @@
 namespace OCA\Libresign\Vendor\Twig\Node\Expression\Variable;
 
 use OCA\Libresign\Vendor\Twig\Node\Expression\TempNameExpression;
-/** @internal */
 final class LocalVariable extends TempNameExpression
 {
 }

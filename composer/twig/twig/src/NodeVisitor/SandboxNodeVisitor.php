@@ -54,7 +54,7 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
     private $functions;
     /** @var array<string, int> */
     private $tests;
-    public function enterNode(Node $node, Environment $env) : Node
+    public function enterNode(Node $node, Environment $env): Node
     {
         if ($node instanceof ModuleNode) {
             $this->inAModule = \true;
@@ -116,7 +116,7 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
         }
         return $node;
     }
-    public function leaveNode(Node $node, Environment $env) : ?Node
+    public function leaveNode(Node $node, Environment $env): ?Node
     {
         if ($node instanceof ModuleNode) {
             $this->inAModule = \false;
@@ -135,7 +135,7 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
      *                                           after the `node`/input
      *                                           parameter)
      */
-    private function wrapArguments(Node $node, array $params) : void
+    private function wrapArguments(Node $node, array $params): void
     {
         $arguments = $node->getNode('arguments');
         if (!$arguments instanceof Nodes && !$arguments instanceof ArrayExpression) {
@@ -187,11 +187,11 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
             $this->wrapNode($arguments, (string) $key);
         }
     }
-    private function normalizeName(string $name) : string
+    private function normalizeName(string $name): string
     {
-        return \strtolower(\str_replace('_', '', $name));
+        return strtolower(str_replace('_', '', $name));
     }
-    private function wrapNode(Node $node, string $name) : void
+    private function wrapNode(Node $node, string $name): void
     {
         $expr = $node->getNode($name);
         // `_self` is internal: it compiles to `$this->getTemplateName()` and is always a string
@@ -217,52 +217,52 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
             $node->setNode($name, new CheckToStringNode($expr));
         }
     }
-    private function isTagAlwaysAllowedInSandbox(Environment $env, string $name) : bool
+    private function isTagAlwaysAllowedInSandbox(Environment $env, string $name): bool
     {
-        if (null === ($parser = $env->getTokenParser($name))) {
+        if (null === $parser = $env->getTokenParser($name)) {
             return \false;
         }
         return self::isAlwaysAllowedInSandbox($parser);
     }
-    private function isFilterAlwaysAllowedInSandbox(Environment $env, FilterExpression $node) : bool
+    private function isFilterAlwaysAllowedInSandbox(Environment $env, FilterExpression $node): bool
     {
         if ($node->hasAttribute('twig_callable')) {
             $filter = $node->getAttribute('twig_callable');
-        } elseif (null === ($filter = $env->getFilter($node->getAttribute('name')))) {
+        } elseif (null === $filter = $env->getFilter($node->getAttribute('name'))) {
             return \false;
         }
         return self::isAlwaysAllowedInSandbox($filter);
     }
-    private function isFunctionAlwaysAllowedInSandbox(Environment $env, FunctionExpression $node) : bool
+    private function isFunctionAlwaysAllowedInSandbox(Environment $env, FunctionExpression $node): bool
     {
         if ($node->hasAttribute('twig_callable')) {
             $function = $node->getAttribute('twig_callable');
-        } elseif (null === ($function = $env->getFunction($node->getAttribute('name')))) {
+        } elseif (null === $function = $env->getFunction($node->getAttribute('name'))) {
             return \false;
         }
         return self::isAlwaysAllowedInSandbox($function);
     }
-    private function isTestAlwaysAllowedInSandbox(Environment $env, TestExpression $node) : bool
+    private function isTestAlwaysAllowedInSandbox(Environment $env, TestExpression $node): bool
     {
         if ($node->hasAttribute('twig_callable')) {
             $test = $node->getAttribute('twig_callable');
-        } elseif (null === ($test = $env->getTest($node->getAttribute('name')))) {
+        } elseif (null === $test = $env->getTest($node->getAttribute('name'))) {
             return \false;
         }
         return self::isAlwaysAllowedInSandbox($test);
     }
-    private function isSandboxedFunctionAlwaysAllowedInSandbox(Environment $env, Node $node, string $name) : bool
+    private function isSandboxedFunctionAlwaysAllowedInSandbox(Environment $env, Node $node, string $name): bool
     {
         if ($node->hasAttribute('sandboxed_function')) {
             $function = $node->getAttribute('sandboxed_function');
-        } elseif (null === ($function = $env->getFunction($name))) {
+        } elseif (null === $function = $env->getFunction($name)) {
             return \false;
         }
         return self::isAlwaysAllowedInSandbox($function);
     }
-    private function isFunctionNameAlwaysAllowedInSandbox(Environment $env, string $name) : bool
+    private function isFunctionNameAlwaysAllowedInSandbox(Environment $env, string $name): bool
     {
-        if (null === ($function = $env->getFunction($name))) {
+        if (null === $function = $env->getFunction($name)) {
             return \false;
         }
         return self::isAlwaysAllowedInSandbox($function);
@@ -270,16 +270,16 @@ final class SandboxNodeVisitor implements NodeVisitorInterface
     /**
      * @param TwigCallableInterface|TokenParserInterface $subject
      */
-    private static function isAlwaysAllowedInSandbox($subject) : bool
+    private static function isAlwaysAllowedInSandbox($subject): bool
     {
-        if (\method_exists($subject, 'isAlwaysAllowedInSandbox')) {
+        if (method_exists($subject, 'isAlwaysAllowedInSandbox')) {
             return $subject->isAlwaysAllowedInSandbox();
         }
         $interface = $subject instanceof TokenParserInterface ? TokenParserInterface::class : TwigCallableInterface::class;
         trigger_deprecation('twig/twig', '3.28', 'Not implementing the "isAlwaysAllowedInSandbox()" method in "%s" is deprecated. This method will be part of the "%s" interface in 4.0.', $subject::class, $interface);
         return \false;
     }
-    public function getPriority() : int
+    public function getPriority(): int
     {
         return 0;
     }

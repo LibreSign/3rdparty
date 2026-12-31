@@ -16,23 +16,22 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
  * Abstract class for all nodes that represents an expression.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 abstract class AbstractExpression extends Node
 {
-    public function isGenerator() : bool
+    public function isGenerator(): bool
     {
         return $this->hasAttribute('is_generator') && $this->getAttribute('is_generator');
     }
     /**
      * @return static
      */
-    public function setExplicitParentheses() : self
+    public function setExplicitParentheses(): self
     {
         $this->setAttribute('with_parentheses', \true);
         return $this;
     }
-    public function hasExplicitParentheses() : bool
+    public function hasExplicitParentheses(): bool
     {
         return $this->hasAttribute('with_parentheses') && $this->getAttribute('with_parentheses');
     }

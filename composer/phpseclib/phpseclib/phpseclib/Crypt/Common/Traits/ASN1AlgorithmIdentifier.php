@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types\OctetString;
  * Used by PKCS8, PFX and CMS
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait ASN1AlgorithmIdentifier
 {
@@ -57,28 +56,28 @@ trait ASN1AlgorithmIdentifier
     /**
      * Sets the default encryption algorithm
      */
-    public static function setEncryptionAlgorithm(string $algo) : void
+    public static function setEncryptionAlgorithm(string $algo): void
     {
         self::$defaultEncryptionAlgorithm = $algo;
     }
     /**
      * Sets the default encryption algorithm for PBES2
      */
-    public static function setEncryptionScheme(string $algo) : void
+    public static function setEncryptionScheme(string $algo): void
     {
         self::$defaultEncryptionScheme = $algo;
     }
     /**
      * Sets the iteration count
      */
-    public static function setIterationCount(int $count) : void
+    public static function setIterationCount(int $count): void
     {
         self::$defaultIterationCount = $count;
     }
     /**
      * Sets the PRF for PBES2
      */
-    public static function setPRF(string $algo) : void
+    public static function setPRF(string $algo): void
     {
         self::$defaultPRF = $algo;
     }
@@ -87,10 +86,10 @@ trait ASN1AlgorithmIdentifier
      *
      * @return SymmetricKey
      */
-    private static function getPBES1EncryptionObject(string $algo) : SymmetricKey
+    private static function getPBES1EncryptionObject(string $algo): SymmetricKey
     {
         $origAlgo = $algo;
-        $algo = \preg_match('#^pbeWith(?:MD2|MD5|SHA1|SHA)And(.*?)-CBC$#', $algo, $matches) ? $matches[1] : \substr($algo, 13);
+        $algo = preg_match('#^pbeWith(?:MD2|MD5|SHA1|SHA)And(.*?)-CBC$#', $algo, $matches) ? $matches[1] : substr($algo, 13);
         // strlen('pbeWithSHAAnd') == 13
         switch ($algo) {
             case 'DES':
@@ -131,9 +130,9 @@ trait ASN1AlgorithmIdentifier
     /**
      * Returns a hash based on a PBES1 $algo
      */
-    private static function getPBES1Hash(string $algo) : string
+    private static function getPBES1Hash(string $algo): string
     {
-        if (\preg_match('#^pbeWith(MD2|MD5|SHA1|SHA)And.*?-CBC$#', $algo, $matches)) {
+        if (preg_match('#^pbeWith(MD2|MD5|SHA1|SHA)And.*?-CBC$#', $algo, $matches)) {
             return $matches[1] == 'SHA' ? 'sha1' : $matches[1];
         }
         return 'sha1';
@@ -141,7 +140,7 @@ trait ASN1AlgorithmIdentifier
     /**
      * Returns a KDF baesd on a PBES1 $algo
      */
-    private static function getPBES1KDF(string $algo) : string
+    private static function getPBES1KDF(string $algo): string
     {
         return match ($algo) {
             'pbeWithMD2AndDES-CBC', 'pbeWithMD2AndRC2-CBC', 'pbeWithMD5AndDES-CBC', 'pbeWithMD5AndRC2-CBC', 'pbeWithSHA1AndDES-CBC', 'pbeWithSHA1AndRC2-CBC' => 'pbkdf1',
@@ -151,7 +150,7 @@ trait ASN1AlgorithmIdentifier
     /**
      * Returns a SymmetricKey object based on a PBES2 $algo
      */
-    protected static function getPBES2EncryptionObject(string $algo) : SymmetricKey
+    protected static function getPBES2EncryptionObject(string $algo): SymmetricKey
     {
         switch ($algo) {
             case 'desCBC':
@@ -171,14 +170,18 @@ trait ASN1AlgorithmIdentifier
             case 'aes192-CBC-PAD':
             case 'aes256-CBC-PAD':
                 $cipher = new AES('cbc');
-                $cipher->setKeyLength((int) \substr($algo, 3, 3));
+                $cipher->setKeyLength((int) substr($algo, 3, 3));
                 break;
             default:
                 throw new UnsupportedAlgorithmException("{$algo} is not supported");
         }
         return $cipher;
     }
-    private static function getCryptoObjectFromAlgorithmIdentifier(array|Constructed $data, #[\SensitiveParameter] string $password) : SymmetricKey
+    private static function getCryptoObjectFromAlgorithmIdentifier(
+        array|Constructed $data,
+        #[\SensitiveParameter]
+        string $password
+    ): SymmetricKey
     {
         $meta = [];
         $algorithm = (string) $data['algorithm'];
@@ -246,7 +249,12 @@ trait ASN1AlgorithmIdentifier
                 throw new UnsupportedAlgorithmException('Only PBES1 and PBES2 PKCS#8 keys are supported.');
         }
     }
-    protected static function setupPBKDF2(array|Constructed $keyDerivationFunc, #[\SensitiveParameter] string $password, SymmetricKey $cipher) : void
+    protected static function setupPBKDF2(
+        array|Constructed $keyDerivationFunc,
+        #[\SensitiveParameter]
+        string $password,
+        SymmetricKey $cipher
+    ): void
     {
         switch ($keyDerivationFunc['algorithm']) {
             case 'id-PBKDF2':
@@ -256,7 +264,7 @@ trait ASN1AlgorithmIdentifier
                 // @phpstan-ignore method.notFound (the fixed ASN.1 map determines a Constructed result at runtime)
                 $prf = $params['prf'] ?? ['algorithm' => 'id-hmacWithSHA1'];
                 $meta['meta']['prf'] = $prf['algorithm'];
-                $hash = \str_replace('-', '/', \substr((string) $prf['algorithm'], 11));
+                $hash = str_replace('-', '/', substr((string) $prf['algorithm'], 11));
                 $args = [$password, 'pbkdf2', $hash, (string) $params['salt'], (int) $params['iterationCount']->toString()];
                 if (isset($params['keyLength'])) {
                     $args[] = (int) $params['keyLength']->toString();
@@ -268,18 +276,22 @@ trait ASN1AlgorithmIdentifier
                 throw new UnsupportedAlgorithmException('Only PBKDF2 is supported for PBES2 PKCS#8 keys');
         }
     }
-    private static function getCryptoObjectFromParams(#[\SensitiveParameter] string $password, array $options) : SymmetricKey
+    private static function getCryptoObjectFromParams(
+        #[\SensitiveParameter]
+        string $password,
+        array $options
+    ): SymmetricKey
     {
-        $salt = \random_bytes(8);
+        $salt = random_bytes(8);
         $iterationCount = $options['iterationCount'] ?? self::$defaultIterationCount;
         $encryptionAlgorithm = $options['encryptionAlgorithm'] ?? self::$defaultEncryptionAlgorithm;
         $encryptionScheme = $options['encryptionScheme'] ?? self::$defaultEncryptionScheme;
         $prf = $options['PRF'] ?? self::$defaultPRF;
         if ($encryptionAlgorithm == 'id-PBES2') {
             $crypto = self::getPBES2EncryptionObject($encryptionScheme);
-            $hash = \str_replace('-', '/', \substr($prf, 11));
+            $hash = str_replace('-', '/', substr($prf, 11));
             $kdf = 'pbkdf2';
-            $iv = \random_bytes($crypto->getBlockLength() >> 3);
+            $iv = random_bytes($crypto->getBlockLength() >> 3);
             $PBKDF2params = ['salt' => $salt, 'iterationCount' => $iterationCount, 'prf' => ['algorithm' => $prf, 'parameters' => null]];
             $PBKDF2params = ASN1::encodeDER($PBKDF2params, Maps\PBKDF2params::MAP);
             if (!$crypto instanceof RC2) {

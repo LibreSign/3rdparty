@@ -8,10 +8,9 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\Exception\PdfCoreStructureException;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfDocument;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\StreamReader;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Xref\XrefParseResult;
-/** @internal */
 final class XRef15Parser
 {
-    public function parse(PdfDocument $pdfDocument, int $xrefPosition, array $visitedPositions = [], bool $followPrev = \true) : XrefParseResult
+    public function parse(PdfDocument $pdfDocument, int $xrefPosition, array $visitedPositions = [], bool $followPrev = \true): XrefParseResult
     {
         $xrefObject = $pdfDocument->findObjectAtOffset($xrefPosition);
         if (!isset($xrefObject['Type']) || $xrefObject['Type']->val() !== 'XRef') {
@@ -19,7 +18,7 @@ final class XRef15Parser
         }
         $stream = $xrefObject->getStream(\false);
         $fieldWidthsRaw = $xrefObject['W']->val(\true);
-        if (\count($fieldWidthsRaw) !== 3) {
+        if (count($fieldWidthsRaw) !== 3) {
             throw new PdfCoreStructureException('Invalid cross reference object');
         }
         $fieldWidths = [(int) $fieldWidthsRaw[0], (int) $fieldWidthsRaw[1], (int) $fieldWidthsRaw[2]];
@@ -31,7 +30,7 @@ final class XRef15Parser
         if (isset($xrefObject['Index'])) {
             $indexRanges = $xrefObject['Index']->val(\true);
         }
-        if (\count($indexRanges) % 2 !== 0) {
+        if (count($indexRanges) % 2 !== 0) {
             throw new PdfCoreStructureException('Invalid indexes of xref table');
         }
         $visitedPositions[$xrefPosition] = \true;
@@ -54,9 +53,9 @@ final class XRef15Parser
      * @param  array<int,int>  $indexRanges
      * @param  array<int, int|array{stmoid:int,pos:int}|null>  $xrefTable
      */
-    private function readEntries(StreamReader $reader, array $fieldWidths, array $indexRanges, array &$xrefTable) : void
+    private function readEntries(StreamReader $reader, array $fieldWidths, array $indexRanges, array &$xrefTable): void
     {
-        for ($i = 0; $i < \count($indexRanges); $i += 2) {
+        for ($i = 0; $i < count($indexRanges); $i += 2) {
             $objectId = (int) $indexRanges[$i];
             $objectsInRange = (int) $indexRanges[$i + 1];
             while ($reader->currentChar() !== \false && $objectsInRange > 0) {
@@ -72,7 +71,7 @@ final class XRef15Parser
     /**
      * @param  array<int, int|array{stmoid:int,pos:int}|null>  $xrefTable
      */
-    private function assignEntry(array &$xrefTable, int $objectId, int $entryType, int $fieldTwo, int $fieldThree) : void
+    private function assignEntry(array &$xrefTable, int $objectId, int $entryType, int $fieldTwo, int $fieldThree): void
     {
         switch ($entryType) {
             case 0:
@@ -89,7 +88,7 @@ final class XRef15Parser
                 throw new PdfCoreParsingException('Invalid stream for xref table');
         }
     }
-    private function decodeUnsignedInt(string $raw, int $byteWidth) : int
+    private function decodeUnsignedInt(string $raw, int $byteWidth): int
     {
         if ($byteWidth < 0 || $byteWidth > 8) {
             throw new PdfCoreStructureException('Invalid field widths for cross reference stream.');
@@ -97,24 +96,24 @@ final class XRef15Parser
         if ($byteWidth === 0) {
             return 0;
         }
-        $raw = \str_pad($raw, $byteWidth, \chr(0), \STR_PAD_LEFT);
+        $raw = str_pad($raw, $byteWidth, chr(0), \STR_PAD_LEFT);
         $value = 0;
-        foreach (\unpack('C*', $raw) as $byte) {
+        foreach (unpack('C*', $raw) as $byte) {
             $value = $value << 8 | $byte;
         }
         return $value;
     }
     /** @return array<int, int|array{stmoid:int,pos:int}|null> */
-    private function parsePreviousTable(PdfDocument $pdfDocument, int $prev, array $visitedPositions) : array
+    private function parsePreviousTable(PdfDocument $pdfDocument, int $prev, array $visitedPositions): array
     {
         $raw = $pdfDocument->getBuffer()->raw();
-        $trimmed = \ltrim(\substr($raw, $prev, 256));
-        if (\preg_match('/^xref\\b/', $trimmed) === 1) {
+        $trimmed = ltrim(substr($raw, $prev, 256));
+        if (preg_match('/^xref\b/', $trimmed) === 1) {
             return (new XRef14Parser())->parse($raw, $prev, $visitedPositions)->table;
         }
-        if (\preg_match('/^(\\d+\\s+\\d+\\s+obj\\b)(.*)$/s', $trimmed, $matches) === 1) {
-            $afterObjectHeader = \ltrim((string) ($matches[2] ?? ''));
-            if (\preg_match('/^xref\\b/', $afterObjectHeader) === 1) {
+        if (preg_match('/^(\d+\s+\d+\s+obj\b)(.*)$/s', $trimmed, $matches) === 1) {
+            $afterObjectHeader = ltrim((string) ($matches[2] ?? ''));
+            if (preg_match('/^xref\b/', $afterObjectHeader) === 1) {
                 return (new XRef14Parser())->parse($raw, $prev, $visitedPositions)->table;
             }
             return $this->parse($pdfDocument, $prev, $visitedPositions)->table;

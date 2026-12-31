@@ -17,7 +17,7 @@ enum ExpressionParserType : string
 {
     case Prefix = 'prefix';
     case Infix = 'infix';
-    public static function getType(object $object) : ExpressionParserType
+    public static function getType(object $object): ExpressionParserType
     {
         if ($object instanceof PrefixExpressionParserInterface) {
             return self::Prefix;

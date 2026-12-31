@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 
-/** @internal */
 final readonly class PageDescriptor
 {
     /**

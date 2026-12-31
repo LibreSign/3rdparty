@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\Pagerfanta\View\PagerViewInterface;
 use OCA\Libresign\Vendor\Pagerfanta\View\ViewFactoryInterface;
 use OCA\Libresign\Vendor\Pagerfanta\View\ViewInterface;
 use OCA\Libresign\Vendor\Twig\Extension\RuntimeExtensionInterface;
-/** @internal */
 final class PagerfantaRuntime implements RuntimeExtensionInterface
 {
     /**
@@ -43,7 +42,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @throws InvalidArgumentException if the view cannot render the pager
      */
-    public function renderPagerfanta(PagerfantaInterface|PagerInterface $pagerfanta, string|array|null $viewName = null, array $options = []) : string
+    public function renderPagerfanta(PagerfantaInterface|PagerInterface $pagerfanta, string|array|null $viewName = null, array $options = []): string
     {
         if (\is_array($viewName)) {
             $options = $viewName;
@@ -64,7 +63,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @throws OutOfRangeCurrentPageException if the page is out of bounds
      */
-    public function getPageUrl(PagerfantaInterface $pagerfanta, int $page, array $options = []) : string
+    public function getPageUrl(PagerfantaInterface $pagerfanta, int $page, array $options = []): string
     {
         if ($page < 1 || $page > $pagerfanta->getNbPages()) {
             throw new OutOfRangeCurrentPageException("Page '{$page}' is out of bounds");
@@ -80,7 +79,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @throws InvalidArgumentException if the position is not supported by the route generator
      */
-    public function getPositionUrl(Position $position, array $options = []) : string
+    public function getPositionUrl(Position $position, array $options = []): string
     {
         $routeGenerator = $this->createPositionRouteGenerator($options);
         return $routeGenerator($position);
@@ -90,7 +89,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @throws InvalidArgumentException if the cursor cannot be encoded
      */
-    public function encodeCursor(Cursor|CursorPosition $cursor) : string
+    public function encodeCursor(Cursor|CursorPosition $cursor): string
     {
         return $this->cursorEncoder->encode($cursor instanceof CursorPosition ? $cursor->cursor : $cursor);
     }
@@ -101,7 +100,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @throws InvalidArgumentException if the view cannot render the pager
      */
-    private function resolveView(PagerfantaInterface|PagerInterface $pagerfanta, ?string $viewName) : ViewInterface
+    private function resolveView(PagerfantaInterface|PagerInterface $pagerfanta, ?string $viewName): ViewInterface
     {
         $view = $this->viewFactory->get($viewName ?? $this->defaultView);
         if ($this->viewSupports($view, $pagerfanta)) {
@@ -113,12 +112,12 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
                 return $view;
             }
         }
-        throw new InvalidArgumentException(\sprintf('The "%s" view cannot render a pager of type "%s"%s.', $view->getName(), \get_debug_type($pagerfanta), null === $viewName && null === $this->defaultSequentialView ? ', configure a default sequential view to render these pagers' : ''));
+        throw new InvalidArgumentException(\sprintf('The "%s" view cannot render a pager of type "%s"%s.', $view->getName(), get_debug_type($pagerfanta), null === $viewName && null === $this->defaultSequentialView ? ', configure a default sequential view to render these pagers' : ''));
     }
     /**
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pagerfanta
      */
-    private function viewSupports(ViewInterface $view, PagerfantaInterface|PagerInterface $pagerfanta) : bool
+    private function viewSupports(ViewInterface $view, PagerfantaInterface|PagerInterface $pagerfanta): bool
     {
         if ($view instanceof PagerViewInterface) {
             return $view->supports($pagerfanta);
@@ -132,7 +131,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @return callable(int): string
      */
-    private function createRouteGenerator(array $options = []) : callable
+    private function createRouteGenerator(array $options = []): callable
     {
         if ($this->routeGeneratorFactory instanceof RouteGeneratorFactoryInterface) {
             return $this->routeGeneratorFactory->create($options);
@@ -144,7 +143,7 @@ final class PagerfantaRuntime implements RuntimeExtensionInterface
      *
      * @param array<string, mixed> $options
      */
-    private function createPositionRouteGenerator(array $options = []) : PositionRouteGeneratorInterface
+    private function createPositionRouteGenerator(array $options = []): PositionRouteGeneratorInterface
     {
         if ($this->routeGeneratorFactory instanceof PositionRouteGeneratorFactoryInterface) {
             return $this->routeGeneratorFactory->createPositionRouteGenerator($options);

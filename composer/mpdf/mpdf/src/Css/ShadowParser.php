@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\Mpdf\Css;
 use OCA\Libresign\Vendor\Mpdf\Color\ColorConverter;
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
 use OCA\Libresign\Vendor\Mpdf\SizeConverter;
-/** @internal */
 class ShadowParser
 {
     /**
@@ -37,11 +36,11 @@ class ShadowParser
      */
     public function normalizeShadowColors($value)
     {
-        $c = \preg_match_all('/(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl)\\(.*?\\)/', $value, $x);
+        $c = preg_match_all('/(rgba|rgb|device-cmyka|cmyka|device-cmyk|cmyk|hsla|hsl)\\(.*?\\)/', $value, $x);
         // mPDF 5.6.05
         for ($i = 0; $i < $c; $i++) {
-            $col = \preg_replace('/,\\s*/', '*', $x[0][$i]);
-            $value = \str_replace($x[0][$i], $col, $value);
+            $col = preg_replace('/,\\s*/', '*', $x[0][$i]);
+            $value = str_replace($x[0][$i], $col, $value);
         }
         return $value;
     }
@@ -57,11 +56,11 @@ class ShadowParser
     public function parseBoxShadow($value)
     {
         $sh = [];
-        $ss = \explode(',', $this->normalizeShadowColors($value));
+        $ss = explode(',', $this->normalizeShadowColors($value));
         foreach ($ss as $s) {
             $boxShadow = $this->parseSingleBoxShadow($s);
             if ($boxShadow) {
-                \array_unshift($sh, $boxShadow);
+                array_unshift($sh, $boxShadow);
             }
         }
         return $sh;
@@ -78,11 +77,11 @@ class ShadowParser
     protected function parseSingleBoxShadow($s)
     {
         $boxShadow = ['inset' => \false, 'blur' => 0, 'spread' => 0];
-        if (\stripos($s, 'inset') !== \false) {
+        if (stripos($s, 'inset') !== \false) {
             $boxShadow['inset'] = \true;
-            $s = \preg_replace('/\\s*inset\\s*/', '', $s);
+            $s = preg_replace('/\\s*inset\\s*/', '', $s);
         }
-        $p = \explode(' ', \trim($s));
+        $p = explode(' ', trim($s));
         if (isset($p[0])) {
             $parentWidth = 0;
             if (isset($this->mpdf->blk[$this->mpdf->blklvl - 1]['inner_width'])) {
@@ -90,7 +89,7 @@ class ShadowParser
             } elseif (isset($this->mpdf->blk[0]['inner_width'])) {
                 $parentWidth = $this->mpdf->blk[0]['inner_width'];
             }
-            $boxShadow['x'] = $this->sizeConverter->convert(\trim($p[0]), $parentWidth, $this->mpdf->FontSize, \false);
+            $boxShadow['x'] = $this->sizeConverter->convert(trim($p[0]), $parentWidth, $this->mpdf->FontSize, \false);
         }
         if (isset($p[1])) {
             $parentWidth = 0;
@@ -99,36 +98,36 @@ class ShadowParser
             } elseif (isset($this->mpdf->blk[0]['inner_width'])) {
                 $parentWidth = $this->mpdf->blk[0]['inner_width'];
             }
-            $boxShadow['y'] = $this->sizeConverter->convert(\trim($p[1]), $parentWidth, $this->mpdf->FontSize, \false);
+            $boxShadow['y'] = $this->sizeConverter->convert(trim($p[1]), $parentWidth, $this->mpdf->FontSize, \false);
         }
         if (isset($p[2])) {
-            if (\preg_match('/^\\s*[\\.\\-0-9]/', $p[2])) {
+            if (preg_match('/^\\s*[\\.\\-0-9]/', $p[2])) {
                 $parentWidth = 0;
                 if (isset($this->mpdf->blk[$this->mpdf->blklvl - 1]['inner_width'])) {
                     $parentWidth = isset($this->mpdf->blk[$this->mpdf->blklvl - 1]['inner_width']);
                 } elseif (isset($this->mpdf->blk[0]['inner_width'])) {
                     $parentWidth = $this->mpdf->blk[0]['inner_width'];
                 }
-                $boxShadow['blur'] = $this->sizeConverter->convert(\trim($p[2]), $parentWidth, $this->mpdf->FontSize, \false);
+                $boxShadow['blur'] = $this->sizeConverter->convert(trim($p[2]), $parentWidth, $this->mpdf->FontSize, \false);
             } else {
-                $boxShadow['col'] = $this->colorConverter->convert(\preg_replace('/\\*/', ',', $p[2]), $this->mpdf->PDFAXwarnings);
+                $boxShadow['col'] = $this->colorConverter->convert(preg_replace('/\\*/', ',', $p[2]), $this->mpdf->PDFAXwarnings);
             }
         }
         if (isset($p[3])) {
-            if (\preg_match('/^\\s*[\\.\\-0-9]/', $p[3])) {
+            if (preg_match('/^\\s*[\\.\\-0-9]/', $p[3])) {
                 $parentWidth = 0;
                 if (isset($this->mpdf->blk[$this->mpdf->blklvl - 1]['inner_width'])) {
                     $parentWidth = isset($this->mpdf->blk[$this->mpdf->blklvl - 1]['inner_width']);
                 } elseif (isset($this->mpdf->blk[0]['inner_width'])) {
                     $parentWidth = $this->mpdf->blk[0]['inner_width'];
                 }
-                $boxShadow['spread'] = $this->sizeConverter->convert(\trim($p[3]), $parentWidth, $this->mpdf->FontSize, \false);
+                $boxShadow['spread'] = $this->sizeConverter->convert(trim($p[3]), $parentWidth, $this->mpdf->FontSize, \false);
             } else {
-                $boxShadow['col'] = $this->colorConverter->convert(\preg_replace('/\\*/', ',', $p[3]), $this->mpdf->PDFAXwarnings);
+                $boxShadow['col'] = $this->colorConverter->convert(preg_replace('/\\*/', ',', $p[3]), $this->mpdf->PDFAXwarnings);
             }
         }
         if (isset($p[4])) {
-            $boxShadow['col'] = $this->colorConverter->convert(\preg_replace('/\\*/', ',', $p[4]), $this->mpdf->PDFAXwarnings);
+            $boxShadow['col'] = $this->colorConverter->convert(preg_replace('/\\*/', ',', $p[4]), $this->mpdf->PDFAXwarnings);
         }
         if (empty($boxShadow['col'])) {
             $boxShadow['col'] = $this->colorConverter->convert('#888888', $this->mpdf->PDFAXwarnings);
@@ -147,11 +146,11 @@ class ShadowParser
     public function parseTextShadow($value)
     {
         $sh = [];
-        $ss = \explode(',', $this->normalizeShadowColors($value));
+        $ss = explode(',', $this->normalizeShadowColors($value));
         foreach ($ss as $s) {
             $textShadow = $this->parseSingleTextShadow($s);
             if ($textShadow) {
-                \array_unshift($sh, $textShadow);
+                array_unshift($sh, $textShadow);
             }
         }
         return $sh;
@@ -168,22 +167,22 @@ class ShadowParser
     protected function parseSingleTextShadow($s)
     {
         $textShadow = ['blur' => 0];
-        $p = \explode(' ', \trim($s));
+        $p = explode(' ', trim($s));
         if (isset($p[0])) {
-            $textShadow['x'] = $this->sizeConverter->convert(\trim($p[0]), $this->mpdf->FontSize, $this->mpdf->FontSize, \false);
+            $textShadow['x'] = $this->sizeConverter->convert(trim($p[0]), $this->mpdf->FontSize, $this->mpdf->FontSize, \false);
         }
         if (isset($p[1])) {
-            $textShadow['y'] = $this->sizeConverter->convert(\trim($p[1]), $this->mpdf->FontSize, $this->mpdf->FontSize, \false);
+            $textShadow['y'] = $this->sizeConverter->convert(trim($p[1]), $this->mpdf->FontSize, $this->mpdf->FontSize, \false);
         }
         if (isset($p[2])) {
-            if (\preg_match('/^\\s*[\\.\\-0-9]/', $p[2])) {
-                $textShadow['blur'] = $this->sizeConverter->convert(\trim($p[2]), isset($this->mpdf->blk[$this->mpdf->blklvl]['inner_width']) ? $this->mpdf->blk[$this->mpdf->blklvl]['inner_width'] : 0, $this->mpdf->FontSize, \false);
+            if (preg_match('/^\\s*[\\.\\-0-9]/', $p[2])) {
+                $textShadow['blur'] = $this->sizeConverter->convert(trim($p[2]), isset($this->mpdf->blk[$this->mpdf->blklvl]['inner_width']) ? $this->mpdf->blk[$this->mpdf->blklvl]['inner_width'] : 0, $this->mpdf->FontSize, \false);
             } else {
-                $textShadow['col'] = $this->colorConverter->convert(\preg_replace('/\\*/', ',', $p[2]), $this->mpdf->PDFAXwarnings);
+                $textShadow['col'] = $this->colorConverter->convert(preg_replace('/\\*/', ',', $p[2]), $this->mpdf->PDFAXwarnings);
             }
         }
         if (isset($p[3])) {
-            $textShadow['col'] = $this->colorConverter->convert(\preg_replace('/\\*/', ',', $p[3]), $this->mpdf->PDFAXwarnings);
+            $textShadow['col'] = $this->colorConverter->convert(preg_replace('/\\*/', ',', $p[3]), $this->mpdf->PDFAXwarnings);
         }
         if (empty($textShadow['col'])) {
             $textShadow['col'] = $this->colorConverter->convert('#888888', $this->mpdf->PDFAXwarnings);

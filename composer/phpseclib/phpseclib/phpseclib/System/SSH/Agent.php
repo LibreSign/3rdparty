@@ -48,7 +48,6 @@ use OCA\Libresign\Vendor\phpseclib4\System\SSH\Agent\Identity;
  * requestIdentities() method pumps out \phpseclib4\System\SSH\Agent\Identity objects
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Agent
 {
@@ -87,16 +86,16 @@ class Agent
     public function __construct(?string $address = null)
     {
         $address ??= $_SERVER['SSH_AUTH_SOCK'] ?? $_ENV['SSH_AUTH_SOCK'] ?? throw new BadConfigurationException('SSH_AUTH_SOCK not found');
-        if (\in_array('unix', \stream_get_transports())) {
-            $this->fsock = \fsockopen('unix://' . $address, 0, $errno, $errstr);
+        if (in_array('unix', stream_get_transports())) {
+            $this->fsock = fsockopen('unix://' . $address, 0, $errno, $errstr);
             if (!$this->fsock) {
                 throw new ServiceUnavailableException("Unable to connect to ssh-agent (Error {$errno}: {$errstr})");
             }
         } else {
-            if (\substr($address, 0, 9) != '\\\\.\\pipe\\' || \str_contains(\substr($address, 9), '\\')) {
+            if (substr($address, 0, 9) != '\\\\.\\pipe\\' || str_contains(substr($address, 9), '\\')) {
                 throw new UnexpectedValueException('Address is not formatted as a named pipe should be');
             }
-            $this->fsock = \fopen($address, 'r+b');
+            $this->fsock = fopen($address, 'r+b');
             if (!$this->fsock) {
                 throw new ServiceUnavailableException('Unable to open address');
             }
@@ -108,13 +107,13 @@ class Agent
      * See "2.5.2 Requesting a list of protocol 2 keys"
      * Returns an array containing zero or more \phpseclib4\System\SSH\Agent\Identity objects
      */
-    public function requestIdentities() : array
+    public function requestIdentities(): array
     {
-        $packet = \pack('NC', 1, self::SSH_AGENTC_REQUEST_IDENTITIES);
-        if (\strlen($packet) != \fwrite($this->fsock, $packet)) {
+        $packet = pack('NC', 1, self::SSH_AGENTC_REQUEST_IDENTITIES);
+        if (strlen($packet) != fwrite($this->fsock, $packet)) {
             throw new ConnectionClosedException('Connection closed while requesting identities');
         }
-        $length = \current(\unpack('N', $this->readBytes(4)));
+        $length = current(unpack('N', $this->readBytes(4)));
         $packet = $this->readBytes($length);
         [$type, $keyCount] = Strings::unpackSSH2('CN', $packet);
         if ($type != self::SSH_AGENT_IDENTITIES_ANSWER) {
@@ -132,7 +131,7 @@ class Agent
                 case 'ecdsa-sha2-nistp256':
                 case 'ecdsa-sha2-nistp384':
                 case 'ecdsa-sha2-nistp521':
-                    $key = PublicKeyLoader::loadPublicKey($key_type . ' ' . \base64_encode($key_blob));
+                    $key = PublicKeyLoader::loadPublicKey($key_type . ' ' . base64_encode($key_blob));
             }
             // resources are passed by reference by default
             if (isset($key)) {
@@ -146,7 +145,7 @@ class Agent
     /**
      * Returns the SSH Agent identity matching a given public key or null if no identity is found
      */
-    public function findIdentityByPublicKey(PublicKey&AsymmetricKey $key) : ?Identity
+    public function findIdentityByPublicKey(PublicKey&AsymmetricKey $key): ?Identity
     {
         $identities = $this->requestIdentities();
         $key = (string) $key;
@@ -161,14 +160,14 @@ class Agent
      * Signal that agent forwarding should
      * be requested when a channel is opened
      */
-    public function startSSHForwarding() : void
+    public function startSSHForwarding(): void
     {
         $this->forwarding_requested = \true;
     }
     /**
      * Request agent forwarding of remote server
      */
-    private function request_forwarding(SSH2 $ssh) : bool
+    private function request_forwarding(SSH2 $ssh): bool
     {
         if (!$ssh->requestAgentForwarding()) {
             return \false;
@@ -183,7 +182,7 @@ class Agent
      * open to give the SSH Agent an opportunity
      * to take further action. i.e. request agent forwarding
      */
-    public function registerChannelOpen(SSH2 $ssh) : void
+    public function registerChannelOpen(SSH2 $ssh): void
     {
         if ($this->forwarding_requested) {
             $this->request_forwarding($ssh);
@@ -192,40 +191,43 @@ class Agent
     /**
      * Forward data to SSH Agent and return data reply
      */
-    public function forwardData(#[\SensitiveParameter] string $data) : ?string
+    public function forwardData(
+        #[\SensitiveParameter]
+        string $data
+    ): ?string
     {
         // the server decides how agent messages are split up into SSH_MSG_CHANNEL_DATA packets. a packet can hold part of
         // a message (even less than its length), the end of one message and the start of another or several messages
         $this->socket_buffer .= $data;
         $response = '';
-        while (\strlen($this->socket_buffer) >= 4) {
-            $agent_data_bytes = \current(\unpack('N', \substr($this->socket_buffer, 0, 4)));
+        while (strlen($this->socket_buffer) >= 4) {
+            $agent_data_bytes = current(unpack('N', substr($this->socket_buffer, 0, 4)));
             // 256 * 1024 is what AGENT_MAX_LEN is set to in OpenSSH's ssh-agent.c, per
             // https://github.com/openssh/openssh-portable/blob/V_9_9_P1/ssh-agent.c#L99
             if ($agent_data_bytes < 1 || $agent_data_bytes > 256 * 1024) {
                 $this->socket_buffer = '';
-                return $response . \pack('NC', 1, self::SSH_AGENT_FAILURE);
+                return $response . pack('NC', 1, self::SSH_AGENT_FAILURE);
             }
-            if (\strlen($this->socket_buffer) < $agent_data_bytes + 4) {
+            if (strlen($this->socket_buffer) < $agent_data_bytes + 4) {
                 break;
             }
-            $message = \substr($this->socket_buffer, 0, $agent_data_bytes + 4);
-            $this->socket_buffer = (string) \substr($this->socket_buffer, $agent_data_bytes + 4);
+            $message = substr($this->socket_buffer, 0, $agent_data_bytes + 4);
+            $this->socket_buffer = (string) substr($this->socket_buffer, $agent_data_bytes + 4);
             // the server can list keys and get signatures but key management (adding and removing keys, locking the
             // agent, etc) can only be done locally. that includes extensions. session-bind@openssh.com is how the agent
             // finds out that it's being used through forwarding and that has to come from the client. if the server could send it
             // then it could get around the restrictions put on a key by ssh-add -h
-            if (!\in_array(\ord($message[4]), [self::SSH_AGENTC_REQUEST_IDENTITIES, self::SSH_AGENTC_SIGN_REQUEST])) {
-                $response .= \pack('NC', 1, self::SSH_AGENT_FAILURE);
+            if (!in_array(ord($message[4]), [self::SSH_AGENTC_REQUEST_IDENTITIES, self::SSH_AGENTC_SIGN_REQUEST])) {
+                $response .= pack('NC', 1, self::SSH_AGENT_FAILURE);
                 continue;
             }
-            if (\strlen($message) != \fwrite($this->fsock, $message)) {
+            if (strlen($message) != fwrite($this->fsock, $message)) {
                 throw new ConnectionClosedException('Connection closed attempting to forward data to SSH agent');
             }
-            $agent_reply_bytes = \current(\unpack('N', $this->readBytes(4)));
+            $agent_reply_bytes = current(unpack('N', $this->readBytes(4)));
             $agent_reply_data = $this->readBytes($agent_reply_bytes);
-            $response .= \pack('Na*', $agent_reply_bytes, $agent_reply_data);
+            $response .= pack('Na*', $agent_reply_bytes, $agent_reply_data);
         }
-        return \strlen($response) ? $response : null;
+        return strlen($response) ? $response : null;
     }
 }

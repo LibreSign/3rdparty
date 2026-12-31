@@ -42,7 +42,6 @@
 namespace OCA\Libresign\Vendor\Smalot\PdfParser\RawData;
 
 use OCA\Libresign\Vendor\Smalot\PdfParser\Exception\NotImplementedException;
-/** @internal */
 class FilterHelper
 {
     protected $availableFilters = ['ASCIIHexDecode', 'ASCII85Decode', 'LZWDecode', 'FlateDecode', 'RunLengthDecode'];
@@ -57,7 +56,7 @@ class FilterHelper
      * @throws \Exception
      * @throws \Smalot\PdfParser\Exception\NotImplementedException if a certain decode function is not implemented yet
      */
-    public function decodeFilter(string $filter, string $data, int $decodeMemoryLimit = 0) : string
+    public function decodeFilter(string $filter, string $data, int $decodeMemoryLimit = 0): string
     {
         switch ($filter) {
             case 'ASCIIHexDecode':
@@ -95,15 +94,15 @@ class FilterHelper
      *
      * @throws \Exception
      */
-    protected function decodeFilterASCIIHexDecode(string $data) : string
+    protected function decodeFilterASCIIHexDecode(string $data): string
     {
         // all white-space characters shall be ignored
-        $data = \preg_replace('/[\\s]/', '', $data);
+        $data = preg_replace('/[\\s]/', '', $data);
         // check for EOD character: GREATER-THAN SIGN (3Eh)
-        $eod = \strpos($data, '>');
+        $eod = strpos($data, '>');
         if (\false !== $eod) {
             // remove EOD and extra data (if any)
-            $data = \substr($data, 0, $eod);
+            $data = substr($data, 0, $eod);
             $eod = \true;
         }
         // get data length
@@ -112,17 +111,17 @@ class FilterHelper
             // odd number of hexadecimal digits
             if ($eod) {
                 // EOD shall behave as if a 0 (zero) followed the last digit
-                $data = \substr($data, 0, -1) . '0' . \substr($data, -1);
+                $data = substr($data, 0, -1) . '0' . substr($data, -1);
             } else {
                 throw new \Exception('decodeFilterASCIIHexDecode: invalid code');
             }
         }
         // check for invalid characters
-        if (\preg_match('/[^a-fA-F\\d]/', $data) > 0) {
+        if (preg_match('/[^a-fA-F\\d]/', $data) > 0) {
             throw new \Exception('decodeFilterASCIIHexDecode: invalid code');
         }
         // get one byte of binary data for each pair of ASCII hexadecimal digits
-        $decoded = \pack('H*', $data);
+        $decoded = pack('H*', $data);
         return $decoded;
     }
     /**
@@ -136,27 +135,27 @@ class FilterHelper
      *
      * @throws \Exception
      */
-    protected function decodeFilterASCII85Decode(string $data) : string
+    protected function decodeFilterASCII85Decode(string $data): string
     {
         // initialize string to return
         $decoded = '';
         // all white-space characters shall be ignored
-        $data = \preg_replace('/[\\s]/', '', $data);
+        $data = preg_replace('/[\\s]/', '', $data);
         // remove start sequence 2-character sequence <~ (3Ch)(7Eh)
-        if (0 === \strpos($data, '<~')) {
+        if (0 === strpos($data, '<~')) {
             // remove EOD and extra data (if any)
-            $data = \substr($data, 2);
+            $data = substr($data, 2);
         }
         // check for EOD: 2-character sequence ~> (7Eh)(3Eh)
-        $eod = \strpos($data, '~>');
+        $eod = strpos($data, '~>');
         if (\strlen($data) - 2 === $eod) {
             // remove EOD and extra data (if any)
-            $data = \substr($data, 0, $eod);
+            $data = substr($data, 0, $eod);
         }
         // data length
         $data_length = \strlen($data);
         // check for invalid characters
-        if (\preg_match('/[^\\x21-\\x75,\\x74]/', $data) > 0) {
+        if (preg_match('/[^\\x21-\\x75,\\x74]/', $data) > 0) {
             throw new \Exception('decodeFilterASCII85Decode: invalid code');
         }
         // z sequence
@@ -245,27 +244,27 @@ class FilterHelper
      *
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=33 ISO 32000-1:2008, 7.4.4 (LZWDecode and FlateDecode filters)
      */
-    protected function decodeFilterFlateDecode(string $data, int $decodeMemoryLimit) : ?string
+    protected function decodeFilterFlateDecode(string $data, int $decodeMemoryLimit): ?string
     {
         // Uncatchable E_WARNING for "data error" is @ suppressed
         // so execution may proceed with an alternate decompression
         // method.
-        $decoded = @\gzuncompress($data, $decodeMemoryLimit);
+        $decoded = @gzuncompress($data, $decodeMemoryLimit);
         if (\false === $decoded) {
             // If gzuncompress() failed, try again using the compress.zlib://
             // wrapper to decode it in a file-based context.
             // See: https://www.php.net/manual/en/function.gzuncompress.php#79042
             // Issue: https://github.com/smalot/pdfparser/issues/592
-            $ztmp = \tmpfile();
+            $ztmp = tmpfile();
             if (\false != $ztmp) {
-                \fwrite($ztmp, "\x1f\x8b\x08\x00\x00\x00\x00\x00" . $data);
-                $file = \stream_get_meta_data($ztmp)['uri'];
+                fwrite($ztmp, "\x1f\x8b\x08\x00\x00\x00\x00\x00" . $data);
+                $file = stream_get_meta_data($ztmp)['uri'];
                 if (0 === $decodeMemoryLimit) {
-                    $decoded = \file_get_contents('compress.zlib://' . $file);
+                    $decoded = file_get_contents('compress.zlib://' . $file);
                 } else {
-                    $decoded = \file_get_contents('compress.zlib://' . $file, \false, null, 0, $decodeMemoryLimit);
+                    $decoded = file_get_contents('compress.zlib://' . $file, \false, null, 0, $decodeMemoryLimit);
                 }
-                \fclose($ztmp);
+                fclose($ztmp);
             }
         }
         if (\false === \is_string($decoded) || '' === $decoded) {
@@ -288,7 +287,7 @@ class FilterHelper
      *
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=33 ISO 32000-1:2008, 7.4.4 (LZWDecode and FlateDecode filters)
      */
-    protected function decodeFilterLZWDecode(string $data, int $decodeMemoryLimit = 0) : string
+    protected function decodeFilterLZWDecode(string $data, int $decodeMemoryLimit = 0): string
     {
         // initialize string to return
         $decoded = '';
@@ -313,9 +312,9 @@ class FilterHelper
         // previous val
         $prev_index = 0;
         // while we encounter EOD marker (257), read code_length bits
-        while ($data_length > 0 && 257 != ($index = \bindec(\substr($bitstring, 0, $bitlen)))) {
+        while ($data_length > 0 && 257 != $index = bindec(substr($bitstring, 0, $bitlen))) {
             // remove read bits from string
-            $bitstring = \substr($bitstring, $bitlen);
+            $bitstring = substr($bitstring, $bitlen);
             // update number of bits
             $data_length -= $bitlen;
             if (256 == $index) {
@@ -381,7 +380,7 @@ class FilterHelper
      *
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=37 ISO 32000-1:2008, 7.4.5 (RunLengthDecode filter)
      */
-    protected function decodeFilterRunLengthDecode(string $data, int $decodeMemoryLimit = 0) : string
+    protected function decodeFilterRunLengthDecode(string $data, int $decodeMemoryLimit = 0): string
     {
         // initialize string to return
         $decoded = '';
@@ -397,13 +396,13 @@ class FilterHelper
             } elseif ($byte < 128) {
                 // if the length byte is in the range 0 to 127
                 // the following length + 1 (1 to 128) bytes shall be copied literally during decompression
-                $decoded .= \substr($data, $i + 1, $byte + 1);
+                $decoded .= substr($data, $i + 1, $byte + 1);
                 // move to next block
                 $i += $byte + 2;
             } else {
                 // if length is in the range 129 to 255,
                 // the following single byte shall be copied 257 - length (2 to 128) times during decompression
-                $decoded .= \str_repeat($data[$i + 1], 257 - $byte);
+                $decoded .= str_repeat($data[$i + 1], 257 - $byte);
                 // move to next block
                 $i += 2;
             }
@@ -418,7 +417,7 @@ class FilterHelper
     /**
      * @return array list of available filters
      */
-    public function getAvailableFilters() : array
+    public function getAvailableFilters(): array
     {
         return $this->availableFilters;
     }

@@ -26,7 +26,6 @@ use OCA\Libresign\Vendor\Twig\Runtime\EscaperRuntime;
  * @final since Twig 3.28
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class Markup implements \Countable, \JsonSerializable, \Stringable
 {
@@ -40,24 +39,24 @@ class Markup implements \Countable, \JsonSerializable, \Stringable
         $this->content = (string) $content;
         $this->charset = $charset;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->content;
     }
-    public function getCharset() : string
+    public function getCharset(): string
     {
         return $this->charset;
     }
     /**
      * @internal
      */
-    public function withContent(string $content) : self
+    public function withContent(string $content): self
     {
         $markup = clone $this;
         $markup->content = $content;
         return $markup;
     }
-    public function isSafeFor(string $strategy) : bool
+    public function isSafeFor(string $strategy): bool
     {
         foreach ($this->safeStrategies as $declared) {
             if ('all' === $declared || $strategy === $declared || \in_array($strategy, EscaperRuntime::IMPLIED_STRATEGIES[$declared] ?? [], \true)) {
@@ -72,7 +71,7 @@ class Markup implements \Countable, \JsonSerializable, \Stringable
     #[\ReturnTypeWillChange]
     public function count()
     {
-        return \mb_strlen($this->content, $this->charset);
+        return mb_strlen($this->content, $this->charset);
     }
     /**
      * @return mixed

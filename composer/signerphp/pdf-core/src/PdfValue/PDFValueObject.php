@@ -3,27 +3,26 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue;
 
-/** @internal */
 class PDFValueObject extends PDFValue
 {
     public function __construct(array $value = [])
     {
         parent::__construct(self::buildConvertedMap($value));
     }
-    public static function fromArray(array $parts) : ?PDFValueObject
+    public static function fromArray(array $parts): ?PDFValueObject
     {
-        foreach (\array_keys($parts) as $key) {
-            if (\is_int($key)) {
+        foreach (array_keys($parts) as $key) {
+            if (is_int($key)) {
                 return null;
             }
         }
         return new PDFValueObject($parts);
     }
-    public static function fromString(string $str) : ?PDFValueObject
+    public static function fromString(string $str): ?PDFValueObject
     {
         $map = [];
         $pendingFieldName = null;
-        foreach (\explode(' ', $str) as $part) {
+        foreach (explode(' ', $str) as $part) {
             if ($pendingFieldName === null) {
                 $pendingFieldName = $part;
                 if ($pendingFieldName === '') {
@@ -32,7 +31,7 @@ class PDFValueObject extends PDFValue
                 if ($pendingFieldName[0] !== '/') {
                     return null;
                 }
-                $pendingFieldName = \substr($pendingFieldName, 1);
+                $pendingFieldName = substr($pendingFieldName, 1);
                 if ($pendingFieldName === '') {
                     return null;
                 }
@@ -46,20 +45,20 @@ class PDFValueObject extends PDFValue
         }
         return new PDFValueObject($map);
     }
-    public function getKeys() : array
+    public function getKeys(): array
     {
-        return \array_keys($this->value);
+        return array_keys($this->value);
     }
-    public function has(string $key) : bool
+    public function has(string $key): bool
     {
         return isset($this->value[$key]);
     }
-    public function get(string $key) : ?PDFValue
+    public function get(string $key): ?PDFValue
     {
         $value = $this->value[$key] ?? null;
         return $value instanceof PDFValue ? $value : null;
     }
-    public function set(string $key, mixed $value) : self
+    public function set(string $key, mixed $value): self
     {
         if ($value === null) {
             unset($this->value[$key]);
@@ -68,11 +67,11 @@ class PDFValueObject extends PDFValue
         $this->value[$key] = self::convert($value);
         return $this;
     }
-    public function remove(string $key) : void
+    public function remove(string $key): void
     {
         unset($this->value[$key]);
     }
-    public function offsetSet($offset, $value) : void
+    public function offsetSet($offset, $value): void
     {
         if ($value === null) {
             unset($this->value[$offset]);
@@ -80,11 +79,11 @@ class PDFValueObject extends PDFValue
         }
         $this->value[$offset] = self::convert($value);
     }
-    public function offsetExists($offset) : bool
+    public function offsetExists($offset): bool
     {
         return isset($this->value[$offset]);
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         $parts = [];
         foreach ($this->value as $key => $value) {
@@ -94,13 +93,13 @@ class PDFValueObject extends PDFValue
                 continue;
             }
             match ($valueAsString[0]) {
-                '/', '[', '(', '<' => \array_push($parts, \sprintf('/%s%s', $key, $valueAsString)),
-                default => \array_push($parts, \sprintf('/%s %s', $key, $valueAsString)),
+                '/', '[', '(', '<' => array_push($parts, sprintf('/%s%s', $key, $valueAsString)),
+                default => array_push($parts, sprintf('/%s %s', $key, $valueAsString)),
             };
         }
-        return '<<' . \implode('', $parts) . '>>';
+        return '<<' . implode('', $parts) . '>>';
     }
-    private static function buildConvertedMap(array $value) : array
+    private static function buildConvertedMap(array $value): array
     {
         $result = [];
         foreach ($value as $key => $item) {

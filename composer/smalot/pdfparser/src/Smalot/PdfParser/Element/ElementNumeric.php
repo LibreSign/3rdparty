@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Document;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 /**
  * Class ElementNumeric
- * @internal
  */
 class ElementNumeric extends Element
 {
@@ -48,9 +47,9 @@ class ElementNumeric extends Element
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*(?P<value>\\-?[0-9\\.]+)/s', $content, $match)) {
+        if (preg_match('/^\\s*(?P<value>\\-?[0-9\\.]+)/s', $content, $match)) {
             $value = $match['value'];
-            $offset += \strpos($content, $value) + \strlen($value);
+            $offset += strpos($content, $value) + \strlen($value);
             return new self($value);
         }
         return \false;

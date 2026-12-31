@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
-/** @internal */
 class Progress extends Meter
 {
     protected function makeSVG($type, $value, $max, $min, $optimum, $low, $high)

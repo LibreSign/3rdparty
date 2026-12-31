@@ -32,7 +32,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
  * Curves over y^2 = x^3 + a*x + b
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Prime extends Base
 {
@@ -79,7 +78,7 @@ class Prime extends Base
     /**
      * Sets the modulo
      */
-    public function setModulo(BigInteger $modulo) : void
+    public function setModulo(BigInteger $modulo): void
     {
         $this->modulo = $modulo;
         $this->factory = new PrimeField($modulo);
@@ -93,7 +92,7 @@ class Prime extends Base
     /**
      * Set coefficients a and b
      */
-    public function setCoefficients(BigInteger $a, BigInteger $b) : void
+    public function setCoefficients(BigInteger $a, BigInteger $b): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -104,7 +103,7 @@ class Prime extends Base
     /**
      * Set x and y coordinates for the base point
      */
-    public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y) : void
+    public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -116,7 +115,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    public function getBasePoint() : array
+    public function getBasePoint(): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -133,7 +132,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianAddPointMixedXY(array $p, array $q) : array
+    protected function jacobianAddPointMixedXY(array $p, array $q): array
     {
         [$u1, $s1] = $p;
         [$u2, $s2] = $q;
@@ -156,7 +155,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianAddPointMixedX(array $p, array $q) : array
+    protected function jacobianAddPointMixedX(array $p, array $q): array
     {
         [$u1, $s1, $z1] = $p;
         [$x2, $y2] = $q;
@@ -185,7 +184,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianAddPoint(array $p, array $q) : array
+    protected function jacobianAddPoint(array $p, array $q): array
     {
         [$x1, $y1, $z1] = $p;
         [$x2, $y2, $z2] = $q;
@@ -213,16 +212,16 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    public function addPoint(array $p, array $q) : array
+    public function addPoint(array $p, array $q): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p) || !\count($q)) {
-            if (\count($q)) {
+        if (!count($p) || !count($q)) {
+            if (count($q)) {
                 return $q;
             }
-            if (\count($p)) {
+            if (count($p)) {
                 return $p;
             }
             return [];
@@ -260,7 +259,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    protected function doublePointHelper(array $p) : array
+    protected function doublePointHelper(array $p): array
     {
         $numerator = $this->three->multiply($p[0])->multiply($p[0])->add($this->a);
         $denominator = $this->two->multiply($p[1]);
@@ -271,7 +270,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianDoublePoint(array $p) : array
+    protected function jacobianDoublePoint(array $p): array
     {
         [$x, $y, $z] = $p;
         $x2 = $x->multiply($x);
@@ -291,7 +290,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianDoublePointMixed(array $p) : array
+    protected function jacobianDoublePointMixed(array $p): array
     {
         [$x, $y] = $p;
         $x2 = $x->multiply($x);
@@ -309,12 +308,12 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    public function doublePoint(array $p) : array
+    public function doublePoint(array $p): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p)) {
+        if (!count($p)) {
             return [];
         }
         // use jacobian coordinates
@@ -330,9 +329,9 @@ class Prime extends Base
     /**
      * Returns the X coordinate and the derived Y coordinate
      */
-    public function derivePoint(string $m) : array
+    public function derivePoint(string $m): array
     {
-        $y = \ord(Strings::shift($m));
+        $y = ord(Strings::shift($m));
         $x = new BigInteger($m, 256);
         $xp = $this->convertInteger($x);
         $ypn = match ($y) {
@@ -356,7 +355,7 @@ class Prime extends Base
     /**
      * Tests whether or not the x / y values satisfy the equation
      */
-    public function verifyPoint(array $p) : bool
+    public function verifyPoint(array $p): bool
     {
         [$x, $y] = $p;
         $lhs = $y->multiply($y);
@@ -368,21 +367,21 @@ class Prime extends Base
     /**
      * Returns the modulo
      */
-    public function getModulo() : BigInteger
+    public function getModulo(): BigInteger
     {
         return $this->modulo;
     }
     /**
      * Returns the a coefficient
      */
-    public function getA() : PrimeInteger
+    public function getA(): PrimeInteger
     {
         return $this->a;
     }
     /**
      * Returns the a coefficient
      */
-    public function getB() : PrimeInteger
+    public function getB(): PrimeInteger
     {
         return $this->b;
     }
@@ -394,9 +393,9 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    public function multiplyAddPoints(array $points, array $scalars) : array
+    public function multiplyAddPoints(array $points, array $scalars): array
     {
-        $length = \count($points);
+        $length = count($points);
         foreach ($points as &$point) {
             $point = $this->convertToInternal($point);
         }
@@ -415,7 +414,7 @@ class Prime extends Base
             if ($wndWidth[$a] != 1 || $wndWidth[$b] != 1) {
                 $naf[$a] = $scalars[$a]->getNAF($wndWidth[$a]);
                 $naf[$b] = $scalars[$b]->getNAF($wndWidth[$b]);
-                $max = \max(\count($naf[$a]), \count($naf[$b]), $max);
+                $max = max(count($naf[$a]), count($naf[$b]), $max);
                 continue;
             }
             $comb = [
@@ -449,10 +448,10 @@ class Prime extends Base
                 3,
             ];
             $jsf = self::getJSFPoints($scalars[$a], $scalars[$b]);
-            $max = \max(\count($jsf[0]), $max);
+            $max = max(count($jsf[0]), $max);
             if ($max > 0) {
-                $naf[$a] = \array_fill(0, $max, 0);
-                $naf[$b] = \array_fill(0, $max, 0);
+                $naf[$a] = array_fill(0, $max, 0);
+                $naf[$b] = array_fill(0, $max, 0);
             } else {
                 $naf[$a] = [];
                 $naf[$b] = [];
@@ -511,7 +510,7 @@ class Prime extends Base
      *
      * @return list<array>
      */
-    private function getNAFPoints(array $point, int $wnd) : array
+    private function getNAFPoints(array $point, int $wnd): array
     {
         if (isset($point['naf'])) {
             return $point['naf'];
@@ -541,7 +540,7 @@ class Prime extends Base
      * Adapted from:
      * https://github.com/indutny/elliptic/blob/725bd91/lib/elliptic/utils.js#L96
      */
-    private static function getJSFPoints(PrimeInteger $k1, PrimeInteger $k2) : array
+    private static function getJSFPoints(PrimeInteger $k1, PrimeInteger $k2): array
     {
         static $three;
         $three ??= new BigInteger(3);
@@ -603,7 +602,7 @@ class Prime extends Base
      *
      * @return PrimeInteger[]
      */
-    public function convertToAffine(array $p) : array
+    public function convertToAffine(array $p): array
     {
         if (!isset($p[2])) {
             return $p;
@@ -619,7 +618,7 @@ class Prime extends Base
      * Preserves input coordinates and metadata, adding Z and a boolean 'fresh'
      * marker for affine input; the returned array is not field-integer-only.
      */
-    public function convertToInternal(array $p) : array
+    public function convertToInternal(array $p): array
     {
         if (isset($p[2])) {
             return $p;

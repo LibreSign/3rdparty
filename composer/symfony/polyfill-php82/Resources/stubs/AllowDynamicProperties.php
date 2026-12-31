@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor;
  * file that was distributed with this source code.
  */
 if (\PHP_VERSION_ID < 80200) {
-    /** @internal */
     #[\Attribute(\Attribute::TARGET_CLASS)]
     final class AllowDynamicProperties
     {
@@ -19,4 +18,5 @@ if (\PHP_VERSION_ID < 80200) {
         {
         }
     }
+    \class_alias('OCA\Libresign\Vendor\AllowDynamicProperties', 'AllowDynamicProperties', \false);
 }

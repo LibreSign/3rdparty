@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfSyntaxRea
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpRevisionState;
 /**
  * Evaluates each revision against its immediate predecessor.
- * @internal
  */
 final class DocMdpRevisionPolicy
 {
@@ -28,7 +27,7 @@ final class DocMdpRevisionPolicy
     /**
      * @param array<int, array{num:int,gen:int,value:string,entries:?array<string,string>,stream:?string,end:int}> $revision
      */
-    public function allowsRevision(PdfRevisionSnapshot $document, DocMdpRevisionState $state, int $revisionIndex, array $revision) : bool
+    public function allowsRevision(PdfRevisionSnapshot $document, DocMdpRevisionState $state, int $revisionIndex, array $revision): bool
     {
         $hasValidationData = \false;
         $timestamps = $state->timestampFieldsAvailableAt($revisionIndex);
@@ -51,7 +50,7 @@ final class DocMdpRevisionPolicy
      * @return bool|null null=violation, true=qualifying validation update,
      *                   false=allowed ancillary change
      */
-    private function validateRewrittenObject(PdfRevisionSnapshot $document, DocMdpRevisionState $state, int $revisionIndex, int $number, array $object, array $timestampFields) : ?bool
+    private function validateRewrittenObject(PdfRevisionSnapshot $document, DocMdpRevisionState $state, int $revisionIndex, int $number, array $object, array $timestampFields): ?bool
     {
         $old = $state->currentObjects[$number] ?? $document->signedObject($number);
         if ($old === null) {
@@ -75,7 +74,7 @@ final class DocMdpRevisionPolicy
     }
     /** @param array<string,string> $old
      *  @param array<string,string> $new */
-    private function qualifiesAsValidationUpdate(DocMdpRevisionState $state, int $revisionIndex, int $number, array $old, array $new) : ?bool
+    private function qualifiesAsValidationUpdate(DocMdpRevisionState $state, int $revisionIndex, int $number, array $old, array $new): ?bool
     {
         if ($number === $state->rootNumber) {
             return $this->checkCatalogValidationUpdate($state, $revisionIndex, $old, $new);
@@ -92,7 +91,7 @@ final class DocMdpRevisionPolicy
      * @param array<string,string> $old
      * @param array<string,string> $new
      */
-    private function checkCatalogValidationUpdate(DocMdpRevisionState $state, int $revisionIndex, array $old, array $new) : ?bool
+    private function checkCatalogValidationUpdate(DocMdpRevisionState $state, int $revisionIndex, array $old, array $new): ?bool
     {
         $dss = $new['/DSS'] ?? null;
         if ($state->dssReference !== null && $dss === null) {

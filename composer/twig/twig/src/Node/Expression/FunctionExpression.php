@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\NameDeprecation;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigFunction;
-/** @internal */
 class FunctionExpression extends CallExpression implements SupportDefinedTestInterface, CoercesChildrenToStringInterface
 {
     use SupportDefinedTestDeprecationTrait;
@@ -42,7 +41,7 @@ class FunctionExpression extends CallExpression implements SupportDefinedTestInt
         $this->deprecateAttribute('is_variadic', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('dynamic_name', new NameDeprecation('twig/twig', '3.12'));
     }
-    public function enableDefinedTest() : void
+    public function enableDefinedTest(): void
     {
         if ('constant' === $this->getAttribute('name')) {
             $this->definedTest = \true;
@@ -69,7 +68,7 @@ class FunctionExpression extends CallExpression implements SupportDefinedTestInt
         }
         $this->compileCallable($compiler);
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // a function may coerce its arguments to string (the host PHP code is opaque to Twig)
         return ['arguments'];

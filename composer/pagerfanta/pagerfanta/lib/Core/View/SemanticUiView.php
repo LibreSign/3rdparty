@@ -5,18 +5,17 @@ namespace OCA\Libresign\Vendor\Pagerfanta\View;
 
 use OCA\Libresign\Vendor\Pagerfanta\View\Template\SemanticUiTemplate;
 use OCA\Libresign\Vendor\Pagerfanta\View\Template\TemplateInterface;
-/** @internal */
 class SemanticUiView extends TemplateView
 {
-    protected function createDefaultTemplate() : TemplateInterface
+    protected function createDefaultTemplate(): TemplateInterface
     {
         return new SemanticUiTemplate();
     }
-    protected function getDefaultProximity() : int
+    protected function getDefaultProximity(): int
     {
         return 3;
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'semantic_ui';
     }

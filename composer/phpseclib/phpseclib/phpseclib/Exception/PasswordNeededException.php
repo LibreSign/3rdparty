@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * PasswordNeededException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class PasswordNeededException extends UnsupportedValueException
 {

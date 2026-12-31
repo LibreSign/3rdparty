@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
 
 /**
  * Indicates an absent or malformed packet length header
- * @internal
  */
 class InvalidPacketLengthException extends ConnectionClosedException
 {

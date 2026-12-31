@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Symfony\Component\Process\Exception\InvalidArgumentExce
  * This class contains static methods only and is not meant to be instantiated.
  *
  * @author Martin Hasoň <martin.hason@gmail.com>
- * @internal
  */
 class ProcessUtils
 {
@@ -35,7 +34,7 @@ class ProcessUtils
      *
      * @throws InvalidArgumentException In case the input is not valid
      */
-    public static function validateInput(string $caller, mixed $input) : mixed
+    public static function validateInput(string $caller, mixed $input): mixed
     {
         if (null !== $input) {
             if (\is_resource($input)) {

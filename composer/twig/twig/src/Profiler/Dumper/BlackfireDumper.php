@@ -13,16 +13,15 @@ namespace OCA\Libresign\Vendor\Twig\Profiler\Dumper;
 use OCA\Libresign\Vendor\Twig\Profiler\Profile;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class BlackfireDumper
 {
-    public function dump(Profile $profile) : string
+    public function dump(Profile $profile): string
     {
         $data = [];
         $this->dumpProfile('main()', $profile, $data);
         $this->dumpChildren('main()', $profile, $data);
-        $start = \sprintf('%f', \microtime(\true));
+        $start = \sprintf('%f', microtime(\true));
         $str = <<<EOF
 file-format: BlackfireProbe
 cost-dimensions: wt mu pmu
@@ -35,7 +34,7 @@ EOF;
         }
         return $str;
     }
-    private function dumpChildren(string $parent, Profile $profile, &$data) : void
+    private function dumpChildren(string $parent, Profile $profile, &$data): void
     {
         foreach ($profile as $p) {
             if ($p->isTemplate()) {
@@ -47,15 +46,15 @@ EOF;
             $this->dumpChildren($name, $p, $data);
         }
     }
-    private function dumpProfile(string $edge, Profile $profile, &$data) : void
+    private function dumpProfile(string $edge, Profile $profile, &$data): void
     {
         if (isset($data[$edge])) {
             ++$data[$edge]['ct'];
-            $data[$edge]['wt'] += \floor($profile->getDuration() * 1000000);
+            $data[$edge]['wt'] += floor($profile->getDuration() * 1000000);
             $data[$edge]['mu'] += $profile->getMemoryUsage();
             $data[$edge]['pmu'] += $profile->getPeakMemoryUsage();
         } else {
-            $data[$edge] = ['ct' => 1, 'wt' => \floor($profile->getDuration() * 1000000), 'mu' => $profile->getMemoryUsage(), 'pmu' => $profile->getPeakMemoryUsage()];
+            $data[$edge] = ['ct' => 1, 'wt' => floor($profile->getDuration() * 1000000), 'mu' => $profile->getMemoryUsage(), 'pmu' => $profile->getPeakMemoryUsage()];
         }
     }
 }

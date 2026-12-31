@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\StreamReader;
  *
  * This reader allows a very less overhead parsing of single entries of the cross-reference, because the main entries
  * are only read when needed and not in a single run.
- * @internal
  */
 class FixedReader extends AbstractReader implements ReaderInterface
 {

@@ -25,7 +25,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\LogicException;
  * reversed so documents without a value stay in the same position relative to the others.
  *
  * @implements CursorAdapterInterface<Result>
- * @internal
  */
 class ElasticaCursorAdapter implements CursorAdapterInterface
 {
@@ -50,7 +49,7 @@ class ElasticaCursorAdapter implements CursorAdapterInterface
             if (!\is_array($options)) {
                 $options = ['order' => $options];
             }
-            $order = \is_string($options['order'] ?? null) ? \strtolower($options['order']) : null;
+            $order = \is_string($options['order'] ?? null) ? strtolower($options['order']) : null;
             if ('asc' !== $order && 'desc' !== $order) {
                 throw new InvalidArgumentException(\sprintf('The order of the "%s" sort field must be "asc" or "desc".', $field));
             }
@@ -64,11 +63,11 @@ class ElasticaCursorAdapter implements CursorAdapterInterface
      * The results are in reverse sort order if the last slice was for a cursor with the previous direction. Will return
      * null if getSlice has not yet been called.
      */
-    public function getResultSet() : ?ResultSet
+    public function getResultSet(): ?ResultSet
     {
         return $this->resultSet;
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return \true;
     }
@@ -80,7 +79,7 @@ class ElasticaCursorAdapter implements CursorAdapterInterface
      * @throws InvalidCursorException if the cursor fields do not match the sort fields
      * @throws LogicException         if a document does not have valid sort values
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         $reverse = $cursor instanceof Cursor && Direction::Previous === $cursor->direction;
         $query = clone $this->query;
@@ -96,12 +95,12 @@ class ElasticaCursorAdapter implements CursorAdapterInterface
         $options = $this->options;
         unset($options['from'], $options['size']);
         $this->resultSet = $this->searchable->search($query, $options);
-        return CursorSlice::fromLookahead(\array_values($this->resultSet->getResults()), $limit, $cursor, $this->createCursor(...));
+        return CursorSlice::fromLookahead(array_values($this->resultSet->getResults()), $limit, $cursor, $this->createCursor(...));
     }
     /**
      * @return list<array<string, array<string, mixed>>>
      */
-    private function createSort(bool $reverse) : array
+    private function createSort(bool $reverse): array
     {
         $sort = [];
         foreach ($this->sortFields as $field => $options) {
@@ -122,13 +121,13 @@ class ElasticaCursorAdapter implements CursorAdapterInterface
      *
      * @throws InvalidCursorException if the cursor fields do not match the sort fields
      */
-    private function createSearchAfter(Cursor $cursor) : array
+    private function createSearchAfter(Cursor $cursor): array
     {
-        if (\count($cursor->fields) !== \count($this->sortFields) || [] !== \array_diff_key($this->sortFields, $cursor->fields)) {
-            throw new InvalidCursorException(\sprintf('The cursor fields must match the sort fields "%s".', \implode('", "', \array_keys($this->sortFields))));
+        if (\count($cursor->fields) !== \count($this->sortFields) || [] !== array_diff_key($this->sortFields, $cursor->fields)) {
+            throw new InvalidCursorException(\sprintf('The cursor fields must match the sort fields "%s".', implode('", "', array_keys($this->sortFields))));
         }
         $searchAfter = [];
-        foreach (\array_keys($this->sortFields) as $field) {
+        foreach (array_keys($this->sortFields) as $field) {
             $searchAfter[] = $cursor->fields[$field];
         }
         return $searchAfter;
@@ -136,17 +135,17 @@ class ElasticaCursorAdapter implements CursorAdapterInterface
     /**
      * @throws LogicException if the document does not have a scalar or null sort value for each sort field
      */
-    private function createCursor(Result $result, Direction $direction) : Cursor
+    private function createCursor(Result $result, Direction $direction): Cursor
     {
         $sort = $result->getHit()['sort'] ?? null;
         if (!\is_array($sort) || \count($sort) !== \count($this->sortFields)) {
             throw new LogicException(\sprintf('The "%s" document must have a sort value for each sort field.', $result->getId()));
         }
         $fields = [];
-        foreach (\array_keys($this->sortFields) as $index => $field) {
+        foreach (array_keys($this->sortFields) as $index => $field) {
             $value = $sort[$index] ?? null;
             if (null !== $value && !\is_scalar($value)) {
-                throw new LogicException(\sprintf('The sort value for the "%s" field of the "%s" document must be a scalar or null, "%s" given.', $field, $result->getId(), \get_debug_type($value)));
+                throw new LogicException(\sprintf('The sort value for the "%s" field of the "%s" document must be a scalar or null, "%s" given.', $field, $result->getId(), get_debug_type($value)));
             }
             $fields[$field] = $value;
         }

@@ -38,7 +38,6 @@ use OCA\Libresign\Vendor\Twig\TokenParser\TokenParserInterface;
 use OCA\Libresign\Vendor\Twig\Util\ReflectionCallable;
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class Parser
 {
@@ -66,11 +65,11 @@ class Parser
     {
         $this->parsers = $env->getExpressionParsers();
     }
-    public function getEnvironment() : Environment
+    public function getEnvironment(): Environment
     {
         return $this->env;
     }
-    public function getVarName() : string
+    public function getVarName(): string
     {
         trigger_deprecation('twig/twig', '3.15', 'The "%s()" method is deprecated.', __METHOD__);
         return \sprintf('__internal_parse_%d', $this->varNameSalt++);
@@ -78,7 +77,7 @@ class Parser
     /**
      * @throws SyntaxError
      */
-    public function parse(TokenStream $stream, $test = null, bool $dropNeedle = \false) : ModuleNode
+    public function parse(TokenStream $stream, $test = null, bool $dropNeedle = \false): ModuleNode
     {
         $embeddedTemplateParent = $this->embeddedTemplateParent;
         $this->embeddedTemplateParent = null;
@@ -86,7 +85,7 @@ class Parser
         if (!$this->stack) {
             $this->lastEmbedIndex = 0;
         }
-        $vars = \get_object_vars($this);
+        $vars = get_object_vars($this);
         unset($vars['stack'], $vars['env'], $vars['handlers'], $vars['visitors'], $vars['expressionParser'], $vars['reservedMacroNames'], $vars['lastEmbedIndex'], $vars['varNameSalt']);
         $this->stack[] = $vars;
         // templates embedded in the current one are parsed from the same stream and keep the enclosing autoescape strategy
@@ -128,7 +127,7 @@ class Parser
         }
         $node = new ModuleNode(new BodyNode([$body]), $this->parent, $this->blocks ? new Nodes($this->blocks) : new EmptyNode(), new MacrosNode($this->macros), $this->traits ? new Nodes($this->traits) : new EmptyNode(), $this->embeddedTemplates ? new Nodes($this->embeddedTemplates) : new EmptyNode(), $stream->getSourceContext());
         if ($this->autoescapeStack) {
-            $node->setAttribute('autoescape', \end($this->autoescapeStack));
+            $node->setAttribute('autoescape', end($this->autoescapeStack));
         }
         $traverser = new NodeTraverser($this->env, $this->visitors);
         /**
@@ -136,7 +135,7 @@ class Parser
          */
         $node = $traverser->traverse($node);
         // restore previous stack so previous parse() call can resume working
-        foreach (\array_pop($this->stack) as $key => $val) {
+        foreach (array_pop($this->stack) as $key => $val) {
             $this->{$key} = $val;
         }
         return $node;
@@ -144,7 +143,7 @@ class Parser
     /**
      * @internal
      */
-    public function parseEmbeddedTemplate(TokenStream $stream, AbstractExpression $parent, callable $test) : ModuleNode
+    public function parseEmbeddedTemplate(TokenStream $stream, AbstractExpression $parent, callable $test): ModuleNode
     {
         $previousEmbeddedTemplateParent = $this->embeddedTemplateParent;
         $this->embeddedTemplateParent = $parent;
@@ -159,25 +158,25 @@ class Parser
      *
      * @internal
      */
-    public function pushAutoescapeStrategy($strategy) : void
+    public function pushAutoescapeStrategy($strategy): void
     {
         $this->autoescapeStack[] = $strategy;
     }
     /**
      * @internal
      */
-    public function popAutoescapeStrategy() : void
+    public function popAutoescapeStrategy(): void
     {
-        \array_pop($this->autoescapeStack);
+        array_pop($this->autoescapeStack);
     }
-    public function shouldIgnoreUnknownTwigCallables() : bool
+    public function shouldIgnoreUnknownTwigCallables(): bool
     {
         return $this->ignoreUnknownTwigCallables;
     }
     /**
      * Parses a discarded part of the template: what it registers (parent, blocks, macros, ...) is discarded as well.
      */
-    public function subparseIgnoreUnknownTwigCallables($test, bool $dropNeedle = \false) : void
+    public function subparseIgnoreUnknownTwigCallables($test, bool $dropNeedle = \false): void
     {
         $previous = $this->ignoreUnknownTwigCallables;
         $state = [$this->parent, $this->blocks, $this->documentationTargets, $this->macros, $this->importedSymbols, $this->traits, $this->embeddedTemplates];
@@ -192,7 +191,7 @@ class Parser
     /**
      * @throws SyntaxError
      */
-    public function subparse($test, bool $dropNeedle = \false) : Node
+    public function subparse($test, bool $dropNeedle = \false): Node
     {
         $lineno = $this->getCurrentToken()->getLine();
         $rv = [];
@@ -225,7 +224,7 @@ class Parser
                         }
                         return new Nodes($rv, $lineno);
                     }
-                    if (!($subparser = $this->env->getTokenParser($token->getValue()))) {
+                    if (!$subparser = $this->env->getTokenParser($token->getValue())) {
                         if (null !== $test) {
                             $e = new SyntaxError(\sprintf('Unexpected "%s" tag', $token->getValue()), $token->getLine(), $this->stream->getSourceContext());
                             $callable = (new ReflectionCallable(new TwigTest('decision', $test)))->getCallable();
@@ -234,7 +233,7 @@ class Parser
                             }
                         } else {
                             $e = new SyntaxError(\sprintf('Unknown "%s" tag.', $token->getValue()), $token->getLine(), $this->stream->getSourceContext());
-                            $e->addSuggestions($token->getValue(), \array_keys($this->env->getTokenParsers()));
+                            $e->addSuggestions($token->getValue(), array_keys($this->env->getTokenParsers()));
                         }
                         throw $e;
                     }
@@ -246,7 +245,7 @@ class Parser
                         $node = $subparser->parse($token);
                         $documentationTarget = $this->documentationTargets[$documentationTargetIndex];
                     } finally {
-                        \array_pop($this->documentationTargets);
+                        array_pop($this->documentationTargets);
                     }
                     if (!$node) {
                         trigger_deprecation('twig/twig', '3.12', 'Returning "null" from "%s" is deprecated and forbidden by "TokenParserInterface".', $subparser::class);
@@ -268,7 +267,7 @@ class Parser
         }
         return new Nodes($rv, $lineno);
     }
-    public function getBlockStack() : array
+    public function getBlockStack(): array
     {
         trigger_deprecation('twig/twig', '3.12', 'Method "%s()" is deprecated.', __METHOD__);
         return $this->blockStack;
@@ -280,42 +279,42 @@ class Parser
     {
         return $this->blockStack[\count($this->blockStack) - 1] ?? null;
     }
-    public function popBlockStack() : void
+    public function popBlockStack(): void
     {
-        \array_pop($this->blockStack);
+        array_pop($this->blockStack);
     }
-    public function pushBlockStack($name) : void
+    public function pushBlockStack($name): void
     {
         $this->blockStack[] = $name;
     }
-    public function hasBlock(string $name) : bool
+    public function hasBlock(string $name): bool
     {
         trigger_deprecation('twig/twig', '3.12', 'Method "%s()" is deprecated.', __METHOD__);
         return isset($this->blocks[$name]);
     }
-    public function getBlock(string $name) : Node
+    public function getBlock(string $name): Node
     {
         trigger_deprecation('twig/twig', '3.12', 'Method "%s()" is deprecated.', __METHOD__);
         return $this->blocks[$name];
     }
-    public function setBlock(string $name, BlockNode $value) : void
+    public function setBlock(string $name, BlockNode $value): void
     {
         if (isset($this->blocks[$name])) {
             throw new SyntaxError(\sprintf("The block '%s' has already been defined line %d.", $name, $this->blocks[$name]->getTemplateLine()), $this->getCurrentToken()->getLine(), $this->blocks[$name]->getSourceContext());
         }
         if ($this->autoescapeStack) {
-            $value->setAttribute('autoescape', \end($this->autoescapeStack));
+            $value->setAttribute('autoescape', end($this->autoescapeStack));
         }
         $this->blocks[$name] = new BodyNode([$value], [], $value->getTemplateLine());
     }
-    public function hasMacro(string $name) : bool
+    public function hasMacro(string $name): bool
     {
         trigger_deprecation('twig/twig', '3.12', 'Method "%s()" is deprecated.', __METHOD__);
         return isset($this->macros[$name]);
     }
-    public function setDocumentationTarget(Node $node) : void
+    public function setDocumentationTarget(Node $node): void
     {
-        if (null === ($index = \array_key_last($this->documentationTargets))) {
+        if (null === $index = array_key_last($this->documentationTargets)) {
             throw new \LogicException('A documentation target can only be set while parsing a tag.');
         }
         if (null !== $this->documentationTargets[$index]) {
@@ -323,21 +322,21 @@ class Parser
         }
         $this->documentationTargets[$index] = $node;
     }
-    public function setMacro(string $name, MacroNode $node) : void
+    public function setMacro(string $name, MacroNode $node): void
     {
         if (isset($this->macros[$name])) {
             trigger_deprecation('twig/twig', '3.29', 'Defining the macro "%s" more than once in "%s" is deprecated and will throw a SyntaxError in Twig 4.0 (previous definition at line %d, new definition at line %d). The last definition is used in Twig 3.', $name, $this->stream->getSourceContext()->getName(), $this->macros[$name]->getTemplateLine(), $node->getTemplateLine());
         }
         if ($this->autoescapeStack) {
-            $node->setAttribute('autoescape', \end($this->autoescapeStack));
+            $node->setAttribute('autoescape', end($this->autoescapeStack));
         }
         $this->macros[$name] = $node;
     }
-    public function addTrait($trait) : void
+    public function addTrait($trait): void
     {
         $this->traits[] = $trait;
     }
-    public function hasTraits() : bool
+    public function hasTraits(): bool
     {
         trigger_deprecation('twig/twig', '3.12', 'Method "%s()" is deprecated.', __METHOD__);
         return \count($this->traits) > 0;
@@ -350,7 +349,7 @@ class Parser
         $template->setIndex(++$this->lastEmbedIndex);
         $this->embeddedTemplates[] = $template;
     }
-    public function addImportedSymbol(string $type, string $alias, ?string $name = null, AbstractExpression|AssignMacroVariable|null $internalRef = null) : void
+    public function addImportedSymbol(string $type, string $alias, ?string $name = null, AbstractExpression|AssignMacroVariable|null $internalRef = null): void
     {
         if ($internalRef && !$internalRef instanceof AssignMacroVariable) {
             trigger_deprecation('twig/twig', '3.15', 'Not passing a "%s" instance as an internal reference is deprecated ("%s" given).', __METHOD__, AssignMacroVariable::class, $internalRef::class);
@@ -366,22 +365,22 @@ class Parser
         // if the symbol does not exist in the current scope (0), try in the main/global scope (last index)
         return $this->importedSymbols[0][$type][$alias] ?? $this->importedSymbols[\count($this->importedSymbols) - 1][$type][$alias] ?? null;
     }
-    public function isMainScope() : bool
+    public function isMainScope(): bool
     {
         return 1 === \count($this->importedSymbols);
     }
-    public function pushLocalScope() : void
+    public function pushLocalScope(): void
     {
-        \array_unshift($this->importedSymbols, []);
+        array_unshift($this->importedSymbols, []);
     }
-    public function popLocalScope() : void
+    public function popLocalScope(): void
     {
-        \array_shift($this->importedSymbols);
+        array_shift($this->importedSymbols);
     }
     /**
      * @deprecated since Twig 3.21
      */
-    public function getExpressionParser() : ExpressionParser
+    public function getExpressionParser(): ExpressionParser
     {
         trigger_deprecation('twig/twig', '3.21', 'Method "%s()" is deprecated, use "parseExpression()" instead.', __METHOD__);
         if (null === $this->expressionParser) {
@@ -389,10 +388,10 @@ class Parser
         }
         return $this->expressionParser;
     }
-    public function parseExpression(int $precedence = 0) : AbstractExpression
+    public function parseExpression(int $precedence = 0): AbstractExpression
     {
         $token = $this->getCurrentToken();
-        if ($token->test(Token::OPERATOR_TYPE) && ($ep = $this->parsers->getByName(PrefixExpressionParserInterface::class, $token->getValue()))) {
+        if ($token->test(Token::OPERATOR_TYPE) && $ep = $this->parsers->getByName(PrefixExpressionParserInterface::class, $token->getValue())) {
             $this->getStream()->next();
             $expr = $ep->parse($this, $token);
             $this->checkPrecedenceDeprecations($ep, $expr);
@@ -408,7 +407,7 @@ class Parser
         }
         return $expr;
     }
-    public function getParent() : ?Node
+    public function getParent(): ?Node
     {
         trigger_deprecation('twig/twig', '3.12', 'Method "%s()" is deprecated.', __METHOD__);
         return $this->parent;
@@ -420,7 +419,7 @@ class Parser
     {
         return $this->parent || 0 < \count($this->traits);
     }
-    public function setParent(?Node $parent, bool $throwOnMultiple = \true) : void
+    public function setParent(?Node $parent, bool $throwOnMultiple = \true): void
     {
         if (null === $parent) {
             trigger_deprecation('twig/twig', '3.12', 'Passing "null" to "%s()" is deprecated.', __METHOD__);
@@ -436,15 +435,15 @@ class Parser
         }
         $this->parent = $parent;
     }
-    public function getStream() : TokenStream
+    public function getStream(): TokenStream
     {
         return $this->stream;
     }
-    public function getCurrentToken() : Token
+    public function getCurrentToken(): Token
     {
         return $this->stream->getCurrent();
     }
-    public function getFunction(string $name, int $line) : TwigFunction
+    public function getFunction(string $name, int $line): TwigFunction
     {
         try {
             $function = $this->env->getFunction($name);
@@ -459,7 +458,7 @@ class Parser
                 return new TwigFunction($name, static fn() => '');
             }
             $e = new SyntaxError(\sprintf('Unknown "%s" function.', $name), $line, $this->stream->getSourceContext());
-            $e->addSuggestions($name, \array_keys($this->env->getFunctions()));
+            $e->addSuggestions($name, array_keys($this->env->getFunctions()));
             throw $e;
         }
         if ($function->isDeprecated()) {
@@ -468,7 +467,7 @@ class Parser
         }
         return $function;
     }
-    public function getFilter(string $name, int $line) : TwigFilter
+    public function getFilter(string $name, int $line): TwigFilter
     {
         try {
             $filter = $this->env->getFilter($name);
@@ -483,7 +482,7 @@ class Parser
                 return new TwigFilter($name, static fn() => '');
             }
             $e = new SyntaxError(\sprintf('Unknown "%s" filter.', $name), $line, $this->stream->getSourceContext());
-            $e->addSuggestions($name, \array_keys($this->env->getFilters()));
+            $e->addSuggestions($name, array_keys($this->env->getFilters()));
             throw $e;
         }
         if ($filter->isDeprecated()) {
@@ -492,7 +491,7 @@ class Parser
         }
         return $filter;
     }
-    public function getTest(int $line) : TwigTest
+    public function getTest(int $line): TwigTest
     {
         $name = $this->stream->expect(Token::NAME_TYPE)->getValue();
         if ($this->stream->test(Token::NAME_TYPE)) {
@@ -522,7 +521,7 @@ class Parser
                 return new TwigTest($name, static fn() => '');
             }
             $e = new SyntaxError(\sprintf('Unknown "%s" test.', $name), $line, $this->stream->getSourceContext());
-            $e->addSuggestions($name, \array_keys($this->env->getTests()));
+            $e->addSuggestions($name, array_keys($this->env->getTests()));
             throw $e;
         }
         if ($test->isDeprecated()) {
@@ -531,7 +530,7 @@ class Parser
         }
         return $test;
     }
-    private function cleanupBodyForChildTemplates(Node $body) : Node
+    private function cleanupBodyForChildTemplates(Node $body): Node
     {
         if ($body instanceof BlockReferenceNode) {
             return new EmptyNode();
@@ -557,7 +556,7 @@ class Parser
         }
         return $body;
     }
-    private function suppressNestedBlankTextNodes(Node $node) : void
+    private function suppressNestedBlankTextNodes(Node $node): void
     {
         if ($node instanceof NodeCaptureInterface || $node instanceof BlockReferenceNode) {
             return;
@@ -570,7 +569,7 @@ class Parser
             }
         }
     }
-    private function checkPrecedenceDeprecations(ExpressionParserInterface $expressionParser, AbstractExpression $expr) : void
+    private function checkPrecedenceDeprecations(ExpressionParserInterface $expressionParser, AbstractExpression $expr): void
     {
         $this->expressionRefs[$expr] = $expressionParser;
         $precedenceChanges = $this->parsers->getPrecedenceChanges();

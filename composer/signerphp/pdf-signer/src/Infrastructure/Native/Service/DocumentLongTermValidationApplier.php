@@ -14,13 +14,12 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\PdfS
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\SignatureCertificateCollectorInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Contract\SignatureRevocationEvidenceCollectorInterface;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\ExtractedPdfSignature;
-/** @internal */
 final readonly class DocumentLongTermValidationApplier implements LongTermValidationApplierInterface
 {
     public function __construct(private PdfDocumentPreparer $documentPreparer = new PdfDocumentPreparer(), private XrefContentResolver $xrefContentResolver = new XrefContentResolver(), private TrailerObjectResolver $trailerObjectResolver = new TrailerObjectResolver(), private PdfSignatureExtractorInterface $signatureExtractor = new PdfSignatureExtractor(), private SignatureCertificateCollectorInterface $certificateCollector = new OpenSslCmsCertificateCollector(), private SignatureRevocationEvidenceCollectorInterface $revocationCollector = new OpenSslRevocationEvidenceCollector())
     {
     }
-    public function apply(string $signedPdfContent) : string
+    public function apply(string $signedPdfContent): string
     {
         $signatures = $this->signatureExtractor->extract($signedPdfContent);
         if ($signatures === []) {
@@ -42,7 +41,7 @@ final readonly class DocumentLongTermValidationApplier implements LongTermValida
             $signatureOcspRefs = [];
             $signatureCrlRefs = [];
             foreach ($signatureChain as $certIndex => $certDer) {
-                $certHash = \hash('sha256', $certDer);
+                $certHash = hash('sha256', $certDer);
                 if (!isset($certRefMap[$certHash])) {
                     $certObject = $pdfDocument->createObject([
                         'Type' => '/EmbeddedFile',
@@ -55,7 +54,7 @@ final readonly class DocumentLongTermValidationApplier implements LongTermValida
                 $signatureCertRefs[] = $certRefMap[$certHash];
                 $revocation = $revocationsByCert[$certIndex] ?? ['ocsp' => [], 'crl' => []];
                 foreach ($revocation['ocsp'] as $ocspDer) {
-                    $ocspHash = \hash('sha256', $ocspDer);
+                    $ocspHash = hash('sha256', $ocspDer);
                     if (!isset($ocspRefMap[$ocspHash])) {
                         $ocspObject = $pdfDocument->createObject([
                             'Type' => '/EmbeddedFile',
@@ -68,7 +67,7 @@ final readonly class DocumentLongTermValidationApplier implements LongTermValida
                     $signatureOcspRefs[] = $ocspRefMap[$ocspHash];
                 }
                 foreach ($revocation['crl'] as $crlDer) {
-                    $crlHash = \hash('sha256', $crlDer);
+                    $crlHash = hash('sha256', $crlDer);
                     if (!isset($crlRefMap[$crlHash])) {
                         $crlObject = $pdfDocument->createObject([
                             'Type' => '/EmbeddedFile',
@@ -86,7 +85,7 @@ final readonly class DocumentLongTermValidationApplier implements LongTermValida
         if ($certRefMap === []) {
             return $signedPdfContent;
         }
-        $dssObject = $pdfDocument->createObject(['Type' => '/DSS', 'Certs' => new PDFValueList(\array_values($certRefMap)), 'OCSPs' => new PDFValueList(\array_values($ocspRefMap)), 'CRLs' => new PDFValueList(\array_values($crlRefMap)), 'VRI' => new PDFValueObject($vriEntries)]);
+        $dssObject = $pdfDocument->createObject(['Type' => '/DSS', 'Certs' => new PDFValueList(array_values($certRefMap)), 'OCSPs' => new PDFValueList(array_values($ocspRefMap)), 'CRLs' => new PDFValueList(array_values($crlRefMap)), 'VRI' => new PDFValueObject($vriEntries)]);
         $rootObject['DSS'] = new PDFValueReference($dssObject->getOid());
         $pdfDocument->addObject($rootObject);
         [$docToXref, $objectOffsets] = Xref::new()->withPdfDocument($pdfDocument)->generateContentToXref();
@@ -98,25 +97,25 @@ final readonly class DocumentLongTermValidationApplier implements LongTermValida
      * @param  array<int, PDFValueReference>  $refs
      * @return array<int, PDFValueReference>
      */
-    private function dedupeRefs(array $refs) : array
+    private function dedupeRefs(array $refs): array
     {
         $map = [];
         foreach ($refs as $ref) {
             $oid = $ref->asObjectReferenceOrNull();
-            if ($oid === null || \is_array($oid)) {
+            if ($oid === null || is_array($oid)) {
                 continue;
             }
             $map[$oid] = $ref;
         }
-        return \array_values($map);
+        return array_values($map);
     }
-    private function signatureVriKey(ExtractedPdfSignature $signature) : string
+    private function signatureVriKey(ExtractedPdfSignature $signature): string
     {
-        $hex = \strtoupper(\trim($signature->signatureHex));
-        $hex = \preg_replace('/(?:00)+$/', '', $hex) ?? $hex;
+        $hex = strtoupper(trim($signature->signatureHex));
+        $hex = preg_replace('/(?:00)+$/', '', $hex) ?? $hex;
         if ($hex === '') {
-            return 'SIG' . \strtoupper(\hash('sha1', (string) $signature->index));
+            return 'SIG' . strtoupper(hash('sha1', (string) $signature->index));
         }
-        return \strtoupper(\hash('sha1', $hex));
+        return strtoupper(hash('sha1', $hex));
     }
 }

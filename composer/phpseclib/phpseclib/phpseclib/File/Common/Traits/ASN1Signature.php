@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types\OID;
  * Used by X509, CSR and CRL
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait ASN1Signature
 {
@@ -39,11 +38,14 @@ trait ASN1Signature
      *
      * @throws UnsupportedAlgorithmException if the algorithm is unsupported
      */
-    private static function identifySignatureAlgorithmHelper(#[\SensitiveParameter] PrivateKey $key) : array
+    private static function identifySignatureAlgorithmHelper(
+        #[\SensitiveParameter]
+        PrivateKey $key
+    ): array
     {
         $key = $key->getPublicKey();
         /** @var AsymmetricKey&PublicKey $key standard keys expose an AsymmetricKey as public key; anything else is rejected below */
-        $hash = \str_replace('-', '/', (string) $key->getHash());
+        $hash = str_replace('-', '/', (string) $key->getHash());
         if ($key instanceof RSA) {
             if ($key->getPadding() & RSA::SIGNATURE_PSS) {
                 $r = PSS::load($key->toString('PSS'));
@@ -52,7 +54,7 @@ trait ASN1Signature
             switch ($hash) {
                 case 'sha512/224':
                 case 'sha512/256':
-                    $hash = \str_replace('/', '-', $hash);
+                    $hash = str_replace('/', '-', $hash);
                 // no break
                 case 'md2':
                 case 'md5':
@@ -86,7 +88,7 @@ trait ASN1Signature
                 case 'sha256':
                 case 'sha384':
                 case 'sha512':
-                    return ['algorithm' => 'ecdsa-with-' . \strtoupper($hash)];
+                    return ['algorithm' => 'ecdsa-with-' . strtoupper($hash)];
             }
             throw new UnsupportedAlgorithmException('The only supported hash algorithms for EC are: sha1, sha224, sha256, sha384, sha512');
         }
@@ -109,8 +111,8 @@ trait ASN1Signature
                 case 'sha512WithRSAEncryption':
                 case 'sha512-224WithRSAEncryption':
                 case 'sha512-256WithRSAEncryption':
-                    $hash = \preg_replace('#WithRSAEncryption$#', '', $signatureAlgorithm);
-                    $hash = \str_replace('-', '/', $hash);
+                    $hash = preg_replace('#WithRSAEncryption$#', '', $signatureAlgorithm);
+                    $hash = str_replace('-', '/', $hash);
                     $key = $key->withHash($hash)->withPadding(RSA::SIGNATURE_PKCS1);
                     break;
                 default:
@@ -119,7 +121,7 @@ trait ASN1Signature
         }
         if ($key instanceof DSA) {
             $key = match ($signatureAlgorithm) {
-                'id-dsa-with-sha1', 'id-dsa-with-sha224', 'id-dsa-with-sha256' => $key->withHash(\preg_replace('#^id-dsa-with-#', '', \strtolower($signatureAlgorithm))),
+                'id-dsa-with-sha1', 'id-dsa-with-sha224', 'id-dsa-with-sha256' => $key->withHash(preg_replace('#^id-dsa-with-#', '', strtolower($signatureAlgorithm))),
                 default => throw new UnsupportedAlgorithmException('Signature algorithm unsupported'),
             };
         }
@@ -133,12 +135,12 @@ trait ASN1Signature
                 case 'ecdsa-with-SHA256':
                 case 'ecdsa-with-SHA384':
                 case 'ecdsa-with-SHA512':
-                    $key = $key->withHash(\preg_replace('#^ecdsa-with-#', '', \strtolower($signatureAlgorithm)));
+                    $key = $key->withHash(preg_replace('#^ecdsa-with-#', '', strtolower($signatureAlgorithm)));
                     break;
                 default:
                     throw new UnsupportedAlgorithmException('Signature algorithm unsupported');
             }
         }
-        return $key->verify($signatureSubject, \substr("{$signature}", 1));
+        return $key->verify($signatureSubject, substr("{$signature}", 1));
     }
 }

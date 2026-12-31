@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\C
  * Extracts CMS SignerInfo metadata (digest algorithm, signature algorithm,
  * and authenticated-attribute signing time) from a PKCS#7/CMS DER blob.
  * Names and the time format follow what `openssl cms -print` showed before parsing became native.
- * @internal
  */
 final class OpenSslCmsSignerInfoInspector
 {
@@ -27,7 +26,7 @@ final class OpenSslCmsSignerInfoInspector
     /**
      * @return array{digest_algorithm:string|null,signature_algorithm:string|null,cms_signing_time:string|null}
      */
-    public function inspect(string $signatureHex) : array
+    public function inspect(string $signatureHex): array
     {
         $empty = ['digest_algorithm' => null, 'signature_algorithm' => null, 'cms_signing_time' => null];
         try {
@@ -43,17 +42,17 @@ final class OpenSslCmsSignerInfoInspector
     /**
      * UTCTime (YYMMDDhhmmssZ) or GeneralizedTime (YYYYMMDDhhmmss[.f]Z) as "May  6 18:56:01 2026 GMT".
      */
-    private function signingTime(?Asn1Node $time) : ?string
+    private function signingTime(?Asn1Node $time): ?string
     {
         if ($time === null) {
             return null;
         }
         $pattern = match ($time->tag) {
-            0x17 => '/\\A(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})()Z\\z/',
-            0x18 => '/\\A(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\.\\d+)?Z\\z/',
+            0x17 => '/\A(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})()Z\z/',
+            0x18 => '/\A(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\.\d+)?Z\z/',
             default => null,
         };
-        if ($pattern === null || \preg_match($pattern, $time->content, $m) !== 1) {
+        if ($pattern === null || preg_match($pattern, $time->content, $m) !== 1) {
             return null;
         }
         $year = (int) $m[1];
@@ -62,10 +61,10 @@ final class OpenSslCmsSignerInfoInspector
         }
         $month = (int) $m[2];
         // Impossible dates and times (Feb 30, 24:00, ...) are not a signing time; 60 seconds allows a leap second.
-        if (!\checkdate($month, (int) $m[3], $year) || (int) $m[4] > 23 || (int) $m[5] > 59 || (int) $m[6] > 60) {
+        if (!checkdate($month, (int) $m[3], $year) || (int) $m[4] > 23 || (int) $m[5] > 59 || (int) $m[6] > 60) {
             return null;
         }
         $months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return \sprintf('%s %2d %s:%s:%s%s %d GMT', $months[$month - 1], (int) $m[3], $m[4], $m[5], $m[6], $m[7] ?? '', $year);
+        return sprintf('%s %2d %s:%s:%s%s %d GMT', $months[$month - 1], (int) $m[3], $m[4], $m[5], $m[6], $m[7] ?? '', $year);
     }
 }

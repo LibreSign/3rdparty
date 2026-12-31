@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnsupportedAlgorithmException;
  * Fingerprint Trait for Private Keys
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait Fingerprint
 {
@@ -33,17 +32,17 @@ trait Fingerprint
      * @param string $algorithm The hashing algorithm to be used. Valid options are 'md5' and 'sha256'. False is returned
      * for invalid values.
      */
-    public function getFingerprint(string $algorithm = 'md5') : string
+    public function getFingerprint(string $algorithm = 'md5'): string
     {
         self::validatePlugin('Keys', 'OpenSSH', 'savePublicKey');
         $key = $this->toString('OpenSSH', ['binary' => \true]);
         switch ($algorithm) {
             case 'sha256':
                 $hash = new Hash('sha256');
-                $base = \base64_encode($hash->hash($key));
-                return \substr($base, 0, \strlen($base) - 1);
+                $base = base64_encode($hash->hash($key));
+                return substr($base, 0, strlen($base) - 1);
             case 'md5':
-                return \substr(\chunk_split(\md5($key), 2, ':'), 0, -1);
+                return substr(chunk_split(md5($key), 2, ':'), 0, -1);
             default:
                 throw new UnsupportedAlgorithmException('The only two supported fingerprinting algorithms are sha256 and md5');
         }

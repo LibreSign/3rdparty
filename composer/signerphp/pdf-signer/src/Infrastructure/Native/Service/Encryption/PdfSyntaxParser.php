@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\ProtectionProcessE
  *
  * Unlike a general purpose parser it keeps every token needed to write the object back
  * and decodes strings to raw bytes, which is what the encryption step needs.
- * @internal
  */
 final class PdfSyntaxParser
 {
@@ -22,22 +21,22 @@ final class PdfSyntaxParser
     private int $depth = 0;
     public function __construct(private readonly string $data, private int $position = 0)
     {
-        $this->length = \strlen($data);
+        $this->length = strlen($data);
     }
-    public function position() : int
+    public function position(): int
     {
         return $this->position;
     }
-    public function skipWhitespaceAndComments() : void
+    public function skipWhitespaceAndComments(): void
     {
         while ($this->position < $this->length) {
             $char = $this->data[$this->position];
-            if (\str_contains(self::WHITESPACE, $char)) {
+            if (str_contains(self::WHITESPACE, $char)) {
                 $this->position++;
                 continue;
             }
             if ($char === '%') {
-                $this->position += \strcspn($this->data, "\r\n", $this->position);
+                $this->position += strcspn($this->data, "\r\n", $this->position);
                 continue;
             }
             break;
@@ -46,14 +45,14 @@ final class PdfSyntaxParser
     /**
      * Reads the next regular token (number or keyword), or returns null when the next token is a delimiter or EOF.
      */
-    public function readKeyword() : ?string
+    public function readKeyword(): ?string
     {
         $this->skipWhitespaceAndComments();
         $token = $this->regularTokenAt($this->position);
         if ($token === '') {
             return null;
         }
-        $this->position += \strlen($token);
+        $this->position += strlen($token);
         return $token;
     }
     /**
@@ -61,25 +60,25 @@ final class PdfSyntaxParser
      *
      * @return array{0: int, 1: int}|null
      */
-    public function readObjectHeader() : ?array
+    public function readObjectHeader(): ?array
     {
         $start = $this->position;
         $objectNumber = $this->readKeyword();
         $generation = $this->readKeyword();
         $keyword = $this->readKeyword();
-        if ($objectNumber === null || $generation === null || $keyword !== 'obj' || !\ctype_digit($objectNumber) || !\ctype_digit($generation)) {
+        if ($objectNumber === null || $generation === null || $keyword !== 'obj' || !ctype_digit($objectNumber) || !ctype_digit($generation)) {
             $this->position = $start;
             return null;
         }
         return [(int) $objectNumber, (int) $generation];
     }
-    public function parseValue() : PdfNode
+    public function parseValue(): PdfNode
     {
         $this->skipWhitespaceAndComments();
         if ($this->position >= $this->length) {
             throw new ProtectionProcessException('Unexpected end of PDF data while parsing an object.');
         }
-        if (\substr($this->data, $this->position, 2) === '<<') {
+        if (substr($this->data, $this->position, 2) === '<<') {
             return $this->parseDictionary();
         }
         $char = $this->data[$this->position];
@@ -89,16 +88,16 @@ final class PdfSyntaxParser
             '<' => new PdfStringNode($this->parseHexString()),
             '/' => new PdfRawNode($this->parseName()),
             '{', '}' => $this->parseSingleCharacter($char),
-            ')', '>', ']' => throw new ProtectionProcessException(\sprintf('Unexpected "%s" in PDF object at offset %d.', $char, $this->position)),
+            ')', '>', ']' => throw new ProtectionProcessException(sprintf('Unexpected "%s" in PDF object at offset %d.', $char, $this->position)),
             default => $this->parseAtom(),
         };
     }
-    private function parseSingleCharacter(string $char) : PdfRawNode
+    private function parseSingleCharacter(string $char): PdfRawNode
     {
         $this->position++;
         return new PdfRawNode($char);
     }
-    private function parseDictionary() : PdfDictionaryNode
+    private function parseDictionary(): PdfDictionaryNode
     {
         $this->enterContainer();
         $this->position += 2;
@@ -108,19 +107,19 @@ final class PdfSyntaxParser
             if ($this->position >= $this->length) {
                 throw new ProtectionProcessException('Unterminated dictionary in PDF object.');
             }
-            if (\substr($this->data, $this->position, 2) === '>>') {
+            if (substr($this->data, $this->position, 2) === '>>') {
                 $this->position += 2;
                 $this->depth--;
                 return new PdfDictionaryNode($entries);
             }
             if ($this->data[$this->position] !== '/') {
-                throw new ProtectionProcessException(\sprintf('Invalid dictionary key in PDF object at offset %d.', $this->position));
+                throw new ProtectionProcessException(sprintf('Invalid dictionary key in PDF object at offset %d.', $this->position));
             }
-            $key = \substr($this->parseName(), 1);
+            $key = substr($this->parseName(), 1);
             $entries[] = [$key, $this->parseValue()];
         }
     }
-    private function parseArray() : PdfArrayNode
+    private function parseArray(): PdfArrayNode
     {
         $this->enterContainer();
         $this->position++;
@@ -138,32 +137,32 @@ final class PdfSyntaxParser
             $items[] = $this->parseValue();
         }
     }
-    private function enterContainer() : void
+    private function enterContainer(): void
     {
         if (++$this->depth > self::MAX_NESTING) {
-            throw new ProtectionProcessException(\sprintf('PDF object nested deeper than %d arrays or dictionaries.', self::MAX_NESTING));
+            throw new ProtectionProcessException(sprintf('PDF object nested deeper than %d arrays or dictionaries.', self::MAX_NESTING));
         }
     }
-    private function parseName() : string
+    private function parseName(): string
     {
         $name = '/' . $this->regularTokenAt($this->position + 1);
-        $this->position += \strlen($name);
+        $this->position += strlen($name);
         return $name;
     }
-    private function parseAtom() : PdfRawNode
+    private function parseAtom(): PdfRawNode
     {
         $token = (string) $this->readKeyword();
-        if (\ctype_digit($token)) {
+        if (ctype_digit($token)) {
             $afterNumber = $this->position;
             $generation = $this->readKeyword();
-            if ($generation !== null && \ctype_digit($generation) && $this->readKeyword() === 'R') {
+            if ($generation !== null && ctype_digit($generation) && $this->readKeyword() === 'R') {
                 return new PdfRawNode($token . ' ' . $generation . ' R');
             }
             $this->position = $afterNumber;
         }
         return new PdfRawNode($token);
     }
-    private function parseLiteralString() : string
+    private function parseLiteralString(): string
     {
         $this->position++;
         $depth = 1;
@@ -192,7 +191,7 @@ final class PdfSyntaxParser
         }
         throw new ProtectionProcessException('Unterminated literal string in PDF object.');
     }
-    private function parseEscapeSequence() : string
+    private function parseEscapeSequence(): string
     {
         $char = $this->data[$this->position++] ?? '';
         switch ($char) {
@@ -214,37 +213,37 @@ final class PdfSyntaxParser
             case "\n":
                 return '';
         }
-        if ($char !== '' && \str_contains(self::OCTAL_DIGITS, $char)) {
+        if ($char !== '' && str_contains(self::OCTAL_DIGITS, $char)) {
             $octal = $char;
-            while (\strlen($octal) < 3 && $this->position < $this->length && \str_contains(self::OCTAL_DIGITS, $this->data[$this->position])) {
+            while (strlen($octal) < 3 && $this->position < $this->length && str_contains(self::OCTAL_DIGITS, $this->data[$this->position])) {
                 $octal .= $this->data[$this->position++];
             }
-            return \chr((int) \octdec($octal) & 0xff);
+            return chr((int) octdec($octal) & 0xff);
         }
         // "\(", "\)", "\\" and unknown escapes: the backslash is ignored.
         return $char;
     }
-    private function parseHexString() : string
+    private function parseHexString(): string
     {
-        $end = \strpos($this->data, '>', $this->position);
+        $end = strpos($this->data, '>', $this->position);
         if ($end === \false) {
             throw new ProtectionProcessException('Unterminated hexadecimal string in PDF object.');
         }
-        $hex = (string) \preg_replace('/[\\0\\t\\n\\f\\r ]+/', '', \substr($this->data, $this->position + 1, $end - $this->position - 1));
+        $hex = (string) preg_replace('/[\0\t\n\f\r ]+/', '', substr($this->data, $this->position + 1, $end - $this->position - 1));
         $this->position = $end + 1;
-        if ($hex !== '' && !\ctype_xdigit($hex)) {
+        if ($hex !== '' && !ctype_xdigit($hex)) {
             throw new ProtectionProcessException('Invalid hexadecimal string in PDF object.');
         }
-        if (\strlen($hex) % 2 === 1) {
+        if (strlen($hex) % 2 === 1) {
             $hex .= '0';
         }
-        return (string) \hex2bin($hex);
+        return (string) hex2bin($hex);
     }
-    private function regularTokenAt(int $offset) : string
+    private function regularTokenAt(int $offset): string
     {
         if ($offset >= $this->length) {
             return '';
         }
-        return \substr($this->data, $offset, \strcspn($this->data, self::WHITESPACE . self::DELIMITERS, $offset));
+        return substr($this->data, $offset, strcspn($this->data, self::WHITESPACE . self::DELIMITERS, $offset));
     }
 }

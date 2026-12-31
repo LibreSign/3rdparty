@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Polic
  *
  * The result is a structural classification, not cryptographic validation.
  * A false result must never override regular DocMDP validation.
- * @internal
  */
 final class DocMdpValidationDataInspector
 {
@@ -24,9 +23,9 @@ final class DocMdpValidationDataInspector
         $this->reader = $reader ?? new PdfIncrementalRevisionReader();
         $this->policy = $policy ?? new DocMdpValidationDataPolicy();
     }
-    public function hasOnlyValidationDataUpdates(string $content, int $certifiedEnd) : bool
+    public function hasOnlyValidationDataUpdates(string $content, int $certifiedEnd): bool
     {
-        if ($certifiedEnd <= 0 || $certifiedEnd >= \strlen($content)) {
+        if ($certifiedEnd <= 0 || $certifiedEnd >= strlen($content)) {
             return \false;
         }
         $signed = $this->reader->readSignedRevision($content, $certifiedEnd);
@@ -37,6 +36,6 @@ final class DocMdpValidationDataInspector
         if ($history === null || $history === []) {
             return \false;
         }
-        return $this->policy->allows(new PdfRevisionSnapshot(\substr($content, 0, $certifiedEnd), $signed, \array_column($history, 'objects'), $this->reader, \array_column($history, 'info')));
+        return $this->policy->allows(new PdfRevisionSnapshot(substr($content, 0, $certifiedEnd), $signed, array_column($history, 'objects'), $this->reader, array_column($history, 'info')));
     }
 }

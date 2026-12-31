@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\FpdfTplTrait;
  * Class FpdfTpl
  *
  * We need to change some access levels and implement the setPageFormat() method to bring back compatibility to tFPDF.
- * @internal
  */
 class FpdfTpl extends \OCA\Libresign\Vendor\tFPDF
 {

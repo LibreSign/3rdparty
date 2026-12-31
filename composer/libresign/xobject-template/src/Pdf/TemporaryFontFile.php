@@ -24,15 +24,15 @@ final readonly class TemporaryFontFile
      */
     public function __construct(?Closure $create = null, ?Closure $write = null)
     {
-        $this->create = $create ?? static fn(): string|false => \tempnam(\sys_get_temp_dir(), 'libresign-harfbuzz-font-');
-        $this->write = $write ?? static fn(string $path, string $bytes): int|false => \file_put_contents($path, $bytes);
+        $this->create = $create ?? static fn(): string|false => tempnam(sys_get_temp_dir(), 'libresign-harfbuzz-font-');
+        $this->write = $write ?? static fn(string $path, string $bytes): int|false => file_put_contents($path, $bytes);
     }
     /**
      * @template T
      * @param Closure(string):T $callback
      * @return T
      */
-    public function withFont(string $bytes, Closure $callback) : mixed
+    public function withFont(string $bytes, Closure $callback): mixed
     {
         /** @var string|false $path */
         $path = ($this->create)();
@@ -42,12 +42,12 @@ final readonly class TemporaryFontFile
         try {
             /** @var int|false $written */
             $written = ($this->write)($path, $bytes);
-            if ($written !== \strlen($bytes)) {
+            if ($written !== strlen($bytes)) {
                 throw new InvalidArgumentException('Unable to write temporary font data for shaping.');
             }
             return $callback($path);
         } finally {
-            \unlink($path);
+            unlink($path);
         }
     }
 }

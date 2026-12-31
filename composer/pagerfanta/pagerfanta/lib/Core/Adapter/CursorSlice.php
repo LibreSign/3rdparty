@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidArgumentException;
  * A page of results from a cursor adapter, with the cursors pointing to its neighboring pages.
  *
  * @template-covariant T
- * @internal
  */
 final class CursorSlice
 {
@@ -42,19 +41,19 @@ final class CursorSlice
      *
      * @return self<TItem>
      */
-    public static function fromLookahead(array $items, int $limit, ?Cursor $cursor, callable $cursorFactory) : self
+    public static function fromLookahead(array $items, int $limit, ?Cursor $cursor, callable $cursorFactory): self
     {
         $reverse = $cursor instanceof Cursor && Direction::Previous === $cursor->direction;
         $hasMore = \count($items) > $limit;
         $items = \array_slice($items, 0, $limit);
         if ($reverse) {
-            $items = \array_reverse($items);
+            $items = array_reverse($items);
         }
         if ([] === $items) {
             return new self([]);
         }
         $hasPrevious = $reverse ? $hasMore : $cursor instanceof Cursor;
         $hasNext = $reverse || $hasMore;
-        return new self($items, $hasPrevious ? $cursorFactory($items[0], Direction::Previous) : null, $hasNext ? $cursorFactory($items[\array_key_last($items)], Direction::Next) : null);
+        return new self($items, $hasPrevious ? $cursorFactory($items[0], Direction::Previous) : null, $hasNext ? $cursorFactory($items[array_key_last($items)], Direction::Next) : null);
     }
 }

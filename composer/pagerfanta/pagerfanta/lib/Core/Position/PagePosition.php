@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Position;
 use OCA\Libresign\Vendor\Pagerfanta\Exception\LessThan1CurrentPageException;
 /**
  * A position within an offset paginated list, identified by its page number.
- * @internal
  */
 final class PagePosition implements Position
 {

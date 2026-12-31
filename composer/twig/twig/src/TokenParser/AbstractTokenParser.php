@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Twig\Token;
  * Base class for all token parsers.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 abstract class AbstractTokenParser implements TokenParserInterface
 {
@@ -28,24 +27,24 @@ abstract class AbstractTokenParser implements TokenParserInterface
      * @var Parser
      */
     protected $parser;
-    public function setParser(Parser $parser) : void
+    public function setParser(Parser $parser): void
     {
         $this->parser = $parser;
     }
-    public function isAlwaysAllowedInSandbox() : bool
+    public function isAlwaysAllowedInSandbox(): bool
     {
         return \false;
     }
     /**
      * Parses an assignment expression like "a, b".
      */
-    protected function parseAssignmentExpression() : Nodes
+    protected function parseAssignmentExpression(): Nodes
     {
         $stream = $this->parser->getStream();
         $targets = [];
         while (\true) {
             $token = $stream->getCurrent();
-            if ($stream->test(Token::OPERATOR_TYPE) && \preg_match(Lexer::REGEX_NAME, $token->getValue())) {
+            if ($stream->test(Token::OPERATOR_TYPE) && preg_match(Lexer::REGEX_NAME, $token->getValue())) {
                 // in this context, string operators are variable names
                 $stream->next();
             } else {

@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Base;
  * PHP Dynamic Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class EvalBarrett extends Base
 {
@@ -35,7 +34,7 @@ abstract class EvalBarrett extends Base
      * This calls a dynamically generated loop unrolled function that's specific to a given modulo.
      * Array lookups are avoided as are if statements testing for how many bits the host OS supports, etc.
      */
-    protected static function reduce(array $n, array $m, string $class) : array
+    protected static function reduce(array $n, array $m, string $class): array
     {
         $inline = self::$custom_reduction;
         return $inline($n);
@@ -43,15 +42,15 @@ abstract class EvalBarrett extends Base
     /**
      * Generate Custom Reduction
      */
-    protected static function generateCustomReduction(PHP $m, string $class) : \Closure
+    protected static function generateCustomReduction(PHP $m, string $class): \Closure
     {
-        $m_length = \count($m->value);
+        $m_length = count($m->value);
         if ($m_length < 5) {
             $code = '
                 $lhs = new ' . $class . '();
                 $lhs->value = $x;
                 $rhs = new ' . $class . '();
-                $rhs->value = [' . \implode(',', \array_map(self::float2string(...), $m->value)) . '];
+                $rhs->value = [' . implode(',', array_map(self::float2string(...), $m->value)) . '];
                 [, $temp] = $lhs->divide($rhs);
                 return $temp->value;
             ';
@@ -66,7 +65,7 @@ abstract class EvalBarrett extends Base
         if ($m_length & 1) {
             $correctionNeeded = \true;
             $m = clone $m;
-            \array_unshift($m->value, 0);
+            array_unshift($m->value, 0);
             $m_length++;
         }
         $lhs = new $class();
@@ -86,14 +85,14 @@ abstract class EvalBarrett extends Base
         }
         $m = $m->value;
         $m1 = $m1->value;
-        $cutoff = \count($m) + (\count($m) >> 1);
+        $cutoff = count($m) + (count($m) >> 1);
         $code = $correctionNeeded ? 'array_unshift($n, 0);' : '';
         $code .= '
-            if (count($n) > ' . 2 * \count($m) . ') {
+            if (count($n) > ' . 2 * count($m) . ') {
                 $lhs = new ' . $class . '();
                 $rhs = new ' . $class . '();
                 $lhs->value = $n;
-                $rhs->value = [' . \implode(',', \array_map(self::float2string(...), $m)) . '];
+                $rhs->value = [' . implode(',', array_map(self::float2string(...), $m)) . '];
                 [, $temp] = $lhs->divide($rhs);' . ($correctionNeeded ? 'array_shift($temp->value);' : '') . '
                 return $temp->value;
             }
@@ -103,10 +102,10 @@ abstract class EvalBarrett extends Base
         $code .= self::generateInlineTrim('msd');
         $code .= self::generateInlineMultiply('msd', $m1, 'temp', $class);
         $code .= self::generateInlineAdd('lsd', 'temp', 'n', $class);
-        $code .= '$temp = array_slice($n, ' . (\count($m) - 1) . ');';
+        $code .= '$temp = array_slice($n, ' . (count($m) - 1) . ');';
         $code .= self::generateInlineMultiply('temp', $u, 'temp2', $class);
         $code .= self::generateInlineTrim('temp2');
-        $code .= $class::BASE == 26 ? '$temp = array_slice($temp2, ' . (\count($m) + 1) . ');' : '$temp = array_slice($temp2, ' . ((\count($m) >> 1) + 1) . ');';
+        $code .= $class::BASE == 26 ? '$temp = array_slice($temp2, ' . (count($m) + 1) . ');' : '$temp = array_slice($temp2, ' . ((count($m) >> 1) + 1) . ');';
         $code .= self::generateInlineMultiply('temp', $m, 'temp2', $class);
         $code .= self::generateInlineTrim('temp2');
         /*
@@ -135,7 +134,7 @@ abstract class EvalBarrett extends Base
      *
      * Removes leading zeros
      */
-    private static function generateInlineTrim(string $name) : string
+    private static function generateInlineTrim(string $name): string
     {
         return '
             for ($i = count($' . $name . ') - 1; $i >= 0; --$i) {
@@ -148,9 +147,9 @@ abstract class EvalBarrett extends Base
     /**
      * Inline Multiply (unknown, known)
      */
-    private static function generateInlineMultiply(string $input, array $arr, string $output, string $class) : string
+    private static function generateInlineMultiply(string $input, array $arr, string $output, string $class): string
     {
-        if (!\count($arr)) {
+        if (!count($arr)) {
             return '$' . $output . ' = [];';
         }
         $regular = '
@@ -158,9 +157,9 @@ abstract class EvalBarrett extends Base
             if (!$length) {
                 $' . $output . ' = [];
             }else{
-            $' . $output . ' = array_fill(0, $length + ' . \count($arr) . ', 0);
+            $' . $output . ' = array_fill(0, $length + ' . count($arr) . ', 0);
             $carry = 0;';
-        for ($i = 0; $i < \count($arr); $i++) {
+        for ($i = 0; $i < count($arr); $i++) {
             $regular .= '
                 $subtemp = $' . $input . '[0] * ' . $arr[$i];
             $regular .= $i ? ' + $carry;' : ';';
@@ -173,10 +172,10 @@ abstract class EvalBarrett extends Base
             $regular .= '$subtemp - ' . $class::BASE_FULL . ' * $carry';
             $regular .= $class::BASE === 26 ? ');' : ';';
         }
-        $regular .= '$' . $output . '[' . \count($arr) . '] = $carry;';
+        $regular .= '$' . $output . '[' . count($arr) . '] = $carry;';
         $regular .= '
             for ($i = 1; $i < $length; ++$i) {';
-        for ($j = 0; $j < \count($arr); $j++) {
+        for ($j = 0; $j < count($arr); $j++) {
             $regular .= $j ? '$k++;' : '$k = $i;';
             $regular .= '
                 $subtemp = $' . $output . '[$k] + $' . $input . '[$i] * ' . $arr[$j];
@@ -199,7 +198,7 @@ abstract class EvalBarrett extends Base
     /**
      * Inline Addition
      */
-    private static function generateInlineAdd(string $x, string $y, string $result, string $class) : string
+    private static function generateInlineAdd(string $x, string $y, string $result, string $class): string
     {
         $code = '
             $length = max(count($' . $x . '), count($' . $y . '));
@@ -236,7 +235,7 @@ abstract class EvalBarrett extends Base
      *
      * For when $known is more digits than $unknown. This is the harder use case to optimize for.
      */
-    private static function generateInlineSubtract2(string $known, string $unknown, string $result, string $class) : string
+    private static function generateInlineSubtract2(string $known, string $unknown, string $result, string $class): string
     {
         $code = '
             $' . $result . ' = $' . $known . ';
@@ -284,10 +283,10 @@ abstract class EvalBarrett extends Base
      *
      * For when $unknown is more digits than $known. This is the easier use case to optimize for.
      */
-    private static function generateInlineSubtract1(string $unknown, array $known, string $result, string $class) : string
+    private static function generateInlineSubtract1(string $unknown, array $known, string $result, string $class): string
     {
         $code = '$' . $result . ' = $' . $unknown . ';';
-        for ($i = 0, $j = 1; $j < \count($known); $i += 2, $j += 2) {
+        for ($i = 0, $j = 1; $j < count($known); $i += 2, $j += 2) {
             $code .= '$sum = $' . $unknown . '[' . $j . '] * ' . $class::BASE_FULL . ' + $' . $unknown . '[' . $i . '] - ';
             $code .= self::float2string($known[$j] * $class::BASE_FULL + $known[$i]);
             if ($i != 0) {
@@ -312,7 +311,7 @@ abstract class EvalBarrett extends Base
                 $' . $result . '[' . $j . '] = $subtemp;';
         }
         $code .= '$i = ' . $i . ';';
-        if ($j == \count($known)) {
+        if ($j == count($known)) {
             $code .= '
                 $sum = $' . $unknown . '[' . $i . '] - ' . $known[$i] . ' - $carry;
                 $carry = $sum < 0;
@@ -334,16 +333,16 @@ abstract class EvalBarrett extends Base
      *
      * If $unknown >= $known then loop
      */
-    private static function generateInlineCompare(array $known, string $unknown, string $subcode) : string
+    private static function generateInlineCompare(array $known, string $unknown, string $subcode): string
     {
-        $uniqid = \uniqid();
+        $uniqid = uniqid();
         $code = 'loop_' . $uniqid . ':
             $clength = count($' . $unknown . ');
             switch (true) {
-                case $clength < ' . \count($known) . ':
+                case $clength < ' . count($known) . ':
                     goto end_' . $uniqid . ';
-                case $clength > ' . \count($known) . ':';
-        for ($i = \count($known) - 1; $i >= 0; $i--) {
+                case $clength > ' . count($known) . ':';
+        for ($i = count($known) - 1; $i >= 0; $i--) {
             $code .= '
                 case $' . $unknown . '[' . $i . '] > ' . $known[$i] . ':
                     goto subcode_' . $uniqid . ';
@@ -367,18 +366,18 @@ abstract class EvalBarrett extends Base
      * If you do echo floatval(pow(2, 52)) you'll get 4.6116860184274E+18. It /can/ be displayed without a loss of
      * precision but displayed in this way there will be precision loss, hence the need for this method.
      */
-    private static function float2string(int|float $num) : string
+    private static function float2string(int|float $num): string
     {
-        if (!\is_float($num)) {
+        if (!is_float($num)) {
             return (string) $num;
         }
         if ($num < 0) {
-            return '-' . self::float2string(\abs($num));
+            return '-' . self::float2string(abs($num));
         }
         $temp = '';
         while ($num) {
-            $temp = \fmod($num, 10) . $temp;
-            $num = \floor($num / 10);
+            $temp = fmod($num, 10) . $temp;
+            $num = floor($num / 10);
         }
         return $temp;
     }

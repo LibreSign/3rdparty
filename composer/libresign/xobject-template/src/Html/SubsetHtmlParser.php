@@ -10,7 +10,6 @@ use DOMDocument;
 use DOMElement;
 use DOMNode;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Exception\UnsupportedSubsetException;
-/** @internal */
 final class SubsetHtmlParser
 {
     private const HTML_WRAPPER = '<?xml encoding="utf-8" ?><body>%s</body>';
@@ -24,13 +23,13 @@ final class SubsetHtmlParser
      *
      * @throws UnsupportedSubsetException If the HTML fragment contains an element outside the supported subset.
      */
-    public function parse(string $html) : array
+    public function parse(string $html): array
     {
         $dom = new DOMDocument('1.0', 'UTF-8');
-        $prevLibxmlErrors = \libxml_use_internal_errors(\true);
-        $dom->loadHTML(\sprintf(self::HTML_WRAPPER, $html), self::LIBXML_HTML_PARSE_FLAGS);
-        \libxml_clear_errors();
-        \libxml_use_internal_errors($prevLibxmlErrors);
+        $prevLibxmlErrors = libxml_use_internal_errors(\true);
+        $dom->loadHTML(sprintf(self::HTML_WRAPPER, $html), self::LIBXML_HTML_PARSE_FLAGS);
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevLibxmlErrors);
         $body = $dom->getElementsByTagName('body')->item(0);
         if ($body === null) {
             return [];
@@ -44,18 +43,18 @@ final class SubsetHtmlParser
         }
         return $nodes;
     }
-    private function parseDomNode(DOMNode $node, string $inheritedStyle) : ?Node
+    private function parseDomNode(DOMNode $node, string $inheritedStyle): ?Node
     {
         if ($node instanceof DOMElement) {
             return $this->parseElementNode($node, $inheritedStyle);
         }
         return $this->parseTextNode($node, $inheritedStyle);
     }
-    private function parseElementNode(DOMElement $node, string $inheritedStyle) : Node
+    private function parseElementNode(DOMElement $node, string $inheritedStyle): Node
     {
         $tag = $node->tagName;
         if (!isset($this->allowedTags[$tag])) {
-            throw new UnsupportedSubsetException(\sprintf('Tag <%s> is not supported.', $tag));
+            throw new UnsupportedSubsetException(sprintf('Tag <%s> is not supported.', $tag));
         }
         $attributes = $this->collectAttributes($node);
         $effectiveStyle = $this->mergeStyle($inheritedStyle, $attributes['style'] ?? '');
@@ -72,9 +71,9 @@ final class SubsetHtmlParser
         }
         return new Node(tag: $tag, text: '', attributes: $attributes, children: $children);
     }
-    private function parseTextNode(DOMNode $node, string $inheritedStyle) : ?Node
+    private function parseTextNode(DOMNode $node, string $inheritedStyle): ?Node
     {
-        $text = \trim($node->textContent);
+        $text = trim($node->textContent);
         if ($text === '') {
             return null;
         }
@@ -87,28 +86,28 @@ final class SubsetHtmlParser
     /**
      * @return array<string, string>
      */
-    private function collectAttributes(DOMElement $node) : array
+    private function collectAttributes(DOMElement $node): array
     {
         $attributes = [];
         foreach ($this->iterateAttributes($node) as $attribute) {
-            $attributes[$attribute->name] = \trim($attribute->value);
+            $attributes[$attribute->name] = trim($attribute->value);
         }
         return $attributes;
     }
     /**
      * @return \Generator<int, DOMNode>
      */
-    private function iterateChildNodes(DOMNode $node) : \Generator
+    private function iterateChildNodes(DOMNode $node): \Generator
     {
         /** @var DOMNode $child */
         foreach ($node->childNodes as $child) {
-            (yield $child);
+            yield $child;
         }
     }
     /**
      * @return \Generator<int, DOMAttr>
      */
-    private function iterateAttributes(DOMElement $node) : \Generator
+    private function iterateAttributes(DOMElement $node): \Generator
     {
         $attributes = $node->attributes;
         if ($attributes === null) {
@@ -116,10 +115,10 @@ final class SubsetHtmlParser
         }
         /** @var DOMAttr $attribute */
         foreach ($attributes as $attribute) {
-            (yield $attribute);
+            yield $attribute;
         }
     }
-    private function mergeStyle(string $inheritedStyle, string $ownStyle) : string
+    private function mergeStyle(string $inheritedStyle, string $ownStyle): string
     {
         $inheritedStyle = $this->filterInheritableStyle($inheritedStyle);
         if ($inheritedStyle === '') {
@@ -130,25 +129,25 @@ final class SubsetHtmlParser
         }
         return $inheritedStyle . ';' . $ownStyle;
     }
-    private function filterInheritableStyle(string $style) : string
+    private function filterInheritableStyle(string $style): string
     {
         if ($style === '') {
             return '';
         }
         $resolvedDeclarations = [];
         $matches = [];
-        \preg_match_all('/(?:^|;)\\s*([A-Za-z-]+)\\s*:\\s*([^;]+)\\s*/', $style, $matches, \PREG_SET_ORDER);
+        preg_match_all('/(?:^|;)\s*([A-Za-z-]+)\s*:\s*([^;]+)\s*/', $style, $matches, \PREG_SET_ORDER);
         if ($matches === []) {
             return '';
         }
         foreach ($matches as $match) {
-            $property = \strtolower($match[1]);
-            $value = \trim($match[2]);
+            $property = strtolower($match[1]);
+            $value = trim($match[2]);
             if ($value === '' || !isset(self::INHERITABLE_STYLE_PROPERTIES[$property])) {
                 continue;
             }
             $resolvedDeclarations[$property] = $property . ':' . $value;
         }
-        return \implode(';', $resolvedDeclarations);
+        return implode(';', $resolvedDeclarations);
     }
 }

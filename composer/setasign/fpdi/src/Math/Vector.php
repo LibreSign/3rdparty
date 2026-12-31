@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\Math;
 
 /**
  * A simple 2D-Vector class
- * @internal
  */
 class Vector
 {

@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\StreamReader;
 /**
  * Class representing a hexadecimal encoded PDF string object
- * @internal
  */
 class PdfHexString extends PdfType
 {

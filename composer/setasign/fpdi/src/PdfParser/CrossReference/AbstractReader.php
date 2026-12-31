@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfToken;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfTypeException;
 /**
  * Abstract class for cross-reference reader classes.
- * @internal
  */
 abstract class AbstractReader
 {

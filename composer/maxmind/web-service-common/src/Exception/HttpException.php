@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\MaxMind\Exception;
 
 /**
  *  This class represents an HTTP transport error.
- * @internal
  */
 class HttpException extends WebServiceException
 {
@@ -24,11 +23,11 @@ class HttpException extends WebServiceException
         $this->uri = $uri;
         parent::__construct($message, $httpStatus, $previous);
     }
-    public function getUri() : string
+    public function getUri(): string
     {
         return $this->uri;
     }
-    public function getStatusCode() : int
+    public function getStatusCode(): int
     {
         return $this->getCode();
     }

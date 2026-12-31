@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfTypeException;
  * Class CrossReference
  *
  * This class processes the standard cross reference of a PDF document.
- * @internal
  */
 class CrossReference
 {

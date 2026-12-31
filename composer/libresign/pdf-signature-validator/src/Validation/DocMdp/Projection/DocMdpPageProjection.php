@@ -11,7 +11,6 @@ use UnexpectedValueException;
 /**
  * @psalm-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from \LibreSign\PdfSignatureValidator\Pdf\Revision\PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpPageProjection
 {
@@ -23,9 +22,9 @@ final class DocMdpPageProjection
      * @param array<int,true> $approvals
      * @param array<int,true> $timestamps
      */
-    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array &$remaining, array $approvals, array $timestamps, bool $allowAnnotations) : void
+    public function project(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, PdfRevisionObjects $shadow, array &$remaining, array $approvals, array $timestamps, bool $allowAnnotations): void
     {
-        if (\array_keys($before->pages) !== \array_keys($after->pages)) {
+        if (array_keys($before->pages) !== array_keys($after->pages)) {
             throw new UnexpectedValueException('Unproven page-tree modification');
         }
         foreach ($after->pages as $number => $page) {
@@ -46,19 +45,19 @@ final class DocMdpPageProjection
      * @param array<int,true> $timestamps
      * @return list<string>
      */
-    private function timestampAnnotations(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array $previous, array $current, array $approvals, array $timestamps, bool $allowAnnotations) : array
+    private function timestampAnnotations(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array $previous, array $current, array $approvals, array $timestamps, bool $allowAnnotations): array
     {
-        if (!$allowAnnotations && \array_slice($current, 0, \count($previous)) !== $previous) {
+        if (!$allowAnnotations && array_slice($current, 0, count($previous)) !== $previous) {
             throw new UnexpectedValueException('Annotation change at P=2');
         }
-        $removed = \array_diff($previous, $current);
+        $removed = array_diff($previous, $current);
         foreach ($removed as $ref) {
             if (!$allowAnnotations || isset($before->fields[(int) $ref])) {
                 throw new UnexpectedValueException('Signature widget removal');
             }
         }
         $timestampRefs = [];
-        foreach (\array_diff($current, $previous) as $ref) {
+        foreach (array_diff($current, $previous) as $ref) {
             $annotation = (int) $ref;
             if (isset($after->fields[$annotation])) {
                 if (isset($timestamps[$annotation])) {
@@ -72,8 +71,8 @@ final class DocMdpPageProjection
         }
         // P=3 may change the ordering of annotations but not that of
         // existing form widgets and their certified appearances.
-        $oldWidgets = \array_values(\array_filter($previous, static fn(string $ref): bool => isset($before->fields[(int) $ref])));
-        $newWidgets = \array_values(\array_filter($current, static fn(string $ref): bool => isset($before->fields[(int) $ref])));
+        $oldWidgets = array_values(array_filter($previous, static fn(string $ref): bool => isset($before->fields[(int) $ref])));
+        $newWidgets = array_values(array_filter($current, static fn(string $ref): bool => isset($before->fields[(int) $ref])));
         if ($oldWidgets !== $newWidgets) {
             throw new UnexpectedValueException('Existing widget reordering');
         }

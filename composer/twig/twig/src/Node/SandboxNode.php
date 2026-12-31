@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a sandbox node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class SandboxNode extends Node
@@ -25,7 +24,7 @@ class SandboxNode extends Node
     {
         parent::__construct(['body' => $body], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this)->write("\$this->sandbox->enterSandbox();\n")->write("try {\n")->indent()->subcompile($this->getNode('body'))->outdent()->write("} finally {\n")->indent()->write("\$this->sandbox->leaveSandbox();\n")->outdent()->write("}\n");
     }

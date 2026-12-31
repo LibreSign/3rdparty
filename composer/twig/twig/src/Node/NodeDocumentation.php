@@ -11,34 +11,33 @@
 namespace OCA\Libresign\Vendor\Twig\Node;
 
 use OCA\Libresign\Vendor\Twig\Token;
-/** @internal */
 final class NodeDocumentation
 {
-    public static function add(Node $node, Token ...$tokens) : void
+    public static function add(Node $node, Token ...$tokens): void
     {
         $documentation = [];
         foreach ($tokens as $token) {
-            if (null !== ($comment = $token->getDocumentation())) {
+            if (null !== $comment = $token->getDocumentation()) {
                 $documentation[] = $comment;
             }
         }
-        if (null !== ($comment = $node->getDocumentation())) {
+        if (null !== $comment = $node->getDocumentation()) {
             $documentation[] = $comment;
         }
         if ($documentation) {
-            $node->setDocumentation(\implode("\n", $documentation));
+            $node->setDocumentation(implode("\n", $documentation));
         }
     }
-    public static function move(Node $source, Node $target) : void
+    public static function move(Node $source, Node $target): void
     {
-        if (null !== ($documentation = $source->getDocumentation())) {
+        if (null !== $documentation = $source->getDocumentation()) {
             self::prepend($target, $documentation);
             $source->setDocumentation(null);
         }
     }
-    private static function prepend(Node $node, string $documentation) : void
+    private static function prepend(Node $node, string $documentation): void
     {
-        if (null !== ($currentDocumentation = $node->getDocumentation())) {
+        if (null !== $currentDocumentation = $node->getDocumentation()) {
             $documentation .= "\n" . $currentDocumentation;
         }
         $node->setDocumentation($documentation);

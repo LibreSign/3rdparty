@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Cursor;
 
 /**
  * The direction to paginate in relative to a cursor.
- * @internal
  */
 enum Direction
 {

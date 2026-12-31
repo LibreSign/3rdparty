@@ -21,15 +21,15 @@ final class SignatureByteRangeReader
      * describe the bytes that were signed.
      * @return non-empty-list<array{offset:int,length:int}>
      */
-    public function read(PdfObjectResolver $resolver, PDFValueObject $signature, int $fileSize) : array
+    public function read(PdfObjectResolver $resolver, PDFValueObject $signature, int $fileSize): array
     {
         $byteRange = $resolver->integers($resolver->get($signature, 'ByteRange'));
-        if (\count($byteRange) < 4 || \count($byteRange) % 2 !== 0 || $byteRange[0] !== 0) {
+        if (count($byteRange) < 4 || count($byteRange) % 2 !== 0 || $byteRange[0] !== 0) {
             throw new RuntimeException('A signature /ByteRange must begin at zero and exclude its Contents.');
         }
         $end = 0;
         $ranges = [];
-        foreach (\array_chunk($byteRange, 2) as $index => [$offset, $length]) {
+        foreach (array_chunk($byteRange, 2) as $index => [$offset, $length]) {
             if ($length === 0 || $index > 0 && $offset <= $end || $offset < $end || $offset > $fileSize || $length > $fileSize - $offset) {
                 throw new RuntimeException('The signature /ByteRange overlaps itself or ends after the file.');
             }

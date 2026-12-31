@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\BCMath;
  * Sliding Window Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Base extends BCMath
 {
@@ -35,7 +34,7 @@ abstract class Base extends BCMath
     /**
      * Test for engine validity
      */
-    public static function isValidEngine() : bool
+    public static function isValidEngine(): bool
     {
         return static::class != self::class;
     }
@@ -47,7 +46,7 @@ abstract class Base extends BCMath
      * @param class-string<T> $class
      * @return T
      */
-    protected static function powModHelper(BCMath $x, BCMath $e, BCMath $n, string $class) : BCMath
+    protected static function powModHelper(BCMath $x, BCMath $e, BCMath $n, string $class): BCMath
     {
         if (empty($e->value)) {
             $temp = new $class();
@@ -61,7 +60,7 @@ abstract class Base extends BCMath
      *
      * @see self::slidingWindow()
      */
-    protected static function prepareReduce(string $x, string $n, string $class) : string
+    protected static function prepareReduce(string $x, string $n, string $class): string
     {
         return static::reduce($x, $n);
     }
@@ -70,17 +69,17 @@ abstract class Base extends BCMath
      *
      * @see self::slidingWindow()
      */
-    protected static function multiplyReduce(string $x, string $y, string $n, string $class) : string
+    protected static function multiplyReduce(string $x, string $y, string $n, string $class): string
     {
-        return static::reduce(\bcmul($x, $y, 0), $n);
+        return static::reduce(bcmul($x, $y, 0), $n);
     }
     /**
      * Modular square
      *
      * @see self::slidingWindow()
      */
-    protected static function squareReduce(string $x, string $n, string $class) : string
+    protected static function squareReduce(string $x, string $n, string $class): string
     {
-        return static::reduce(\bcmul($x, $x, 0), $n);
+        return static::reduce(bcmul($x, $x, 0), $n);
     }
 }

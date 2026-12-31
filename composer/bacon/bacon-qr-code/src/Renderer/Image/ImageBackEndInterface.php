@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\BaconQrCode\Renderer\Path\Path;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\RendererStyle\Gradient;
 /**
  * Interface for back ends able to to produce path based images.
- * @internal
  */
 interface ImageBackEndInterface
 {
@@ -18,49 +17,49 @@ interface ImageBackEndInterface
      *
      * If a previous image was already started, previous data get erased.
      */
-    public function new(int $size, ColorInterface $backgroundColor) : void;
+    public function new(int $size, ColorInterface $backgroundColor): void;
     /**
      * Transforms all following drawing operation coordinates by scaling them by a given factor.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function scale(float $size) : void;
+    public function scale(float $size): void;
     /**
      * Transforms all following drawing operation coordinates by translating them by a given amount.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function translate(float $x, float $y) : void;
+    public function translate(float $x, float $y): void;
     /**
      * Transforms all following drawing operation coordinates by rotating them by a given amount.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function rotate(int $degrees) : void;
+    public function rotate(int $degrees): void;
     /**
      * Pushes the current coordinate transformation onto a stack.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function push() : void;
+    public function push(): void;
     /**
      * Pops the last coordinate transformation from a stack.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function pop() : void;
+    public function pop(): void;
     /**
      * Draws a path with a given color.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function drawPathWithColor(Path $path, ColorInterface $color) : void;
+    public function drawPathWithColor(Path $path, ColorInterface $color): void;
     /**
      * Draws a path with a given gradient which spans the box described by the position and size.
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function drawPathWithGradient(Path $path, Gradient $gradient, float $x, float $y, float $width, float $height) : void;
+    public function drawPathWithGradient(Path $path, Gradient $gradient, float $x, float $y, float $width, float $height): void;
     /**
      * Ends the image drawing operation and returns the resulting blob.
      *
@@ -68,5 +67,5 @@ interface ImageBackEndInterface
      *
      * @throws RuntimeException if no image was started yet.
      */
-    public function done() : string;
+    public function done(): string;
 }

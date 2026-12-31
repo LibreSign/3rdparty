@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO;
 
 use InvalidArgumentException;
-/** @internal */
 enum HashAlgorithm : string
 {
     case Sha1 = 'sha1';
@@ -12,12 +11,12 @@ enum HashAlgorithm : string
     case Sha256 = 'sha256';
     case Sha384 = 'sha384';
     case Sha512 = 'sha512';
-    public static function fromString(self|string $algorithm) : self
+    public static function fromString(self|string $algorithm): self
     {
         if ($algorithm instanceof self) {
             return $algorithm;
         }
-        $normalized = \strtolower(\trim($algorithm));
+        $normalized = strtolower(trim($algorithm));
         return match ($normalized) {
             self::Sha1->value => self::Sha1,
             self::Sha224->value => self::Sha224,

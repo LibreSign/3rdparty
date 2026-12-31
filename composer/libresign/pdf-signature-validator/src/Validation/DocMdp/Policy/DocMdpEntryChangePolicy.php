@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfSyntaxRea
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpRevisionState;
 /**
  * Whitelist rules for catalog, form and annotation changes.
- * @internal
  */
 final class DocMdpEntryChangePolicy
 {
@@ -23,7 +22,7 @@ final class DocMdpEntryChangePolicy
      * @param array<string,string> $new
      * @param array<string,true> $timestampFields
      */
-    public function allowsChangedEntries(DocMdpRevisionState $state, int $number, array $old, array $new, array $timestampFields) : bool
+    public function allowsChangedEntries(DocMdpRevisionState $state, int $number, array $old, array $new, array $timestampFields): bool
     {
         return match (\true) {
             $number === $state->rootNumber => $this->isAllowedCatalogChange($old, $new, $timestampFields),
@@ -38,7 +37,7 @@ final class DocMdpEntryChangePolicy
      * @param array<string, string> $new
      * @param array<string, true> $timestampFields
      */
-    private function isAllowedCatalogChange(array $old, array $new, array $timestampFields) : bool
+    private function isAllowedCatalogChange(array $old, array $new, array $timestampFields): bool
     {
         if (!$this->isAllowedEntriesChange($old, $new, [], ['/DSS', '/Extensions', '/Version', '/AcroForm'], $timestampFields)) {
             return \false;
@@ -55,7 +54,7 @@ final class DocMdpEntryChangePolicy
      * @param array<string, string> $new
      * @param array<string, true> $timestampFields
      */
-    private function isAllowedAcroFormChange(array $old, array $new, array $timestampFields) : bool
+    private function isAllowedAcroFormChange(array $old, array $new, array $timestampFields): bool
     {
         return $this->isAllowedEntriesChange($old, $new, ['/Fields'], ['/SigFlags'], $timestampFields);
     }
@@ -66,15 +65,15 @@ final class DocMdpEntryChangePolicy
      * @param list<string> $freeKeys Keys whose value may change freely (checked elsewhere if needed)
      * @param array<string, true> $timestampFields References to the new timestamp fields
      */
-    private function isAllowedEntriesChange(array $old, array $new, array $appendOnlyKeys, array $freeKeys, array $timestampFields) : bool
+    private function isAllowedEntriesChange(array $old, array $new, array $appendOnlyKeys, array $freeKeys, array $timestampFields): bool
     {
-        foreach (\array_keys($old + $new) as $key) {
+        foreach (array_keys($old + $new) as $key) {
             $oldValue = $old[$key] ?? null;
             $newValue = $new[$key] ?? null;
-            if ($oldValue === $newValue || \in_array($key, $freeKeys, \true)) {
+            if ($oldValue === $newValue || in_array($key, $freeKeys, \true)) {
                 continue;
             }
-            if (!\in_array($key, $appendOnlyKeys, \true) || $newValue === null || !$this->isTimestampFieldAppend($oldValue ?? '[]', $newValue, $timestampFields)) {
+            if (!in_array($key, $appendOnlyKeys, \true) || $newValue === null || !$this->isTimestampFieldAppend($oldValue ?? '[]', $newValue, $timestampFields)) {
                 return \false;
             }
         }
@@ -86,14 +85,14 @@ final class DocMdpEntryChangePolicy
      *
      * @param array<string, true> $timestampFields
      */
-    private function isTimestampFieldAppend(string $old, string $new, array $timestampFields) : bool
+    private function isTimestampFieldAppend(string $old, string $new, array $timestampFields): bool
     {
         $oldRefs = $this->parseReferenceArray($old);
         $newRefs = $this->parseReferenceArray($new);
-        if ($oldRefs === null || $newRefs === null || \array_slice($newRefs, 0, \count($oldRefs)) !== $oldRefs) {
+        if ($oldRefs === null || $newRefs === null || array_slice($newRefs, 0, count($oldRefs)) !== $oldRefs) {
             return \false;
         }
-        foreach (\array_slice($newRefs, \count($oldRefs)) as $ref) {
+        foreach (array_slice($newRefs, count($oldRefs)) as $ref) {
             if (!isset($timestampFields[$ref])) {
                 return \false;
             }
@@ -103,12 +102,12 @@ final class DocMdpEntryChangePolicy
     /**
      * @return list<string>|null References like "5 0 R", or null when the value is not an array of references only
      */
-    private function parseReferenceArray(string $canonicalArray) : ?array
+    private function parseReferenceArray(string $canonicalArray): ?array
     {
-        if (!\preg_match('/^\\[((?:\\d+ \\d+ R ?)*)\\]$/', $canonicalArray, $match)) {
+        if (!preg_match('/^\[((?:\d+ \d+ R ?)*)\]$/', $canonicalArray, $match)) {
             return null;
         }
-        \preg_match_all('/\\d+ \\d+ R/', $match[1], $refs);
+        preg_match_all('/\d+ \d+ R/', $match[1], $refs);
         return $refs[0];
     }
 }

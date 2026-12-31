@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * From https://datatracker.ietf.org/doc/html/rfc2985#section-5.6
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class SMIMECapabilities
 {

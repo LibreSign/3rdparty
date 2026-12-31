@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\FileSystemException;
  * Common File Functions
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Files
 {
@@ -29,17 +28,17 @@ abstract class Files
      */
     public static function open(string $filename, string $mode)
     {
-        \set_error_handler(function ($errno, $errstr) use($filename) : never {
+        set_error_handler(function ($errno, $errstr) use ($filename): never {
             throw new FileSystemException("Failed to open '{$filename}': {$errstr}");
         });
         try {
-            $fp = @\fopen($filename, $mode);
+            $fp = @fopen($filename, $mode);
             if ($fp === \false) {
                 throw new FileSystemException("fopen returned false for {$filename}");
             }
             return $fp;
         } finally {
-            \restore_error_handler();
+            restore_error_handler();
         }
     }
 }

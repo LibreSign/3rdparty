@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 
 /**
  * SignerInfo (RFC 5652, 5.3), read from a SignedData.
- * @internal
  */
 final readonly class CmsSignerInfo
 {
@@ -19,7 +18,7 @@ final readonly class CmsSignerInfo
     private function __construct(public ?string $issuerAndSerialNumber, public ?string $subjectKeyIdentifier, public string $digestAlgorithm, public ?Asn1Node $signedAttributesNode, public array $signedAttributes, public string $signatureAlgorithm, public ?Asn1Node $signatureAlgorithmParameters, public string $signature, public array $unsignedAttributes)
     {
     }
-    public static function fromNode(Asn1Node $node) : self
+    public static function fromNode(Asn1Node $node): self
     {
         $node->expectTag(Asn1Node::TAG_SEQUENCE);
         $fields = $node->children();
@@ -66,21 +65,21 @@ final readonly class CmsSignerInfo
      * The bytes the signature covers when signed attributes are present: their DER with the
      * [0] IMPLICIT tag replaced by the SET OF tag (RFC 5652, 5.4).
      */
-    public function signedAttributesDer() : ?string
+    public function signedAttributesDer(): ?string
     {
         return $this->signedAttributesNode?->withTag(Asn1Node::TAG_SET);
     }
     /**
      * The single value of a signed attribute, or null when absent. Several values throw.
      */
-    public function signedAttribute(string $oid) : ?Asn1Node
+    public function signedAttribute(string $oid): ?Asn1Node
     {
         $values = $this->signedAttributes[$oid] ?? null;
         if ($values === null) {
             return null;
         }
-        if (\count($values) !== 1) {
-            throw new \UnexpectedValueException(\sprintf('Signed attribute %s must have exactly one value.', $oid));
+        if (count($values) !== 1) {
+            throw new \UnexpectedValueException(sprintf('Signed attribute %s must have exactly one value.', $oid));
         }
         return $values[0];
     }
@@ -88,14 +87,14 @@ final readonly class CmsSignerInfo
      * Whether $certificateDer is the certificate this SignerInfo's sid names, by
      * issuerAndSerialNumber or subjectKeyIdentifier (RFC 5652, 5.3).
      */
-    public function identifiesCertificate(string $certificateDer) : bool
+    public function identifiesCertificate(string $certificateDer): bool
     {
         if ($this->issuerAndSerialNumber !== null) {
             return self::issuerAndSerialNumber($certificateDer) === $this->issuerAndSerialNumber;
         }
         return self::subjectKeyIdentifier($certificateDer) === $this->subjectKeyIdentifier;
     }
-    private static function issuerAndSerialNumber(string $certificateDer) : ?string
+    private static function issuerAndSerialNumber(string $certificateDer): ?string
     {
         // TBSCertificate { [0] version?, serialNumber, signature, issuer, ... }
         try {
@@ -109,13 +108,13 @@ final readonly class CmsSignerInfo
         }
         return Der::sequence($issuer->encoded . $serial->encoded);
     }
-    private static function subjectKeyIdentifier(string $certificateDer) : ?string
+    private static function subjectKeyIdentifier(string $certificateDer): ?string
     {
-        $parsed = @\openssl_x509_parse("-----BEGIN CERTIFICATE-----\n" . \chunk_split(\base64_encode($certificateDer), 64, "\n") . "-----END CERTIFICATE-----\n");
-        $identifier = \is_array($parsed) ? $parsed['extensions']['subjectKeyIdentifier'] ?? null : null;
-        return \is_string($identifier) ? (string) \hex2bin(\str_replace(':', '', $identifier)) : null;
+        $parsed = @openssl_x509_parse("-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($certificateDer), 64, "\n") . "-----END CERTIFICATE-----\n");
+        $identifier = is_array($parsed) ? $parsed['extensions']['subjectKeyIdentifier'] ?? null : null;
+        return is_string($identifier) ? (string) hex2bin(str_replace(':', '', $identifier)) : null;
     }
-    private static function algorithmOid(Asn1Node $algorithmIdentifier) : string
+    private static function algorithmOid(Asn1Node $algorithmIdentifier): string
     {
         return $algorithmIdentifier->expectTag(Asn1Node::TAG_SEQUENCE)->child(0)->oid();
     }
@@ -125,14 +124,14 @@ final readonly class CmsSignerInfo
      *
      * @return array<string, list<Asn1Node>>
      */
-    private static function attributes(Asn1Node $set, bool $mergeRepeated) : array
+    private static function attributes(Asn1Node $set, bool $mergeRepeated): array
     {
         $attributes = [];
         foreach ($set->children() as $attribute) {
             $attribute->expectTag(Asn1Node::TAG_SEQUENCE);
             $oid = $attribute->child(0)->oid();
             if (isset($attributes[$oid]) && !$mergeRepeated) {
-                throw new \UnexpectedValueException(\sprintf('Duplicate CMS attribute %s.', $oid));
+                throw new \UnexpectedValueException(sprintf('Duplicate CMS attribute %s.', $oid));
             }
             $attributes[$oid] = [...$attributes[$oid] ?? [], ...$attribute->child(1, Asn1Node::TAG_SET)->children()];
         }

@@ -18,14 +18,13 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Base;
  * PHP Classic Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Classic extends Base
 {
     /**
      * Regular Division
      */
-    protected static function reduce(array $x, array $n, string $class) : array
+    protected static function reduce(array $x, array $n, string $class): array
     {
         $lhs = new $class();
         $lhs->value = $x;

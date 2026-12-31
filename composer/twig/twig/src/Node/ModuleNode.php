@@ -25,7 +25,6 @@ use OCA\Libresign\Vendor\Twig\Source;
  * constructor_end, and class_end.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 final class ModuleNode extends Node implements CoercesChildrenToStringInterface
@@ -41,7 +40,7 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         }
         if (!$macros instanceof MacrosNode) {
             trigger_deprecation('twig/twig', '3.29', \sprintf('Not passing a "%s" instance as the "macros" argument of the "%s" constructor is deprecated.', MacrosNode::class, static::class));
-            $macros = new MacrosNode(\iterator_to_array($macros));
+            $macros = new MacrosNode(iterator_to_array($macros));
         }
         if (!$embeddedTemplates instanceof Node) {
             trigger_deprecation('twig/twig', '3.21', \sprintf('Not passing a "%s" instance as the "embedded_templates" argument of the "%s" constructor is deprecated.', Node::class, static::class));
@@ -60,23 +59,23 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         // populate the template name of all node children
         $this->setSourceContext($source);
     }
-    public function setIndex($index) : void
+    public function setIndex($index): void
     {
         $this->setAttribute('index', $index);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $this->compileTemplate($compiler);
         foreach ($this->getAttribute('embedded_templates') as $template) {
             $compiler->subcompile($template);
         }
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // the parent expression is resolved through the loader, which coerces it to a string
         return $this->hasNode('parent') ? ['parent'] : [];
     }
-    protected function compileTemplate(Compiler $compiler) : void
+    protected function compileTemplate(Compiler $compiler): void
     {
         if (!$this->getAttribute('index')) {
             $compiler->write('<?php');
@@ -94,7 +93,7 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         $this->compileGetSourceContext($compiler);
         $this->compileClassFooter($compiler);
     }
-    protected function compileGetParent(Compiler $compiler) : void
+    protected function compileGetParent(Compiler $compiler): void
     {
         if (!$this->hasNode('parent')) {
             return;
@@ -113,13 +112,13 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         $compiler->raw('$this->load(')->subcompile($parent)->raw(', ')->repr($parent->getTemplateLine())->raw(')');
         $compiler->raw(";\n")->outdent()->write("}\n\n");
     }
-    protected function compileClassHeader(Compiler $compiler) : void
+    protected function compileClassHeader(Compiler $compiler): void
     {
         $compiler->write("\n\n");
         if (!$this->getAttribute('index')) {
             $compiler->write("use OCA\\Libresign\\Vendor\\Twig\\Environment;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Error\\LoaderError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Error\\RuntimeError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Extension\\CoreExtension;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Extension\\SandboxExtension;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\MacroNamespace;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Markup;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedTagError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedFilterError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedFunctionError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Sandbox\\SecurityNotAllowedTestError;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Source;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\Template;\n")->write("use OCA\\Libresign\\Vendor\\Twig\\TemplateWrapper;\n")->write("\n");
         }
-        $compiler->write('/* ' . \str_replace('*/', '* /', $this->getSourceContext()->getName()) . " */\n")->write('class ' . $compiler->getEnvironment()->getTemplateClass($this->getSourceContext()->getName(), $this->getAttribute('index')))->raw(" extends Template\n")->write("{\n")->indent()->write("private Source \$source;\n")->write("/**\n")->write(" * @var array<string, MacroNamespace>\n")->write(" */\n")->write("private array \$macros = [];\n");
+        $compiler->write('/* ' . str_replace('*/', '* /', $this->getSourceContext()->getName()) . " */\n")->write('class ' . $compiler->getEnvironment()->getTemplateClass($this->getSourceContext()->getName(), $this->getAttribute('index')))->raw(" extends Template\n")->write("{\n")->indent()->write("private Source \$source;\n")->write("/**\n")->write(" * @var array<string, MacroNamespace>\n")->write(" */\n")->write("private array \$macros = [];\n");
         if ($this->importsMacros($this->getNode('body'))) {
             $compiler->write("private int \$activeRenders = 0;\n");
         }
@@ -128,7 +127,7 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->raw("\n");
     }
-    protected function compileConstructor(Compiler $compiler) : void
+    protected function compileConstructor(Compiler $compiler): void
     {
         $compiler->write("public function __construct(Environment \$env)\n", "{\n")->indent()->subcompile($this->getNode('constructor_start'))->write("parent::__construct(\$env);\n\n")->write("\$this->source = \$this->getSourceContext();\n\n");
         if ($this->getAttribute('escaper')) {
@@ -173,7 +172,7 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->subcompile($this->getNode('constructor_end'))->outdent()->write("}\n\n");
     }
-    protected function compileDisplay(Compiler $compiler) : void
+    protected function compileDisplay(Compiler $compiler): void
     {
         $compiler->write("protected function doDisplay(array \$context, array \$blocks = []): iterable\n", "{\n")->indent()->write("\$macros = \$this->macros;\n");
         // reset the macros imported in the body when no render of the template is in progress anymore
@@ -204,19 +203,19 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->outdent()->write("}\n\n");
     }
-    protected function compileClassFooter(Compiler $compiler) : void
+    protected function compileClassFooter(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('class_end'))->outdent()->write("}\n");
     }
-    protected function compileMacros(Compiler $compiler) : void
+    protected function compileMacros(Compiler $compiler): void
     {
         $compiler->subcompile($this->getNode('macros'));
     }
-    protected function compileGetTemplateName(Compiler $compiler) : void
+    protected function compileGetTemplateName(Compiler $compiler): void
     {
         $compiler->write("/**\n")->write(" * @codeCoverageIgnore\n")->write(" */\n")->write("public function getTemplateName(): string\n", "{\n")->indent()->write('return ')->repr($this->getSourceContext()->getName())->raw(";\n")->outdent()->write("}\n\n");
     }
-    protected function compileIsTraitable(Compiler $compiler) : void
+    protected function compileIsTraitable(Compiler $compiler): void
     {
         // A template can be used as a trait if:
         //   * it has no parent
@@ -248,18 +247,18 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->write("/**\n")->write(" * @codeCoverageIgnore\n")->write(" */\n")->write("public function isTraitable(): bool\n", "{\n")->indent()->write("return false;\n")->outdent()->write("}\n\n");
     }
-    protected function compileGetDefaultEscapeStrategy(Compiler $compiler) : void
+    protected function compileGetDefaultEscapeStrategy(Compiler $compiler): void
     {
-        if (\false === ($strategy = $this->getAttribute('strategy'))) {
+        if (\false === $strategy = $this->getAttribute('strategy')) {
             return;
         }
         $compiler->write("/**\n")->write(" * @codeCoverageIgnore\n")->write(" */\n")->write("public function getDefaultEscapeStrategy(): string|false\n", "{\n")->indent()->write('return ')->repr($strategy)->raw(";\n")->outdent()->write("}\n\n");
     }
-    protected function compileDebugInfo(Compiler $compiler) : void
+    protected function compileDebugInfo(Compiler $compiler): void
     {
-        $compiler->write("/**\n")->write(" * @codeCoverageIgnore\n")->write(" */\n")->write("public function getDebugInfo(): array\n", "{\n")->indent()->write(\sprintf("return %s;\n", \str_replace("\n", '', \var_export(\array_reverse($compiler->getDebugInfo(), \true), \true))))->outdent()->write("}\n\n");
+        $compiler->write("/**\n")->write(" * @codeCoverageIgnore\n")->write(" */\n")->write("public function getDebugInfo(): array\n", "{\n")->indent()->write(\sprintf("return %s;\n", str_replace("\n", '', var_export(array_reverse($compiler->getDebugInfo(), \true), \true))))->outdent()->write("}\n\n");
     }
-    protected function compileGetSourceContext(Compiler $compiler) : void
+    protected function compileGetSourceContext(Compiler $compiler): void
     {
         // outside debug mode, the loader resolves the path when needed so that the compiled code does not depend on where the project is
         $lazyPath = !$compiler->getEnvironment()->isDebug() && '' !== $this->getSourceContext()->getPath();
@@ -271,7 +270,7 @@ final class ModuleNode extends Node implements CoercesChildrenToStringInterface
         }
         $compiler->raw(");\n")->outdent()->write("}\n");
     }
-    private function importsMacros(Node $node) : bool
+    private function importsMacros(Node $node): bool
     {
         if ($node instanceof AssignMacroVariable && $node->getAttribute('global')) {
             return \true;

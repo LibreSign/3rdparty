@@ -8,9 +8,7 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Syntax\PdfReferencePaths;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpDocumentGraph;
-/** Ordinary, page-owned, non-widget markup annotations at P=3.
- * @internal
- */
+/** Ordinary, page-owned, non-widget markup annotations at P=3. */
 final class DocMdpAnnotationChangePolicy
 {
     private const SUBTYPES = ['/Text', '/FreeText', '/Line', '/Square', '/Circle', '/Polygon', '/PolyLine', '/Highlight', '/Underline', '/Squiggly', '/StrikeOut', '/Stamp', '/Caret', '/Ink', '/Redact'];
@@ -18,10 +16,10 @@ final class DocMdpAnnotationChangePolicy
     /**
      * @return array{accepted:array<int,true>,oldAppearances:array<int,true>,newAppearances:array<int,true>}|null
      */
-    public function inspect(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, bool $allowAnnotations) : ?array
+    public function inspect(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, bool $allowAnnotations): ?array
     {
         $accepted = $oldAppearances = $newAppearances = [];
-        foreach (\array_keys($before->annotations + $after->annotations) as $number) {
+        foreach (array_keys($before->annotations + $after->annotations) as $number) {
             if (isset($before->fields[$number]) || isset($after->fields[$number])) {
                 continue;
             }
@@ -42,7 +40,7 @@ final class DocMdpAnnotationChangePolicy
         return ['accepted' => $accepted, 'oldAppearances' => $oldAppearances, 'newAppearances' => $newAppearances];
     }
     /** @return array{accepted:bool,oldAppearance:bool,newAppearance:bool}|null */
-    private function inspectAnnotation(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, bool $allowAnnotations) : ?array
+    private function inspectAnnotation(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, int $number, bool $allowAnnotations): ?array
     {
         $old = $before->annotations[$number] ?? null;
         $new = $after->annotations[$number] ?? null;
@@ -68,7 +66,7 @@ final class DocMdpAnnotationChangePolicy
      * @param array{reference:string,entries:array<string,string>,page:int}|null $old
      * @param array{reference:string,entries:array<string,string>,page:int}|null $new
      */
-    private function allowsChange(?array $old, ?array $new, bool $oldObjectExists, bool $sameObject, bool $oldSafe, bool $newSafe) : bool
+    private function allowsChange(?array $old, ?array $new, bool $oldObjectExists, bool $sameObject, bool $oldSafe, bool $newSafe): bool
     {
         if ($new === null) {
             // Removal from /Annots is allowed, not rewriting an unrelated object.
@@ -83,14 +81,14 @@ final class DocMdpAnnotationChangePolicy
         return $oldSafe && $old['page'] === $new['page'] && ($old['entries']['/Subtype'] ?? null) === ($new['entries']['/Subtype'] ?? null);
     }
     /** @param array<string,string> $entries */
-    private function isMarkup(array $entries) : bool
+    private function isMarkup(array $entries): bool
     {
-        if (($entries['/Type'] ?? '/Annot') !== '/Annot' || !\in_array($entries['/Subtype'] ?? '', self::SUBTYPES, \true) || \array_diff(\array_keys($entries), self::PROPERTIES) !== [] || !\preg_match('/^\\[-?(?:\\d+\\.?\\d*|\\.\\d+) -?(?:\\d+\\.?\\d*|\\.\\d+) -?(?:\\d+\\.?\\d*|\\.\\d+) -?(?:\\d+\\.?\\d*|\\.\\d+)\\]$/D', $entries['/Rect'] ?? '')) {
+        if (($entries['/Type'] ?? '/Annot') !== '/Annot' || !in_array($entries['/Subtype'] ?? '', self::SUBTYPES, \true) || array_diff(array_keys($entries), self::PROPERTIES) !== [] || !preg_match('/^\[-?(?:\d+\.?\d*|\.\d+) -?(?:\d+\.?\d*|\.\d+) -?(?:\d+\.?\d*|\.\d+) -?(?:\d+\.?\d*|\.\d+)\]$/D', $entries['/Rect'] ?? '')) {
             return \false;
         }
         $reader = new PdfReferencePaths();
         foreach ($entries as $key => $value) {
-            if (\in_array($key, ['/AP', '/P'], \true)) {
+            if (in_array($key, ['/AP', '/P'], \true)) {
                 continue;
             }
             // These are direct annotation properties, not arbitrary references

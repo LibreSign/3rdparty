@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Mpdf\Cache;
 use OCA\Libresign\Vendor\Mpdf\SizeConverter;
 use OCA\Libresign\Vendor\Mpdf\Color\ColorConverter;
 use OCA\Libresign\Vendor\Mpdf\AssetFetcher;
-/** @internal */
 class CssParser
 {
     /**
@@ -120,13 +119,13 @@ class CssParser
         $html = $this->commentParser->removeCommentsFromStyleBlocks($html);
         $html = $this->commentParser->removeHtmlComments($html);
         $externalCss = $this->cssLoader->extractExternalStylesheetUrls($html);
-        $externalCssCount = \count($externalCss);
+        $externalCssCount = count($externalCss);
         while ($externalCssCount) {
-            $path = \htmlspecialchars_decode($externalCss[$ind]);
+            $path = htmlspecialchars_decode($externalCss[$ind]);
             $path = Path::relativeToAbsolutePath($path, $this->mpdf->basepath);
-            if (\strpos($path, '//') === \false) {
+            if (strpos($path, '//') === \false) {
                 // mPDF 5.7.3
-                $path = \preg_replace('/\\.css\\?.*$/', '.css', $path);
+                $path = preg_replace('/\\.css\\?.*$/', '.css', $path);
             }
             $stylesheetCss = isset($loaded[$path]) ? '' : $this->cssLoader->loadStylesheet($path);
             $loaded[$path] = \true;
@@ -138,21 +137,21 @@ class CssParser
         }
         // CSS as <style> in HTML document
         $regexp = '/<style.*?>(.*?)<\\/style>/si';
-        if (\preg_match_all($regexp, $html, $cssBlock)) {
-            $sheets[] = ' ' . $this->cssLoader->resolveBackgroundUrls(\implode(' ', $cssBlock[1]));
+        if (preg_match_all($regexp, $html, $cssBlock)) {
+            $sheets[] = ' ' . $this->cssLoader->resolveBackgroundUrls(implode(' ', $cssBlock[1]));
         }
         // Each stylesheet is parsed on its own, so that a rule cannot span separately loaded files
         foreach ($sheets as $css) {
-            $css = \preg_replace('|/\\*.*?\\*/|s', ' ', $css);
-            $css = \preg_replace('/[\\s\\n\\r\\t\\f]/s', ' ', $css);
+            $css = preg_replace('|/\\*.*?\\*/|s', ' ', $css);
+            $css = preg_replace('/[\\s\\n\\r\\t\\f]/s', ' ', $css);
             $css = $this->mediaQueryProcessor->processMediaQueries($css);
             $css = $this->cssLoader->processDataUriImages($css);
-            $css = \preg_replace('/(<\\!\\-\\-|\\-\\->)/s', ' ', $css);
+            $css = preg_replace('/(<\\!\\-\\-|\\-\\->)/s', ' ', $css);
             $css = $this->inlineStyleParser->processUrlsInCss($css);
             $this->processCssString($css);
         }
         // Remove CSS (tags and content), if any (it can be <style> or <style type="txt/css">)
-        $html = \preg_replace('/<style.*?>(.*?)<\\/style>/si', '', $html);
+        $html = preg_replace('/<style.*?>(.*?)<\\/style>/si', '', $html);
         return $html;
     }
     /**
@@ -174,7 +173,7 @@ class CssParser
      */
     public function getUsedClassNames()
     {
-        return \array_keys($this->usedClassNames);
+        return array_keys($this->usedClassNames);
     }
     /**
      * @return int
@@ -189,12 +188,12 @@ class CssParser
      */
     private function processCssString($css)
     {
-        \preg_match_all('/(.*?)\\{(.*?)\\}/', $css, $styles);
-        $count = \count($styles[1]);
+        preg_match_all('/(.*?)\\{(.*?)\\}/', $css, $styles);
+        $count = count($styles[1]);
         for ($i = 0; $i < $count; $i++) {
             $classProperties = $this->parseCssProperties($styles[2][$i]);
-            $tagName = \strtoupper(\trim($styles[1][$i]));
-            $tags = \explode(',', $tagName);
+            $tagName = strtoupper(trim($styles[1][$i]));
+            $tags = explode(',', $tagName);
             foreach ($tags as $tag) {
                 $this->processCssSelector($tag, $classProperties);
             }
@@ -210,21 +209,21 @@ class CssParser
     private function processCssSelector($selector, $classProperties)
     {
         // store classes in an index for faster lookups
-        if (\strpos($selector, '.') !== \false && \preg_match_all('/\\.([a-zA-Z0-9_\\-]+)/', $selector, $matches)) {
+        if (strpos($selector, '.') !== \false && preg_match_all('/\\.([a-zA-Z0-9_\\-]+)/', $selector, $matches)) {
             foreach ($matches[1] as $className) {
                 $this->usedClassNames[$className] = \true;
             }
-            $classCount = \count($matches[1]);
+            $classCount = count($matches[1]);
             if ($classCount > $this->maxClassDepth) {
                 $this->maxClassDepth = $classCount;
             }
         }
-        if (\preg_match('/NTH-CHILD\\((\\s*(([\\-+]?\\d*)N(\\s*[\\-+]\\s*\\d+)?|[\\-+]?\\d+|ODD|EVEN)\\s*)\\)/', $selector, $m)) {
-            $selector = \preg_replace('/NTH-CHILD\\(.*\\)/', 'NTH-CHILD(' . \str_replace(' ', '', $m[1]) . ')', $selector);
+        if (preg_match('/NTH-CHILD\\((\\s*(([\\-+]?\\d*)N(\\s*[\\-+]\\s*\\d+)?|[\\-+]?\\d+|ODD|EVEN)\\s*)\\)/', $selector, $m)) {
+            $selector = preg_replace('/NTH-CHILD\\(.*\\)/', 'NTH-CHILD(' . str_replace(' ', '', $m[1]) . ')', $selector);
         }
-        $tags = \preg_split('/\\s+/', \trim($selector));
-        $level = \count($tags);
-        if (\trim($tags[0]) === '@PAGE') {
+        $tags = preg_split('/\\s+/', trim($selector));
+        $level = count($tags);
+        if (trim($tags[0]) === '@PAGE') {
             $tag = $this->selectorParser->parsePageSelector($tags);
             if ($tag && isset($this->css[$tag])) {
                 $this->css[$tag] = Arrays::uniqueRecursiveMerge($this->css[$tag], $classProperties);
@@ -262,24 +261,24 @@ class CssParser
     public function parseCssProperties($rawStyles)
     {
         $classProperties = [];
-        $styles = \explode(';', \trim($rawStyles));
+        $styles = explode(';', trim($rawStyles));
         foreach ($styles as $style) {
-            if (empty(\trim($style))) {
+            if (empty(trim($style))) {
                 continue;
             }
             // Changed to allow style="background: url('http://www.bpm1.com/bg.jpg')"
-            $tmp = \explode(':', $style, 2);
-            $property = \strtoupper(\trim($tmp[0]));
+            $tmp = explode(':', $style, 2);
+            $property = strtoupper(trim($tmp[0]));
             $value = isset($tmp[1]) ? $tmp[1] : '';
-            $value = \str_replace('%ZZ', ';', $value);
+            $value = str_replace('%ZZ', ';', $value);
             // restore URL placeholder
-            $value = \preg_replace('/\\s*!important/i', '', $value);
-            $value = \trim($value);
-            if (empty($property) || \strlen($value) === 0) {
+            $value = preg_replace('/\\s*!important/i', '', $value);
+            $value = trim($value);
+            if (empty($property) || strlen($value) === 0) {
                 continue;
             }
             // Ignores -webkit-gradient so doesn't override -moz-
-            if (($property === 'BACKGROUND-IMAGE' || $property === 'BACKGROUND') && \stripos($value, '-webkit-gradient') !== \false) {
+            if (($property === 'BACKGROUND-IMAGE' || $property === 'BACKGROUND') && stripos($value, '-webkit-gradient') !== \false) {
                 continue;
             }
             $classProperties[$property] = $value;

@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents an else node in a for loop.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class ForElseNode extends Node
@@ -25,7 +24,7 @@ class ForElseNode extends Node
     {
         parent::__construct(['body' => $body], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->addDebugInfo($this)->write("if (!\$context['_iterated']) {\n")->indent()->subcompile($this->getNode('body'))->outdent()->write("}\n");
     }

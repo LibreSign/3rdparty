@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * ResourceLimitException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class ResourceLimitException extends UnsupportedValueException
 {

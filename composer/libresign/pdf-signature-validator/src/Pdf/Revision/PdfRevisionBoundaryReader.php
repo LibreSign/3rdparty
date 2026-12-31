@@ -5,9 +5,7 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision;
 
-/** Reads physical EOF boundaries without interpreting signature policy.
- * @internal
- */
+/** Reads physical EOF boundaries without interpreting signature policy. */
 final class PdfRevisionBoundaryReader
 {
     private const MAX_REVISIONS = 128;
@@ -16,26 +14,26 @@ final class PdfRevisionBoundaryReader
     {
     }
     /** @return list<array{eof:int,end:int,xref:int}>|null */
-    public function read(string $content) : ?array
+    public function read(string $content): ?array
     {
-        $position = \strrpos($content, 'startxref');
-        if ($position === \false || !\preg_match('/\\Gstartxref\\s+(\\d+)\\s+%%EOF\\s*$/D', $content, $last, 0, $position)) {
+        $position = strrpos($content, 'startxref');
+        if ($position === \false || !preg_match('/\Gstartxref\s+(\d+)\s+%%EOF\s*$/D', $content, $last, 0, $position)) {
             return null;
         }
         $boundaries = $this->linkedBoundaries($content, (int) $last[1]);
-        if ($boundaries === null || $this->hasUnlinkedBoundary($content, \array_column($boundaries, 'xref'))) {
+        if ($boundaries === null || $this->hasUnlinkedBoundary($content, array_column($boundaries, 'xref'))) {
             return null;
         }
-        return \array_reverse($boundaries);
+        return array_reverse($boundaries);
     }
     /** @return list<array{eof:int,end:int,xref:int}>|null */
-    private function linkedBoundaries(string $content, int $offset) : ?array
+    private function linkedBoundaries(string $content, int $offset): ?array
     {
         $boundaries = [];
-        $nextOffset = \strlen($content);
+        $nextOffset = strlen($content);
         $totalBytes = 0;
         while ($offset !== null) {
-            if (\count($boundaries) >= self::MAX_REVISIONS || $offset >= $nextOffset || $offset < 0) {
+            if (count($boundaries) >= self::MAX_REVISIONS || $offset >= $nextOffset || $offset < 0) {
                 return null;
             }
             $link = $this->readLink($content, $offset, $nextOffset);
@@ -43,7 +41,7 @@ final class PdfRevisionBoundaryReader
                 return null;
             }
             $boundary = $link['boundary'];
-            if ($boundaries === [] && $boundary['end'] !== \strlen($content)) {
+            if ($boundaries === [] && $boundary['end'] !== strlen($content)) {
                 return null;
             }
             $totalBytes += $boundary['end'];
@@ -57,47 +55,47 @@ final class PdfRevisionBoundaryReader
         return $boundaries;
     }
     /** @return array{boundary:array{eof:int,end:int,xref:int},previous:?int}|null */
-    private function readLink(string $content, int $offset, int $nextOffset) : ?array
+    private function readLink(string $content, int $offset, int $nextOffset): ?array
     {
         $section = $this->xref->readSection($content, $offset);
         if ($section === null || isset($section['trailer']['/XRefStm'])) {
             return null;
         }
         $boundary = $this->boundary($content, $section['end'], $offset);
-        if ($boundary === null || $boundary['end'] > $nextOffset || !$this->references->entriesMatchObjectHeaders(\substr($content, 0, $boundary['end']), $section['entries'])) {
+        if ($boundary === null || $boundary['end'] > $nextOffset || !$this->references->entriesMatchObjectHeaders(substr($content, 0, $boundary['end']), $section['entries'])) {
             return null;
         }
         $previous = $section['trailer']['/Prev'] ?? null;
-        if ($previous !== null && !\ctype_digit($previous)) {
+        if ($previous !== null && !ctype_digit($previous)) {
             return null;
         }
         return ['boundary' => $boundary, 'previous' => $previous === null ? null : (int) $previous];
     }
     /** @return array{eof:int,end:int,xref:int}|null */
-    private function boundary(string $content, int $position, int $offset) : ?array
+    private function boundary(string $content, int $position, int $offset): ?array
     {
-        if (!\preg_match('/\\G[\\x00\\t\\n\\x0c\\r ]*startxref\\s+(\\d+)\\s+%%EOF/', $content, $marker, 0, $position) || (int) $marker[1] !== $offset) {
+        if (!preg_match('/\G[\x00\t\n\x0c\r ]*startxref\s+(\d+)\s+%%EOF/', $content, $marker, 0, $position) || (int) $marker[1] !== $offset) {
             return null;
         }
-        $eof = $position + \strlen($marker[0]);
-        return ['eof' => $eof, 'end' => $eof + \strspn($content, "\x00\t\n\f\r ", $eof), 'xref' => $offset];
+        $eof = $position + strlen($marker[0]);
+        return ['eof' => $eof, 'end' => $eof + strspn($content, "\x00\t\n\f\r ", $eof), 'xref' => $offset];
     }
     /** @param list<int> $linkedOffsets */
-    private function hasUnlinkedBoundary(string $content, array $linkedOffsets) : bool
+    private function hasUnlinkedBoundary(string $content, array $linkedOffsets): bool
     {
         $position = 0;
         $candidates = 0;
-        while (\preg_match('/startxref\\s+(\\d+)\\s+%%EOF/', $content, $candidate, \PREG_OFFSET_CAPTURE, $position)) {
+        while (preg_match('/startxref\s+(\d+)\s+%%EOF/', $content, $candidate, \PREG_OFFSET_CAPTURE, $position)) {
             if (++$candidates > 256) {
                 return \true;
             }
             $candidateOffset = (int) $candidate[1][0];
-            $position = $candidate[0][1] + \strlen($candidate[0][0]);
-            if (\in_array($candidateOffset, $linkedOffsets, \true) || $candidateOffset >= $candidate[0][1]) {
+            $position = $candidate[0][1] + strlen($candidate[0][0]);
+            if (in_array($candidateOffset, $linkedOffsets, \true) || $candidateOffset >= $candidate[0][1]) {
                 continue;
             }
             $section = $this->xref->readSection($content, $candidateOffset);
-            if ($section !== null && $section['end'] <= $candidate[0][1] && \preg_match('/^[\\x00\\t\\n\\x0c\\r ]*$/D', \substr($content, $section['end'], $candidate[0][1] - $section['end']))) {
+            if ($section !== null && $section['end'] <= $candidate[0][1] && preg_match('/^[\x00\t\n\x0c\r ]*$/D', substr($content, $section['end'], $candidate[0][1] - $section['end']))) {
                 return \true;
             }
         }

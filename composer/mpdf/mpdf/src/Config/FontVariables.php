@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Config;
 
-/** @internal */
 class FontVariables
 {
     private $defaults;

@@ -37,7 +37,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementStruct;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementXRef;
 /**
  * Class Header
- * @internal
  */
 class Header
 {
@@ -79,7 +78,7 @@ class Header
     /**
      * Used only for debug.
      */
-    public function getElementTypes() : array
+    public function getElementTypes(): array
     {
         $types = [];
         foreach ($this->elements as $key => $element) {
@@ -87,7 +86,7 @@ class Header
         }
         return $types;
     }
-    public function getDetails(bool $deep = \true) : array
+    public function getDetails(bool $deep = \true): array
     {
         $values = [];
         $elements = $this->getElements();
@@ -111,7 +110,7 @@ class Header
      *
      * @param string $name the name of the element
      */
-    public function has(string $name) : bool
+    public function has(string $name): bool
     {
         return \array_key_exists($name, $this->elements);
     }
@@ -120,7 +119,7 @@ class Header
      */
     public function get(string $name)
     {
-        if (\array_key_exists($name, $this->elements) && ($element = $this->resolveXRef($name))) {
+        if (\array_key_exists($name, $this->elements) && $element = $this->resolveXRef($name)) {
             return $element;
         }
         return new ElementMissing();
@@ -150,10 +149,10 @@ class Header
      * @param Document $document The document
      * @param int      $position The new position of the cursor after parsing
      */
-    public static function parse(string $content, Document $document, int &$position = 0) : self
+    public static function parse(string $content, Document $document, int &$position = 0): self
     {
         /* @var Header $header */
-        if ('<<' == \substr(\trim($content), 0, 2)) {
+        if ('<<' == substr(trim($content), 0, 2)) {
             $header = ElementStruct::parse($content, $document, $position);
         } else {
             $elements = ElementArray::parse($content, $document, $position);

@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Element;
  * OID (Object Identifier)
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class OID implements BaseType, \Stringable
 {
@@ -33,7 +32,7 @@ class OID implements BaseType, \Stringable
     {
         //$this->tryToSetName();
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         if ($this->value instanceof Element) {
             $this->value = ASN1::decodeOID($this->value->value)->value;
@@ -45,7 +44,7 @@ class OID implements BaseType, \Stringable
         }
         return $output;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         if ($this->value instanceof Element) {
             $this->value = ASN1::decodeOID($this->value->value)->value;
@@ -53,10 +52,10 @@ class OID implements BaseType, \Stringable
         $this->tryToSetName();
         return $this->name ?? $this->value;
     }
-    private function tryToSetName() : void
+    private function tryToSetName(): void
     {
         if (!isset($this->name)) {
-            if (\preg_match('#^\\d[\\d\\.]+\\d$#', $this->value)) {
+            if (preg_match('#^\\d[\\d\\.]+\\d$#', $this->value)) {
                 $temp = ASN1::getNameFromOID($this->value);
                 if ($temp != $this->value) {
                     $this->name = $temp;

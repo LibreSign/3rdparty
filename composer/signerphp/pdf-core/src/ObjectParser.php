@@ -13,24 +13,23 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueSimple;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueString;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueType;
 use Stringable;
-/** @internal */
 class ObjectParser implements Stringable
 {
-    public final const T_NOTOKEN = 0;
-    public final const T_LIST_START = 1;
-    public final const T_LIST_END = 2;
-    public final const T_FIELD = 3;
-    public final const T_STRING = 4;
-    public final const T_HEX_STRING = 12;
-    public final const T_SIMPLE = 5;
-    public final const T_DICT_START = 6;
-    public final const T_DICT_END = 7;
-    public final const T_OBJECT_BEGIN = 8;
-    public final const T_OBJECT_END = 9;
-    public final const T_STREAM_BEGIN = 10;
-    public final const T_STREAM_END = 11;
-    public final const T_COMMENT = 13;
-    public final const T_NAMES = [self::T_NOTOKEN => 'no token', self::T_LIST_START => 'list start', self::T_LIST_END => 'list end', self::T_FIELD => 'field', self::T_STRING => 'string', self::T_HEX_STRING => 'hex string', self::T_SIMPLE => 'simple', self::T_DICT_START => 'dict start', self::T_DICT_END => 'dict end', self::T_OBJECT_BEGIN => 'object begin', self::T_OBJECT_END => 'object end', self::T_STREAM_BEGIN => 'stream begin', self::T_STREAM_END => 'stream end', self::T_COMMENT => 'comment'];
+    final public const T_NOTOKEN = 0;
+    final public const T_LIST_START = 1;
+    final public const T_LIST_END = 2;
+    final public const T_FIELD = 3;
+    final public const T_STRING = 4;
+    final public const T_HEX_STRING = 12;
+    final public const T_SIMPLE = 5;
+    final public const T_DICT_START = 6;
+    final public const T_DICT_END = 7;
+    final public const T_OBJECT_BEGIN = 8;
+    final public const T_OBJECT_END = 9;
+    final public const T_STREAM_BEGIN = 10;
+    final public const T_STREAM_END = 11;
+    final public const T_COMMENT = 13;
+    final public const T_NAMES = [self::T_NOTOKEN => 'no token', self::T_LIST_START => 'list start', self::T_LIST_END => 'list end', self::T_FIELD => 'field', self::T_STRING => 'string', self::T_HEX_STRING => 'hex string', self::T_SIMPLE => 'simple', self::T_DICT_START => 'dict start', self::T_DICT_END => 'dict end', self::T_OBJECT_BEGIN => 'object begin', self::T_OBJECT_END => 'object end', self::T_STREAM_BEGIN => 'stream begin', self::T_STREAM_END => 'stream end', self::T_COMMENT => 'comment'];
     protected string|false $currentTokenValue = \false;
     protected int|false $currentTokenType = self::T_NOTOKEN;
     private ObjectLexer $lexer;
@@ -38,11 +37,11 @@ class ObjectParser implements Stringable
     {
         $this->lexer = $lexer ?? new ObjectLexer();
     }
-    public function currentToken() : int|false
+    public function currentToken(): int|false
     {
         return $this->currentTokenType;
     }
-    public function parse(StreamReader $stream) : ?PDFValue
+    public function parse(StreamReader $stream): ?PDFValue
     {
         $this->lexer->start($stream);
         $this->advanceToken();
@@ -51,22 +50,22 @@ class ObjectParser implements Stringable
         }
         return $this->parseValue();
     }
-    public function parseString(string $str, int $offset = 0) : ?PDFValue
+    public function parseString(string $str, int $offset = 0): ?PDFValue
     {
         $stream = new StreamReader($str);
         $stream->goto($offset);
         return $this->parse($stream);
     }
-    public function __toString() : string
+    public function __toString(): string
     {
-        return \sprintf('t: %s, tt: %s, %s', (string) $this->currentTokenValue, self::T_NAMES[$this->currentTokenType] ?? 'unknown', $this->lexer->debugSuffix()) . "\n";
+        return sprintf('t: %s, tt: %s, %s', (string) $this->currentTokenValue, self::T_NAMES[$this->currentTokenType] ?? 'unknown', $this->lexer->debugSuffix()) . "\n";
     }
-    public function advanceToken() : string|false
+    public function advanceToken(): string|false
     {
         [$this->currentTokenValue, $this->currentTokenType] = $this->lexer->nextToken();
         return $this->currentTokenValue;
     }
-    private function parseObject() : PDFValueObject
+    private function parseObject(): PDFValueObject
     {
         if ($this->currentTokenType !== self::T_DICT_START) {
             throw new PdfCoreParsingException('Invalid object definition');
@@ -87,7 +86,7 @@ class ObjectParser implements Stringable
                         }
                         throw new PdfCoreParsingException('Invalid null object value for field ' . $field);
                     }
-                    if (\array_key_exists($field, $object)) {
+                    if (array_key_exists($field, $object)) {
                         throw new PdfCoreParsingException('Duplicate PDF dictionary key: ' . $field);
                     }
                     $object[$field] = $value;
@@ -108,7 +107,7 @@ class ObjectParser implements Stringable
         }
         throw new PdfCoreParsingException('Unexpected end of object definition');
     }
-    private function parseList() : PDFValueList
+    private function parseList(): PDFValueList
     {
         if ($this->currentTokenType !== self::T_LIST_START) {
             throw new PdfCoreParsingException('Invalid list definition');
@@ -138,7 +137,7 @@ class ObjectParser implements Stringable
         }
         throw new PdfCoreParsingException('Unexpected end of list definition');
     }
-    private function parseValue() : ?PDFValue
+    private function parseValue(): ?PDFValue
     {
         while ($this->currentTokenValue !== \false) {
             switch ($this->currentTokenType) {
@@ -170,12 +169,12 @@ class ObjectParser implements Stringable
         }
         throw new PdfCoreParsingException('Unexpected end while parsing value');
     }
-    private function consumeLiteral(PDFValue $value) : PDFValue
+    private function consumeLiteral(PDFValue $value): PDFValue
     {
         $this->advanceToken();
         return $value;
     }
-    private function parseSimpleValue() : PDFValueSimple
+    private function parseSimpleValue(): PDFValueSimple
     {
         $simpleValue = $this->currentTokenValue;
         $this->advanceToken();

@@ -34,7 +34,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
  * Curves over a*x^2 + y^2 = 1 + d*x^2*y^2
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class TwistedEdwards extends Base
 {
@@ -75,7 +74,7 @@ class TwistedEdwards extends Base
     /**
      * Sets the modulo
      */
-    public function setModulo(BigInteger $modulo) : void
+    public function setModulo(BigInteger $modulo): void
     {
         $this->modulo = $modulo;
         $this->factory = new PrimeField($modulo);
@@ -86,7 +85,7 @@ class TwistedEdwards extends Base
     /**
      * Set coefficients a and b
      */
-    public function setCoefficients(BigInteger $a, BigInteger $d) : void
+    public function setCoefficients(BigInteger $a, BigInteger $d): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -97,7 +96,7 @@ class TwistedEdwards extends Base
     /**
      * Set x and y coordinates for the base point
      */
-    public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y) : void
+    public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -107,21 +106,21 @@ class TwistedEdwards extends Base
     /**
      * Returns the a coefficient
      */
-    public function getA() : PrimeInteger
+    public function getA(): PrimeInteger
     {
         return $this->a;
     }
     /**
      * Returns the d coefficient
      */
-    public function getD() : PrimeInteger
+    public function getD(): PrimeInteger
     {
         return $this->d;
     }
     /**
      * Retrieve the base point as an array
      */
-    public function getBasePoint() : array
+    public function getBasePoint(): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -138,7 +137,7 @@ class TwistedEdwards extends Base
      *
      * @return PrimeInteger[]
      */
-    public function convertToAffine(array $p) : array
+    public function convertToAffine(array $p): array
     {
         if (!isset($p[2])) {
             return $p;
@@ -150,14 +149,14 @@ class TwistedEdwards extends Base
     /**
      * Returns the modulo
      */
-    public function getModulo() : BigInteger
+    public function getModulo(): BigInteger
     {
         return $this->modulo;
     }
     /**
      * Tests whether or not the x / y values satisfy the equation
      */
-    public function verifyPoint(array $p) : bool
+    public function verifyPoint(array $p): bool
     {
         [$x, $y] = $p;
         $x2 = $x->multiply($x);

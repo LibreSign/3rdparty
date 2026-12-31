@@ -43,7 +43,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementStruct;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementXRef;
 /**
  * Class Element
- * @internal
  */
 class Element
 {
@@ -60,11 +59,11 @@ class Element
     public function init()
     {
     }
-    public function equals($value) : bool
+    public function equals($value): bool
     {
         return $value == $this->value;
     }
-    public function contains($value) : bool
+    public function contains($value): bool
     {
         if (\is_array($this->value)) {
             /** @var Element $val */
@@ -81,7 +80,7 @@ class Element
     {
         return $this->value;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return (string) $this->value;
     }
@@ -89,23 +88,23 @@ class Element
     {
         $args = \func_get_args();
         $only_values = isset($args[3]) ? $args[3] : \false;
-        $content = \trim($content);
+        $content = trim($content);
         $values = [];
         do {
             $old_position = $position;
             if (!$only_values) {
-                if (!\preg_match('/\\G\\s*(?P<name>\\/[A-Z#0-9\\._]+)(?P<value>.*)/si', $content, $match, 0, $position)) {
+                if (!preg_match('/\\G\\s*(?P<name>\\/[A-Z#0-9\\._]+)(?P<value>.*)/si', $content, $match, 0, $position)) {
                     break;
                 } else {
-                    $name = \preg_replace_callback('/#([0-9a-f]{2})/i', function ($m) {
-                        return \chr(\base_convert($m[1], 16, 10));
-                    }, \ltrim($match['name'], '/'));
+                    $name = preg_replace_callback('/#([0-9a-f]{2})/i', function ($m) {
+                        return \chr(base_convert($m[1], 16, 10));
+                    }, ltrim($match['name'], '/'));
                     $value = $match['value'];
-                    $position = \strpos($content, $value, $position + \strlen($match['name']));
+                    $position = strpos($content, $value, $position + \strlen($match['name']));
                 }
             } else {
                 $name = \count($values);
-                $value = \substr($content, $position);
+                $value = substr($content, $position);
             }
             if ($element = ElementName::parse($value, $document, $position)) {
                 $values[$name] = $element;

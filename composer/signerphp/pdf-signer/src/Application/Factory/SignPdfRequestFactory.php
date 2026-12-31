@@ -7,10 +7,9 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\CertificateCredenti
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\PdfContentDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SigningOptionsDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignPdfRequestDto;
-/** @internal */
 final class SignPdfRequestFactory
 {
-    public function fromParts(PdfContentDto $pdf, CertificateCredentialsDto $certificate, ?SigningOptionsDto $options = null) : SignPdfRequestDto
+    public function fromParts(PdfContentDto $pdf, CertificateCredentialsDto $certificate, ?SigningOptionsDto $options = null): SignPdfRequestDto
     {
         return SignPdfRequestDto::fromRequired($pdf, $certificate, $options ?? SigningOptionsDto::empty());
     }

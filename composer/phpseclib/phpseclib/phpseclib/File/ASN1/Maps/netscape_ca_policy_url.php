@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * netscape_ca_policy_url
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class netscape_ca_policy_url
 {

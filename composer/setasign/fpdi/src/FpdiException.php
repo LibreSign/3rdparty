@@ -11,7 +11,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi;
 
 /**
  * Base exception class for the FPDI package.
- * @internal
  */
 class FpdiException extends \Exception
 {

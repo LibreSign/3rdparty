@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignatureValidation
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\ValidatePdfRequestDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\PdfSignatureValidationService;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignerException;
-/** @internal */
 final class PdfSignatureValidatorBuilder
 {
     private ?PdfContentDto $content = null;
@@ -20,33 +19,33 @@ final class PdfSignatureValidatorBuilder
     {
         $this->options = new SignatureValidationOptionsDto();
     }
-    public static function new(PdfSignatureValidationService $service) : self
+    public static function new(PdfSignatureValidationService $service): self
     {
         return new self($service);
     }
-    public function withPdfContent(string $content) : self
+    public function withPdfContent(string $content): self
     {
         $this->content = new PdfContentDto($content);
         return $this;
     }
-    public function enableTrustChainValidation(?string $trustStorePath = null) : self
+    public function enableTrustChainValidation(?string $trustStorePath = null): self
     {
         $this->options = new SignatureValidationOptionsDto(checkTrustChain: \true, trustStorePath: $trustStorePath);
         return $this;
     }
-    public function withBrazilPolicy(?string $trustStorePath = null, ?BrazilPolicyLpaUrlsDto $lpaUrls = null, ?BrazilTrustAnchorsOptionsDto $trustAnchors = null) : self
+    public function withBrazilPolicy(?string $trustStorePath = null, ?BrazilPolicyLpaUrlsDto $lpaUrls = null, ?BrazilTrustAnchorsOptionsDto $trustAnchors = null): self
     {
         $lpaUrls ??= new BrazilPolicyLpaUrlsDto();
         $trustAnchors ??= BrazilTrustAnchorsOptionsDto::defaults();
         $this->options = new SignatureValidationOptionsDto(checkTrustChain: \true, trustStorePath: $trustStorePath, trustAnchorsDirectory: $trustAnchors->directory, trustAnchorsUrls: $trustAnchors->urls, policy: 'br-iti', checkPolicyList: \true, lpaUrlAsn1Pades: $lpaUrls->lpaUrlAsn1Pades, lpaUrlAsn1SignaturePades: $lpaUrls->lpaUrlAsn1SignaturePades);
         return $this;
     }
-    public function disableTrustChainValidation() : self
+    public function disableTrustChainValidation(): self
     {
         $this->options = new SignatureValidationOptionsDto(checkTrustChain: \false, trustStorePath: null, trustAnchorsDirectory: null, trustAnchorsUrls: null, policy: null, checkPolicyList: \false, lpaUrlAsn1Pades: null, lpaUrlAsn1SignaturePades: null);
         return $this;
     }
-    public function validate() : SignatureValidationResultDto
+    public function validate(): SignatureValidationResultDto
     {
         if ($this->content === null) {
             throw new SignerException('PDF content is required. Use withPdfContent().');

@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\BaconQrCode\Renderer\Image\ImageBackEndInterface;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\Path\Path;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\RendererStyle\EyeFill;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\RendererStyle\RendererStyle;
-/** @internal */
 final class ImageRenderer implements RendererInterface
 {
     public function __construct(private readonly RendererStyle $rendererStyle, private readonly ImageBackEndInterface $imageBackEnd)
@@ -19,7 +18,7 @@ final class ImageRenderer implements RendererInterface
     /**
      * @throws InvalidArgumentException if matrix width doesn't match height
      */
-    public function render(QrCode $qrCode) : string
+    public function render(QrCode $qrCode): string
     {
         $size = $this->rendererStyle->getSize();
         $margin = $this->rendererStyle->getMargin();
@@ -45,7 +44,7 @@ final class ImageRenderer implements RendererInterface
         }
         return $this->imageBackEnd->done();
     }
-    private function drawEyes(int $matrixSize, Path $modulePath) : Path
+    private function drawEyes(int $matrixSize, Path $modulePath): Path
     {
         $fill = $this->rendererStyle->getFill();
         $eye = $this->rendererStyle->getEye();
@@ -56,7 +55,7 @@ final class ImageRenderer implements RendererInterface
         $modulePath = $this->drawEye($externalPath, $internalPath, $fill->getBottomLeftEyeFill(), 3.5, $matrixSize - 3.5, -90, $modulePath);
         return $modulePath;
     }
-    private function drawEye(Path $externalPath, Path $internalPath, EyeFill $fill, float $xTranslation, float $yTranslation, int $rotation, Path $modulePath) : Path
+    private function drawEye(Path $externalPath, Path $internalPath, EyeFill $fill, float $xTranslation, float $yTranslation, int $rotation, Path $modulePath): Path
     {
         if ($fill->inheritsBothColors()) {
             return $modulePath->append($externalPath->rotate($rotation)->translate($xTranslation, $yTranslation))->append($internalPath->rotate($rotation)->translate($xTranslation, $yTranslation));

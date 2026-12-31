@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfCore\Xref;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValue;
-/** @internal */
 final readonly class XrefParseResult
 {
     /**
@@ -16,14 +15,14 @@ final readonly class XrefParseResult
     /**
      * @return array{0:array<int, int|array{stmoid:int,pos:int}|null>,1:PDFValue,2:string}
      */
-    public function toLegacyTuple() : array
+    public function toLegacyTuple(): array
     {
         return [$this->table, $this->trailer, $this->minimumPdfVersion];
     }
     /**
      * @return array{0:array<int, int|array{stmoid:int,pos:int}|null>,1:PDFValue,2:string}
      */
-    public function toLegacyXrefTuple() : array
+    public function toLegacyXrefTuple(): array
     {
         return $this->toLegacyTuple();
     }

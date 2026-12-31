@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * This record is returned by all location services and databases.
  *
  * @final
- * @internal
  */
 class Continent extends AbstractNamedRecord
 {
@@ -39,7 +38,7 @@ class Continent extends AbstractNamedRecord
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = parent::jsonSerialize();
         if ($this->code !== null) {

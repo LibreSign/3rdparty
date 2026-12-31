@@ -7,7 +7,6 @@ use OCA\Libresign\Vendor\Mpdf\CssManager;
 use OCA\Libresign\Vendor\Mpdf\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
 use OCA\Libresign\Vendor\Mpdf\Utils\Arrays;
-/** @internal */
 class CssMerger
 {
     /**
@@ -89,15 +88,15 @@ class CssMerger
     public function merge($inherit, $tag, $attr)
     {
         $this->cssProperties = [];
-        $attr = \is_array($attr) ? $attr : [];
+        $attr = is_array($attr) ? $attr : [];
         $classes = [];
         if (isset($attr['CLASS'])) {
             // filter out classes that don't have any CSS applied, which reduces likelyhood of O(2^N) memory issue
-            $rawClasses = \preg_split('/\\s+/', $attr['CLASS']);
-            $rawClasses = \array_intersect($rawClasses, $this->cssManager->getUsedClassNames());
+            $rawClasses = preg_split('/\\s+/', $attr['CLASS']);
+            $rawClasses = array_intersect($rawClasses, $this->cssManager->getUsedClassNames());
             $maxDepth = $this->cssManager->getMaxClassDepth();
-            $classes = \array_map(function ($combination) {
-                return \implode('.', $combination);
+            $classes = array_map(function ($combination) {
+                return implode('.', $combination);
             }, Arrays::allUniqueSortedCombinations($rawClasses, $maxDepth));
         }
         if (!isset($attr['ID'])) {
@@ -107,9 +106,9 @@ class CssMerger
         if (!isset($attr['LANG'])) {
             $attr['LANG'] = '';
         } else {
-            $attr['LANG'] = \strtolower($attr['LANG']);
-            if (\strlen($attr['LANG']) === 5) {
-                $languageCode = \substr($attr['LANG'], 0, 2);
+            $attr['LANG'] = strtolower($attr['LANG']);
+            if (strlen($attr['LANG']) === 5) {
+                $languageCode = substr($attr['LANG'], 0, 2);
             }
         }
         $this->mergeTableCascadingCss($inherit, $tag, $attr, $classes);
@@ -153,7 +152,7 @@ class CssMerger
      */
     protected function mergeTableCascadingCss($inherit, $tag, $attr, $classes)
     {
-        if (!\in_array($inherit, ['TOPTABLE', 'TABLE'], \true) || !$this->sideEffects) {
+        if (!in_array($inherit, ['TOPTABLE', 'TABLE'], \true) || !$this->sideEffects) {
             return;
         }
         if ($inherit === 'TOPTABLE') {
@@ -165,7 +164,7 @@ class CssMerger
             }
         }
         // Cascade everything from last level that is not an actual property, or defined by current tag/attributes
-        if (isset($this->cssManager->tablecascadeCSS[$this->cssManager->tbCSSlvl - 1]) && \is_array($this->cssManager->tablecascadeCSS[$this->cssManager->tbCSSlvl - 1])) {
+        if (isset($this->cssManager->tablecascadeCSS[$this->cssManager->tbCSSlvl - 1]) && is_array($this->cssManager->tablecascadeCSS[$this->cssManager->tbCSSlvl - 1])) {
             foreach ($this->cssManager->tablecascadeCSS[$this->cssManager->tbCSSlvl - 1] as $k => $v) {
                 $this->cssManager->tablecascadeCSS[$this->cssManager->tbCSSlvl][$k] = $v;
             }
@@ -193,11 +192,11 @@ class CssMerger
             return;
         }
         $currentBlock = isset($this->mpdf->blk[$this->mpdf->blklvl]) ? $this->mpdf->blk[$this->mpdf->blklvl] : [];
-        $currentBlockHasCascade = isset($currentBlock['cascadeCSS']) && \is_array($currentBlock['cascadeCSS']);
+        $currentBlockHasCascade = isset($currentBlock['cascadeCSS']) && is_array($currentBlock['cascadeCSS']);
         $currentBlock['cascadeCSS'] = $currentBlockHasCascade ? $currentBlock['cascadeCSS'] : [];
         $previousBlockLevel = $this->getBlockLevel();
         $previousBlock = isset($this->mpdf->blk[$previousBlockLevel]) ? $this->mpdf->blk[$previousBlockLevel] : [];
-        $previousBlockHasCascade = isset($previousBlock['cascadeCSS']) && \is_array($previousBlock['cascadeCSS']);
+        $previousBlockHasCascade = isset($previousBlock['cascadeCSS']) && is_array($previousBlock['cascadeCSS']);
         $previousBlock['cascadeCSS'] = $previousBlockHasCascade ? $previousBlock['cascadeCSS'] : [];
         foreach ($previousBlock['cascadeCSS'] as $k => $v) {
             $currentBlock['cascadeCSS'][$k] = $v;
@@ -264,7 +263,7 @@ class CssMerger
         }
         if (isset($previousBlock['InlineProperties'])) {
             $converted = $this->inlinePropertyConverter->convert($previousBlock['InlineProperties']);
-            $this->cssProperties = \array_merge($this->cssProperties, $converted);
+            $this->cssProperties = array_merge($this->cssProperties, $converted);
             // mPDF 5.7.1
         }
     }
@@ -345,9 +344,9 @@ class CssMerger
             return;
         }
         $zp = $this->normalizeProperties->normalize($this->mpdf->defaultCSS[$tag]);
-        if (\is_array($zp)) {
+        if (is_array($zp)) {
             // Default overwrites Inherited
-            $this->cssProperties = \array_merge($this->cssProperties, $zp);
+            $this->cssProperties = array_merge($this->cssProperties, $zp);
             // !! Note other way round !!
             $this->mergeBorderProperties($zp);
         }
@@ -361,7 +360,7 @@ class CssMerger
      */
     protected function mergeTableSpecificCss($tag, $attr)
     {
-        if (!\in_array($tag, ['TABLE', 'TD', 'TH'], \true)) {
+        if (!in_array($tag, ['TABLE', 'TD', 'TH'], \true)) {
             return;
         }
         // cellSpacing overwrites TABLE default but not specific CSS set on table
@@ -401,8 +400,8 @@ class CssMerger
             if ($tag === 'TD' || $tag === 'TH') {
                 $this->setDominanceFromProperties($zp, 9);
             }
-            if (\is_array($zp)) {
-                $this->cssProperties = \array_merge($this->cssProperties, $zp);
+            if (is_array($zp)) {
+                $this->cssProperties = array_merge($this->cssProperties, $zp);
                 $this->mergeBorderProperties($zp);
             }
         }
@@ -415,8 +414,8 @@ class CssMerger
             if ($tag === 'TD' || $tag === 'TH') {
                 $this->setDominanceFromProperties($zp, 9);
             }
-            if (\is_array($zp)) {
-                $this->cssProperties = \array_merge($this->cssProperties, $zp);
+            if (is_array($zp)) {
+                $this->cssProperties = array_merge($this->cssProperties, $zp);
                 $this->mergeBorderProperties($zp);
             }
         }
@@ -424,7 +423,7 @@ class CssMerger
         if ($tag === 'TR' || $tag === 'TD' || $tag === 'TH') {
             $regex = '/(([\\-+]?\\d*)?N([\\-+]\\d+)?|[\\-+]?\\d+|ODD|EVEN)/';
             foreach ($this->cssManager->CSS as $key => $selector) {
-                if (!\preg_match('/' . $tag . '>>SELECTORNTHCHILD>>(.*)/', $key, $m)) {
+                if (!preg_match('/' . $tag . '>>SELECTORNTHCHILD>>(.*)/', $key, $m)) {
                     continue;
                 }
                 $select = \false;
@@ -432,21 +431,21 @@ class CssMerger
                     case 'TR':
                         $row = $this->mpdf->row;
                         $tableCell = isset($this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]) ? $this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]] : [];
-                        $theadCount = !empty($tableCell['is_thead']) ? \count($tableCell['is_thead']) : 0;
-                        $tfootCount = !empty($tableCell['is_tfoot']) ? \count($tableCell['is_tfoot']) : 0;
+                        $theadCount = !empty($tableCell['is_thead']) ? count($tableCell['is_thead']) : 0;
+                        $tfootCount = !empty($tableCell['is_tfoot']) ? count($tableCell['is_tfoot']) : 0;
                         if ($this->mpdf->tabletfoot) {
                             $row -= $theadCount;
                         } elseif (!$this->mpdf->tablethead) {
                             $row -= $theadCount + $tfootCount;
                         }
-                        if (\preg_match($regex, $m[1], $a)) {
+                        if (preg_match($regex, $m[1], $a)) {
                             // mPDF 5.7.4
                             $select = $this->selectorParser->matchesNthChild($a, $row);
                         }
                         break;
                     case 'TH':
                     case 'TD':
-                        if (\preg_match($regex, $m[1], $a)) {
+                        if (preg_match($regex, $m[1], $a)) {
                             // mPDF 5.7.4
                             $select = $this->selectorParser->matchesNthChild($a, $this->mpdf->col);
                         }
@@ -457,8 +456,8 @@ class CssMerger
                     if ($tag === 'TD' || $tag === 'TH') {
                         $this->setDominanceFromProperties($zp, 9);
                     }
-                    if (\is_array($zp)) {
-                        $this->cssProperties = \array_merge($this->cssProperties, $zp);
+                    if (is_array($zp)) {
+                        $this->cssProperties = array_merge($this->cssProperties, $zp);
                         $this->mergeBorderProperties($zp);
                     }
                 }
@@ -471,8 +470,8 @@ class CssMerger
                 if ($tag === 'TD' || $tag === 'TH') {
                     $this->setDominanceFromProperties($zp, 9);
                 }
-                if (\is_array($zp)) {
-                    $this->cssProperties = \array_merge($this->cssProperties, $zp);
+                if (is_array($zp)) {
+                    $this->cssProperties = array_merge($this->cssProperties, $zp);
                     $this->mergeBorderProperties($zp);
                 }
             } elseif (!empty($this->cssManager->CSS['LANG>>' . $languageCode])) {
@@ -480,8 +479,8 @@ class CssMerger
                 if ($tag === 'TD' || $tag === 'TH') {
                     $this->setDominanceFromProperties($zp, 9);
                 }
-                if (\is_array($zp)) {
-                    $this->cssProperties = \array_merge($this->cssProperties, $zp);
+                if (is_array($zp)) {
+                    $this->cssProperties = array_merge($this->cssProperties, $zp);
                     $this->mergeBorderProperties($zp);
                 }
             }
@@ -492,8 +491,8 @@ class CssMerger
             if ($tag === 'TD' || $tag === 'TH') {
                 $this->setDominanceFromProperties($zp, 9);
             }
-            if (\is_array($zp)) {
-                $this->cssProperties = \array_merge($this->cssProperties, $zp);
+            if (is_array($zp)) {
+                $this->cssProperties = array_merge($this->cssProperties, $zp);
                 $this->mergeBorderProperties($zp);
             }
         }
@@ -518,8 +517,8 @@ class CssMerger
             if ($tag === 'TD' || $tag === 'TH') {
                 $this->setDominanceFromProperties($zp, 9);
             }
-            if (\is_array($zp)) {
-                $this->cssProperties = \array_merge($this->cssProperties, $zp);
+            if (is_array($zp)) {
+                $this->cssProperties = array_merge($this->cssProperties, $zp);
                 $this->mergeBorderProperties($zp);
             }
         }
@@ -530,8 +529,8 @@ class CssMerger
                 if ($tag === 'TD' || $tag === 'TH') {
                     $this->setDominanceFromProperties($zp, 9);
                 }
-                if (\is_array($zp)) {
-                    $this->cssProperties = \array_merge($this->cssProperties, $zp);
+                if (is_array($zp)) {
+                    $this->cssProperties = array_merge($this->cssProperties, $zp);
                     $this->mergeBorderProperties($zp);
                 }
             } elseif (!empty($this->cssManager->CSS[$tag . '>>LANG>>' . $languageCode])) {
@@ -539,8 +538,8 @@ class CssMerger
                 if ($tag === 'TD' || $tag === 'TH') {
                     $this->setDominanceFromProperties($zp, 9);
                 }
-                if (\is_array($zp)) {
-                    $this->cssProperties = \array_merge($this->cssProperties, $zp);
+                if (is_array($zp)) {
+                    $this->cssProperties = array_merge($this->cssProperties, $zp);
                     $this->mergeBorderProperties($zp);
                 }
             }
@@ -551,8 +550,8 @@ class CssMerger
             if ($tag === 'TD' || $tag === 'TH') {
                 $this->setDominanceFromProperties($zp, 9);
             }
-            if (\is_array($zp)) {
-                $this->cssProperties = \array_merge($this->cssProperties, $zp);
+            if (is_array($zp)) {
+                $this->cssProperties = array_merge($this->cssProperties, $zp);
                 $this->mergeBorderProperties($zp);
             }
         }
@@ -604,7 +603,7 @@ class CssMerger
         // STYLESHEET nth-child SELECTOR e.g. tr:nth-child(odd)  td:nth-child(2n+1)
         if ($tag === 'TR' || $tag === 'TD' || $tag === 'TH') {
             foreach ($node as $k => $val) {
-                if (!\preg_match('/' . $tag . '>>SELECTORNTHCHILD>>(.*)/', $k, $m)) {
+                if (!preg_match('/' . $tag . '>>SELECTORNTHCHILD>>(.*)/', $k, $m)) {
                     continue;
                 }
                 $select = \false;
@@ -612,18 +611,18 @@ class CssMerger
                 if ($tag === 'TR') {
                     $row = $this->mpdf->row;
                     $table = isset($this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]) ? $this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]] : [];
-                    $tableHeadCount = isset($table['is_thead']) ? \count($table['is_thead']) : 0;
-                    $tableFootCount = isset($table['is_tfoot']) ? \count($table['is_tfoot']) : 0;
+                    $tableHeadCount = isset($table['is_thead']) ? count($table['is_thead']) : 0;
+                    $tableFootCount = isset($table['is_tfoot']) ? count($table['is_tfoot']) : 0;
                     if ($this->mpdf->tabletfoot) {
                         $row -= $tableHeadCount;
                     } elseif (!$this->mpdf->tablethead) {
                         $row -= $tableHeadCount + $tableFootCount;
                     }
-                    if (\preg_match($regex, $m[1], $a)) {
+                    if (preg_match($regex, $m[1], $a)) {
                         // mPDF 5.7.4
                         $select = $this->selectorParser->matchesNthChild($a, $row);
                     }
-                } elseif (($tag === 'TD' || $tag === 'TH') && \preg_match($regex, $m[1], $a)) {
+                } elseif (($tag === 'TD' || $tag === 'TH') && preg_match($regex, $m[1], $a)) {
                     $select = $this->selectorParser->matchesNthChild($a, $this->mpdf->col);
                 }
                 if ($select) {
@@ -692,12 +691,12 @@ class CssMerger
      */
     protected function mergeNthChildCss($sourceSelectors, &$targetProperties, $tag)
     {
-        if (!\in_array($tag, ['TR', 'TH', 'TD'], \true) || empty($sourceSelectors)) {
+        if (!in_array($tag, ['TR', 'TH', 'TD'], \true) || empty($sourceSelectors)) {
             return;
         }
         $regex = '/(([\\-+]?\\d*)?N([\\-+]\\d+)?|[\\-+]?\\d+|ODD|EVEN)/';
         foreach ($sourceSelectors as $key => $selector) {
-            if (!\preg_match('/' . $tag . '>>SELECTORNTHCHILD>>(.*)/', $key, $m)) {
+            if (!preg_match('/' . $tag . '>>SELECTORNTHCHILD>>(.*)/', $key, $m)) {
                 continue;
             }
             $select = \false;
@@ -705,21 +704,21 @@ class CssMerger
                 case 'TR':
                     $row = $this->mpdf->row;
                     $tableCell = isset($this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]]) ? $this->mpdf->table[$this->mpdf->tableLevel][$this->mpdf->tbctr[$this->mpdf->tableLevel]] : [];
-                    $theadCount = !empty($tableCell['is_thead']) ? \count($tableCell['is_thead']) : 0;
-                    $tfootCount = !empty($tableCell['is_tfoot']) ? \count($tableCell['is_tfoot']) : 0;
+                    $theadCount = !empty($tableCell['is_thead']) ? count($tableCell['is_thead']) : 0;
+                    $tfootCount = !empty($tableCell['is_tfoot']) ? count($tableCell['is_tfoot']) : 0;
                     if ($this->mpdf->tabletfoot) {
                         $row -= $theadCount;
                     } elseif (!$this->mpdf->tablethead) {
                         $row -= $theadCount + $tfootCount;
                     }
-                    if (\preg_match($regex, $m[1], $a)) {
+                    if (preg_match($regex, $m[1], $a)) {
                         // mPDF 5.7.4
                         $select = $this->selectorParser->matchesNthChild($a, $row);
                     }
                     break;
                 case 'TH':
                 case 'TD':
-                    if (\preg_match($regex, $m[1], $a)) {
+                    if (preg_match($regex, $m[1], $a)) {
                         // mPDF 5.7.4
                         $select = $this->selectorParser->matchesNthChild($a, $this->mpdf->col);
                     }
@@ -798,8 +797,8 @@ class CssMerger
         if ($tag === 'TD' || $tag === 'TH') {
             $this->setDominanceFromProperties($zp, 9);
         }
-        if (\is_array($zp)) {
-            $this->cssProperties = \array_merge($this->cssProperties, $zp);
+        if (is_array($zp)) {
+            $this->cssProperties = array_merge($this->cssProperties, $zp);
             $this->mergeBorderProperties($zp);
         }
     }
@@ -823,8 +822,8 @@ class CssMerger
         if ($borderDominanceLevel) {
             $this->setDominanceFromProperties($property, $borderDominanceLevel);
         }
-        if (\is_array($property)) {
-            $this->cssProperties = \array_merge($this->cssProperties, $property);
+        if (is_array($property)) {
+            $this->cssProperties = array_merge($this->cssProperties, $property);
             $this->mergeBorderProperties($property);
         }
     }

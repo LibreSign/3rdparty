@@ -10,12 +10,11 @@ use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
 /**
  * SPDX-FileCopyrightText: 2024-2024 LibreCode coop and contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * @internal
  */
 final class OperatingSystemTest extends TestCase
 {
     #[DataProvider('dataGetLinuxDistribution')]
-    public function testGetLinuxDistribution(string $expected) : void
+    public function testGetLinuxDistribution(string $expected): void
     {
         $id = \strtolower($expected);
         $tempFolder = \sys_get_temp_dir();
@@ -33,7 +32,7 @@ OS_RELEASE
         $this->assertEquals(\strtolower($expected), \strtolower($actual));
     }
     #[DataProvider('dataSELinuxStatus')]
-    public function testGetSELinuxStatus(string $content, string $expected) : void
+    public function testGetSELinuxStatus(string $content, string $expected): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-selinux-' . \bin2hex(\random_bytes(8));
         $selinuxFolder = $tempFolder . '/sys/fs/selinux';
@@ -56,7 +55,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirAllowed() : void
+    public function testGetSELinuxStatusWithOpenBasedirAllowed(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-openbasedir-' . \bin2hex(\random_bytes(8));
         $selinuxFolder = $tempFolder . '/sys/fs/selinux';
@@ -80,7 +79,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirBlocked() : void
+    public function testGetSELinuxStatusWithOpenBasedirBlocked(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-openbasedir-' . \bin2hex(\random_bytes(8));
         $selinuxFolder = $tempFolder . '/sys/fs/selinux';
@@ -109,7 +108,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirDoubleLeadingSlash() : void
+    public function testGetSELinuxStatusWithOpenBasedirDoubleLeadingSlash(): void
     {
         if (\DIRECTORY_SEPARATOR !== '/') {
             $this->markTestSkipped('Double-leading-slash paths are tested on Unix systems.');
@@ -139,7 +138,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirParentTraversal() : void
+    public function testGetSELinuxStatusWithOpenBasedirParentTraversal(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-openbasedir-' . \bin2hex(\random_bytes(8));
         $selinuxFolder = $tempFolder . '/blocked/sys/fs/selinux';
@@ -169,7 +168,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirSimilarDirectoryPrefix() : void
+    public function testGetSELinuxStatusWithOpenBasedirSimilarDirectoryPrefix(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-openbasedir-' . \bin2hex(\random_bytes(8));
         $allowedFolder = $tempFolder . '/allowed';
@@ -203,7 +202,7 @@ OS_RELEASE
     }
     #[RunInSeparateProcess]
     #[DataProvider('dataAllowedOpenBasedirPathVariants')]
-    public function testGetSELinuxStatusWithOpenBasedirAllowedPathVariants(string $rootSuffix, bool $multipleAllowedDirectories, bool $unixOnly) : void
+    public function testGetSELinuxStatusWithOpenBasedirAllowedPathVariants(string $rootSuffix, bool $multipleAllowedDirectories, bool $unixOnly): void
     {
         if ($unixOnly && \DIRECTORY_SEPARATOR !== '/') {
             $this->markTestSkipped('Unix-specific path variation.');
@@ -238,12 +237,12 @@ OS_RELEASE
             }
         }
     }
-    public static function dataAllowedOpenBasedirPathVariants() : array
+    public static function dataAllowedOpenBasedirPathVariants(): array
     {
         return ['dot and parent segments staying inside allowed root' => ['/target/../target/.', \false, \false], 'multiple allowed directories with trailing separator' => ['/target', \true, \false], 'repeated separators inside allowed root' => ['/target///', \false, \true]];
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirSymlinkEscapingAllowedDirectory() : void
+    public function testGetSELinuxStatusWithOpenBasedirSymlinkEscapingAllowedDirectory(): void
     {
         if (\DIRECTORY_SEPARATOR !== '/') {
             $this->markTestSkipped('Symbolic-link directory tests run on Unix systems.');
@@ -284,7 +283,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirSymlinkResolvingInsideAllowedDirectory() : void
+    public function testGetSELinuxStatusWithOpenBasedirSymlinkResolvingInsideAllowedDirectory(): void
     {
         if (\DIRECTORY_SEPARATOR !== '/') {
             $this->markTestSkipped('Symbolic-link directory tests run on Unix systems.');
@@ -326,7 +325,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirCurrentDirectory() : void
+    public function testGetSELinuxStatusWithOpenBasedirCurrentDirectory(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-openbasedir-' . \bin2hex(\random_bytes(8));
         $enforceFile = $tempFolder . '/sys/fs/selinux/enforce';
@@ -351,7 +350,7 @@ OS_RELEASE
         }
     }
     #[RunInSeparateProcess]
-    public function testGetSELinuxStatusWithOpenBasedirMissingFile() : void
+    public function testGetSELinuxStatusWithOpenBasedirMissingFile(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-openbasedir-' . \bin2hex(\random_bytes(8));
         try {
@@ -373,7 +372,7 @@ OS_RELEASE
      *
      * @return array{status: string, warnings: list<string>}
      */
-    private function detectSELinuxWithOpenBasedir(string $rootFolder, string $allowedFolder, ?string $workingDirectory = null) : array
+    private function detectSELinuxWithOpenBasedir(string $rootFolder, string $allowedFolder, ?string $workingDirectory = null): array
     {
         $sourceFile = \dirname(__DIR__, 2) . '/src/OperatingSystem.php';
         $script = <<<'PHP'
@@ -411,11 +410,11 @@ PHP;
         $this->assertSame('', $errors);
         return \json_decode($output, \true, 512, \JSON_THROW_ON_ERROR);
     }
-    public static function dataSELinuxStatus() : array
+    public static function dataSELinuxStatus(): array
     {
         return ['enforcing' => ['1', OperatingSystem::SELINUX_ENFORCING], 'enforcing with newline' => ["1\n", OperatingSystem::SELINUX_ENFORCING], 'permissive' => ['0', OperatingSystem::SELINUX_PERMISSIVE], 'permissive with newline' => ["0\n", OperatingSystem::SELINUX_PERMISSIVE], 'empty content' => ['', OperatingSystem::SELINUX_UNKNOWN], 'invalid content' => ['unexpected', OperatingSystem::SELINUX_UNKNOWN]];
     }
-    public function testGetSELinuxStatusUnavailable() : void
+    public function testGetSELinuxStatusUnavailable(): void
     {
         $tempFolder = \sys_get_temp_dir() . '/whatosami-selinux-' . \bin2hex(\random_bytes(8));
         \mkdir($tempFolder, 0755, \true);
@@ -426,7 +425,7 @@ PHP;
             \rmdir($tempFolder);
         }
     }
-    public static function dataGetLinuxDistribution() : array
+    public static function dataGetLinuxDistribution(): array
     {
         return [['Alpine'], ['Debian']];
     }
@@ -434,6 +433,5 @@ PHP;
 /**
  * SPDX-FileCopyrightText: 2024-2024 LibreCode coop and contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
- * @internal
  */
-\class_alias('OCA\\Libresign\\Vendor\\OperatingSystemTest', 'OperatingSystemTest', \false);
+\class_alias('OCA\Libresign\Vendor\OperatingSystemTest', 'OperatingSystemTest', \false);

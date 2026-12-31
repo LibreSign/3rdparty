@@ -29,14 +29,18 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * "PKCS1" Formatted DH Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PKCS1 extends Progenitor
 {
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         $key = parent::loadHelper($key, $password);
         $decoded = ASN1::decodeBER($key);
@@ -46,10 +50,10 @@ abstract class PKCS1 extends Progenitor
     /**
      * Convert EC parameters to the appropriate format
      */
-    public static function saveParameters(BigInteger $prime, BigInteger $base) : string
+    public static function saveParameters(BigInteger $prime, BigInteger $base): string
     {
         $params = ['prime' => $prime, 'base' => $base];
         $params = ASN1::encodeDER($params, Maps\DHParameter::MAP);
-        return "-----BEGIN DH PARAMETERS-----\r\n" . \chunk_split(\base64_encode($params), 64) . "-----END DH PARAMETERS-----\r\n";
+        return "-----BEGIN DH PARAMETERS-----\r\n" . chunk_split(base64_encode($params), 64) . "-----END DH PARAMETERS-----\r\n";
     }
 }

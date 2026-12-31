@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\NameDeprecation;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigTest;
-/** @internal */
 class TestExpression extends CallExpression implements ReturnBoolInterface, CoercesChildrenToStringInterface
 {
     #[FirstClassTwigCallableReady]
@@ -44,7 +43,7 @@ class TestExpression extends CallExpression implements ReturnBoolInterface, Coer
         $this->deprecateAttribute('is_variadic', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('dynamic_name', new NameDeprecation('twig/twig', '3.12'));
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $name = $this->getAttribute('name');
         if ($this->hasAttribute('twig_callable')) {
@@ -59,7 +58,7 @@ class TestExpression extends CallExpression implements ReturnBoolInterface, Coer
         }
         $this->compileCallable($compiler);
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // Custom node classes must declare their own coercion behavior.
         $names = self::class === $this::class ? ['node'] : [];

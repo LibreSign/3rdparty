@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\ReturnStringInterface;
  * Represents a node that outputs an expression.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class PrintNode extends Node implements NodeOutputInterface, CoercesChildrenToStringInterface
@@ -29,7 +28,7 @@ class PrintNode extends Node implements NodeOutputInterface, CoercesChildrenToSt
     {
         parent::__construct(['expr' => $expr], [], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         /** @var AbstractExpression */
         $expr = $this->getNode('expr');
@@ -44,11 +43,11 @@ class PrintNode extends Node implements NodeOutputInterface, CoercesChildrenToSt
         }
         $compiler->subcompile($expr)->raw(";\n");
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         return ['expr'];
     }
-    private function isString(AbstractExpression $expr) : bool
+    private function isString(AbstractExpression $expr): bool
     {
         if ($expr instanceof ReturnStringInterface) {
             return \true;

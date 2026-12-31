@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf;
 
-/** @internal */
 interface AssetFetcherInterface
 {
     /**

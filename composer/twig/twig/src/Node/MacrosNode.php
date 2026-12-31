@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * It compiles to the method returning the macro registry of the template.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 final class MacrosNode extends Node
@@ -30,19 +29,19 @@ final class MacrosNode extends Node
     {
         foreach ($macros as $name => $macro) {
             if (!$macro instanceof MacroNode) {
-                throw new \InvalidArgumentException(\sprintf('Using "%s" for the macro "%s" of "%s" is not supported. You must pass a "%s" instance.', \get_debug_type($macro), $name, static::class, MacroNode::class));
+                throw new \InvalidArgumentException(\sprintf('Using "%s" for the macro "%s" of "%s" is not supported. You must pass a "%s" instance.', get_debug_type($macro), $name, static::class, MacroNode::class));
             }
         }
         parent::__construct($macros);
     }
-    public function setNode(string $name, Node $node) : void
+    public function setNode(string $name, Node $node): void
     {
         if (!$node instanceof MacroNode) {
-            throw new \LogicException(\sprintf('A "%s" can only contain "%s" nodes; replacing the macro "%s" with a "%s" node is not supported.', static::class, MacroNode::class, $name, \get_debug_type($node)));
+            throw new \LogicException(\sprintf('A "%s" can only contain "%s" nodes; replacing the macro "%s" with a "%s" node is not supported.', static::class, MacroNode::class, $name, get_debug_type($node)));
         }
         parent::setNode($name, $node);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if (!\count($this)) {
             return;

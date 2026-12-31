@@ -10,7 +10,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
  *
  * Parsing does not imply trust: the signature over tbsResponseData, the responder's
  * identity (ResponderID) and its authority are checked by the caller.
- * @internal
  */
 final readonly class OcspResponse
 {
@@ -32,7 +31,7 @@ final readonly class OcspResponse
     /**
      * @return ?self null unless $der is a well-formed, successful basic OCSP response
      */
-    public static function parse(string $der) : ?self
+    public static function parse(string $der): ?self
     {
         try {
             return self::parseStrict($der);
@@ -43,27 +42,27 @@ final readonly class OcspResponse
     /**
      * Whether $certificate is the responder the ResponderID names (RFC 6960 section 4.2.2.3).
      */
-    public function identifies(OcspCertificate $certificate) : bool
+    public function identifies(OcspCertificate $certificate): bool
     {
-        return $this->responderName !== null ? \hash_equals($this->responderName, $certificate->subjectDer) : \hash_equals((string) $this->responderKeyHash, \sha1($certificate->publicKeyBits, \true));
+        return $this->responderName !== null ? hash_equals($this->responderName, $certificate->subjectDer) : hash_equals((string) $this->responderKeyHash, sha1($certificate->publicKeyBits, \true));
     }
-    private static function parseStrict(string $der) : ?self
+    private static function parseStrict(string $der): ?self
     {
         // OCSPResponse ::= SEQUENCE { responseStatus ENUMERATED, responseBytes [0] EXPLICIT ResponseBytes OPTIONAL }
         $outer = OcspDer::children($der);
-        if ($outer === [] || \count($outer) > 2 || OcspDer::smallNumber($outer[0][2], 0xa) !== 0) {
+        if ($outer === [] || count($outer) > 2 || OcspDer::smallNumber($outer[0][2], 0xa) !== 0) {
             return null;
         }
-        if (\count($outer) !== 2) {
+        if (count($outer) !== 2) {
             throw new \UnexpectedValueException('Successful OCSP response without responseBytes.');
         }
         $responseBytes = OcspDer::children(OcspDer::expect($outer[1][2], 0xa0));
-        if (\count($responseBytes) !== 2 || OcspDer::oid($responseBytes[0][2]) !== self::BASIC_RESPONSE_OID) {
+        if (count($responseBytes) !== 2 || OcspDer::oid($responseBytes[0][2]) !== self::BASIC_RESPONSE_OID) {
             return null;
         }
         // BasicOCSPResponse ::= SEQUENCE { tbsResponseData, signatureAlgorithm, signature BIT STRING, certs [0] EXPLICIT OPTIONAL }
         $basic = OcspDer::children(OcspDer::expect($responseBytes[1][2], 0x4));
-        if (\count($basic) < 3 || \count($basic) > 4) {
+        if (count($basic) < 3 || count($basic) > 4) {
             throw new \UnexpectedValueException('Malformed BasicOCSPResponse.');
         }
         $certificates = [];
@@ -76,11 +75,11 @@ final readonly class OcspResponse
             }
         }
         $signature = OcspDer::expect($basic[2][2], 0x3);
-        if (\strlen($signature) < 2 || $signature[0] !== "\x00") {
+        if (strlen($signature) < 2 || $signature[0] !== "\x00") {
             throw new \UnexpectedValueException('Malformed OCSP signature.');
         }
         $data = self::responseData($basic[0][2]);
-        return new self(tbsResponseData: $basic[0][2], signatureDigest: self::SIGNATURE_DIGESTS[self::algorithm($basic[1][2])] ?? null, signature: \substr($signature, 1), certificates: $certificates, responderName: $data['responderName'], responderKeyHash: $data['responderKeyHash'], producedAt: $data['producedAt'], responses: $data['responses'], nonce: $data['nonce']);
+        return new self(tbsResponseData: $basic[0][2], signatureDigest: self::SIGNATURE_DIGESTS[self::algorithm($basic[1][2])] ?? null, signature: substr($signature, 1), certificates: $certificates, responderName: $data['responderName'], responderKeyHash: $data['responderKeyHash'], producedAt: $data['producedAt'], responses: $data['responses'], nonce: $data['nonce']);
     }
     /**
      * ResponseData ::= SEQUENCE { version [0] EXPLICIT DEFAULT v1, responderID, producedAt,
@@ -88,16 +87,16 @@ final readonly class OcspResponse
      *
      * @return array{responderName: ?string, responderKeyHash: ?string, producedAt: int, responses: list<OcspSingleResponse>, nonce: ?string}
      */
-    private static function responseData(string $der) : array
+    private static function responseData(string $der): array
     {
         $fields = OcspDer::children($der);
         if (($fields[0][0] ?? null) === 0xa0) {
             if (OcspDer::smallNumber(OcspDer::expect($fields[0][2], 0xa0), 0x2) !== 0) {
                 throw new \UnexpectedValueException('Unsupported OCSP ResponseData version.');
             }
-            \array_shift($fields);
+            array_shift($fields);
         }
-        if (\count($fields) < 3 || \count($fields) > 4) {
+        if (count($fields) < 3 || count($fields) > 4) {
             throw new \UnexpectedValueException('Malformed OCSP ResponseData.');
         }
         [$responderTag, $responderValue] = $fields[0];
@@ -109,13 +108,13 @@ final readonly class OcspResponse
             // a Name is a SEQUENCE
         } elseif ($responderTag === 0xa2) {
             $responderKeyHash = OcspDer::expect($responderValue, 0x4);
-            if (\strlen($responderKeyHash) !== 20) {
+            if (strlen($responderKeyHash) !== 20) {
                 throw new \UnexpectedValueException('ResponderID byKey must be a SHA-1 hash.');
             }
         } else {
             throw new \UnexpectedValueException('Unknown ResponderID.');
         }
-        $responses = \array_map(static fn(array $single): OcspSingleResponse => self::singleResponse($single[2]), OcspDer::children($fields[2][2]));
+        $responses = array_map(static fn(array $single): OcspSingleResponse => self::singleResponse($single[2]), OcspDer::children($fields[2][2]));
         if ($responses === []) {
             throw new \UnexpectedValueException('OCSP response without SingleResponse.');
         }
@@ -126,21 +125,21 @@ final readonly class OcspResponse
      * SingleResponse ::= SEQUENCE { certID, certStatus, thisUpdate, nextUpdate [0] EXPLICIT OPTIONAL,
      * singleExtensions [1] EXPLICIT OPTIONAL }
      */
-    private static function singleResponse(string $der) : OcspSingleResponse
+    private static function singleResponse(string $der): OcspSingleResponse
     {
         $fields = OcspDer::children($der);
-        if (\count($fields) < 3) {
+        if (count($fields) < 3) {
             throw new \UnexpectedValueException('Malformed OCSP SingleResponse.');
         }
         // CertID ::= SEQUENCE { hashAlgorithm, issuerNameHash OCTET STRING, issuerKeyHash OCTET STRING, serialNumber INTEGER }
         $certId = OcspDer::children($fields[0][2]);
-        if (\count($certId) !== 4) {
+        if (count($certId) !== 4) {
             throw new \UnexpectedValueException('Malformed OCSP CertID.');
         }
         $nextUpdate = null;
-        $optional = \array_slice($fields, 3);
-        $tags = \array_column($optional, 0);
-        if (!\in_array($tags, [[], [0xa0], [0xa1], [0xa0, 0xa1]], \true)) {
+        $optional = array_slice($fields, 3);
+        $tags = array_column($optional, 0);
+        if (!in_array($tags, [[], [0xa0], [0xa1], [0xa0, 0xa1]], \true)) {
             throw new \UnexpectedValueException('Unexpected element in OCSP SingleResponse.');
         }
         foreach ($optional as [$tag, , $element]) {
@@ -162,13 +161,13 @@ final readonly class OcspResponse
         if ($status === OcspSingleResponse::REVOKED) {
             // RevokedInfo ::= SEQUENCE { revocationTime GeneralizedTime, revocationReason [0] EXPLICIT CRLReason OPTIONAL }
             $revoked = OcspDer::children($fields[1][2], 0xa1);
-            if ($revoked === [] || \count($revoked) > 2) {
+            if ($revoked === [] || count($revoked) > 2) {
                 throw new \UnexpectedValueException('Malformed OCSP RevokedInfo.');
             }
             $revocationTime = OcspDer::generalizedTime($revoked[0][2]);
             if (isset($revoked[1])) {
                 $reason = OcspDer::smallNumber(OcspDer::expect($revoked[1][2], 0xa0), 0xa);
-                if (!\in_array($reason, self::REVOCATION_REASONS, \true)) {
+                if (!in_array($reason, self::REVOCATION_REASONS, \true)) {
                     throw new \UnexpectedValueException('Unknown CRLReason.');
                 }
             }
@@ -180,10 +179,10 @@ final readonly class OcspResponse
     /**
      * AlgorithmIdentifier ::= SEQUENCE { algorithm OBJECT IDENTIFIER, parameters ANY OPTIONAL }
      */
-    private static function algorithm(string $der) : string
+    private static function algorithm(string $der): string
     {
         $parts = OcspDer::children($der);
-        if ($parts === [] || \count($parts) > 2) {
+        if ($parts === [] || count($parts) > 2) {
             throw new \UnexpectedValueException('Malformed AlgorithmIdentifier.');
         }
         return OcspDer::oid($parts[0][2]);

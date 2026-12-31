@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Shaper;
 
-/** @internal */
 class Myanmar
 {
     /* FROM hb-ot-shape-complex-indic-private.hh */
@@ -263,19 +262,19 @@ class Myanmar
         $ptr = 0;
         $syllable_serial = 1;
         $broken_syllables = \false;
-        while ($ptr < \strlen($s)) {
+        while ($ptr < strlen($s)) {
             $match = '';
             $syllable_length = 1;
             $syllable_type = self::NON_MYANMAR_CLUSTER;
             // CONSONANT_SYLLABLE Consonant syllable
             // From OT spec:
-            if (\preg_match('/^(RaH)?([C|R]|V|d|D)[s]?(H([C|R|V])[s]?)*(H|[a]*[n]?[l]?((m[k]?|k)[a]?)?[e]*[v]*[b]*[A]*(N[a]?)?(t[k]?[a]*[v]*[A]*(N[a]?)?)*(p[A]*(N[a]?)?)*S*[J|Z]?)/', \substr($s, $ptr), $ma)) {
-                $syllable_length = \strlen($ma[0]);
+            if (preg_match('/^(RaH)?([C|R]|V|d|D)[s]?(H([C|R|V])[s]?)*(H|[a]*[n]?[l]?((m[k]?|k)[a]?)?[e]*[v]*[b]*[A]*(N[a]?)?(t[k]?[a]*[v]*[A]*(N[a]?)?)*(p[A]*(N[a]?)?)*S*[J|Z]?)/', substr($s, $ptr), $ma)) {
+                $syllable_length = strlen($ma[0]);
                 $syllable_type = self::CONSONANT_SYLLABLE;
-            } elseif (\preg_match('/^(RaH)?s?(H|[a]*[n]?[l]?((m[k]?|k)[a]?)?[e]*[v]*[b]*[A]*(N[a]?)?(t[k]?[a]*[v]*[A]*(N[a]?)?)*(p[A]*(N[a]?)?)*S*[J|Z]?)/', \substr($s, $ptr), $ma)) {
-                if (\strlen($ma[0])) {
+            } elseif (preg_match('/^(RaH)?s?(H|[a]*[n]?[l]?((m[k]?|k)[a]?)?[e]*[v]*[b]*[A]*(N[a]?)?(t[k]?[a]*[v]*[A]*(N[a]?)?)*(p[A]*(N[a]?)?)*S*[J|Z]?)/', substr($s, $ptr), $ma)) {
+                if (strlen($ma[0])) {
                     // May match blank
-                    $syllable_length = \strlen($ma[0]);
+                    $syllable_length = strlen($ma[0]);
                     $syllable_type = self::BROKEN_CLUSTER;
                     $broken_syllables = \true;
                 }
@@ -295,7 +294,7 @@ class Myanmar
         if ($broken_syllables && $dottedcircle) {
             self::insert_dotted_circles($info, $dottedcircle);
         }
-        $count = \count($info);
+        $count = count($info);
         if (!$count) {
             return;
         }
@@ -314,13 +313,13 @@ class Myanmar
     {
         $idx = 0;
         $last_syllable = 0;
-        while ($idx < \count($info)) {
+        while ($idx < count($info)) {
             $syllable = $info[$idx]['syllable'];
             $syllable_type = $syllable & 0xf;
             if ($last_syllable != $syllable && $syllable_type == self::BROKEN_CLUSTER) {
                 $last_syllable = $syllable;
                 $dottedcircle[0]['syllable'] = $info[$idx]['syllable'];
-                \array_splice($info, $idx, 0, $dottedcircle);
+                array_splice($info, $idx, 0, $dottedcircle);
             } else {
                 $idx++;
             }
@@ -330,7 +329,7 @@ class Myanmar
         $syllable_type = $syllable & 0xf;
         if ($last_syllable != $syllable && $syllable_type == self::BROKEN_CLUSTER) {
             $dottedcircle[0]['syllable'] = $info[$idx]['syllable'];
-            \array_splice($info, $idx, 0, $dottedcircle);
+            array_splice($info, $idx, 0, $dottedcircle);
         }
     }
     /* Rules from:

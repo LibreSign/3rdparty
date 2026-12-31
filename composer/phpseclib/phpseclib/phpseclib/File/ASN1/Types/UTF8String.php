@@ -20,7 +20,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 UTF8 String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UTF8String extends BaseString
 {

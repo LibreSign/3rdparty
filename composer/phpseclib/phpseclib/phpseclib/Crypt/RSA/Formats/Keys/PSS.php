@@ -32,7 +32,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * PKCS#8 Formatted RSA-PSS Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PSS extends Progenitor
 {
@@ -55,7 +54,7 @@ abstract class PSS extends Progenitor
     /**
      * Initialize static variables
      */
-    private static function initialize_static_variables() : void
+    private static function initialize_static_variables(): void
     {
         if (!self::$oidsLoaded) {
             ASN1::loadOIDs('Hashes');
@@ -65,12 +64,17 @@ abstract class PSS extends Progenitor
     /**
      * Break a public or private key down into its constituent components
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         self::initialize_static_variables();
         $components = match (\true) {
-            \str_contains($key, 'PUBLIC') => ['isPublicKey' => \true],
-            \str_contains($key, 'PRIVATE') => ['isPublicKey' => \false],
+            str_contains($key, 'PUBLIC') => ['isPublicKey' => \true],
+            str_contains($key, 'PRIVATE') => ['isPublicKey' => \false],
             default => [],
         };
         $key = parent::load($key, $password);
@@ -96,8 +100,8 @@ abstract class PSS extends Progenitor
             $params['maskGenAlgorithm'] = ['algorithm' => 'id-mgf1', 'parameters' => ['algorithm' => 'id-sha1']];
         }
         $params['hashAlgorithm']['algorithm'] ??= 'id-sha1';
-        $result['hash'] = \str_replace('id-', '', (string) $params['hashAlgorithm']['algorithm']);
-        $result['MGFHash'] = \str_replace('id-', '', (string) $params['maskGenAlgorithm']['parameters']['algorithm']);
+        $result['hash'] = str_replace('id-', '', (string) $params['hashAlgorithm']['algorithm']);
+        $result['MGFHash'] = str_replace('id-', '', (string) $params['maskGenAlgorithm']['parameters']['algorithm']);
         if (isset($params['saltLength'])) {
             $result['saltLength'] = (int) "{$params['saltLength']}";
         }
@@ -109,7 +113,21 @@ abstract class PSS extends Progenitor
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $n, BigInteger $e, #[\SensitiveParameter] BigInteger $d, #[\SensitiveParameter] array $primes, #[\SensitiveParameter] array $exponents, #[\SensitiveParameter] array $coefficients, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $n,
+        BigInteger $e,
+        #[\SensitiveParameter]
+        BigInteger $d,
+        #[\SensitiveParameter]
+        array $primes,
+        #[\SensitiveParameter]
+        array $exponents,
+        #[\SensitiveParameter]
+        array $coefficients,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         self::initialize_static_variables();
         $key = PKCS1::savePrivateKey($n, $e, $d, $primes, $exponents, $coefficients);
@@ -120,7 +138,7 @@ abstract class PSS extends Progenitor
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []) : string
+    public static function savePublicKey(BigInteger $n, BigInteger $e, array $options = []): string
     {
         self::initialize_static_variables();
         $key = PKCS1::savePublicKey($n, $e);
@@ -131,7 +149,7 @@ abstract class PSS extends Progenitor
     /**
      * Encodes PSS parameters
      */
-    public static function savePSSParams(array $options) : Element
+    public static function savePSSParams(array $options): Element
     {
         /*
          The trailerField field is an integer.  It provides
@@ -150,10 +168,10 @@ abstract class PSS extends Progenitor
         */
         $params = ['trailerField' => new BigInteger(1)];
         if (isset($options['hash'])) {
-            $params['hashAlgorithm']['algorithm'] = 'id-' . \str_replace('-', '/', $options['hash']);
+            $params['hashAlgorithm']['algorithm'] = 'id-' . str_replace('-', '/', $options['hash']);
         }
         if (isset($options['MGFHash'])) {
-            $temp = ['algorithm' => 'id-' . \str_replace('-', '/', $options['MGFHash'])];
+            $temp = ['algorithm' => 'id-' . str_replace('-', '/', $options['MGFHash'])];
             $temp = ASN1::encodeDER($temp, Maps\HashAlgorithm::MAP);
             $params['maskGenAlgorithm'] = ['algorithm' => 'id-mgf1', 'parameters' => new ASN1\Element($temp)];
         }

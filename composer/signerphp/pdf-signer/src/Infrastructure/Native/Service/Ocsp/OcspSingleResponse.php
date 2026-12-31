@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 
 /**
  * One SingleResponse of a BasicOCSPResponse (RFC 6960 section 4.2.1).
- * @internal
  */
 final readonly class OcspSingleResponse
 {
@@ -20,7 +19,7 @@ final readonly class OcspSingleResponse
      * RFC 6960 section 3.2 / OpenSSL OCSP_check_validity(): thisUpdate not in the future, nextUpdate not in
      * the past (both with clock skew) and, when the responder gives no nextUpdate, a bounded status age.
      */
-    public function isCurrent(int $now, int $clockSkewSeconds, int $maxStatusAgeSeconds) : bool
+    public function isCurrent(int $now, int $clockSkewSeconds, int $maxStatusAgeSeconds): bool
     {
         if ($this->thisUpdate > $now + $clockSkewSeconds) {
             return \false;
@@ -30,7 +29,7 @@ final readonly class OcspSingleResponse
         }
         return $this->nextUpdate >= $now - $clockSkewSeconds && $this->nextUpdate >= $this->thisUpdate;
     }
-    public function revocationReasonName() : ?string
+    public function revocationReasonName(): ?string
     {
         return $this->revocationReason === null ? null : self::REASONS[$this->revocationReason] ?? 'reason ' . $this->revocationReason;
     }

@@ -8,14 +8,13 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Parser;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\DocumentModificationState;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ExtractedSignature;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\SignatureMetadata;
-/** @internal */
 final class PdfDocumentModificationAnalyzer
 {
     /**
      * @param list<ExtractedSignature> $signatures
      * @return list<ExtractedSignature>
      */
-    public function enrichLastSignatureMetadata(array $signatures, string $content) : array
+    public function enrichLastSignatureMetadata(array $signatures, string $content): array
     {
         if ($signatures === []) {
             return $signatures;
@@ -35,7 +34,7 @@ final class PdfDocumentModificationAnalyzer
     /**
      * @param list<ExtractedSignature> $signatures
      */
-    private function findLastSignatureIndex(array $signatures) : ?int
+    private function findLastSignatureIndex(array $signatures): ?int
     {
         $lastSignatureIndex = null;
         $lastStructuralOffset = -1;
@@ -55,7 +54,7 @@ final class PdfDocumentModificationAnalyzer
         }
         return $lastSignatureIndex;
     }
-    public function detectStructuralIssue(SignatureMetadata $metadata, string $content) : ?DocumentModificationState
+    public function detectStructuralIssue(SignatureMetadata $metadata, string $content): ?DocumentModificationState
     {
         $range = $metadata->range;
         if (!$this->isValidByteRange($range, $metadata->contentsOffset, $content)) {
@@ -69,7 +68,7 @@ final class PdfDocumentModificationAnalyzer
         }
         return null;
     }
-    private function detectDocumentModificationState(SignatureMetadata $metadata, string $content) : DocumentModificationState
+    private function detectDocumentModificationState(SignatureMetadata $metadata, string $content): DocumentModificationState
     {
         $structuralIssue = $this->detectStructuralIssue($metadata, $content);
         if ($structuralIssue instanceof DocumentModificationState) {
@@ -80,15 +79,15 @@ final class PdfDocumentModificationAnalyzer
             return DocumentModificationState::INVALID_BYTE_RANGE;
         }
         $signedEnd = $range['length2'];
-        $unsignedContent = \substr($content, $signedEnd);
+        $unsignedContent = substr($content, $signedEnd);
         if ($this->isOptionalEol($unsignedContent)) {
             return DocumentModificationState::UNCHANGED;
         }
-        $lastEofOffset = \strrpos($content, '%%EOF');
+        $lastEofOffset = strrpos($content, '%%EOF');
         if ($lastEofOffset === \false) {
             return DocumentModificationState::UNSIGNED_CONTENT;
         }
-        $afterFinalEof = \substr($content, $lastEofOffset + \strlen('%%EOF'));
+        $afterFinalEof = substr($content, $lastEofOffset + strlen('%%EOF'));
         if (!$this->isOptionalEol($afterFinalEof)) {
             return DocumentModificationState::TRAILING_DATA;
         }
@@ -97,17 +96,17 @@ final class PdfDocumentModificationAnalyzer
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int}|null $range
      */
-    private function isValidByteRange(?array $range, ?int $contentsOffset, string $content) : bool
+    private function isValidByteRange(?array $range, ?int $contentsOffset, string $content): bool
     {
         if ($range === null) {
             return \false;
         }
-        return $this->hasValidRangeBounds($range, \strlen($content)) && $this->matchesContentsGap($range, $contentsOffset, $content);
+        return $this->hasValidRangeBounds($range, strlen($content)) && $this->matchesContentsGap($range, $contentsOffset, $content);
     }
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int} $range
      */
-    private function hasValidRangeBounds(array $range, int $fileSize) : bool
+    private function hasValidRangeBounds(array $range, int $fileSize): bool
     {
         if ($range['offset1'] !== 0) {
             return \false;
@@ -126,14 +125,14 @@ final class PdfDocumentModificationAnalyzer
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int} $range
      */
-    private function hasNegativeRangeValue(array $range) : bool
+    private function hasNegativeRangeValue(array $range): bool
     {
         return $range['length1'] < 0 || $range['offset2'] < 0 || $range['length2'] < 0;
     }
     /**
      * @param array{offset1:int,length1:int,offset2:int,length2:int} $range
      */
-    private function matchesContentsGap(array $range, ?int $contentsOffset, string $content) : bool
+    private function matchesContentsGap(array $range, ?int $contentsOffset, string $content): bool
     {
         if ($contentsOffset === null) {
             return \true;
@@ -145,19 +144,19 @@ final class PdfDocumentModificationAnalyzer
         if (($content[$openingDelimiterOffset] ?? null) !== '<') {
             return \false;
         }
-        $closingDelimiterOffset = \strpos($content, '>', $contentsOffset);
+        $closingDelimiterOffset = strpos($content, '>', $contentsOffset);
         if ($closingDelimiterOffset === \false) {
             return \false;
         }
         return $range['length1'] === $openingDelimiterOffset && $range['offset2'] === $closingDelimiterOffset + 1;
     }
-    private function endsAtSignedEofBoundary(string $content, int $signedEnd) : bool
+    private function endsAtSignedEofBoundary(string $content, int $signedEnd): bool
     {
-        $signedRevision = \substr($content, 0, $signedEnd);
-        return \preg_match('/%%EOF(?:\\r\\n|\\r|\\n)?\\z/D', $signedRevision) === 1;
+        $signedRevision = substr($content, 0, $signedEnd);
+        return preg_match('/%%EOF(?:\r\n|\r|\n)?\z/D', $signedRevision) === 1;
     }
-    private function isOptionalEol(string $content) : bool
+    private function isOptionalEol(string $content): bool
     {
-        return \in_array($content, ['', "\n", "\r", "\r\n"], \true);
+        return in_array($content, ['', "\n", "\r", "\r\n"], \true);
     }
 }

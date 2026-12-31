@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils;
 
 use Exception;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\StreamReader;
-/** @internal */
 final class ImageParser
 {
     private const PNG_SIGNATURE = "\x89PNG\r\n\x1a\n";
@@ -17,20 +16,20 @@ final class ImageParser
     /**
      * @return array{w:int,h:int,cs:string,bpc:int,f:string,data:string}
      */
-    public function parseJpeg(string $fileContent) : array
+    public function parseJpeg(string $fileContent): array
     {
-        if (!\str_starts_with($fileContent, "\xff\xd8\xff")) {
+        if (!str_starts_with($fileContent, "\xff\xd8\xff")) {
             throw new Exception('Missing or incorrect image');
         }
-        \set_error_handler(static function () : bool {
+        set_error_handler(static function (): bool {
             return \true;
         });
         try {
-            $imageInfo = \getimagesizefromstring($fileContent);
+            $imageInfo = getimagesizefromstring($fileContent);
         } finally {
-            \restore_error_handler();
+            restore_error_handler();
         }
-        if (!\is_array($imageInfo)) {
+        if (!is_array($imageInfo)) {
             throw new Exception('Missing or incorrect image');
         }
         if (($imageInfo[2] ?? null) !== 2) {
@@ -47,7 +46,7 @@ final class ImageParser
     /**
      * @return array{w:int,h:int,cs:string,bpc:int,f:string,dp:string,pal:string,trns:array<int,int>|string,data:string,smask?:string}
      */
-    public function parsePng(string $fileContent) : array
+    public function parsePng(string $fileContent): array
     {
         $stream = new StreamReader($fileContent);
         return $this->parsePngStream($stream);
@@ -55,7 +54,7 @@ final class ImageParser
     /**
      * @return array{w:int,h:int,cs:string,bpc:int,f:string,dp:string,pal:string,trns:array<int,int>|string,data:string,smask?:string}
      */
-    private function parsePngStream(StreamReader $stream) : array
+    private function parsePngStream(StreamReader $stream): array
     {
         if ($this->reader->read($stream, 8) !== self::PNG_SIGNATURE) {
             throw new Exception('Not a PNG image');
@@ -66,24 +65,24 @@ final class ImageParser
         }
         $width = $this->reader->readInt($stream);
         $height = $this->reader->readInt($stream);
-        $bitsPerChannel = \ord($this->reader->read($stream, 1));
+        $bitsPerChannel = ord($this->reader->read($stream, 1));
         if ($bitsPerChannel !== 1 && $bitsPerChannel !== 2 && $bitsPerChannel !== 4 && $bitsPerChannel !== 8 && $bitsPerChannel !== 16) {
             throw new Exception('Unsupported bit depth: ' . $bitsPerChannel);
         }
-        $colorType = \ord($this->reader->read($stream, 1));
+        $colorType = ord($this->reader->read($stream, 1));
         $colorSpace = match ($colorType) {
             0, 4 => 'DeviceGray',
             2, 6 => 'DeviceRGB',
             3 => 'Indexed',
             default => throw new Exception('Unknown color type'),
         };
-        if (\ord($this->reader->read($stream, 1)) !== 0) {
+        if (ord($this->reader->read($stream, 1)) !== 0) {
             throw new Exception('Unknown compression method');
         }
-        if (\ord($this->reader->read($stream, 1)) !== 0) {
+        if (ord($this->reader->read($stream, 1)) !== 0) {
             throw new Exception('Unknown filter method');
         }
-        if (\ord($this->reader->read($stream, 1)) !== 0) {
+        if (ord($this->reader->read($stream, 1)) !== 0) {
             throw new Exception('Interlacing not supported');
         }
         $this->reader->read($stream, 4);
@@ -101,9 +100,9 @@ final class ImageParser
             if ($chunkType === 'tRNS') {
                 $chunk = $this->reader->read($stream, $chunkLength);
                 $transparency = match ($colorType) {
-                    0 => [\ord(\substr($chunk, 1, 1))],
-                    2 => [\ord(\substr($chunk, 1, 1)), \ord(\substr($chunk, 3, 1)), \ord(\substr($chunk, 5, 1))],
-                    default => ($position = \strpos($chunk, "\x00")) !== \false ? [$position] : '',
+                    0 => [ord(substr($chunk, 1, 1))],
+                    2 => [ord(substr($chunk, 1, 1)), ord(substr($chunk, 3, 1)), ord(substr($chunk, 5, 1))],
+                    default => ($position = strpos($chunk, "\x00")) !== \false ? [$position] : '',
                 };
                 $this->reader->read($stream, 4);
                 continue;
@@ -123,20 +122,20 @@ final class ImageParser
         }
         $info = ['w' => $width, 'h' => $height, 'cs' => $colorSpace, 'bpc' => $bitsPerChannel, 'f' => 'FlateDecode', 'dp' => '/Predictor 15 /Colors ' . ($colorSpace === 'DeviceRGB' ? 3 : 1) . ' /BitsPerComponent ' . $bitsPerChannel . ' /Columns ' . $width, 'pal' => $palette, 'trns' => $transparency, 'data' => $compressedData];
         if ($colorType >= 4) {
-            $inflated = \gzuncompress($compressedData);
+            $inflated = gzuncompress($compressedData);
             if ($inflated === \false) {
                 throw new Exception('failed to uncompress the image');
             }
             [$colorData, $alphaData] = $this->splitPngAlphaChannels($inflated, $width, $height, $colorType, $bitsPerChannel);
-            $info['data'] = (string) \gzcompress($colorData);
-            $info['smask'] = (string) \gzcompress($alphaData);
+            $info['data'] = (string) gzcompress($colorData);
+            $info['smask'] = (string) gzcompress($alphaData);
         }
         return $info;
     }
     /**
      * @return array{0:string,1:string}
      */
-    private function splitPngAlphaChannels(string $inflatedData, int $width, int $height, int $colorType, int $bitsPerChannel = 8) : array
+    private function splitPngAlphaChannels(string $inflatedData, int $width, int $height, int $colorType, int $bitsPerChannel = 8): array
     {
         $color = '';
         $alpha = '';
@@ -148,14 +147,14 @@ final class ImageParser
                 $position = (1 + $lineLength) * $lineIndex;
                 $color .= $inflatedData[$position];
                 $alpha .= $inflatedData[$position];
-                $line = \substr($inflatedData, $position + 1, $lineLength);
+                $line = substr($inflatedData, $position + 1, $lineLength);
                 if ($bytesPerChannel === 1) {
-                    $color .= (string) \preg_replace('/(.)./s', '$1', $line);
-                    $alpha .= (string) \preg_replace('/.(.)/s', '$1', $line);
+                    $color .= (string) preg_replace('/(.)./s', '$1', $line);
+                    $alpha .= (string) preg_replace('/.(.)/s', '$1', $line);
                 } else {
                     // 16-bit: extract 2 bytes for color, 2 bytes for alpha
-                    $color .= (string) \preg_replace('/(..)../s', '$1', $line);
-                    $alpha .= (string) \preg_replace('/..(..)/s', '$1', $line);
+                    $color .= (string) preg_replace('/(..)../s', '$1', $line);
+                    $alpha .= (string) preg_replace('/..(..)/s', '$1', $line);
                 }
             }
             return [$color, $alpha];
@@ -166,14 +165,14 @@ final class ImageParser
             $position = (1 + $lineLength) * $lineIndex;
             $color .= $inflatedData[$position];
             $alpha .= $inflatedData[$position];
-            $line = \substr($inflatedData, $position + 1, $lineLength);
+            $line = substr($inflatedData, $position + 1, $lineLength);
             if ($bytesPerChannel === 1) {
-                $color .= (string) \preg_replace('/(.{3})./s', '$1', $line);
-                $alpha .= (string) \preg_replace('/.{3}(.)/s', '$1', $line);
+                $color .= (string) preg_replace('/(.{3})./s', '$1', $line);
+                $alpha .= (string) preg_replace('/.{3}(.)/s', '$1', $line);
             } else {
                 // 16-bit: extract 6 bytes for RGB (2 each), 2 bytes for alpha
-                $color .= (string) \preg_replace('/(.{6})../s', '$1', $line);
-                $alpha .= (string) \preg_replace('/.{6}(..)/s', '$1', $line);
+                $color .= (string) preg_replace('/(.{6})../s', '$1', $line);
+                $alpha .= (string) preg_replace('/.{6}(..)/s', '$1', $line);
             }
         }
         return [$color, $alpha];

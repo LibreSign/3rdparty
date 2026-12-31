@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Net\SSH2\MessageType as SSH2MessageType;
  * SFTP Stream Wrapper
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Stream
 {
@@ -78,12 +77,12 @@ class Stream
      * @param string $protocol The wrapper name to be registered.
      * @return bool True on success, false otherwise.
      */
-    public static function register(string $protocol = 'sftp') : bool
+    public static function register(string $protocol = 'sftp'): bool
     {
-        if (\in_array($protocol, \stream_get_wrappers(), \true)) {
+        if (in_array($protocol, stream_get_wrappers(), \true)) {
             return \false;
         }
-        return \stream_wrapper_register($protocol, static::class);
+        return stream_wrapper_register($protocol, static::class);
     }
     /**
      * The Constructor
@@ -91,7 +90,7 @@ class Stream
      */
     public function __construct()
     {
-        if (\defined('NET_SFTP_STREAM_LOGGING')) {
+        if (defined('NET_SFTP_STREAM_LOGGING')) {
             echo "__construct()\r\n";
         }
     }
@@ -103,10 +102,10 @@ class Stream
      * If "notification" is set as a context parameter the message code for successful login is
      * SSHMsg::USERAUTH_SUCCESS. For a failed login it's SSHMsg::USERAUTH_FAILURE.
      */
-    protected function parse_path(string $path) : ?string
+    protected function parse_path(string $path): ?string
     {
         $orig = $path;
-        $url = \parse_url($path);
+        $url = parse_url($path);
         if ($url === \false) {
             return null;
         }
@@ -121,7 +120,7 @@ class Stream
         $fragment = $url['fragment'] ?? null;
         if (isset($query)) {
             $path .= '?' . $query;
-        } elseif (\preg_match('/(\\?|\\?#)$/', $orig)) {
+        } elseif (preg_match('/(\\?|\\?#)$/', $orig)) {
             $path .= '?';
         }
         if (isset($fragment)) {
@@ -133,20 +132,20 @@ class Stream
             return null;
         }
         if (isset($this->context)) {
-            $context = \stream_context_get_params($this->context);
+            $context = stream_context_get_params($this->context);
             // @phpstan-ignore isset.offset (stream_context_get_params() omits this key when no notification is configured.)
-            if (isset($context['notification']) && \is_callable($context['notification'])) {
+            if (isset($context['notification']) && is_callable($context['notification'])) {
                 $this->notification = $context['notification'];
             }
         }
-        if (\preg_match('/^{[a-z0-9]+}$/i', $host)) {
+        if (preg_match('/^{[a-z0-9]+}$/i', $host)) {
             $host = SSH2::getConnectionByResourceId($host);
             if (!$host instanceof SFTP) {
                 return null;
             }
             $this->sftp = $host;
         } else {
-            $context = isset($this->context) ? \stream_context_get_options($this->context) : \stream_context_get_options(\stream_context_get_default());
+            $context = isset($this->context) ? stream_context_get_options($this->context) : stream_context_get_options(stream_context_get_default());
             if (isset($context[$scheme]['session'])) {
                 $sftp = $context[$scheme]['session'];
             }
@@ -175,7 +174,7 @@ class Stream
             } else {
                 $this->sftp = new SFTP($host, $port);
                 $this->sftp->disableStatCache();
-                if (isset($this->notification) && \is_callable($this->notification)) {
+                if (isset($this->notification) && is_callable($this->notification)) {
                     /* if !is_callable($this->notification) we could do this:
                     
                                            user_error('fopen(): failed to call user notifier', E_USER_WARNING);
@@ -185,17 +184,15 @@ class Stream
                                            on which the fopen occurred as the line number - not the line that the
                                            user_error is on.
                                         */
-                    \call_user_func($this->notification, \STREAM_NOTIFY_CONNECT, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, 0, 0);
-                    \call_user_func($this->notification, \STREAM_NOTIFY_AUTH_REQUIRED, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, 0, 0);
+                    call_user_func($this->notification, \STREAM_NOTIFY_CONNECT, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, 0, 0);
+                    call_user_func($this->notification, \STREAM_NOTIFY_AUTH_REQUIRED, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, 0, 0);
                     if (!$this->sftp->login($user, $pass)) {
-                        \call_user_func($this->notification, \STREAM_NOTIFY_AUTH_RESULT, \STREAM_NOTIFY_SEVERITY_ERR, 'Login Failure', SSH2MessageType::USERAUTH_FAILURE, 0, 0);
+                        call_user_func($this->notification, \STREAM_NOTIFY_AUTH_RESULT, \STREAM_NOTIFY_SEVERITY_ERR, 'Login Failure', SSH2MessageType::USERAUTH_FAILURE, 0, 0);
                         return null;
                     }
-                    \call_user_func($this->notification, \STREAM_NOTIFY_AUTH_RESULT, \STREAM_NOTIFY_SEVERITY_INFO, 'Login Success', SSH2MessageType::USERAUTH_SUCCESS, 0, 0);
-                } else {
-                    if (!$this->sftp->login($user, $pass)) {
-                        return null;
-                    }
+                    call_user_func($this->notification, \STREAM_NOTIFY_AUTH_RESULT, \STREAM_NOTIFY_SEVERITY_INFO, 'Login Success', SSH2MessageType::USERAUTH_SUCCESS, 0, 0);
+                } else if (!$this->sftp->login($user, $pass)) {
+                    return null;
                 }
                 self::$instances[$host][$port][$user][(string) $pass] = $this->sftp;
             }
@@ -205,7 +202,7 @@ class Stream
     /**
      * Opens file or URL
      */
-    private function _stream_open(string $path, string $mode) : bool
+    private function _stream_open(string $path, string $mode): bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
@@ -217,7 +214,7 @@ class Stream
         } catch (\Exception) {
             $this->size = null;
         }
-        $this->mode = \preg_replace('#[bt]$#', '', $mode);
+        $this->mode = preg_replace('#[bt]$#', '', $mode);
         $this->eof = \false;
         if (!isset($this->size)) {
             if ($this->mode[0] == 'r') {
@@ -226,8 +223,8 @@ class Stream
                 try {
                     $this->sftp->touch($path);
                 } catch (\Exception $e) {
-                    if (isset($this->notification) && \is_callable($this->notification)) {
-                        \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+                    if (isset($this->notification) && is_callable($this->notification)) {
+                        call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
                     }
                     return \false;
                 }
@@ -241,8 +238,8 @@ class Stream
                     try {
                         $this->sftp->truncate($path, 0);
                     } catch (\Exception $e) {
-                        if (isset($this->notification) && \is_callable($this->notification)) {
-                            \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+                        if (isset($this->notification) && is_callable($this->notification)) {
+                            call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
                         }
                         return \false;
                     }
@@ -257,7 +254,7 @@ class Stream
      *
      * @return string|false
      */
-    private function _stream_read(int $count) : string|bool
+    private function _stream_read(int $count): string|bool
     {
         switch ($this->mode) {
             case 'w':
@@ -274,8 +271,8 @@ class Stream
         try {
             $result = $this->sftp->get($this->path, null, $this->pos, $count);
         } catch (\Exception $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -283,11 +280,11 @@ class Stream
             $this->eof = \true;
             return '';
         }
-        if (isset($this->notification) && \is_callable($this->notification)) {
+        if (isset($this->notification) && is_callable($this->notification)) {
             // seems that PHP calls stream_read in 8k chunks
-            \call_user_func($this->notification, \STREAM_NOTIFY_PROGRESS, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, \strlen($result), $this->size);
+            call_user_func($this->notification, \STREAM_NOTIFY_PROGRESS, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, strlen($result), $this->size);
         }
-        $this->pos += \strlen($result);
+        $this->pos += strlen($result);
         return $result;
     }
     /**
@@ -295,7 +292,7 @@ class Stream
      *
      * @return int|false
      */
-    private function _stream_write(string $data) : int|bool
+    private function _stream_write(string $data): int|bool
     {
         switch ($this->mode) {
             case 'r':
@@ -304,26 +301,26 @@ class Stream
         try {
             $this->sftp->put($this->path, $data, SFTP::SOURCE_STRING, $this->pos);
         } catch (\Exception $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
-        if (isset($this->notification) && \is_callable($this->notification)) {
+        if (isset($this->notification) && is_callable($this->notification)) {
             // seems that PHP splits up strings into 8k blocks before calling stream_write
-            \call_user_func($this->notification, \STREAM_NOTIFY_PROGRESS, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, \strlen($data), \strlen($data));
+            call_user_func($this->notification, \STREAM_NOTIFY_PROGRESS, \STREAM_NOTIFY_SEVERITY_INFO, '', 0, strlen($data), strlen($data));
         }
-        $this->pos += \strlen($data);
+        $this->pos += strlen($data);
         if ($this->pos > $this->size) {
             $this->size = $this->pos;
         }
         $this->eof = \false;
-        return \strlen($data);
+        return strlen($data);
     }
     /**
      * Retrieve the current position of a stream
      */
-    private function _stream_tell() : int
+    private function _stream_tell(): int
     {
         return $this->pos;
     }
@@ -337,14 +334,14 @@ class Stream
      * will return false. do fread($fp, 1) and feof() will then return true. do fseek($fp, 10) on ablank file and feof()
      * will return false. do fread($fp, 1) and feof() will then return true.
      */
-    private function _stream_eof() : bool
+    private function _stream_eof(): bool
     {
         return $this->eof;
     }
     /**
      * Seeks to specific location in a stream
      */
-    private function _stream_seek(int $offset, int $whence) : bool
+    private function _stream_seek(int $offset, int $whence): bool
     {
         switch ($whence) {
             case \SEEK_SET:
@@ -365,7 +362,7 @@ class Stream
     /**
      * Change stream options
      */
-    private function _stream_metadata(string $path, int $option, int|string|array $var) : bool
+    private function _stream_metadata(string $path, int $option, int|string|array $var): bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
@@ -409,8 +406,8 @@ class Stream
                     return \false;
             }
         } catch (\Exception $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -422,12 +419,12 @@ class Stream
      */
     private function _stream_cast(int $cast_as)
     {
-        return \is_resource($this->sftp->fsock) ? $this->sftp->fsock : \false;
+        return is_resource($this->sftp->fsock) ? $this->sftp->fsock : \false;
     }
     /**
      * Advisory file locking
      */
-    private function _stream_lock(int $operation) : bool
+    private function _stream_lock(int $operation): bool
     {
         return \false;
     }
@@ -438,16 +435,16 @@ class Stream
      * If newname exists, it will be overwritten.  This is a departure from what \phpseclib4\Net\SFTP
      * does.
      */
-    private function _rename(string $path_from, string $path_to) : bool
+    private function _rename(string $path_from, string $path_to): bool
     {
-        $path1 = \parse_url($path_from);
-        $path2 = \parse_url($path_to);
+        $path1 = parse_url($path_from);
+        $path2 = parse_url($path_to);
         unset($path1['path'], $path2['path']);
         if ($path1 != $path2) {
             return \false;
         }
         $path_from = $this->parse_path($path_from);
-        $path_to = \parse_url($path_to);
+        $path_to = parse_url($path_to);
         if (!isset($path_from)) {
             return \false;
         }
@@ -458,8 +455,8 @@ class Stream
             $this->sftp->rename($path_from, $path_to);
         } catch (FileSystemException $e) {
             if (!$this->sftp->file_exists($path_to)) {
-                if (isset($this->notification) && \is_callable($this->notification)) {
-                    \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+                if (isset($this->notification) && is_callable($this->notification)) {
+                    call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
                 }
                 return \false;
             }
@@ -467,8 +464,8 @@ class Stream
                 $this->sftp->delete($path_to, \true);
                 $this->sftp->rename($path_from, $path_to);
             } catch (FileSystemException $e) {
-                if (isset($this->notification) && \is_callable($this->notification)) {
-                    \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+                if (isset($this->notification) && is_callable($this->notification)) {
+                    call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
                 }
                 return \false;
             }
@@ -491,7 +488,7 @@ class Stream
      *                string     longname
      *                ATTRS      attrs
      */
-    private function _dir_opendir(string $path, int $options) : bool
+    private function _dir_opendir(string $path, int $options): bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
@@ -501,8 +498,8 @@ class Stream
         try {
             $this->entries = $this->sftp->nlist($path);
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -521,7 +518,7 @@ class Stream
     /**
      * Rewind directory handle
      */
-    private function _dir_rewinddir() : bool
+    private function _dir_rewinddir(): bool
     {
         $this->pos = 0;
         return \true;
@@ -529,7 +526,7 @@ class Stream
     /**
      * Close directory handle
      */
-    private function _dir_closedir() : bool
+    private function _dir_closedir(): bool
     {
         return \true;
     }
@@ -538,18 +535,18 @@ class Stream
      *
      * Only valid $options is STREAM_MKDIR_RECURSIVE
      */
-    private function _mkdir(string $path, int $mode, int $options) : bool
+    private function _mkdir(string $path, int $mode, int $options): bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
             return \false;
         }
         try {
-            $this->sftp->mkdir($path, $mode, \boolval($options & \STREAM_MKDIR_RECURSIVE));
+            $this->sftp->mkdir($path, $mode, boolval($options & \STREAM_MKDIR_RECURSIVE));
             return \true;
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -562,7 +559,7 @@ class Stream
      * STREAM_MKDIR_RECURSIVE is supposed to be set. Also, when I try it out with rmdir() I get 8 as
      * $options. What does 8 correspond to?
      */
-    private function _rmdir(string $path, int $options) : bool
+    private function _rmdir(string $path, int $options): bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
@@ -572,8 +569,8 @@ class Stream
             $this->sftp->rmdir($path);
             return \true;
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -583,20 +580,20 @@ class Stream
      *
      * See <http://php.net/fflush>. Always returns true because \phpseclib4\Net\SFTP doesn't cache stuff before writing
      */
-    private function _stream_flush() : bool
+    private function _stream_flush(): bool
     {
         return \true;
     }
     /**
      * Retrieve information about a file resource
      */
-    private function _stream_stat() : array|bool
+    private function _stream_stat(): array|bool
     {
         try {
             return $this->sftp->stat($this->path);
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -604,7 +601,7 @@ class Stream
     /**
      * Delete a file
      */
-    private function _unlink(string $path) : bool
+    private function _unlink(string $path): bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
@@ -614,8 +611,8 @@ class Stream
             $this->sftp->delete($path, \false);
             return \true;
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -627,7 +624,7 @@ class Stream
      * might be worthwhile to reconstruct bits 12-16 (ie. the file type) if mode doesn't have them but we'll
      * cross that bridge when and if it's reached
      */
-    private function _url_stat(string $path, int $flags) : array|bool
+    private function _url_stat(string $path, int $flags): array|bool
     {
         $path = $this->parse_path($path);
         if (!isset($path)) {
@@ -636,8 +633,8 @@ class Stream
         try {
             return $flags & \STREAM_URL_STAT_LINK ? $this->sftp->lstat($path) : $this->sftp->stat($path);
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -645,7 +642,7 @@ class Stream
     /**
      * Truncate stream
      */
-    private function _stream_truncate(int $new_size) : bool
+    private function _stream_truncate(int $new_size): bool
     {
         try {
             $this->sftp->truncate($this->path, $new_size);
@@ -653,8 +650,8 @@ class Stream
             $this->size = $new_size;
             return \true;
         } catch (FileSystemException $e) {
-            if (isset($this->notification) && \is_callable($this->notification)) {
-                \call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
+            if (isset($this->notification) && is_callable($this->notification)) {
+                call_user_func($this->notification, \STREAM_NOTIFY_FAILURE, \STREAM_NOTIFY_SEVERITY_ERR, $e->getMessage(), $e->getCode(), 0, 0);
             }
             return \false;
         }
@@ -665,14 +662,14 @@ class Stream
      * STREAM_OPTION_WRITE_BUFFER isn't supported for the same reason stream_flush isn't.
      * The other two aren't supported because of limitations in \phpseclib4\Net\SFTP.
      */
-    private function _stream_set_option(int $option, int $arg1, int $arg2) : bool
+    private function _stream_set_option(int $option, int $arg1, int $arg2): bool
     {
         return \false;
     }
     /**
      * Close a resource
      */
-    private function _stream_close() : void
+    private function _stream_close(): void
     {
     }
     /**
@@ -687,11 +684,11 @@ class Stream
      */
     public function __call(string $name, array $arguments)
     {
-        if (\defined('NET_SFTP_STREAM_LOGGING')) {
+        if (defined('NET_SFTP_STREAM_LOGGING')) {
             echo $name . '(';
-            $last = \count($arguments) - 1;
+            $last = count($arguments) - 1;
             foreach ($arguments as $i => $argument) {
-                \var_export($argument);
+                var_export($argument);
                 if ($i != $last) {
                     echo ',';
                 }
@@ -699,7 +696,7 @@ class Stream
             echo ")\r\n";
         }
         $name = '_' . $name;
-        if (!\method_exists($this, $name)) {
+        if (!method_exists($this, $name)) {
             return \false;
         }
         return $this->{$name}(...$arguments);

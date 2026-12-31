@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\NotValidResultCountException;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class FixedAdapter implements AdapterInterface
 {
@@ -35,7 +34,7 @@ class FixedAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->nbResults;
     }
@@ -45,7 +44,7 @@ class FixedAdapter implements AdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         return $this->results;
     }

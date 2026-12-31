@@ -10,35 +10,34 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Parser\PdfSignatureExtr
 use OCA\Libresign\Vendor\PHPUnit\Framework\TestCase;
 /**
  * Tests for certificate extraction from PKCS#7/CMS signatures.
- * @internal
  */
 final class CertificateExtractorTest extends TestCase
 {
     private CertificateExtractor $certificateExtractor;
-    protected function setUp() : void
+    protected function setUp(): void
     {
         $this->certificateExtractor = new CertificateExtractor();
     }
-    public function testExtractCertificatesFromInvalidSignature() : void
+    public function testExtractCertificatesFromInvalidSignature(): void
     {
         $result = $this->certificateExtractor->extractCertificates('not a valid pkcs7 signature');
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
-    public function testExtractCertificatesFromEmptySignature() : void
+    public function testExtractCertificatesFromEmptySignature(): void
     {
         $result = $this->certificateExtractor->extractCertificates('');
         $this->assertIsArray($result);
         $this->assertEmpty($result);
     }
-    public function testExtractCertificateSerialFromInvalidSignature() : void
+    public function testExtractCertificateSerialFromInvalidSignature(): void
     {
         $result = $this->certificateExtractor->extractCertificateSerial('invalid data');
         $this->assertNull($result);
     }
-    public function testExtractCertificatesAndSerialFromRealSignedPdf() : void
+    public function testExtractCertificatesAndSerialFromRealSignedPdf(): void
     {
-        $content = \file_get_contents(__DIR__ . '/../../Fixtures/pdfs/small_valid-signed.pdf');
+        $content = file_get_contents(__DIR__ . '/../../Fixtures/pdfs/small_valid-signed.pdf');
         $this->assertIsString($content);
         $pdfExtractor = new PdfSignatureExtractor();
         $signatures = $pdfExtractor->extractFromString($content);

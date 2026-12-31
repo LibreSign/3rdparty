@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 
 /**
  * A signature field of the AcroForm.
- * @internal
  */
 final readonly class SignatureField
 {
@@ -19,7 +18,7 @@ final readonly class SignatureField
     public function __construct(public string $name, public ?int $page, public array $rect, public bool $signed, public bool $hidden, public int $fieldOid, public int $widgetOid)
     {
     }
-    public function hasVisibleRectangle() : bool
+    public function hasVisibleRectangle(): bool
     {
         return $this->rect[2] > $this->rect[0] && $this->rect[3] > $this->rect[1];
     }

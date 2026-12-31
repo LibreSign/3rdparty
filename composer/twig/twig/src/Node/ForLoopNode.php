@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Internal node used by the for node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class ForLoopNode extends Node
@@ -25,7 +24,7 @@ class ForLoopNode extends Node
     {
         parent::__construct([], ['with_loop' => \false, 'ifexpr' => \false, 'else' => \false], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if ($this->getAttribute('else')) {
             $compiler->write("\$context['_iterated'] = true;\n");

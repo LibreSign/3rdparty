@@ -23,7 +23,6 @@ use ReflectionProperty;
 use SplDoublyLinkedList;
 /**
  * @final
- * @internal
  */
 class DeepCopy
 {
@@ -95,7 +94,7 @@ class DeepCopy
     }
     public function prependFilter(Filter $filter, Matcher $matcher)
     {
-        \array_unshift($this->filters, ['matcher' => $matcher, 'filter' => $filter]);
+        array_unshift($this->filters, ['matcher' => $matcher, 'filter' => $filter]);
     }
     public function addTypeFilter(TypeFilter $filter, TypeMatcher $matcher)
     {
@@ -103,7 +102,7 @@ class DeepCopy
     }
     public function prependTypeFilter(TypeFilter $filter, TypeMatcher $matcher)
     {
-        \array_unshift($this->typeFilters, ['matcher' => $matcher, 'filter' => $filter]);
+        array_unshift($this->typeFilters, ['matcher' => $matcher, 'filter' => $filter]);
     }
     private function recursiveCopy($var)
     {
@@ -112,19 +111,19 @@ class DeepCopy
             return $filter->apply($var);
         }
         // Resource
-        if (\is_resource($var)) {
+        if (is_resource($var)) {
             return $var;
         }
         // Array
-        if (\is_array($var)) {
+        if (is_array($var)) {
             return $this->copyArray($var);
         }
         // Scalar
-        if (!\is_object($var)) {
+        if (!is_object($var)) {
             return $var;
         }
         // Enum
-        if (\PHP_VERSION_ID >= 80100 && \enum_exists(\get_class($var))) {
+        if (\PHP_VERSION_ID >= 80100 && enum_exists(get_class($var))) {
             return $var;
         }
         // Object
@@ -153,7 +152,7 @@ class DeepCopy
      */
     private function copyObject($object)
     {
-        $objectHash = \spl_object_hash($object);
+        $objectHash = spl_object_hash($object);
         if (isset($this->hashMap[$objectHash])) {
             return $this->hashMap[$objectHash];
         }
@@ -164,7 +163,7 @@ class DeepCopy
                 $this->hashMap[$objectHash] = $object;
                 return $object;
             }
-            throw new CloneException(\sprintf('The class "%s" is not cloneable.', $reflectedObject->getName()));
+            throw new CloneException(sprintf('The class "%s" is not cloneable.', $reflectedObject->getName()));
         }
         $newObject = clone $object;
         $this->hashMap[$objectHash] = $newObject;
@@ -186,7 +185,7 @@ class DeepCopy
             return;
         }
         // Ignore readonly properties
-        if (\method_exists($property, 'isReadOnly') && $property->isReadOnly()) {
+        if (method_exists($property, 'isReadOnly') && $property->isReadOnly()) {
             return;
         }
         // Apply the filters
@@ -210,7 +209,7 @@ class DeepCopy
             $property->setAccessible(\true);
         }
         // Ignore uninitialized properties (for PHP >7.4)
-        if (\method_exists($property, 'isInitialized') && !$property->isInitialized($object)) {
+        if (method_exists($property, 'isInitialized') && !$property->isInitialized($object)) {
             return;
         }
         $propertyValue = $property->getValue($object);
@@ -228,7 +227,7 @@ class DeepCopy
      */
     private function getFirstMatchedTypeFilter(array $filterRecords, $var)
     {
-        $matched = $this->first($filterRecords, function (array $record) use($var) {
+        $matched = $this->first($filterRecords, function (array $record) use ($var) {
             /* @var TypeMatcher $matcher */
             $matcher = $record['matcher'];
             return $matcher->matches($var);
@@ -247,7 +246,7 @@ class DeepCopy
     private function first(array $elements, callable $predicate)
     {
         foreach ($elements as $element) {
-            if (\call_user_func($predicate, $element)) {
+            if (call_user_func($predicate, $element)) {
                 return $element;
             }
         }

@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Cursor\Cursor;
  * @template-covariant Transformed
  *
  * @implements CursorAdapterInterface<Transformed>
- * @internal
  */
 class TransformingCursorAdapter implements CursorAdapterInterface
 {
@@ -30,7 +29,7 @@ class TransformingCursorAdapter implements CursorAdapterInterface
     {
         $this->transformer = $transformer;
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return $this->adapter->supportsBackwardNavigation();
     }
@@ -39,9 +38,9 @@ class TransformingCursorAdapter implements CursorAdapterInterface
      *
      * @return CursorSlice<Transformed>
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         $slice = $this->adapter->getSlice($cursor, $limit);
-        return new CursorSlice(\array_map($this->transformer, $slice->items, \array_keys($slice->items)), $slice->previous, $slice->next);
+        return new CursorSlice(array_map($this->transformer, $slice->items, array_keys($slice->items)), $slice->previous, $slice->next);
     }
 }

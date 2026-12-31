@@ -18,18 +18,17 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * Integer
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Integer extends BigInteger implements BaseType
 {
     use Common;
     public const TYPE = 2;
     public string $mappedValue;
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         return isset($this->mappedValue) ? ['value' => $this->mappedValue] : parent::__debugInfo();
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->mappedValue ?? parent::__toString();
     }

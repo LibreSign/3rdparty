@@ -13,7 +13,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi;
  * Class Fpdi
  *
  * This class let you import pages of existing PDF documents into a reusable structure for FPDF.
- * @internal
  */
 class Fpdi extends FpdfTpl
 {

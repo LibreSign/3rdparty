@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Adapter;
  * Adapter which generates a null item list based on a number of results.
  *
  * @implements AdapterInterface<null>
- * @internal
  */
 class NullAdapter implements AdapterInterface
 {
@@ -20,7 +19,7 @@ class NullAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->nbResults;
     }
@@ -35,7 +34,7 @@ class NullAdapter implements AdapterInterface
      *
      * @return iterable<array-key, null>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         if ($offset >= $this->nbResults) {
             return [];
@@ -48,7 +47,7 @@ class NullAdapter implements AdapterInterface
      *
      * @return int<0, max>
      */
-    private function calculateNullArrayLength(int $offset, int $length) : int
+    private function calculateNullArrayLength(int $offset, int $length): int
     {
         $remainCount = $this->remainCount($offset);
         if ($length > $remainCount) {
@@ -61,17 +60,17 @@ class NullAdapter implements AdapterInterface
      *
      * @return int<0, max>
      */
-    private function remainCount(int $offset) : int
+    private function remainCount(int $offset): int
     {
-        return \max(0, $this->nbResults - $offset);
+        return max(0, $this->nbResults - $offset);
     }
     /**
      * @param int<0, max> $length
      *
      * @return array<int, null>
      */
-    private function createNullArray(int $length) : array
+    private function createNullArray(int $length): array
     {
-        return \array_fill(0, $length, null);
+        return array_fill(0, $length, null);
     }
 }

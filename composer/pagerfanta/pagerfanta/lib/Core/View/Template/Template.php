@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Position\PagePosition;
 use OCA\Libresign\Vendor\Pagerfanta\Position\Position;
 use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\PositionRouteGeneratorInterface;
 use OCA\Libresign\Vendor\Pagerfanta\RouteGenerator\RouteGeneratorInterface;
-/** @internal */
 abstract class Template implements TemplateInterface
 {
     /**
@@ -40,7 +39,7 @@ abstract class Template implements TemplateInterface
      *
      * @phpstan-param callable(int $page): string|RouteGeneratorInterface $routeGenerator
      */
-    public function setRouteGenerator(callable $routeGenerator) : void
+    public function setRouteGenerator(callable $routeGenerator): void
     {
         $this->routeGenerator = $routeGenerator;
     }
@@ -49,7 +48,7 @@ abstract class Template implements TemplateInterface
      *
      * This is used by templates which implement {@see SequentialTemplateInterface}.
      */
-    public function setPositionRouteGenerator(PositionRouteGeneratorInterface $routeGenerator) : void
+    public function setPositionRouteGenerator(PositionRouteGeneratorInterface $routeGenerator): void
     {
         $this->positionRouteGenerator = $routeGenerator;
     }
@@ -58,14 +57,14 @@ abstract class Template implements TemplateInterface
      *
      * @param array<string, mixed> $options
      */
-    public function setOptions(array $options) : void
+    public function setOptions(array $options): void
     {
-        $this->options = \array_merge($this->options, $options);
+        $this->options = array_merge($this->options, $options);
     }
     /**
      * Generate the route (URL) for the given page.
      */
-    protected function generateRoute(int $page) : string
+    protected function generateRoute(int $page): string
     {
         $generator = $this->getRouteGenerator();
         return $generator($page);
@@ -75,7 +74,7 @@ abstract class Template implements TemplateInterface
      *
      * @throws RuntimeException if the position route generator has not been set
      */
-    protected function generateRouteForPosition(Position $position) : string
+    protected function generateRouteForPosition(Position $position): string
     {
         if (!$this->positionRouteGenerator instanceof PositionRouteGeneratorInterface) {
             throw new RuntimeException(\sprintf('The position route generator was not set to the template, ensure you call %s::setPositionRouteGenerator().', static::class));
@@ -93,7 +92,7 @@ abstract class Template implements TemplateInterface
      *
      * @return array<string, string|int|bool|null>
      */
-    protected function linkAttributes(string $relation, Position $position) : array
+    protected function linkAttributes(string $relation, Position $position): array
     {
         return [];
     }
@@ -104,7 +103,7 @@ abstract class Template implements TemplateInterface
      *
      * @throws InvalidArgumentException if an attribute name is not valid or is controlled by the template
      */
-    protected function renderLinkAttributes() : string
+    protected function renderLinkAttributes(): string
     {
         if (null === $this->link) {
             return '';
@@ -112,16 +111,16 @@ abstract class Template implements TemplateInterface
         $html = '';
         foreach ($this->linkAttributes(...$this->link) as $name => $value) {
             $name = (string) $name;
-            if (1 !== \preg_match('/^[a-zA-Z_:][a-zA-Z0-9_:.-]*$/', $name)) {
+            if (1 !== preg_match('/^[a-zA-Z_:][a-zA-Z0-9_:.-]*$/', $name)) {
                 throw new InvalidArgumentException(\sprintf('The link attribute name "%s" is not valid.', $name));
             }
-            if (\in_array(\strtolower($name), ['href', 'rel', 'class'], \true)) {
+            if (\in_array(strtolower($name), ['href', 'rel', 'class'], \true)) {
                 throw new InvalidArgumentException(\sprintf('The "%s" link attribute is controlled by the template and cannot be set.', $name));
             }
             if (null === $value || \false === $value) {
                 continue;
             }
-            $html .= \true === $value ? ' ' . $name : \sprintf(' %s="%s"', $name, \htmlspecialchars((string) $value, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'));
+            $html .= \true === $value ? ' ' . $name : \sprintf(' %s="%s"', $name, htmlspecialchars((string) $value, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'));
         }
         return $html;
     }
@@ -133,7 +132,7 @@ abstract class Template implements TemplateInterface
      * @param 'previous'|'page'|'next' $relation
      * @param \Closure(): string       $render
      */
-    protected function renderLink(string $relation, Position $position, \Closure $render) : string
+    protected function renderLink(string $relation, Position $position, \Closure $render): string
     {
         if (null !== $this->link) {
             return $render();
@@ -153,7 +152,7 @@ abstract class Template implements TemplateInterface
      * @param 'previous'|'page'|'next' $relation
      * @param \Closure(): string       $render
      */
-    protected function renderPageLink(string $relation, int $page, \Closure $render) : string
+    protected function renderPageLink(string $relation, int $page, \Closure $render): string
     {
         if ($page < 1) {
             return $render();
@@ -163,7 +162,7 @@ abstract class Template implements TemplateInterface
     /**
      * @return array<string, mixed>
      */
-    protected function getDefaultOptions() : array
+    protected function getDefaultOptions(): array
     {
         return [];
     }
@@ -172,7 +171,7 @@ abstract class Template implements TemplateInterface
      *
      * @throws RuntimeException if the route generator has not been set
      */
-    private function getRouteGenerator() : callable
+    private function getRouteGenerator(): callable
     {
         if (!$this->routeGenerator) {
             throw new RuntimeException(\sprintf('The route generator was not set to the template, ensure you call %s::setRouteGenerator().', static::class));

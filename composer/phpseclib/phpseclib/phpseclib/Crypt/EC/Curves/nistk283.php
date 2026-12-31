@@ -13,7 +13,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 
-/** @internal */
 final class nistk283 extends sect283k1
 {
 }

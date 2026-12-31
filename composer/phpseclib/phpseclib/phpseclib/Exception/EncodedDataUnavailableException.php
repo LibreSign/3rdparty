@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * EncodedDataUnavailableException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class EncodedDataUnavailableException extends UnexpectedValueException
 {

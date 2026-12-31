@@ -13,10 +13,9 @@ namespace OCA\Libresign\Vendor\Twig\Node\Expression\Binary;
 use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\Expression\ReturnBoolInterface;
-/** @internal */
 class LessBinary extends AbstractBinary implements ReturnBoolInterface, CoercesChildrenToStringInterface
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if (\PHP_VERSION_ID >= 80000) {
             parent::compile($compiler);
@@ -24,11 +23,11 @@ class LessBinary extends AbstractBinary implements ReturnBoolInterface, CoercesC
         }
         $compiler->raw('(-1 === CoreExtension::compare(')->subcompile($this->getNode('left'))->raw(', ')->subcompile($this->getNode('right'))->raw('))');
     }
-    public function operator(Compiler $compiler) : Compiler
+    public function operator(Compiler $compiler): Compiler
     {
         return $compiler->raw('<');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         return ['left', 'right'];
     }

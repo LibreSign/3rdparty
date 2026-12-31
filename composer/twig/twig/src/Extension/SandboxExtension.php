@@ -34,25 +34,25 @@ final class SandboxExtension extends AbstractExtension
         }
         $this->checker = new SecurityChecker($policy, (bool) $sandboxed, $sourcePolicy);
     }
-    public function getTokenParsers() : array
+    public function getTokenParsers(): array
     {
         return [new SandboxTokenParser()];
     }
-    public function getNodeVisitors() : array
+    public function getNodeVisitors(): array
     {
         return [new SandboxNodeVisitor()];
     }
     /**
      * @internal
      */
-    public function getChecker() : SecurityChecker
+    public function getChecker(): SecurityChecker
     {
         return $this->checker;
     }
     /**
      * @deprecated since Twig 3.29, use "Twig\Sandbox\Sandbox" to render untrusted templates instead
      */
-    public function enableSandbox() : void
+    public function enableSandbox(): void
     {
         trigger_deprecation('twig/twig', '3.29', 'The "%s()" method is deprecated, use "%s" to render untrusted templates instead.', __METHOD__, Sandbox::class);
         $this->checker->setSandboxed(\true);
@@ -60,32 +60,32 @@ final class SandboxExtension extends AbstractExtension
     /**
      * @deprecated since Twig 3.29, use "Twig\Sandbox\Sandbox" to render untrusted templates instead
      */
-    public function disableSandbox() : void
+    public function disableSandbox(): void
     {
         trigger_deprecation('twig/twig', '3.29', 'The "%s()" method is deprecated, use "%s" to render untrusted templates instead.', __METHOD__, Sandbox::class);
         $this->checker->setSandboxed(\false);
     }
-    public function isSandboxed(?Source $source = null) : bool
+    public function isSandboxed(?Source $source = null): bool
     {
         return $this->checker->isSandboxed($source);
     }
     /**
      * @deprecated since Twig 3.29, use "Twig\Sandbox\Sandbox" to render untrusted templates instead
      */
-    public function isSandboxedGlobally() : bool
+    public function isSandboxedGlobally(): bool
     {
         trigger_deprecation('twig/twig', '3.29', 'The "%s()" method is deprecated, use "%s" to render untrusted templates instead.', __METHOD__, Sandbox::class);
         return $this->checker->isSandboxedGlobally();
     }
-    public function setSecurityPolicy(SecurityPolicyInterface $policy) : void
+    public function setSecurityPolicy(SecurityPolicyInterface $policy): void
     {
         $this->checker->setSecurityPolicy($policy);
     }
-    public function getSecurityPolicy() : SecurityPolicyInterface
+    public function getSecurityPolicy(): SecurityPolicyInterface
     {
         return $this->checker->getSecurityPolicy();
     }
-    public function checkSecurity($tags, $filters, $functions, $tests = [], $source = null) : void
+    public function checkSecurity($tags, $filters, $functions, $tests = [], $source = null): void
     {
         // BC: previous signature was checkSecurity($tags, $filters, $functions, ?Source $source = null);
         // detect a legacy call where the 4th positional argument was the Source.
@@ -96,11 +96,11 @@ final class SandboxExtension extends AbstractExtension
         }
         $this->checker->checkSecurity($tags, $filters, $functions, $tests, $source);
     }
-    public function checkMethodAllowed($obj, $method, int $lineno = -1, ?Source $source = null) : void
+    public function checkMethodAllowed($obj, $method, int $lineno = -1, ?Source $source = null): void
     {
         $this->checker->checkMethodAllowed($obj, $method, $lineno, $source);
     }
-    public function checkPropertyAllowed($obj, $property, int $lineno = -1, ?Source $source = null) : void
+    public function checkPropertyAllowed($obj, $property, int $lineno = -1, ?Source $source = null): void
     {
         $this->checker->checkPropertyAllowed($obj, $property, $lineno, $source);
     }
@@ -118,7 +118,7 @@ final class SandboxExtension extends AbstractExtension
      *
      * @throws SecurityNotAllowedMethodError
      */
-    public function ensureSpreadAllowed(iterable $obj, int $lineno = -1, ?Source $source = null) : array
+    public function ensureSpreadAllowed(iterable $obj, int $lineno = -1, ?Source $source = null): array
     {
         return $this->checker->ensureSpreadAllowed($obj, $lineno, $source);
     }

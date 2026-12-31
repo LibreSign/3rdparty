@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\CrossReference;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfDictionary;
 /**
  * ReaderInterface for cross-reference readers.
- * @internal
  */
 interface ReaderInterface
 {

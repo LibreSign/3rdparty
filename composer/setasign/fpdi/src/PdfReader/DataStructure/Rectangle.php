@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfType;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfTypeException;
 /**
  * Class representing a rectangle
- * @internal
  */
 class Rectangle
 {

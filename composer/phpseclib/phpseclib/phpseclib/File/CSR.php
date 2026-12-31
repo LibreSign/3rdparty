@@ -42,7 +42,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\Common\Signable;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
- * @internal
  */
 class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
 {
@@ -100,20 +99,20 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         if ($csr instanceof X509) {
             $this->setPublicKey($csr->getPublicKey());
             $this->setSubjectDN($csr->getSubjectDN());
-            $exts = \array_unique($csr->listExtensions());
+            $exts = array_unique($csr->listExtensions());
             foreach ($exts as $name) {
                 $ext = $csr->getExtension($name);
                 $this->setExtension($name, $ext['extnValue'], $ext['critical']);
             }
         }
     }
-    public static function load(string|array|Constructed $csr, int $mode = ASN1::FORMAT_AUTO_DETECT) : CSR
+    public static function load(string|array|Constructed $csr, int $mode = ASN1::FORMAT_AUTO_DETECT): CSR
     {
         $new = new self();
-        $new->csr = \is_string($csr) ? self::loadString($csr, $mode) : $csr;
+        $new->csr = is_string($csr) ? self::loadString($csr, $mode) : $csr;
         return $new;
     }
-    private static function loadString(string $csr, int $mode) : Constructed
+    private static function loadString(string $csr, int $mode): Constructed
     {
         if ($mode != ASN1::FORMAT_DER) {
             $newcsr = ASN1::extractBER($csr);
@@ -126,7 +125,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         $rules = [];
         $rules['certificationRequestInfo']['attributes']['*'] = self::mapInAttributes(...);
         $rules['certificationRequestInfo']['subject']['rdnSequence']['*']['*'] = self::mapInDNs(...);
-        $rules['certificationRequestInfo']['subjectPKInfo'] = function (Constructed &$csr) : void {
+        $rules['certificationRequestInfo']['subjectPKInfo'] = function (Constructed &$csr): void {
             try {
                 $csr = PublicKeyLoader::load($csr->getEncoded());
                 if ($csr instanceof RSA && $csr->getLoadedFormat() == 'PKCS8') {
@@ -137,16 +136,16 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         };
         return ASN1::mapConstructed($decoded, Maps\CertificationRequest::MAP, $rules);
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         $this->compile();
         return $this->csr->__debugInfo();
     }
-    public function keys() : array
+    public function keys(): array
     {
-        return $this->csr instanceof Constructed ? $this->csr->keys() : \array_keys($this->csr);
+        return $this->csr instanceof Constructed ? $this->csr->keys() : array_keys($this->csr);
     }
-    private function mapOutAttributes() : void
+    private function mapOutAttributes(): void
     {
         $attributes =& Arrays::subArray($this->csr, 'certificationRequestInfo/attributes');
         if (!$attributes) {
@@ -154,21 +153,21 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         }
         self::mapOutAttributesHelper($attributes);
     }
-    private static function mapOutAttributesHelper(array|Constructed|Element &$attributes) : void
+    private static function mapOutAttributesHelper(array|Constructed|Element &$attributes): void
     {
         if ($attributes instanceof Element) {
             return;
         }
-        $keys = \is_array($attributes) ? \array_keys($attributes) : $attributes->keys();
+        $keys = is_array($attributes) ? array_keys($attributes) : $attributes->keys();
         foreach ($keys as $i) {
             if ($attributes[$i] instanceof Element || $attributes[$i]['value'] instanceof Element) {
                 continue;
             }
-            $unparsedTest = \is_array($attributes[$i]) && isset($attributes[$i]['value']);
+            $unparsedTest = is_array($attributes[$i]) && isset($attributes[$i]['value']);
             $unparsedTest = $unparsedTest && $attributes[$i]['value'] instanceof Constructed;
             $unparsedTest = $unparsedTest && !$attributes[$i]['value']->hasMapping();
             if ($unparsedTest) {
-                $wrapping = \chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($attributes[$i]['value']->getEncodedLength());
+                $wrapping = chr(ASN1::TYPE_OCTET_STRING) . ASN1::encodeLength($attributes[$i]['value']->getEncodedLength());
                 $attributes[$i]['value']->setWrapping($wrapping);
                 continue;
             }
@@ -207,33 +206,31 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
             }
         }
         if ($attributes instanceof Constructed) {
-            if (\count($attributes) - 1 != $attributes->lastKey()) {
+            if (count($attributes) - 1 != $attributes->lastKey()) {
                 $attributes->rekey();
             }
-        } else {
-            if (\count($attributes) - 1 != \array_key_last($attributes)) {
-                $attributes = \array_values($attributes);
-            }
+        } else if (count($attributes) - 1 != array_key_last($attributes)) {
+            $attributes = array_values($attributes);
         }
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         $this->compile();
         return $this->csr[$offset];
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->csr[$offset]);
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->csr[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->csr[$offset]);
     }
-    private static function getAttrMapping(string $id) : bool|array
+    private static function getAttrMapping(string $id): bool|array
     {
         return match ($id) {
             'pkcs-9-at-unstructuredName' => Maps\PKCS9String::MAP,
@@ -242,7 +239,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
             default => \false,
         };
     }
-    public static function mapInAttributes(Constructed $attr) : void
+    public static function mapInAttributes(Constructed $attr): void
     {
         ASN1::disableCacheInvalidation();
         try {
@@ -270,7 +267,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
             ASN1::enableCacheInvalidation();
         }
     }
-    public function getPublicKey() : PublicKey
+    public function getPublicKey(): PublicKey
     {
         if (!$this->csr['certificationRequestInfo']['subjectPKInfo'] instanceof PublicKey) {
             throw new UnexpectedValueException('Unable to decode subjectPKInfo');
@@ -281,24 +278,24 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         //}
         return $publicKey;
     }
-    public function hasPublicKey() : bool
+    public function hasPublicKey(): bool
     {
         return $this->csr['certificationRequestInfo']['subjectPKInfo'] instanceof PublicKey;
     }
-    public function setPublicKey(PublicKey $publicKey) : void
+    public function setPublicKey(PublicKey $publicKey): void
     {
         $this->csr['certificationRequestInfo']['subjectPKInfo'] = $publicKey;
     }
-    public function removePublicKey() : void
+    public function removePublicKey(): void
     {
         $this->csr['certificationRequestInfo']['subjectPKInfo'] = ['algorithm' => ['algorithm' => '0.0'], 'subjectPublicKey' => "\x00"];
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         $this->compile();
         return $this->csr instanceof Constructed ? $this->csr->toArray($convertPrimitives) : $this->csr;
     }
-    private function mapOutDNs() : void
+    private function mapOutDNs(): void
     {
         $dns =& Arrays::subArray($this->csr, 'certificationRequestInfo/subject/rdnSequence');
         if (!$dns) {
@@ -309,18 +306,18 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
     /**
      * Enable binary output (DER)
      */
-    public static function enableBinaryOutput() : void
+    public static function enableBinaryOutput(): void
     {
         self::$binary = \true;
     }
     /**
      * Disable binary output (ie. enable PEM)
      */
-    public static function disableBinaryOutput() : void
+    public static function disableBinaryOutput(): void
     {
         self::$binary = \false;
     }
-    public function toString(array $options = []) : string
+    public function toString(array $options = []): string
     {
         $publicKey = $this->csr['certificationRequestInfo']['subjectPKInfo'];
         if ($publicKey instanceof PublicKey) {
@@ -336,44 +333,47 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         if ($options['binary'] ?? self::$binary) {
             return $csr;
         }
-        return "-----BEGIN NEW CERTIFICATE REQUEST-----\r\n" . \chunk_split(Strings::base64_encode($csr), 64) . '-----END NEW CERTIFICATE REQUEST-----';
+        return "-----BEGIN NEW CERTIFICATE REQUEST-----\r\n" . chunk_split(Strings::base64_encode($csr), 64) . '-----END NEW CERTIFICATE REQUEST-----';
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString();
     }
-    public function getSignableSection() : string
+    public function getSignableSection(): string
     {
         $this->compile();
         return $this->csr['certificationRequestInfo']->getEncoded();
     }
-    public function setSignature(string $signature) : void
+    public function setSignature(string $signature): void
     {
         $this->csr['signature'] = new BitString("\x00{$signature}");
     }
     /**
      * Identify signature algorithm from private key
      */
-    public function identifySignatureAlgorithm(#[\SensitiveParameter] PrivateKey $key) : void
+    public function identifySignatureAlgorithm(
+        #[\SensitiveParameter]
+        PrivateKey $key
+    ): void
     {
         $algorithm = self::identifySignatureAlgorithmHelper($key);
         $this->csr['certificationRequestInfo']['signature'] = $algorithm;
         $this->csr['signatureAlgorithm'] = $algorithm;
     }
-    public function copySigningX509Attributes(X509 $x509) : void
+    public function copySigningX509Attributes(X509 $x509): void
     {
         // signing a CSR with a PFX doesn't quite make as much sense as signing an X509 or CRL does
         // but, regardless, this behavior is basically analogous to this:
         // $csr = new CSR($x509);
         // $private->sign($csr);
         $this->setSubjectDN($x509->getSubjectDN());
-        $exts = \array_unique($x509->listExtensions());
+        $exts = array_unique($x509->listExtensions());
         foreach ($exts as $name) {
             $ext = $x509->getExtension($name);
             $this->setExtension($name, $ext['extnValue'], $ext['critical']);
         }
     }
-    private function compile() : void
+    private function compile(): void
     {
         if (!$this->csr instanceof Constructed) {
             $temp = self::load("{$this}");
@@ -385,87 +385,87 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         $temp = self::load("{$this}");
         $this->csr = $temp->csr;
     }
-    public function setSubjectDN(array|string|Element $props) : void
+    public function setSubjectDN(array|string|Element $props): void
     {
         self::setDNInternal($this->csr['certificationRequestInfo']['subject'], $props);
     }
-    public function resetSubjectDN() : void
+    public function resetSubjectDN(): void
     {
         self::setDNInternal($this->csr['certificationRequestInfo']['subject'], []);
     }
     /**
      * A DN that was set to an Element is decoded the way any other Element is: by encoding and reloading
      */
-    private function decodeElementDN(string $which) : void
+    private function decodeElementDN(string $which): void
     {
         if ($this->csr['certificationRequestInfo'][$which] instanceof Element) {
             $this->compile();
         }
     }
-    public function removeSubjectDNProps(string $propName) : void
+    public function removeSubjectDNProps(string $propName): void
     {
         $this->decodeElementDN('subject');
         self::removeDNPropsInternal($this->csr['certificationRequestInfo']['subject'], $propName);
     }
-    public function addSubjectDNProp(string $propName, string|BaseString|array|Element|Constructed $value) : void
+    public function addSubjectDNProp(string $propName, string|BaseString|array|Element|Constructed $value): void
     {
         $this->decodeElementDN('subject');
         self::addDNPropsInternal($this->csr['certificationRequestInfo']['subject'], $propName, $value);
     }
-    public function addSubjectDNProps(string $propName, array $values) : void
+    public function addSubjectDNProps(string $propName, array $values): void
     {
         foreach ($values as $value) {
             $this->addSubjectDNProp($propName, $value);
         }
     }
-    public function hasSubjectDNProp(string $propName) : bool
+    public function hasSubjectDNProp(string $propName): bool
     {
         $this->decodeElementDN('subject');
         return self::hasDNPropsInternal($this->csr['certificationRequestInfo']['subject'], $propName);
     }
-    public function getSubjectDNProps(string $propName) : array
+    public function getSubjectDNProps(string $propName): array
     {
         $this->decodeElementDN('subject');
         return self::retrieveDNProps($this->csr['certificationRequestInfo']['subject'], $propName);
     }
-    public function getSubjectDN(int $format = self::DN_STRING) : array|string
+    public function getSubjectDN(int $format = self::DN_STRING): array|string
     {
         $this->decodeElementDN('subject');
         return self::formatDN($this->csr['certificationRequestInfo']['subject'], $format);
     }
-    public function setDN(array|string|Element $props) : void
+    public function setDN(array|string|Element $props): void
     {
         self::setSubjectDN($props);
     }
-    public function resetDN() : void
+    public function resetDN(): void
     {
         self::resetSubjectDN();
     }
-    public function removeDNProps(string $propName) : void
+    public function removeDNProps(string $propName): void
     {
         self::removeSubjectDNProps($propName);
     }
-    public function addDNProp(string $propName, string|BaseString|array|Element|Constructed $value) : void
+    public function addDNProp(string $propName, string|BaseString|array|Element|Constructed $value): void
     {
         self::addSubjectDNProp($propName, $value);
     }
-    public function addDNProps(string $propName, array $values) : void
+    public function addDNProps(string $propName, array $values): void
     {
         self::addSubjectDNProps($propName, $values);
     }
-    public function hasDNProp(string $propName) : bool
+    public function hasDNProp(string $propName): bool
     {
         return self::hasSubjectDNProp($propName);
     }
-    public function getDNProps(string $propName) : array
+    public function getDNProps(string $propName): array
     {
         return self::getSubjectDNProps($propName);
     }
-    public function getDN(int $format = self::DN_STRING) : array|string
+    public function getDN(int $format = self::DN_STRING): array|string
     {
         return self::getSubjectDN($format);
     }
-    public function listAttributes() : array
+    public function listAttributes(): array
     {
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
             return [];
@@ -476,7 +476,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         }
         return $attrs;
     }
-    public function listExtensions() : array
+    public function listExtensions(): array
     {
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
             return [];
@@ -495,7 +495,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
     }
     // returns the first instance of an attribute even if there are multiple instances
     // or null if said attribute isn't present
-    public function getAttribute(string $name) : BaseType|Constructed|null
+    public function getAttribute(string $name): BaseType|Constructed|null
     {
         $this->compile();
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
@@ -510,7 +510,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
     }
     // returns the first instance of an extension even if there are multiple instances
     // or null if said attribute isn't present
-    public function getExtension(string $name) : ?array
+    public function getExtension(string $name): ?array
     {
         $this->compile();
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
@@ -521,7 +521,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
                 foreach ($attr['value'] as $subattr) {
                     foreach ($subattr as $ext) {
                         if (self::extensionMatch($name, $ext['extnId'])) {
-                            return ['extnId' => $name, 'extnValue' => $ext['extnValue'], 'critical' => \is_bool($ext['critical']) ? $ext['critical'] : $ext['critical']->value];
+                            return ['extnId' => $name, 'extnValue' => $ext['extnValue'], 'critical' => is_bool($ext['critical']) ? $ext['critical'] : $ext['critical']->value];
                         }
                     }
                 }
@@ -529,7 +529,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         }
         return null;
     }
-    public function hasAttribute(string $name) : bool
+    public function hasAttribute(string $name): bool
     {
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
             return \false;
@@ -541,7 +541,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         }
         return \false;
     }
-    public function hasExtension(string $name) : bool
+    public function hasExtension(string $name): bool
     {
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
             return \false;
@@ -559,7 +559,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         }
         return \false;
     }
-    public function setAttribute(string $type, mixed $value) : void
+    public function setAttribute(string $type, mixed $value): void
     {
         if (isset($this->csr['certificationRequestInfo']['attributes'])) {
             foreach ($this->csr['certificationRequestInfo']['attributes'] as $i => $attr) {
@@ -575,7 +575,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
         }
         $this->csr['certificationRequestInfo']['attributes'][] = ['type' => $type, 'value' => $value];
     }
-    public function removeAttribute(string $type) : void
+    public function removeAttribute(string $type): void
     {
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
             return;
@@ -586,7 +586,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
             }
         }
     }
-    public function removeExtension(string $name) : void
+    public function removeExtension(string $name): void
     {
         if (!isset($this->csr['certificationRequestInfo']['attributes'])) {
             return;
@@ -604,7 +604,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
             }
         }
     }
-    public function setExtension(string $name, mixed $value, ?bool $critical = null) : void
+    public function setExtension(string $name, mixed $value, ?bool $critical = null): void
     {
         $origCritical = $critical;
         $critical ??= self::getExtensionCriticalValue($name);
@@ -644,12 +644,15 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
      * challenge password you may be asked to provide said challenge password as an extra layer of
      * authentication
      */
-    public function setChallengePassword(#[\SensitiveParameter] string|UTF8String|PrintableString $password) : void
+    public function setChallengePassword(
+        #[\SensitiveParameter]
+        string|UTF8String|PrintableString $password
+    ): void
     {
-        $value = \is_string($password) || $password instanceof UTF8String ? ['utf8String' => $password] : ['printableString' => $password];
+        $value = is_string($password) || $password instanceof UTF8String ? ['utf8String' => $password] : ['printableString' => $password];
         $this->setAttribute('pkcs-9-at-challengePassword', [$value]);
     }
-    public function getChallengePassword() : ?string
+    public function getChallengePassword(): ?string
     {
         $attr = $this->getAttribute('pkcs-9-at-challengePassword');
         return $attr ? $attr[0]->value->value : null;
@@ -657,9 +660,9 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
     /**
      * Register the mapping for a custom/unsupported extension.
      */
-    public static function registerExtension(string $id, array $mapping) : void
+    public static function registerExtension(string $id, array $mapping): void
     {
-        if (!\is_bool(self::getMapping($id))) {
+        if (!is_bool(self::getMapping($id))) {
             throw new InvalidStateException("Extension {$id} has already been defined with a different mapping.");
         }
         self::$extensions[$id] = $mapping;
@@ -667,35 +670,35 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
     /**
      * Register the mapping for a custom/unsupported extension.
      */
-    public static function getRegisteredExtension(string $id) : ?array
+    public static function getRegisteredExtension(string $id): ?array
     {
         return self::$extensions[$id] ?? null;
     }
-    public function count() : int
+    public function count(): int
     {
-        return \is_array($this->csr) ? \count($this->csr) : $this->csr->count();
+        return is_array($this->csr) ? count($this->csr) : $this->csr->count();
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->compile();
         $this->csr->rewind();
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->compile();
         return $this->csr->current();
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->compile();
         return $this->csr->key();
     }
-    public function next() : void
+    public function next(): void
     {
         $this->compile();
         $this->csr->next();
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->compile();
         return $this->csr->valid();
@@ -707,7 +710,7 @@ class CSR implements \ArrayAccess, \Countable, \Iterator, Signable, \Stringable
      *
      * The behavior of this function is inspired by {@link http://php.net/openssl-verify openssl_verify}.
      */
-    public function validateSignature() : bool
+    public function validateSignature(): bool
     {
         return self::validateSignatureHelper($this->getPublicKey(), $this->csr['signatureAlgorithm']['algorithm'], $this->csr['signature'], $this->csr['certificationRequestInfo']->getEncoded());
     }

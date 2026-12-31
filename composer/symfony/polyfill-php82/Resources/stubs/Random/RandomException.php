@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Random;
 
 use OCA\Libresign\Vendor\Symfony\Polyfill\Php82\NoDynamicProperties;
 if (\PHP_VERSION_ID < 80200) {
-    /** @internal */
     class RandomException extends \Exception
     {
         use NoDynamicProperties;

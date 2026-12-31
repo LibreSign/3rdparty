@@ -16,7 +16,7 @@ use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
  */
 final class NonStringCoercingInputTest extends TestExpression
 {
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         return $this->hasNode('arguments') ? ['arguments'] : [];
     }

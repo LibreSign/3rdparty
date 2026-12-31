@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * InvalidStateException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class InvalidStateException extends \RuntimeException implements BaseException
 {

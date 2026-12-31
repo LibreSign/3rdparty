@@ -16,10 +16,10 @@ final readonly class PngParser implements PngParserInterface
     {
         $this->headerUnpacker = $headerUnpacker ?? new PhpPngHeaderUnpacker();
     }
-    public function parse(string $contents) : ParsedPngImage
+    public function parse(string $contents): ParsedPngImage
     {
         $this->assertPngSignature($contents);
-        $contentLength = \strlen($contents);
+        $contentLength = strlen($contents);
         $offset = 8;
         $header = null;
         $idat = '';
@@ -50,18 +50,18 @@ final readonly class PngParser implements PngParserInterface
     /**
      * @return array{data: string, type: string}
      */
-    public function readChunk(string $contents, int &$offset) : array
+    public function readChunk(string $contents, int &$offset): array
     {
-        $chunkLengthBytes = \substr($contents, $offset, 4);
+        $chunkLengthBytes = substr($contents, $offset, 4);
         $chunkLength = $this->parseChunkLength($chunkLengthBytes);
         $offset += 4;
-        $type = \substr($contents, $offset, 4);
+        $type = substr($contents, $offset, 4);
         $offset += 4;
-        if (\strlen($type) !== 4) {
+        if (strlen($type) !== 4) {
             throw new InvalidArgumentException('Invalid PNG chunk type.');
         }
-        $data = \substr($contents, $offset, $chunkLength);
-        if (\strlen($data) !== $chunkLength) {
+        $data = substr($contents, $offset, $chunkLength);
+        if (strlen($data) !== $chunkLength) {
             throw new InvalidArgumentException('PNG chunk data is truncated.');
         }
         $offset += $chunkLength + 4;
@@ -78,27 +78,27 @@ final readonly class PngParser implements PngParserInterface
      *     interlace: int
      * }
      */
-    public function parseHeader(string $data) : array
+    public function parseHeader(string $data): array
     {
-        if (\strlen($data) !== 13) {
+        if (strlen($data) !== 13) {
             throw new InvalidArgumentException('Unable to parse the PNG IHDR chunk.');
         }
         $header = $this->headerUnpacker->unpack($data);
-        if (!\is_array($header)) {
+        if (!is_array($header)) {
             throw new InvalidArgumentException('Unable to parse the PNG IHDR chunk.');
         }
         return $header;
     }
-    public function parseChunkLength(string $chunkLengthBytes) : int
+    public function parseChunkLength(string $chunkLengthBytes): int
     {
-        if (\strlen($chunkLengthBytes) !== 4) {
+        if (strlen($chunkLengthBytes) !== 4) {
             throw new InvalidArgumentException('Invalid PNG chunk length.');
         }
-        return \ord($chunkLengthBytes[0]) << 24 | \ord($chunkLengthBytes[1]) << 16 | \ord($chunkLengthBytes[2]) << 8 | \ord($chunkLengthBytes[3]);
+        return ord($chunkLengthBytes[0]) << 24 | ord($chunkLengthBytes[1]) << 16 | ord($chunkLengthBytes[2]) << 8 | ord($chunkLengthBytes[3]);
     }
-    private function assertPngSignature(string $contents) : void
+    private function assertPngSignature(string $contents): void
     {
-        if (\str_starts_with($contents, "\x89PNG\r\n\x1a\n") === \false) {
+        if (str_starts_with($contents, "\x89PNG\r\n\x1a\n") === \false) {
             throw new InvalidArgumentException('Invalid PNG signature.');
         }
     }
@@ -113,10 +113,10 @@ final readonly class PngParser implements PngParserInterface
      *     interlace: int
      * } $header
      */
-    private function assertSupportedHeader(array $header) : void
+    private function assertSupportedHeader(array $header): void
     {
         if ($header['bitDepth'] !== 8) {
-            throw new InvalidArgumentException(\sprintf('Unsupported PNG bit depth %d.', $header['bitDepth']));
+            throw new InvalidArgumentException(sprintf('Unsupported PNG bit depth %d.', $header['bitDepth']));
         }
         if ($header['compression'] !== 0 || $header['filter'] !== 0) {
             throw new InvalidArgumentException('Unsupported PNG compression or filter method.');

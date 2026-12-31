@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\Common\FiniteField\Integer;
  * XML Formatted EC Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class XML
 {
@@ -56,14 +55,19 @@ abstract class XML
      *     QA: list<Integer>,
      * }
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         self::initialize_static_variables();
-        if (!\class_exists('DOMDocument')) {
+        if (!class_exists('DOMDocument')) {
             throw new BadConfigurationException('The dom extension is not setup correctly on this system');
         }
-        $use_errors = \libxml_use_internal_errors(\true);
-        if (!\str_starts_with($key, '<?xml')) {
+        $use_errors = libxml_use_internal_errors(\true);
+        if (!str_starts_with($key, '<?xml')) {
             $key = '<xml>' . $key . '</xml>';
         }
         $temp = self::isolateNamespace($key, 'http://www.w3.org/2009/xmldsig11#');
@@ -76,26 +80,26 @@ abstract class XML
         }
         $dom = new \DOMDocument();
         if (!$dom->loadXML($key)) {
-            $e = \libxml_get_last_error();
+            $e = libxml_get_last_error();
             $message = 'Error loading XML - ' . $e->message;
-            \libxml_use_internal_errors($use_errors);
+            libxml_use_internal_errors($use_errors);
             throw new UnexpectedValueException($message, $e->code);
         }
         $xpath = new \DOMXPath($dom);
-        \libxml_use_internal_errors($use_errors);
+        libxml_use_internal_errors($use_errors);
         $curve = self::loadCurveByParam($xpath);
         $pubkey = self::query($xpath, 'publickey', 'Exactly one Public Key must be present');
         $QA = self::query($xpath, 'ecdsakeyvalue')->length ? self::extractPointRFC4050($xpath, $curve) : self::extractPoint("\x00" . $pubkey, $curve);
-        \libxml_use_internal_errors($use_errors);
+        libxml_use_internal_errors($use_errors);
         return ['curve' => $curve, 'QA' => $QA];
     }
     /**
      * Case-insensitive xpath query
      */
-    private static function query(\DOMXPath $xpath, string $name, ?string $error = null, bool $decode = \true) : \DOMNodeList|string
+    private static function query(\DOMXPath $xpath, string $name, ?string $error = null, bool $decode = \true): \DOMNodeList|string
     {
         $query = '/';
-        $names = \explode('/', $name);
+        $names = explode('/', $name);
         foreach ($names as $name) {
             $query .= "/*[translate(local-name(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')='{$name}']";
         }
@@ -111,7 +115,7 @@ abstract class XML
     /**
      * Finds the first element in the relevant namespace, strips the namespacing and returns the XML for that element.
      */
-    private static function isolateNamespace(string $xml, string $ns) : ?string
+    private static function isolateNamespace(string $xml, string $ns): ?string
     {
         $dom = new \DOMDocument();
         if (!$dom->loadXML($xml)) {
@@ -133,14 +137,14 @@ abstract class XML
     /**
      * Decodes the value
      */
-    private static function decodeValue(string $value) : string
+    private static function decodeValue(string $value): string
     {
-        return Strings::base64_decode(\str_replace(["\r", "\n", ' ', "\t"], '', $value));
+        return Strings::base64_decode(str_replace(["\r", "\n", ' ', "\t"], '', $value));
     }
     /**
      * Extract points from an XML document
      */
-    private static function extractPointRFC4050(\DOMXPath $xpath, BaseCurve $curve) : array
+    private static function extractPointRFC4050(\DOMXPath $xpath, BaseCurve $curve): array
     {
         $x = self::query($xpath, 'publickey/x');
         $y = self::query($xpath, 'publickey/y');
@@ -169,13 +173,13 @@ abstract class XML
      * Per RFC4050 section 3.4.3, prime field elements are encoded as integers and characteristic-two field elements
      * as octet strings (xs:hexBinary)
      */
-    private static function decodeCoordinateRFC4050(BaseCurve $curve, string $value) : Integer
+    private static function decodeCoordinateRFC4050(BaseCurve $curve, string $value): Integer
     {
         if (!$curve instanceof BinaryCurve) {
             return $curve->convertInteger(new BigInteger($value));
         }
         $result = $curve->convertInteger(new BigInteger($value, 16));
-        if (\strtolower($value) !== $result->toHex()) {
+        if (strtolower($value) !== $result->toHex()) {
             throw new UnexpectedValueException('Coordinates for binary curves must be hex encoded octet strings as long as the field');
         }
         return $result;
@@ -184,7 +188,7 @@ abstract class XML
      * Returns an instance of \phpseclib4\Crypt\EC\BaseCurves\Base based
      * on the curve parameters
      */
-    private static function loadCurveByParam(\DOMXPath $xpath) : BaseCurve
+    private static function loadCurveByParam(\DOMXPath $xpath): BaseCurve
     {
         $namedCurve = self::query($xpath, 'namedcurve');
         if ($namedCurve->length > 1) {
@@ -197,13 +201,13 @@ abstract class XML
             // @phpstan-ignore method.notFound (XPath selects the NamedCurve element; DOM list typing is broader)
             $oid = $namedCurve->getAttribute($attribute);
             // @phpstan-ignore method.notFound (XPath selects the NamedCurve element; DOM list typing is broader)
-            $oid = \preg_replace('#[^\\d.]#', '', $oid);
-            $name = \array_search($oid, Curves::OIDs);
+            $oid = preg_replace('#[^\\d.]#', '', $oid);
+            $name = array_search($oid, Curves::OIDs);
             if ($name === \false) {
                 throw new UnsupportedCurveException('Curve with OID of ' . $oid . ' is not supported');
             }
             $curve = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . $name;
-            if (!\class_exists($curve)) {
+            if (!class_exists($curve)) {
                 throw new UnsupportedCurveException('Named Curve of ' . $name . ' is not supported');
             }
             return new $curve();
@@ -221,9 +225,9 @@ abstract class XML
                 if (!$result->length) {
                     continue 2;
                 }
-                $param = \preg_replace('#.*/#', '', $query);
+                $param = preg_replace('#.*/#', '', $query);
                 if ($result->length > 1) {
-                    throw new UnexpectedValueException('Exactly one ' . \strtoupper($param) . ' must be present');
+                    throw new UnexpectedValueException('Exactly one ' . strtoupper($param) . ' must be present');
                 }
                 $values[$param] = self::decodeValue($result->item(0)->textContent);
             }
@@ -256,7 +260,7 @@ abstract class XML
      * Returns an instance of \phpseclib4\Crypt\EC\BaseCurves\Base based
      * on the curve parameters
      */
-    private static function loadCurveByParamRFC4050(\DOMXPath $xpath) : BaseCurve
+    private static function loadCurveByParamRFC4050(\DOMXPath $xpath): BaseCurve
     {
         $fieldTypes = ['prime-field' => ['primefieldparamstype/p'], 'unknown' => []];
         $values = [];
@@ -266,9 +270,9 @@ abstract class XML
                 if (!$result->length) {
                     continue 2;
                 }
-                $param = \preg_replace('#.*/#', '', $query);
+                $param = preg_replace('#.*/#', '', $query);
                 if ($result->length > 1) {
-                    throw new UnexpectedValueException('Exactly one ' . \strtoupper($param) . ' must be present');
+                    throw new UnexpectedValueException('Exactly one ' . strtoupper($param) . ' must be present');
                 }
                 $values[$param] = $result->item(0)->textContent;
             }
@@ -281,16 +285,16 @@ abstract class XML
         $order = self::query($xpath, 'order', 'Exactly one Order must be present', \false);
         switch ($type) {
             case 'prime-field':
-                $p = new BigInteger(\str_replace(["\r", "\n", ' ', "\t"], '', $values['p']));
-                $order = new BigInteger(\str_replace(["\r", "\n", ' ', "\t"], '', $order));
+                $p = new BigInteger(str_replace(["\r", "\n", ' ', "\t"], '', $values['p']));
+                $order = new BigInteger(str_replace(["\r", "\n", ' ', "\t"], '', $order));
                 self::checkCurveSize($p->getLength(), $order);
                 $curve = new PrimeCurve();
                 $curve->setModulo($p);
-                $a = \str_replace(["\r", "\n", ' ', "\t"], '', $a);
-                $b = \str_replace(["\r", "\n", ' ', "\t"], '', $b);
+                $a = str_replace(["\r", "\n", ' ', "\t"], '', $a);
+                $b = str_replace(["\r", "\n", ' ', "\t"], '', $b);
                 $curve->setCoefficients(new BigInteger($a), new BigInteger($b));
-                $x = \str_replace(["\r", "\n", ' ', "\t"], '', $x);
-                $y = \str_replace(["\r", "\n", ' ', "\t"], '', $y);
+                $x = str_replace(["\r", "\n", ' ', "\t"], '', $x);
+                $y = str_replace(["\r", "\n", ' ', "\t"], '', $y);
                 $curve->setBasePoint(new BigInteger($x), new BigInteger($y));
                 $curve->setOrder($order);
                 return $curve;
@@ -303,21 +307,21 @@ abstract class XML
      *
      * Set to null to unset. Used only for creating public keys.
      */
-    public static function setNamespace(string $namespace) : void
+    public static function setNamespace(string $namespace): void
     {
         self::$namespace = $namespace;
     }
     /**
      * Uses the XML syntax specified in https://tools.ietf.org/html/rfc4050
      */
-    public static function enableRFC4050Syntax() : void
+    public static function enableRFC4050Syntax(): void
     {
         self::$rfc4050 = \true;
     }
     /**
      * Uses the XML syntax specified in https://www.w3.org/TR/xmldsig-core/#sec-ECParameters
      */
-    public static function disableRFC4050Syntax() : void
+    public static function disableRFC4050Syntax(): void
     {
         self::$rfc4050 = \false;
     }
@@ -326,7 +330,7 @@ abstract class XML
      *
      * @param Integer[] $publicKey
      */
-    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []) : string
+    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []): string
     {
         self::initialize_static_variables();
         if ($curve instanceof TwistedEdwardsCurve || $curve instanceof MontgomeryCurve) {
@@ -352,12 +356,12 @@ abstract class XML
     /**
      * Encode Parameters
      */
-    private static function encodeXMLParameters(BaseCurve $curve, string $pre, array $options = []) : string
+    private static function encodeXMLParameters(BaseCurve $curve, string $pre, array $options = []): string
     {
         $result = self::encodeParameters($curve, \true, $options);
         if (isset($result['namedCurve'])) {
             $namedCurve = '<' . $pre . 'NamedCurve URI="urn:oid:' . Curves::OIDs[$result['namedCurve']] . '" />';
-            return self::$rfc4050 ? '<DomainParameters>' . \str_replace('URI', 'URN', $namedCurve) . '</DomainParameters>' : $namedCurve;
+            return self::$rfc4050 ? '<DomainParameters>' . str_replace('URI', 'URN', $namedCurve) . '</DomainParameters>' : $namedCurve;
         }
         if (self::$rfc4050) {
             $xml = '<' . $pre . 'ExplicitParams>' . "\r\n" . '<' . $pre . 'FieldParams>' . "\r\n";

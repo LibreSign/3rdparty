@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Mpdf\Otl;
 use OCA\Libresign\Vendor\Mpdf\PsrLogAwareTrait\PsrLogAwareTrait;
 use OCA\Libresign\Vendor\Mpdf\SizeConverter;
 use OCA\Libresign\Vendor\Psr\Log\LoggerInterface;
-/** @internal */
 class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterface
 {
     const MAX_ICC_PROFILE_SIZE = 10485760;
@@ -100,28 +99,28 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         // Image Data passed directly as var:varname
         $type = null;
         $data = '';
-        if (\preg_match('/var:\\s*(.*)/', $file, $v)) {
+        if (preg_match('/var:\\s*(.*)/', $file, $v)) {
             if (!isset($this->mpdf->imageVars[$v[1]])) {
                 return $this->imageError($file, $firstTime, 'Unknown image variable');
             }
             $data = $this->mpdf->imageVars[$v[1]];
-            $file = \md5($data);
+            $file = md5($data);
         }
-        if (\preg_match('/data:image\\/(gif|jpe?g|png|webp|svg\\+xml);base64,(.*)/', $file, $v)) {
+        if (preg_match('/data:image\\/(gif|jpe?g|png|webp|svg\\+xml);base64,(.*)/', $file, $v)) {
             $type = $v[1];
-            $data = \base64_decode($v[2]);
-            $file = \md5($data);
+            $data = base64_decode($v[2]);
+            $file = md5($data);
         }
         // mPDF 5.7.4 URLs
-        if ($firstTime && $file && \strpos($file, 'data:') !== 0) {
-            $file = \str_replace(' ', '%20', $file);
+        if ($firstTime && $file && strpos($file, 'data:') !== 0) {
+            $file = str_replace(' ', '%20', $file);
         }
         if ($firstTime && $orig_srcpath) {
             // If orig_srcpath is a relative file path (and not a URL), then it needs to be URL decoded
-            if (\strpos($orig_srcpath, 'data:') !== 0) {
-                $orig_srcpath = \str_replace(' ', '%20', $orig_srcpath);
+            if (strpos($orig_srcpath, 'data:') !== 0) {
+                $orig_srcpath = str_replace(' ', '%20', $orig_srcpath);
             }
-            if (!\preg_match('/^(http|ftp)/', $orig_srcpath)) {
+            if (!preg_match('/^(http|ftp)/', $orig_srcpath)) {
                 $orig_srcpath = $this->urldecodeParts($orig_srcpath);
             }
         }
@@ -200,16 +199,16 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
      */
     private function createImage($data)
     {
-        $size = @\getimagesizefromstring($data);
+        $size = @getimagesizefromstring($data);
         if ($size && $size[0] * $size[1] > $this->mpdf->maxImagePixels) {
-            $this->logger->warning(\sprintf('Image of %d x %d pixels exceeds maxImagePixels and was not decoded', $size[0], $size[1]), ['context' => LogContext::IMAGES]);
+            $this->logger->warning(sprintf('Image of %d x %d pixels exceeds maxImagePixels and was not decoded', $size[0], $size[1]), ['context' => LogContext::IMAGES]);
             return \false;
         }
-        return @\imagecreatefromstring($data);
+        return @imagecreatefromstring($data);
     }
     private function convertImage(&$data, $colspace, $targetcs, $w, $h, $dpi, $mask, $gamma_correction = \false, $pngcolortype = \false)
     {
-        if (!\function_exists('gd_info')) {
+        if (!function_exists('gd_info')) {
             return $this->imageError('', \false, 'GD library needed to parse image files');
         }
         if ($this->mpdf->PDFA || $this->mpdf->PDFX) {
@@ -217,7 +216,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         }
         $im = $this->createImage($data);
         $info = [];
-        $bpc = \ord(\substr($data, 24, 1));
+        $bpc = ord(substr($data, 24, 1));
         if ($im) {
             $imgdata = '';
             $mimgdata = '';
@@ -231,48 +230,47 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                     // generate Alpha channel values from tRNS - only from PNG
                     //Read transparency info
                     $transparency = '';
-                    $p = \strpos($data, 'tRNS');
+                    $p = strpos($data, 'tRNS');
                     if ($p) {
-                        $n = $this->fourBytesToInt(\substr($data, $p - 4, 4));
-                        $transparency = \substr($data, $p + 4, $n);
+                        $n = $this->fourBytesToInt(substr($data, $p - 4, 4));
+                        $transparency = substr($data, $p + 4, $n);
                         // ord($transparency[$index]) = the alpha value for that index
                         // generate alpha channel
                         for ($ypx = 0; $ypx < $h; ++$ypx) {
                             for ($xpx = 0; $xpx < $w; ++$xpx) {
-                                $colorindex = \imagecolorat($im, $xpx, $ypx);
+                                $colorindex = imagecolorat($im, $xpx, $ypx);
                                 if ($colorindex >= $n) {
                                     $alpha = 255;
                                 } else {
-                                    $alpha = \ord($transparency[$colorindex]);
+                                    $alpha = ord($transparency[$colorindex]);
                                 }
                                 // 0-255
-                                $mimgdata .= \chr($alpha);
+                                $mimgdata .= chr($alpha);
                             }
                         }
                     }
                 } elseif ($pngcolortype === 0 || $pngcolortype === 2) {
                     // generate Alpha channel values from tRNS
                     // Get transparency as array of RGB
-                    $p = \strpos($data, 'tRNS');
+                    $p = strpos($data, 'tRNS');
                     if ($p) {
                         $trns = '';
-                        $n = $this->fourBytesToInt(\substr($data, $p - 4, 4));
-                        $t = \substr($data, $p + 4, $n);
+                        $n = $this->fourBytesToInt(substr($data, $p - 4, 4));
+                        $t = substr($data, $p + 4, $n);
                         if ($colspace === 'DeviceGray') {
                             // ct===0
-                            $trns = [$this->translateValue(\substr($t, 0, 2), $bpc)];
+                            $trns = [$this->translateValue(substr($t, 0, 2), $bpc)];
                         } else {
-                            /* $colspace=='DeviceRGB' */
                             // ct==2
                             $trns = [];
-                            $trns[0] = $this->translateValue(\substr($t, 0, 2), $bpc);
-                            $trns[1] = $this->translateValue(\substr($t, 2, 2), $bpc);
-                            $trns[2] = $this->translateValue(\substr($t, 4, 2), $bpc);
+                            $trns[0] = $this->translateValue(substr($t, 0, 2), $bpc);
+                            $trns[1] = $this->translateValue(substr($t, 2, 2), $bpc);
+                            $trns[2] = $this->translateValue(substr($t, 4, 2), $bpc);
                         }
                         // generate alpha channel
                         for ($ypx = 0; $ypx < $h; ++$ypx) {
                             for ($xpx = 0; $xpx < $w; ++$xpx) {
-                                $rgb = \imagecolorat($im, $xpx, $ypx);
+                                $rgb = imagecolorat($im, $xpx, $ypx);
                                 $r = $rgb >> 16 & 0xff;
                                 $g = $rgb >> 8 & 0xff;
                                 $b = $rgb & 0xff;
@@ -283,19 +281,19 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                 } else {
                                     $alpha = 255;
                                 }
-                                $mimgdata .= \chr($alpha);
+                                $mimgdata .= chr($alpha);
                             }
                         }
                     }
                 } else {
                     for ($i = 0; $i < $h; $i++) {
                         for ($j = 0; $j < $w; $j++) {
-                            $rgb = \imagecolorat($im, $j, $i);
+                            $rgb = imagecolorat($im, $j, $i);
                             $alpha = ($rgb & 0x7f000000) >> 24;
                             if ($alpha < 127) {
-                                $mimgdata .= \chr(255 - $alpha * 2);
+                                $mimgdata .= chr(255 - $alpha * 2);
                             } else {
-                                $mimgdata .= \chr(0);
+                                $mimgdata .= chr(0);
                             }
                         }
                     }
@@ -303,25 +301,25 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             }
             // mPDF 6 Gamma correction
             if ($gamma_correction) {
-                \imagegammacorrect($im, $gamma_correction, 2.2);
+                imagegammacorrect($im, $gamma_correction, 2.2);
             }
             // Read transparency info
             $trns = [];
             $trnsrgb = \false;
             if (!$this->mpdf->PDFA && !$this->mpdf->PDFX && !$mask) {
                 // mPDF 6 added NOT mask
-                $p = \strpos($data, 'tRNS');
+                $p = strpos($data, 'tRNS');
                 if ($p) {
-                    $n = $this->fourBytesToInt(\substr($data, $p - 4, 4));
-                    $t = \substr($data, $p + 4, $n);
+                    $n = $this->fourBytesToInt(substr($data, $p - 4, 4));
+                    $t = substr($data, $p + 4, $n);
                     if ($colspace === 'DeviceGray') {
                         // ct===0
-                        $trns = [$this->translateValue(\substr($t, 0, 2), $bpc)];
+                        $trns = [$this->translateValue(substr($t, 0, 2), $bpc)];
                     } elseif ($colspace === 'DeviceRGB') {
                         // ct==2
-                        $trns[0] = $this->translateValue(\substr($t, 0, 2), $bpc);
-                        $trns[1] = $this->translateValue(\substr($t, 2, 2), $bpc);
-                        $trns[2] = $this->translateValue(\substr($t, 4, 2), $bpc);
+                        $trns[0] = $this->translateValue(substr($t, 0, 2), $bpc);
+                        $trns[1] = $this->translateValue(substr($t, 2, 2), $bpc);
+                        $trns[2] = $this->translateValue(substr($t, 4, 2), $bpc);
                         $trnsrgb = $trns;
                         if ($targetcs === 'DeviceCMYK') {
                             $col = $this->colorModeConverter->rgb2cmyk([3, $trns[0], $trns[1], $trns[2]]);
@@ -336,9 +334,9 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                         }
                     } else {
                         // Indexed
-                        $pos = \strpos($t, \chr(0));
-                        if (\is_int($pos)) {
-                            $pal = \imagecolorsforindex($im, $pos);
+                        $pos = strpos($t, chr(0));
+                        if (is_int($pos)) {
+                            $pal = imagecolorsforindex($im, $pos);
                             $r = $pal['red'];
                             $g = $pal['green'];
                             $b = $pal['blue'];
@@ -362,12 +360,12 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             }
             for ($i = 0; $i < $h; $i++) {
                 for ($j = 0; $j < $w; $j++) {
-                    $rgb = \imagecolorat($im, $j, $i);
+                    $rgb = imagecolorat($im, $j, $i);
                     $r = $rgb >> 16 & 0xff;
                     $g = $rgb >> 8 & 0xff;
                     $b = $rgb & 0xff;
                     if ($colspace === 'Indexed') {
-                        $pal = \imagecolorsforindex($im, $rgb);
+                        $pal = imagecolorsforindex($im, $rgb);
                         $r = $pal['red'];
                         $g = $pal['green'];
                         $b = $pal['blue'];
@@ -388,7 +386,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                 }
                             }
                         }
-                        $imgdata .= \chr($c1) . \chr($c2) . \chr($c3) . \chr($c4);
+                        $imgdata .= chr($c1) . chr($c2) . chr($c3) . chr($c4);
                     } elseif ($targetcs === 'DeviceGray') {
                         $c = (int) ($r * 0.21 + $g * 0.71 + $b * 0.07000000000000001);
                         if ($trnsrgb) {
@@ -401,9 +399,9 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                 }
                             }
                         }
-                        $imgdata .= \chr($c);
+                        $imgdata .= chr($c);
                     } elseif ($targetcs === 'DeviceRGB') {
-                        $imgdata .= \chr($r) . \chr($g) . \chr($b);
+                        $imgdata .= chr($r) . chr($g) . chr($b);
                     }
                 }
             }
@@ -425,8 +423,8 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 if ($dpi) {
                     $minfo['set-dpi'] = $dpi;
                 }
-                $tempfile = '_tempImgPNG' . \md5($data) . \random_int(1, 10000) . '.png';
-                $imgmask = \count($this->mpdf->images) + 1;
+                $tempfile = '_tempImgPNG' . md5($data) . random_int(1, 10000) . '.png';
+                $imgmask = count($this->mpdf->images) + 1;
                 $minfo['i'] = $imgmask;
                 $this->mpdf->images[$tempfile] = $minfo;
                 $info['masked'] = $imgmask;
@@ -440,29 +438,29 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     private function jpgHeaderFromString(&$data)
     {
         $p = 4;
-        $p += $this->twoBytesToInt(\substr($data, $p, 2));
+        $p += $this->twoBytesToInt(substr($data, $p, 2));
         // Length of initial marker block
-        $marker = \substr($data, $p, 2);
-        while ($marker !== \chr(255) . \chr(192) && $marker !== \chr(255) . \chr(194) && $marker !== \chr(255) . \chr(193) && $p < \strlen($data)) {
+        $marker = substr($data, $p, 2);
+        while ($marker !== chr(255) . chr(192) && $marker !== chr(255) . chr(194) && $marker !== chr(255) . chr(193) && $p < strlen($data)) {
             // Start of frame marker (FFC0) (FFC1) or (FFC2)
-            $p += $this->twoBytesToInt(\substr($data, $p + 2, 2)) + 2;
+            $p += $this->twoBytesToInt(substr($data, $p + 2, 2)) + 2;
             // Length of marker block
-            $marker = \substr($data, $p, 2);
+            $marker = substr($data, $p, 2);
         }
-        if ($marker !== \chr(255) . \chr(192) && $marker !== \chr(255) . \chr(194) && $marker !== \chr(255) . \chr(193)) {
+        if ($marker !== chr(255) . chr(192) && $marker !== chr(255) . chr(194) && $marker !== chr(255) . chr(193)) {
             return \false;
         }
-        return \substr($data, $p + 2, 10);
+        return substr($data, $p + 2, 10);
     }
     private function jpgDataFromHeader($hdr)
     {
-        $bpc = \ord(\substr($hdr, 2, 1));
+        $bpc = ord(substr($hdr, 2, 1));
         if (!$bpc) {
             $bpc = 8;
         }
-        $h = $this->twoBytesToInt(\substr($hdr, 3, 2));
-        $w = $this->twoBytesToInt(\substr($hdr, 5, 2));
-        $channels = \ord(\substr($hdr, 7, 1));
+        $h = $this->twoBytesToInt(substr($hdr, 3, 2));
+        $w = $this->twoBytesToInt(substr($hdr, 5, 2));
+        $channels = ord(substr($hdr, 7, 1));
         if ($channels === 3) {
             $colspace = 'DeviceRGB';
         } elseif ($channels === 4) {
@@ -493,7 +491,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
      */
     private function fourBytesToInt($s)
     {
-        return (\ord($s[0]) << 24) + (\ord($s[1]) << 16) + (\ord($s[2]) << 8) + \ord($s[3]);
+        return (ord($s[0]) << 24) + (ord($s[1]) << 16) + (ord($s[2]) << 8) + ord($s[3]);
     }
     /**
      * Equivalent to _get_ushort
@@ -501,14 +499,14 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
      */
     private function twoBytesToInt($s)
     {
-        return (\ord(\substr($s, 0, 1)) << 8) + \ord(\substr($s, 1, 1));
+        return (ord(substr($s, 0, 1)) << 8) + ord(substr($s, 1, 1));
     }
     private function gzCompress($data)
     {
-        if (!\function_exists('gzcompress')) {
+        if (!function_exists('gzcompress')) {
             throw new \OCA\Libresign\Vendor\Mpdf\MpdfException('gzcompress is not available. install ext-zlib extension.');
         }
-        return \gzcompress($data);
+        return gzcompress($data);
     }
     /**
      * Throw an exception and save re-trying image URL's which have already failed
@@ -517,9 +515,9 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     {
         $this->failedImages[$file] = \true;
         if ($firstTime && ($this->mpdf->showImageErrors || $this->mpdf->debug)) {
-            throw new \OCA\Libresign\Vendor\Mpdf\MpdfImageException(\sprintf('%s (%s)', $msg, \substr($file, 0, 256)));
+            throw new \OCA\Libresign\Vendor\Mpdf\MpdfImageException(sprintf('%s (%s)', $msg, substr($file, 0, 256)));
         }
-        $this->logger->warning(\sprintf('%s (%s)', $msg, $file), ['context' => LogContext::IMAGES]);
+        $this->logger->warning(sprintf('%s (%s)', $msg, $file), ['context' => LogContext::IMAGES]);
     }
     /**
      * @since mPDF 5.7.4
@@ -530,13 +528,13 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     {
         $file = $url;
         $query = '';
-        if (\preg_match('/[?]/', $url)) {
-            $bits = \preg_split('/[?]/', $url, 2);
+        if (preg_match('/[?]/', $url)) {
+            $bits = preg_split('/[?]/', $url, 2);
             $file = $bits[0];
             $query = '?' . $bits[1];
         }
-        $file = \rawurldecode($file);
-        $query = \urldecode($query);
+        $file = rawurldecode($file);
+        $query = urldecode($query);
         return $file . $query;
     }
     public function processJpg($data, $file, $firstTime, $interpolation)
@@ -548,46 +546,46 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         }
         $a = $this->jpgDataFromHeader($hdr);
         $channels = (int) $a[4];
-        $j = \strpos($data, 'JFIF');
+        $j = strpos($data, 'JFIF');
         if ($j) {
             // Read resolution
-            $unitSp = \ord(\substr($data, $j + 7, 1));
+            $unitSp = ord(substr($data, $j + 7, 1));
             if ($unitSp > 0) {
-                $ppUx = $this->twoBytesToInt(\substr($data, $j + 8, 2));
+                $ppUx = $this->twoBytesToInt(substr($data, $j + 8, 2));
                 // horizontal pixels per meter, usually set to zero
                 if ($unitSp === 2) {
                     // = dots per cm (if == 1 set as dpi)
-                    $ppUx = \round($ppUx / 10 * 25.4);
+                    $ppUx = round($ppUx / 10 * 25.4);
                 }
             }
         }
         if ($a[2] === 'DeviceCMYK' && ($this->mpdf->restrictColorSpace === 2 || $this->mpdf->PDFA && $this->mpdf->restrictColorSpace !== 3)) {
             // convert to RGB image
-            if (!\function_exists('gd_info')) {
-                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(\sprintf('JPG image may not use CMYK color space (%s).', $file));
+            if (!function_exists('gd_info')) {
+                throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(sprintf('JPG image may not use CMYK color space (%s).', $file));
             }
             if ($this->mpdf->PDFA && !$this->mpdf->PDFAauto) {
-                $this->mpdf->PDFAXwarnings[] = \sprintf('JPG image "%s" may not use CMYK color space. Image converted to RGB. The colour profile was altered', $file);
+                $this->mpdf->PDFAXwarnings[] = sprintf('JPG image "%s" may not use CMYK color space. Image converted to RGB. The colour profile was altered', $file);
             }
             $im = $this->createImage($data);
             if ($im) {
-                $tempfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.png');
-                \imageinterlace($im, \false);
-                $check = @\imagepng($im, $tempfile);
+                $tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.png');
+                imageinterlace($im, \false);
+                $check = @imagepng($im, $tempfile);
                 if (!$check) {
-                    return $this->imageError($file, $firstTime, \sprintf('Error creating temporary file "%s" when using GD library to parse JPG (CMYK) image', $tempfile));
+                    return $this->imageError($file, $firstTime, sprintf('Error creating temporary file "%s" when using GD library to parse JPG (CMYK) image', $tempfile));
                 }
                 // $info = $this->getImage($tempfile, false);
-                $data = \file_get_contents($tempfile);
+                $data = file_get_contents($tempfile);
                 $info = $this->processPng($data, $tempfile, \false, $interpolation);
                 if (!$info) {
-                    return $this->imageError($file, $firstTime, \sprintf('Error parsing temporary file "%s" created with GD library to parse JPG (CMYK) image', $tempfile));
+                    return $this->imageError($file, $firstTime, sprintf('Error parsing temporary file "%s" created with GD library to parse JPG (CMYK) image', $tempfile));
                 }
                 $this->destroyImage($im);
-                \unlink($tempfile);
+                unlink($tempfile);
                 $info['type'] = 'jpg';
                 if ($firstTime) {
-                    $info['i'] = \count($this->mpdf->images) + 1;
+                    $info['i'] = count($this->mpdf->images) + 1;
                     $info['interpolation'] = $interpolation;
                     // mPDF 6
                     $this->mpdf->images[$file] = $info;
@@ -600,7 +598,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             // Convert to CMYK image stream - nominally returned as type='png'
             $info = $this->convertImage($data, $a[2], 'DeviceCMYK', $a[0], $a[1], $ppUx, \false);
             if ($this->mpdf->PDFA && !$this->mpdf->PDFAauto || $this->mpdf->PDFX && !$this->mpdf->PDFXauto) {
-                $this->mpdf->PDFAXwarnings[] = \sprintf('JPG image may not use RGB color space - %s - (Image converted to CMYK. NB This will alter the colour profile of the image.)', $file);
+                $this->mpdf->PDFAXwarnings[] = sprintf('JPG image may not use RGB color space - %s - (Image converted to CMYK. NB This will alter the colour profile of the image.)', $file);
             }
         } elseif (($a[2] === 'DeviceRGB' || $a[2] === 'DeviceCMYK') && $this->mpdf->restrictColorSpace === 1) {
             // Convert to Grayscale image stream - nominally returned as type='png'
@@ -613,24 +611,24 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             // mPDF 6 ICC profile
             $offset = 0;
             $icc = [];
-            while (($pos = \strpos($data, "ICC_PROFILE\x00", $offset)) !== \false) {
+            while (($pos = strpos($data, "ICC_PROFILE\x00", $offset)) !== \false) {
                 // get ICC sequence length
-                $length = $this->twoBytesToInt(\substr($data, $pos - 2, 2)) - 16;
-                $sn = \max(1, \ord($data[$pos + 12]));
-                $nom = \max(1, \ord($data[$pos + 13]));
-                $icc[$sn - 1] = \substr($data, $pos + 14, $length);
+                $length = $this->twoBytesToInt(substr($data, $pos - 2, 2)) - 16;
+                $sn = max(1, ord($data[$pos + 12]));
+                $nom = max(1, ord($data[$pos + 13]));
+                $icc[$sn - 1] = substr($data, $pos + 14, $length);
                 $offset = $pos + 14 + $length;
             }
             // order and compact ICC segments
-            if (\count($icc) > 0) {
-                \ksort($icc);
-                $icc = \implode('', $icc);
-                if (\substr($icc, 36, 4) !== 'acsp') {
+            if (count($icc) > 0) {
+                ksort($icc);
+                $icc = implode('', $icc);
+                if (substr($icc, 36, 4) !== 'acsp') {
                     // invalid ICC profile
                     $icc = \false;
                 }
-                $input = \substr($icc, 16, 4);
-                $output = \substr($icc, 20, 4);
+                $input = substr($icc, 16, 4);
+                $output = substr($icc, 20, 4);
                 // Ignore Color profiles for conversion to other colorspaces e.g. CMYK/Lab
                 if ($input !== 'RGB ' || $output !== 'XYZ ') {
                     $icc = \false;
@@ -647,7 +645,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             return $this->imageError($file, $firstTime, 'Error parsing or converting JPG image');
         }
         if ($firstTime) {
-            $info['i'] = \count($this->mpdf->images) + 1;
+            $info['i'] = count($this->mpdf->images) + 1;
             $info['interpolation'] = $interpolation;
             // mPDF 6
             $this->mpdf->images[$file] = $info;
@@ -658,21 +656,21 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     {
         $ppUx = 0;
         // Check signature
-        if (\strpos($data, \chr(137) . 'PNG' . \chr(13) . \chr(10) . \chr(26) . \chr(10)) !== 0) {
+        if (strpos($data, chr(137) . 'PNG' . chr(13) . chr(10) . chr(26) . chr(10)) !== 0) {
             return $this->imageError($file, $firstTime, 'Error parsing PNG identifier');
         }
         // Read header chunk
-        if (\substr($data, 12, 4) !== 'IHDR') {
+        if (substr($data, 12, 4) !== 'IHDR') {
             return $this->imageError($file, $firstTime, 'Incorrect PNG file (no IHDR block found)');
         }
-        $w = $this->fourBytesToInt(\substr($data, 16, 4));
-        $h = $this->fourBytesToInt(\substr($data, 20, 4));
-        $bpc = \ord(\substr($data, 24, 1));
+        $w = $this->fourBytesToInt(substr($data, 16, 4));
+        $h = $this->fourBytesToInt(substr($data, 20, 4));
+        $bpc = ord(substr($data, 24, 1));
         $errpng = \false;
         $pngalpha = \false;
         $channels = 0;
         //	if($bpc>8) { $errpng = 'not 8-bit depth'; }	// mPDF 6 Allow through to be handled as native PNG
-        $ct = \ord(\substr($data, 25, 1));
+        $ct = ord(substr($data, 25, 1));
         if ($ct === 0) {
             $colspace = 'DeviceGray';
             $channels = 1;
@@ -693,45 +691,45 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             $errpng = 'alpha channel';
             $pngalpha = \true;
         }
-        if ($ct < 4 && \strpos($data, 'tRNS') !== \false) {
+        if ($ct < 4 && strpos($data, 'tRNS') !== \false) {
             $errpng = 'transparency';
             $pngalpha = \true;
         }
         // mPDF 6
-        if ($ct === 3 && \strpos($data, 'iCCP') !== \false) {
+        if ($ct === 3 && strpos($data, 'iCCP') !== \false) {
             $errpng = 'indexed plus ICC';
         }
         // mPDF 6
         // $pngalpha is used as a FLAG of any kind of transparency which COULD be tranferred to an alpha channel
         // incl. single-color tarnsparency, depending which type of handling occurs later
-        if (\ord(\substr($data, 26, 1)) !== 0) {
+        if (ord(substr($data, 26, 1)) !== 0) {
             $errpng = 'compression method';
         }
         // only 0 should be specified
-        if (\ord(\substr($data, 27, 1)) !== 0) {
+        if (ord(substr($data, 27, 1)) !== 0) {
             $errpng = 'filter method';
         }
         // only 0 should be specified
-        if (\ord(\substr($data, 28, 1)) !== 0) {
+        if (ord(substr($data, 28, 1)) !== 0) {
             $errpng = 'interlaced file';
         }
-        $j = \strpos($data, 'pHYs');
+        $j = strpos($data, 'pHYs');
         if ($j) {
             //Read resolution
-            $unitSp = \ord(\substr($data, $j + 12, 1));
+            $unitSp = ord(substr($data, $j + 12, 1));
             if ($unitSp === 1) {
-                $ppUx = $this->fourBytesToInt(\substr($data, $j + 4, 4));
+                $ppUx = $this->fourBytesToInt(substr($data, $j + 4, 4));
                 // horizontal pixels per meter, usually set to zero
-                $ppUx = \round($ppUx / 1000 * 25.4);
+                $ppUx = round($ppUx / 1000 * 25.4);
             }
         }
         // mPDF 6 Gamma correction
         $gamma = 0;
         $gAMA = 0;
-        $j = \strpos($data, 'gAMA');
-        if ($j && \strpos($data, 'sRGB') === \false) {
+        $j = strpos($data, 'gAMA');
+        if ($j && strpos($data, 'sRGB') === \false) {
             // sRGB colorspace - overrides gAMA
-            $gAMA = $this->fourBytesToInt(\substr($data, $j + 4, 4));
+            $gAMA = $this->fourBytesToInt(substr($data, $j + 4, 4));
             // Gamma value times 100000
             $gAMA /= 100000;
             // http://www.libpng.org/pub/png/spec/1.2/PNG-Encoders.html
@@ -763,7 +761,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             $info = $this->convertImage($data, $colspace, 'DeviceCMYK', $w, $h, $ppUx, $pngalpha, $gamma, $ct);
             // mPDF 5.7.2 Gamma correction
             if ($this->mpdf->PDFA && !$this->mpdf->PDFAauto || $this->mpdf->PDFX && !$this->mpdf->PDFXauto) {
-                $this->mpdf->PDFAXwarnings[] = \sprintf('PNG image may not use RGB color space - %s - (Image converted to CMYK. NB This will alter the colour profile of the image.)', $file);
+                $this->mpdf->PDFAXwarnings[] = sprintf('PNG image may not use RGB color space - %s - (Image converted to CMYK. NB This will alter the colour profile of the image.)', $file);
             }
         } elseif ($firstTime && ($colspace === 'DeviceRGB' || $colspace === 'Indexed') && $this->mpdf->restrictColorSpace === 1) {
             // $firstTime added mPDF 6 so when PNG Grayscale with alpha using resrtictcolorspace to CMYK
@@ -787,52 +785,52 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 // mPDF 5.7.2 Gamma correction
             }
             if ($this->mpdf->PDFA && !$this->mpdf->PDFAauto || $this->mpdf->PDFX && !$this->mpdf->PDFXauto) {
-                $this->mpdf->PDFAXwarnings[] = \sprintf('Transparency (alpha channel) not permitted in PDFA or PDFX files - %s - (Image converted to one without transparency.)', $file);
+                $this->mpdf->PDFAXwarnings[] = sprintf('Transparency (alpha channel) not permitted in PDFA or PDFX files - %s - (Image converted to one without transparency.)', $file);
             }
         } elseif ($firstTime && ($errpng || $pngalpha || $gamma)) {
             // mPDF 5.7.2 Gamma correction
-            $gd = \function_exists('gd_info') ? \gd_info() : [];
+            $gd = function_exists('gd_info') ? gd_info() : [];
             if (!isset($gd['PNG Support'])) {
-                return $this->imageError($file, $firstTime, \sprintf('GD library with PNG support required for image (%s)', $errpng));
+                return $this->imageError($file, $firstTime, sprintf('GD library with PNG support required for image (%s)', $errpng));
             }
             $im = $this->createImage($data);
             if (!$im) {
-                return $this->imageError($file, $firstTime, \sprintf('Error creating GD image from PNG file (%s)', $errpng));
+                return $this->imageError($file, $firstTime, sprintf('Error creating GD image from PNG file (%s)', $errpng));
             }
-            $w = \imagesx($im);
-            $h = \imagesy($im);
-            $tempfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \bin2hex(\random_bytes(6)) . '.png');
+            $w = imagesx($im);
+            $h = imagesy($im);
+            $tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . bin2hex(random_bytes(6)) . '.png');
             // Alpha channel set (including using tRNS for Paletted images)
             if ($pngalpha) {
                 if ($this->mpdf->PDFA) {
-                    throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(\sprintf('PDFA1-b does not permit images with alpha channel transparency (%s).', $file));
+                    throw new \OCA\Libresign\Vendor\Mpdf\MpdfException(sprintf('PDFA1-b does not permit images with alpha channel transparency (%s).', $file));
                 }
-                $imgalpha = \imagecreate($w, $h);
+                $imgalpha = imagecreate($w, $h);
                 // generate gray scale pallete
                 for ($c = 0; $c < 256; ++$c) {
-                    \imagecolorallocate($imgalpha, $c, $c, $c);
+                    imagecolorallocate($imgalpha, $c, $c, $c);
                 }
                 // mPDF 6
                 if ($colspace === 'Indexed') {
                     // generate Alpha channel values from tRNS
                     // Read transparency info
-                    $p = \strpos($data, 'tRNS');
+                    $p = strpos($data, 'tRNS');
                     if ($p) {
-                        $n = $this->fourBytesToInt(\substr($data, $p - 4, 4));
-                        $transparency = \substr($data, $p + 4, $n);
+                        $n = $this->fourBytesToInt(substr($data, $p - 4, 4));
+                        $transparency = substr($data, $p + 4, $n);
                         // ord($transparency[$index]) = the alpha value for that index
                         // generate alpha channel
                         for ($ypx = 0; $ypx < $h; ++$ypx) {
                             for ($xpx = 0; $xpx < $w; ++$xpx) {
-                                $colorindex = \imagecolorat($im, $xpx, $ypx);
+                                $colorindex = imagecolorat($im, $xpx, $ypx);
                                 if ($colorindex >= $n) {
                                     $alpha = 255;
                                 } else {
-                                    $alpha = \ord($transparency[$colorindex]);
+                                    $alpha = ord($transparency[$colorindex]);
                                 }
                                 // 0-255
                                 if ($alpha > 0) {
-                                    \imagesetpixel($imgalpha, $xpx, $ypx, $alpha);
+                                    imagesetpixel($imgalpha, $xpx, $ypx, $alpha);
                                 }
                             }
                         }
@@ -840,26 +838,25 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 } elseif ($ct === 0 || $ct === 2) {
                     // generate Alpha channel values from tRNS
                     // Get transparency as array of RGB
-                    $p = \strpos($data, 'tRNS');
+                    $p = strpos($data, 'tRNS');
                     if ($p) {
                         $trns = '';
-                        $n = $this->fourBytesToInt(\substr($data, $p - 4, 4));
-                        $t = \substr($data, $p + 4, $n);
+                        $n = $this->fourBytesToInt(substr($data, $p - 4, 4));
+                        $t = substr($data, $p + 4, $n);
                         if ($colspace === 'DeviceGray') {
                             // ct===0
-                            $trns = [$this->translateValue(\substr($t, 0, 2), $bpc)];
+                            $trns = [$this->translateValue(substr($t, 0, 2), $bpc)];
                         } else {
-                            /* $colspace=='DeviceRGB' */
                             // ct==2
                             $trns = [];
-                            $trns[0] = $this->translateValue(\substr($t, 0, 2), $bpc);
-                            $trns[1] = $this->translateValue(\substr($t, 2, 2), $bpc);
-                            $trns[2] = $this->translateValue(\substr($t, 4, 2), $bpc);
+                            $trns[0] = $this->translateValue(substr($t, 0, 2), $bpc);
+                            $trns[1] = $this->translateValue(substr($t, 2, 2), $bpc);
+                            $trns[2] = $this->translateValue(substr($t, 4, 2), $bpc);
                         }
                         // generate alpha channel
                         for ($ypx = 0; $ypx < $h; ++$ypx) {
                             for ($xpx = 0; $xpx < $w; ++$xpx) {
-                                $rgb = \imagecolorat($im, $xpx, $ypx);
+                                $rgb = imagecolorat($im, $xpx, $ypx);
                                 $r = $rgb >> 16 & 0xff;
                                 $g = $rgb >> 8 & 0xff;
                                 $b = $rgb & 0xff;
@@ -872,7 +869,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                                     $alpha = 255;
                                 }
                                 if ($alpha > 0) {
-                                    \imagesetpixel($imgalpha, $xpx, $ypx, $alpha);
+                                    imagesetpixel($imgalpha, $xpx, $ypx, $alpha);
                                 }
                             }
                         }
@@ -881,9 +878,9 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                     // extract alpha channel
                     for ($ypx = 0; $ypx < $h; ++$ypx) {
                         for ($xpx = 0; $xpx < $w; ++$xpx) {
-                            $alpha = (\imagecolorat($im, $xpx, $ypx) & 0x7f000000) >> 24;
+                            $alpha = (imagecolorat($im, $xpx, $ypx) & 0x7f000000) >> 24;
                             if ($alpha < 127) {
-                                \imagesetpixel($imgalpha, $xpx, $ypx, 255 - $alpha * 2);
+                                imagesetpixel($imgalpha, $xpx, $ypx, 255 - $alpha * 2);
                             }
                         }
                     }
@@ -891,42 +888,42 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 // NB This must happen after the Alpha channel is extracted
                 // imagegammacorrect() removes the alpha channel data in $im - (I think this is a bug in PHP)
                 if ($gamma) {
-                    \imagegammacorrect($im, $gamma, 2.2);
+                    imagegammacorrect($im, $gamma, 2.2);
                 }
-                $tempfile_alpha = $this->cache->tempFilename('_tempMskPNG' . \md5($file) . \random_int(1, 10000) . '.png');
-                $check = @\imagepng($imgalpha, $tempfile_alpha);
+                $tempfile_alpha = $this->cache->tempFilename('_tempMskPNG' . md5($file) . random_int(1, 10000) . '.png');
+                $check = @imagepng($imgalpha, $tempfile_alpha);
                 if (!$check) {
                     return $this->imageError($file, $firstTime, 'Failed to create temporary image file (' . $tempfile_alpha . ') parsing PNG image with alpha channel (' . $errpng . ')');
                 }
                 $this->destroyImage($imgalpha);
                 // extract image without alpha channel
-                $imgplain = \imagecreatetruecolor($w, $h);
-                \imagealphablending($imgplain, \false);
+                $imgplain = imagecreatetruecolor($w, $h);
+                imagealphablending($imgplain, \false);
                 // mPDF 5.7.2
-                \imagecopy($imgplain, $im, 0, 0, 0, 0, $w, $h);
+                imagecopy($imgplain, $im, 0, 0, 0, 0, $w, $h);
                 // create temp image file
-                $check = @\imagepng($imgplain, $tempfile);
+                $check = @imagepng($imgplain, $tempfile);
                 if (!$check) {
                     return $this->imageError($file, $firstTime, 'Failed to create temporary image file (' . $tempfile . ') parsing PNG image with alpha channel (' . $errpng . ')');
                 }
                 $this->destroyImage($imgplain);
                 // embed mask image
                 //$minfo = $this->getImage($tempfile_alpha, false);
-                $data = \file_get_contents($tempfile_alpha);
+                $data = file_get_contents($tempfile_alpha);
                 $minfo = $this->processPng($data, $tempfile_alpha, \false, $interpolation);
-                \unlink($tempfile_alpha);
+                unlink($tempfile_alpha);
                 if (!$minfo) {
                     return $this->imageError($file, $firstTime, 'Error parsing temporary file (' . $tempfile_alpha . ') created with GD library to parse PNG image');
                 }
-                $imgmask = \count($this->mpdf->images) + 1;
+                $imgmask = count($this->mpdf->images) + 1;
                 $minfo['cs'] = 'DeviceGray';
                 $minfo['i'] = $imgmask;
                 $this->mpdf->images[$tempfile_alpha] = $minfo;
                 // embed image, masked with previously embedded mask
                 // $info = $this->getImage($tempfile, false);
-                $data = \file_get_contents($tempfile);
+                $data = file_get_contents($tempfile);
                 $info = $this->processPng($data, $tempfile, \false, $interpolation);
-                \unlink($tempfile);
+                unlink($tempfile);
                 if (!$info) {
                     return $this->imageError($file, $firstTime, 'Error parsing temporary file (' . $tempfile . ') created with GD library to parse PNG image');
                 }
@@ -936,7 +933,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 }
                 $info['type'] = 'png';
                 if ($firstTime) {
-                    $info['i'] = \count($this->mpdf->images) + 1;
+                    $info['i'] = count($this->mpdf->images) + 1;
                     $info['interpolation'] = $interpolation;
                     // mPDF 6
                     $this->mpdf->images[$file] = $info;
@@ -946,21 +943,21 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             // No alpha/transparency set (but cannot read directly because e.g. bit-depth != 8, interlaced etc)
             // ICC profile
             $icc = \false;
-            $p = \strpos($data, 'iCCP');
+            $p = strpos($data, 'iCCP');
             if ($p && $colspace === "Indexed") {
                 // Cannot have ICC profile and Indexed together
                 $p += 4;
-                $n = $this->fourBytesToInt(\substr($data, $p - 8, 4));
-                $nullsep = \strpos(\substr($data, $p, 80), \chr(0));
-                $icc = \substr($data, $p + $nullsep + 2, $n - ($nullsep + 2));
-                $icc = @\gzuncompress($icc, self::MAX_ICC_PROFILE_SIZE);
+                $n = $this->fourBytesToInt(substr($data, $p - 8, 4));
+                $nullsep = strpos(substr($data, $p, 80), chr(0));
+                $icc = substr($data, $p + $nullsep + 2, $n - ($nullsep + 2));
+                $icc = @gzuncompress($icc, self::MAX_ICC_PROFILE_SIZE);
                 // Ignored if fails
                 if ($icc) {
-                    if (\substr($icc, 36, 4) !== 'acsp') {
+                    if (substr($icc, 36, 4) !== 'acsp') {
                         $icc = \false;
                     } else {
-                        $input = \substr($icc, 16, 4);
-                        $output = \substr($icc, 20, 4);
+                        $input = substr($icc, 16, 4);
+                        $output = substr($icc, 20, 4);
                         // Ignore Color profiles for conversion to other colorspaces e.g. CMYK/Lab
                         if ($input !== 'RGB ' || $output !== 'XYZ ') {
                             $icc = \false;
@@ -969,26 +966,26 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                 }
                 // Convert to RGB colorspace so can use ICC Profile
                 if ($icc) {
-                    \imagepalettetotruecolor($im);
+                    imagepalettetotruecolor($im);
                     $colspace = 'DeviceRGB';
                     $channels = 3;
                 }
             }
             if ($gamma) {
-                \imagegammacorrect($im, $gamma, 2.2);
+                imagegammacorrect($im, $gamma, 2.2);
             }
-            \imagealphablending($im, \false);
-            \imagesavealpha($im, \false);
-            \imageinterlace($im, \false);
-            $check = @\imagepng($im, $tempfile);
+            imagealphablending($im, \false);
+            imagesavealpha($im, \false);
+            imageinterlace($im, \false);
+            $check = @imagepng($im, $tempfile);
             if (!$check) {
                 return $this->imageError($file, $firstTime, 'Failed to create temporary image file (' . $tempfile . ') parsing PNG image (' . $errpng . ')');
             }
             $this->destroyImage($im);
             // $info = $this->getImage($tempfile, false);
-            $data = \file_get_contents($tempfile);
+            $data = file_get_contents($tempfile);
             $info = $this->processPng($data, $tempfile, \false, $interpolation);
-            \unlink($tempfile);
+            unlink($tempfile);
             if (!$info) {
                 return $this->imageError($file, $firstTime, 'Error parsing temporary file (' . $tempfile . ') created with GD library to parse PNG image');
             }
@@ -997,7 +994,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             }
             $info['type'] = 'png';
             if ($firstTime) {
-                $info['i'] = \count($this->mpdf->images) + 1;
+                $info['i'] = count($this->mpdf->images) + 1;
                 $info['interpolation'] = $interpolation;
                 // mPDF 6
                 if ($icc) {
@@ -1017,45 +1014,45 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             $icc = \false;
             $p = 33;
             do {
-                $n = $this->fourBytesToInt(\substr($data, $p, 4));
+                $n = $this->fourBytesToInt(substr($data, $p, 4));
                 $p += 4;
-                $type = \substr($data, $p, 4);
+                $type = substr($data, $p, 4);
                 $p += 4;
                 if ($type === 'PLTE') {
                     //Read palette
-                    $pal = \substr($data, $p, $n);
+                    $pal = substr($data, $p, $n);
                     $p += $n;
                     $p += 4;
                 } elseif ($type === 'tRNS') {
                     //Read transparency info
-                    $t = \substr($data, $p, $n);
+                    $t = substr($data, $p, $n);
                     $p += $n;
                     if ($ct === 0) {
-                        $trns = [\ord(\substr($t, 1, 1))];
+                        $trns = [ord(substr($t, 1, 1))];
                     } elseif ($ct === 2) {
-                        $trns = [\ord(\substr($t, 1, 1)), \ord(\substr($t, 3, 1)), \ord(\substr($t, 5, 1))];
+                        $trns = [ord(substr($t, 1, 1)), ord(substr($t, 3, 1)), ord(substr($t, 5, 1))];
                     } else {
-                        $pos = \strpos($t, \chr(0));
-                        if (\is_int($pos)) {
+                        $pos = strpos($t, chr(0));
+                        if (is_int($pos)) {
                             $trns = [$pos];
                         }
                     }
                     $p += 4;
                 } elseif ($type === 'IDAT') {
-                    $pngdata .= \substr($data, $p, $n);
+                    $pngdata .= substr($data, $p, $n);
                     $p += $n;
                     $p += 4;
                 } elseif ($type === 'iCCP') {
-                    $nullsep = \strpos(\substr($data, $p, 80), \chr(0));
-                    $icc = \substr($data, $p + $nullsep + 2, $n - ($nullsep + 2));
-                    $icc = @\gzuncompress($icc, self::MAX_ICC_PROFILE_SIZE);
+                    $nullsep = strpos(substr($data, $p, 80), chr(0));
+                    $icc = substr($data, $p + $nullsep + 2, $n - ($nullsep + 2));
+                    $icc = @gzuncompress($icc, self::MAX_ICC_PROFILE_SIZE);
                     // Ignored if fails
                     if ($icc) {
-                        if (\substr($icc, 36, 4) !== 'acsp') {
+                        if (substr($icc, 36, 4) !== 'acsp') {
                             $icc = \false;
                         } else {
-                            $input = \substr($icc, 16, 4);
-                            $output = \substr($icc, 20, 4);
+                            $input = substr($icc, 16, 4);
+                            $output = substr($icc, 20, 4);
                             // Ignore Color profiles for conversion to other colorspaces e.g. CMYK/Lab
                             if ($input !== 'RGB ' || $output !== 'XYZ ') {
                                 $icc = \false;
@@ -1066,7 +1063,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
                     $p += 4;
                 } elseif ($type === 'IEND') {
                     break;
-                } elseif (\preg_match('/[a-zA-Z]{4}/', $type)) {
+                } elseif (preg_match('/[a-zA-Z]{4}/', $type)) {
                     $p += $n + 4;
                 } else {
                     return $this->imageError($file, $firstTime, 'Error parsing PNG image data');
@@ -1092,7 +1089,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             return $this->imageError($file, $firstTime, 'Error parsing or converting PNG image');
         }
         if ($firstTime) {
-            $info['i'] = \count($this->mpdf->images) + 1;
+            $info['i'] = count($this->mpdf->images) + 1;
             $info['interpolation'] = $interpolation;
             // mPDF 6
             $this->mpdf->images[$file] = $info;
@@ -1102,39 +1099,39 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     public function processWebp($data, $file, $firstTime)
     {
         $im = $this->createImage($data);
-        if (!\function_exists('imagewebp') || \false === $im) {
+        if (!function_exists('imagewebp') || \false === $im) {
             return $this->imageError($file, $firstTime, 'Missing GD support for WEBP images.');
         }
-        $tempfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.jpg');
-        $checkfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.jpg');
-        $check = \imagewebp($im, $checkfile);
+        $tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+        $checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+        $check = imagewebp($im, $checkfile);
         if (!$check) {
-            return $this->imageError($file, $firstTime, \sprintf('Error creating temporary file "%s" when using GD library to parse WEBP image', $checkfile));
+            return $this->imageError($file, $firstTime, sprintf('Error creating temporary file "%s" when using GD library to parse WEBP image', $checkfile));
         }
-        @\imagejpeg($im, $tempfile);
-        $data = \file_get_contents($tempfile);
+        @imagejpeg($im, $tempfile);
+        $data = file_get_contents($tempfile);
         $this->destroyImage($im);
-        \unlink($tempfile);
-        \unlink($checkfile);
+        unlink($tempfile);
+        unlink($checkfile);
         return $data;
     }
     public function processAvif($data, $file, $firstTime)
     {
         $im = $this->createImage($data);
-        if (!\function_exists('imageavif') || \false === $im) {
+        if (!function_exists('imageavif') || \false === $im) {
             return $this->imageError($file, $firstTime, 'Missing GD support for AVIF images.');
         }
-        $tempfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.jpg');
-        $checkfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.jpg');
-        $check = \imageavif($im, $checkfile);
+        $tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+        $checkfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.jpg');
+        $check = imageavif($im, $checkfile);
         if (!$check) {
-            return $this->imageError($file, $firstTime, \sprintf('Error creating temporary file "%s" when using GD library to parse AVIF image', $checkfile));
+            return $this->imageError($file, $firstTime, sprintf('Error creating temporary file "%s" when using GD library to parse AVIF image', $checkfile));
         }
-        @\imagejpeg($im, $tempfile);
-        $data = \file_get_contents($tempfile);
+        @imagejpeg($im, $tempfile);
+        $data = file_get_contents($tempfile);
         $this->destroyImage($im);
-        \unlink($tempfile);
-        \unlink($checkfile);
+        unlink($tempfile);
+        unlink($checkfile);
         return $data;
     }
     public function processSvg($data, $file, $firstTime)
@@ -1152,35 +1149,35 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             return $this->imageError($file, $firstTime, 'Error parsing SVG file');
         }
         $info['type'] = 'svg';
-        $info['i'] = \count($this->mpdf->formobjects) + 1;
+        $info['i'] = count($this->mpdf->formobjects) + 1;
         $this->mpdf->formobjects[$file] = $info;
         return $info;
     }
     public function processGif($data, $file, $firstTime, $interpolation)
     {
-        $gd = \function_exists('gd_info') ? \gd_info() : [];
+        $gd = function_exists('gd_info') ? gd_info() : [];
         if (isset($gd['GIF Read Support']) && $gd['GIF Read Support']) {
             $im = $this->createImage($data);
             if ($im) {
-                $tempfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.png');
-                \imagealphablending($im, \false);
-                \imagesavealpha($im, \false);
-                \imageinterlace($im, \false);
-                $check = @\imagepng($im, $tempfile);
+                $tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.png');
+                imagealphablending($im, \false);
+                imagesavealpha($im, \false);
+                imageinterlace($im, \false);
+                $check = @imagepng($im, $tempfile);
                 if (!$check) {
                     return $this->imageError($file, $firstTime, 'Error creating temporary file (' . $tempfile . ') when using GD library to parse GIF image');
                 }
                 // $info = $this->getImage($tempfile, false);
-                $data = \file_get_contents($tempfile);
+                $data = file_get_contents($tempfile);
                 $info = $this->processPng($data, $tempfile, \false, $interpolation);
                 if (!$info) {
                     return $this->imageError($file, $firstTime, 'Error parsing temporary file (' . $tempfile . ') created with GD library to parse GIF image');
                 }
                 $this->destroyImage($im);
-                \unlink($tempfile);
+                unlink($tempfile);
                 $info['type'] = 'gif';
                 if ($firstTime) {
-                    $info['i'] = \count($this->mpdf->images) + 1;
+                    $info['i'] = count($this->mpdf->images) + 1;
                     $info['interpolation'] = $interpolation;
                     // mPDF 6
                     $this->mpdf->images[$file] = $info;
@@ -1232,7 +1229,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
         }
         $info['type'] = 'gif';
         if ($firstTime) {
-            $info['i'] = \count($this->mpdf->images) + 1;
+            $info['i'] = count($this->mpdf->images) + 1;
             $info['interpolation'] = $interpolation;
             // mPDF 6
             $this->mpdf->images[$file] = $info;
@@ -1249,7 +1246,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             return $this->imageError($file, $firstTime, $info['error']);
         }
         if ($firstTime) {
-            $info['i'] = \count($this->mpdf->images) + 1;
+            $info['i'] = count($this->mpdf->images) + 1;
             $info['interpolation'] = $interpolation;
             // mPDF 6
             $this->mpdf->images[$file] = $info;
@@ -1269,38 +1266,38 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
             return $this->imageError($file, $firstTime, 'Error parsing WMF image');
         }
         $info = ['x' => $wmfres[2][0], 'y' => $wmfres[2][1], 'w' => $wmfres[3][0], 'h' => $wmfres[3][1], 'data' => $wmfres[1]];
-        $info['i'] = \count($this->mpdf->formobjects) + 1;
+        $info['i'] = count($this->mpdf->formobjects) + 1;
         $info['type'] = 'wmf';
         $this->mpdf->formobjects[$file] = $info;
         return $info;
     }
     public function processUnknownType($data, $file, $firstTime, $interpolation)
     {
-        $gd = \function_exists('gd_info') ? \gd_info() : [];
+        $gd = function_exists('gd_info') ? gd_info() : [];
         if (isset($gd['PNG Support']) && $gd['PNG Support']) {
             $im = $this->createImage($data);
             if (!$im) {
                 return $this->imageError($file, $firstTime, 'Error parsing image file - image type not recognised and/or not supported by GD imagecreate');
             }
-            $tempfile = $this->cache->tempFilename('_tempImgPNG' . \md5($file) . \random_int(1, 10000) . '.png');
-            \imagealphablending($im, \false);
-            \imagesavealpha($im, \false);
-            \imageinterlace($im, \false);
-            $check = @\imagepng($im, $tempfile);
+            $tempfile = $this->cache->tempFilename('_tempImgPNG' . md5($file) . random_int(1, 10000) . '.png');
+            imagealphablending($im, \false);
+            imagesavealpha($im, \false);
+            imageinterlace($im, \false);
+            $check = @imagepng($im, $tempfile);
             if (!$check) {
-                return $this->imageError($file, $firstTime, \sprintf('Error creating temporary file "%s" when using GD library to parse unknown image type', $tempfile));
+                return $this->imageError($file, $firstTime, sprintf('Error creating temporary file "%s" when using GD library to parse unknown image type', $tempfile));
             }
             //$info = $this->getImage($tempfile, false);
-            $data = \file_get_contents($tempfile);
+            $data = file_get_contents($tempfile);
             $info = $this->processPng($data, $tempfile, \false, $interpolation);
             $this->destroyImage($im);
-            \unlink($tempfile);
+            unlink($tempfile);
             if (!$info) {
-                return $this->imageError($file, $firstTime, \sprintf('Error parsing temporary file "%s" created with GD library to parse unknown image type', $tempfile));
+                return $this->imageError($file, $firstTime, sprintf('Error parsing temporary file "%s" created with GD library to parse unknown image type', $tempfile));
             }
             $info['type'] = 'png';
             if ($firstTime) {
-                $info['i'] = \count($this->mpdf->images) + 1;
+                $info['i'] = count($this->mpdf->images) + 1;
                 $info['interpolation'] = $interpolation;
                 // mPDF 6
                 $this->mpdf->images[$file] = $info;
@@ -1311,7 +1308,7 @@ class ImageProcessor implements \OCA\Libresign\Vendor\Psr\Log\LoggerAwareInterfa
     private function destroyImage($im)
     {
         if (\PHP_VERSION_ID < 80000) {
-            \imagedestroy($im);
+            imagedestroy($im);
         }
     }
 }

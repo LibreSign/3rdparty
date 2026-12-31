@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\DASPRiD\Enum\AbstractEnum;
  * @method static self FNC1_FIRST_POSITION()
  * @method static self FNC1_SECOND_POSITION()
  * @method static self HANZI()
- * @internal
  */
 final class Mode extends AbstractEnum
 {
@@ -40,7 +39,7 @@ final class Mode extends AbstractEnum
     /**
      * Returns the number of bits used in a specific QR code version.
      */
-    public function getCharacterCountBits(Version $version) : int
+    public function getCharacterCountBits(Version $version): int
     {
         $number = $version->getVersionNumber();
         if ($number <= 9) {
@@ -55,7 +54,7 @@ final class Mode extends AbstractEnum
     /**
      * Returns the four bits used to encode this mode.
      */
-    public function getBits() : int
+    public function getBits(): int
     {
         return $this->bits;
     }

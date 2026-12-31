@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * EOCException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class EOCException extends UnexpectedValueException
 {

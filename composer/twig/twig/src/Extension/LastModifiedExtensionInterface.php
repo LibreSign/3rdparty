@@ -10,7 +10,6 @@
  */
 namespace OCA\Libresign\Vendor\Twig\Extension;
 
-/** @internal */
 interface LastModifiedExtensionInterface extends ExtensionInterface
 {
     /**
@@ -19,5 +18,5 @@ interface LastModifiedExtensionInterface extends ExtensionInterface
      * This timestamp should be the last time the source code of the extension class
      * and all its dependencies were modified (including the Runtime class).
      */
-    public function getLastModified() : int;
+    public function getLastModified(): int;
 }

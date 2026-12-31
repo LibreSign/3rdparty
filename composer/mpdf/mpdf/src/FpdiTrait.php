@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Type\PdfTypeException;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfReader\PageBoundaries;
 /**
  * @mixin Mpdf
- * @internal
  */
 trait FpdiTrait
 {
@@ -118,10 +117,10 @@ trait FpdiTrait
             $this->AddPage();
         }
         /* Extract $x if an array */
-        if (\is_array($x)) {
+        if (is_array($x)) {
             unset($x['pageId']);
-            \extract($x, \EXTR_IF_EXISTS);
-            if (\is_array($x)) {
+            extract($x, \EXTR_IF_EXISTS);
+            if (is_array($x)) {
                 $x = 0;
             }
         }

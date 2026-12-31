@@ -8,5 +8,5 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 /** @internal */
 interface FilesystemImageSourceReaderInterface
 {
-    public function read(string $source) : string;
+    public function read(string $source): string;
 }

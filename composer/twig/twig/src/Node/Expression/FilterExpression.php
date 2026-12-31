@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Node\CoercesChildrenToStringInterface;
 use OCA\Libresign\Vendor\Twig\Node\NameDeprecation;
 use OCA\Libresign\Vendor\Twig\Node\Node;
 use OCA\Libresign\Vendor\Twig\TwigFilter;
-/** @internal */
 class FilterExpression extends CallExpression implements CoercesChildrenToStringInterface
 {
     /**
@@ -50,7 +49,7 @@ class FilterExpression extends CallExpression implements CoercesChildrenToString
         $this->deprecateAttribute('is_variadic', new NameDeprecation('twig/twig', '3.12'));
         $this->deprecateAttribute('dynamic_name', new NameDeprecation('twig/twig', '3.12'));
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $name = $this->getNode('filter', \false)->getAttribute('value');
         if ($name !== $this->getAttribute('name')) {
@@ -67,7 +66,7 @@ class FilterExpression extends CallExpression implements CoercesChildrenToString
         }
         $this->compileCallable($compiler);
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // a filter may coerce its input and arguments to string (e.g. `upper`, `replace`)
         return ['node', 'arguments'];

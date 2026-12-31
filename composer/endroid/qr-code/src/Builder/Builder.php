@@ -22,7 +22,6 @@ use OCA\Libresign\Vendor\Endroid\QrCode\Writer\PngWriter;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result\ResultInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\ValidatingWriterInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\WriterInterface;
-/** @internal */
 final readonly class Builder implements BuilderInterface
 {
     public function __construct(
@@ -78,10 +77,10 @@ final readonly class Builder implements BuilderInterface
         ?int $logoResizeToWidth = null,
         ?int $logoResizeToHeight = null,
         ?bool $logoPunchoutBackground = null
-    ) : ResultInterface
+    ): ResultInterface
     {
         if ($this->validateResult && !$this->writer instanceof ValidatingWriterInterface) {
-            throw ValidationException::createForUnsupportedWriter(\get_class($this->writer));
+            throw ValidationException::createForUnsupportedWriter(get_class($this->writer));
         }
         $writer = $writer ?? $this->writer;
         $writerOptions = $writerOptions ?? $this->writerOptions;

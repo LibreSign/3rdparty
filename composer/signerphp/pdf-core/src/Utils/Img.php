@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueList;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueObject;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueReference;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueType;
-/** @internal */
 final class Img
 {
     /**
@@ -19,13 +18,13 @@ final class Img
     public static function create_image_objects($info, $objectFactory)
     {
         $objects = [];
-        $image = \call_user_func($objectFactory, ['Type' => '/XObject', 'Subtype' => '/Image', 'Width' => $info['w'], 'Height' => $info['h'], 'ColorSpace' => [], 'BitsPerComponent' => $info['bpc'], 'Length' => \strlen((string) $info['data'])]);
+        $image = call_user_func($objectFactory, ['Type' => '/XObject', 'Subtype' => '/Image', 'Width' => $info['w'], 'Height' => $info['h'], 'ColorSpace' => [], 'BitsPerComponent' => $info['bpc'], 'Length' => strlen((string) $info['data'])]);
         switch ($info['cs']) {
             case 'Indexed':
-                $data = \gzcompress((string) $info['pal']);
-                $streamobject = \call_user_func($objectFactory, ['Filter' => '/FlateDecode', 'Length' => \strlen($data)]);
+                $data = gzcompress((string) $info['pal']);
+                $streamobject = call_user_func($objectFactory, ['Filter' => '/FlateDecode', 'Length' => strlen($data)]);
                 $streamobject->setStream($data);
-                $image['ColorSpace']->push(['/Indexed', '/DeviceRGB', \strlen((string) $info['pal']) / 3 - 1, new PDFValueReference($streamobject->getOid())]);
+                $image['ColorSpace']->push(['/Indexed', '/DeviceRGB', strlen((string) $info['pal']) / 3 - 1, new PDFValueReference($streamobject->getOid())]);
                 $objects[] = $streamobject;
                 break;
             case 'DeviceCMYK':
@@ -40,7 +39,7 @@ final class Img
         if (isset($info['dp'])) {
             $image['DecodeParms'] = PDFValueObject::fromString($info['dp']);
         }
-        if (isset($info['trns']) && \is_array($info['trns'])) {
+        if (isset($info['trns']) && is_array($info['trns'])) {
             $image['Mask'] = new PDFValueList($info['trns']);
         }
         if (isset($info['smask'])) {
@@ -54,34 +53,34 @@ final class Img
             $image['SMask'] = new PDFValueReference($smask->getOid());
         }
         $image->setStream($info['data']);
-        \array_unshift($objects, $image);
+        array_unshift($objects, $image);
         return $objects;
     }
-    public static function addImage(callable $objectFactory, string $filename, float|int $x = 0, float|int $y = 0, float|int $w = 0, float|int $h = 0, float|int $angle = 0, bool $keepProportions = \true) : array
+    public static function addImage(callable $objectFactory, string $filename, float|int $x = 0, float|int $y = 0, float|int $w = 0, float|int $h = 0, float|int $angle = 0, bool $keepProportions = \true): array
     {
         $parser = new ImageParser();
         if (empty($filename)) {
             throw new PdfCoreParsingException('Invalid image name or stream');
         }
         if ($filename[0] === '@') {
-            $filecontent = \substr((string) $filename, 1);
+            $filecontent = substr((string) $filename, 1);
         } elseif (Str::isBase64($filename)) {
-            $filecontent = \base64_decode((string) $filename, \true);
+            $filecontent = base64_decode((string) $filename, \true);
             if ($filecontent === \false) {
                 throw new PdfCoreParsingException('Invalid base64 image payload');
             }
         } else {
-            if (!\is_file($filename)) {
+            if (!is_file($filename)) {
                 throw new PdfCoreParsingException('Failed to read image file');
             }
-            $filecontent = \file_get_contents($filename);
+            $filecontent = file_get_contents($filename);
             if ($filecontent === \false) {
                 throw new PdfCoreParsingException('Failed to read image file');
             }
         }
         $finfo = new finfo();
         $contentType = $finfo->buffer($filecontent, \FILEINFO_MIME_TYPE);
-        if (!\is_string($contentType) || $contentType === '') {
+        if (!is_string($contentType) || $contentType === '') {
             throw new PdfCoreParsingException('Could not detect image MIME type.');
         }
         $ext = Mime::mimeToExt($contentType);
@@ -122,12 +121,12 @@ final class Img
         $imagesObjects = self::create_image_objects($info, $objectFactory);
         // Generate the command to translate and scale the image
         if ($keepProportions) {
-            $angleRads = \deg2rad($angle);
-            $W = \abs($w * \cos($angleRads) + $h * \sin($angleRads));
-            $H = \abs($w * \sin($angleRads) + $h * \cos($angleRads));
+            $angleRads = deg2rad($angle);
+            $W = abs($w * cos($angleRads) + $h * sin($angleRads));
+            $H = abs($w * sin($angleRads) + $h * cos($angleRads));
             $rW = $w === 0.0 || $w === 0 ? 0 : $W / $w;
             $rH = $h === 0.0 || $h === 0 ? 0 : $H / $h;
-            $r = \min($rW, $rH);
+            $r = min($rW, $rH);
             $w = $W * $r;
             $h = $H * $r;
         }
@@ -139,7 +138,7 @@ final class Img
             $data .= ContentGeneration::rx($angle);
             $data .= ContentGeneration::tx(-0.5, -0.5);
         }
-        $data .= \sprintf(' /%s Do Q', $info['i']);
+        $data .= sprintf(' /%s Do Q', $info['i']);
         $resources = new PDFValueObject(['ProcSet' => ['/PDF', '/Text', '/ImageB', '/ImageC', '/ImageI'], 'XObject' => new PDFValueObject([$info['i'] => new PDFValueReference($imagesObjects[0]->getOid())])]);
         return ['image' => $imagesObjects[0], 'command' => $data, 'resources' => $resources, 'alpha' => $addAlpha];
     }

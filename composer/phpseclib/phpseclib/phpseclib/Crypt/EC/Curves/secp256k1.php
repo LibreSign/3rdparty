@@ -19,7 +19,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\KoblitzPrime;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
 //class secp256k1 extends Prime
-/** @internal */
 class secp256k1 extends KoblitzPrime
 {
     public function __construct()

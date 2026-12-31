@@ -390,7 +390,7 @@ function twig_array_batch($items, $size, $fill = null, $preserveKeys = \true)
  *
  * @deprecated since Twig 3.9
  */
-function twig_array_column(Environment $env, $array, $name, $index = null) : array
+function twig_array_column(Environment $env, $array, $name, $index = null): array
 {
     trigger_deprecation('twig/twig', '3.9', 'Using the internal "%s" function is deprecated.', __FUNCTION__);
     return CoreExtension::column($env, twig_resolve_is_sandboxed($env), $array, $name, $index);
@@ -450,7 +450,7 @@ function twig_array_every(Environment $env, $array, $arrow)
  *
  * @deprecated since Twig 3.9
  */
-function twig_check_arrow_in_sandbox(Environment $env, $arrow, $thing, $type) : void
+function twig_check_arrow_in_sandbox(Environment $env, $arrow, $thing, $type): void
 {
     trigger_deprecation('twig/twig', '3.9', 'Using the internal "%s" function is deprecated.', __FUNCTION__);
     CoreExtension::checkArrow(twig_resolve_is_sandboxed($env), $arrow, $thing, $type);
@@ -460,7 +460,7 @@ function twig_check_arrow_in_sandbox(Environment $env, $arrow, $thing, $type) : 
  *
  * @internal
  */
-function twig_resolve_caller_source() : ?Source
+function twig_resolve_caller_source(): ?Source
 {
     foreach (\debug_backtrace(\DEBUG_BACKTRACE_PROVIDE_OBJECT | \DEBUG_BACKTRACE_IGNORE_ARGS) as $trace) {
         if (isset($trace['object']) && $trace['object'] instanceof Template) {
@@ -472,7 +472,7 @@ function twig_resolve_caller_source() : ?Source
 /**
  * @internal
  */
-function twig_resolve_is_sandboxed(Environment $env) : bool
+function twig_resolve_is_sandboxed(Environment $env): bool
 {
     if (!$env->hasExtension(SandboxExtension::class)) {
         return \false;

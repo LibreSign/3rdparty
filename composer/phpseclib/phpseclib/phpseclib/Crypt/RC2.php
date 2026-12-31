@@ -37,7 +37,6 @@ use OCA\Libresign\Vendor\phpseclib4\Crypt\Common\BlockCipher;
 use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
 /**
  * Pure-PHP implementation of RC2.
- * @internal
  */
 class RC2 extends BlockCipher
 {
@@ -111,17 +110,17 @@ class RC2 extends BlockCipher
      *
      * @see Common\SymmetricKey::__construct()
      */
-    protected function isValidEngineHelper(int $engine) : bool
+    protected function isValidEngineHelper(int $engine): bool
     {
         switch ($engine) {
             case self::ENGINE_OPENSSL:
-                if (!isset($this->orig_key) || $this->current_key_length != 128 || \strlen($this->orig_key) < 16) {
+                if (!isset($this->orig_key) || $this->current_key_length != 128 || strlen($this->orig_key) < 16) {
                     return \false;
                 }
                 // quoting https://www.openssl.org/news/openssl-3.0-notes.html, OpenSSL 3.0.1
                 // "Moved all variations of the EVP ciphers CAST5, BF, IDEA, SEED, RC2, RC4, RC5, and DES to the legacy provider"
                 // in theory openssl_get_cipher_methods() should catch this but, on GitHub Actions, at least, it does not
-                if (\defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
+                if (defined('OPENSSL_VERSION_NUMBER') && \OPENSSL_VERSION_NUMBER >= 0x30000010) {
                     return \false;
                 }
                 $this->cipher_name_openssl_ecb = 'rc2-ecb';
@@ -139,7 +138,7 @@ class RC2 extends BlockCipher
      * @param int $length in bits
      * @throws LengthException if the key length isn't supported
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         if ($length < 8 || $length > 1024) {
             throw new LengthException('Key size of ' . $length . ' bits is not supported by this algorithm. Only keys between 1 and 1024 bits, inclusive, are supported');
@@ -150,7 +149,7 @@ class RC2 extends BlockCipher
     /**
      * Returns the current key length
      */
-    public function getKeyLength() : int
+    public function getKeyLength(): int
     {
         return $this->current_key_length ?? $this->default_key_length;
     }
@@ -165,7 +164,11 @@ class RC2 extends BlockCipher
      * @throws LengthException if the key length isn't supported
      * @see Common\SymmetricKey::setKey()
      */
-    public function setKey(#[\SensitiveParameter] string $key, ?int $t1 = null) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key,
+        ?int $t1 = null
+    ): void
     {
         $this->orig_key = $key;
         $t1 ??= $this->default_key_length;
@@ -173,17 +176,17 @@ class RC2 extends BlockCipher
             throw new LengthException('Key size of ' . $t1 . ' bits is not supported by this algorithm. Only keys between 1 and 1024 bits, inclusive, are supported');
         }
         $this->current_key_length = $t1;
-        if (\strlen($key) < 1 || \strlen($key) > 128) {
-            throw new LengthException('Key of size ' . \strlen($key) . ' not supported by this algorithm. Only keys of sizes between 8 and 1024 bits, inclusive, are supported');
+        if (strlen($key) < 1 || strlen($key) > 128) {
+            throw new LengthException('Key of size ' . strlen($key) . ' not supported by this algorithm. Only keys of sizes between 8 and 1024 bits, inclusive, are supported');
         }
-        $t = \strlen($key);
+        $t = strlen($key);
         // The mcrypt RC2 implementation only supports effective key length
         // of 1024 bits. It is however possible to handle effective key
         // lengths in range 1..1024 by expanding the key and applying
         // inverse pitable mapping to the first byte before submitting it
         // to mcrypt.
         // Key expansion.
-        $l = \array_values(\unpack('C*', $key));
+        $l = array_values(unpack('C*', $key));
         $t8 = $t1 + 7 >> 3;
         $tm = 0xff >> 8 * $t8 - $t1;
         // Expand key.
@@ -198,9 +201,9 @@ class RC2 extends BlockCipher
         }
         // Prepare the key for mcrypt.
         $l[0] = self::$invpitable[$l[0]];
-        \array_unshift($l, 'C*');
-        $this->key = \pack(...$l);
-        $this->key_length = \strlen($this->key);
+        array_unshift($l, 'C*');
+        $this->key = pack(...$l);
+        $this->key_length = strlen($this->key);
         $this->changed = $this->nonIVChanged = \true;
         $this->setEngine();
     }
@@ -211,7 +214,10 @@ class RC2 extends BlockCipher
      *
      * @see self::decrypt()
      */
-    public function encrypt(#[\SensitiveParameter] string $plaintext) : string
+    public function encrypt(
+        #[\SensitiveParameter]
+        string $plaintext
+    ): string
     {
         if (isset($this->engine) && $this->engine == self::ENGINE_OPENSSL) {
             $temp = $this->key;
@@ -229,7 +235,7 @@ class RC2 extends BlockCipher
      *
      * @see self::encrypt()
      */
-    public function decrypt(string $ciphertext) : string
+    public function decrypt(string $ciphertext): string
     {
         if (isset($this->engine) && $this->engine == self::ENGINE_OPENSSL) {
             $temp = $this->key;
@@ -246,9 +252,9 @@ class RC2 extends BlockCipher
      * @see Common\SymmetricKey::encryptBlock()
      * @see Common\SymmetricKey::encrypt()
      */
-    protected function encryptBlock(string $in) : string
+    protected function encryptBlock(string $in): string
     {
-        [$r0, $r1, $r2, $r3] = \array_values(\unpack('v*', $in));
+        [$r0, $r1, $r2, $r3] = array_values(unpack('v*', $in));
         $keys = $this->keys;
         $limit = 20;
         $actions = [$limit => 44, 44 => 64];
@@ -275,7 +281,7 @@ class RC2 extends BlockCipher
                 $limit = $actions[$limit];
             }
         }
-        return \pack('vvvv', $r0, $r1, $r2, $r3);
+        return pack('vvvv', $r0, $r1, $r2, $r3);
     }
     /**
      * Decrypts a block
@@ -283,9 +289,9 @@ class RC2 extends BlockCipher
      * @see Common\SymmetricKey::decryptBlock()
      * @see Common\SymmetricKey::decrypt()
      */
-    protected function decryptBlock(string $in) : string
+    protected function decryptBlock(string $in): string
     {
-        [$r0, $r1, $r2, $r3] = \array_values(\unpack('v*', $in));
+        [$r0, $r1, $r2, $r3] = array_values(unpack('v*', $in));
         $keys = $this->keys;
         $limit = 44;
         $actions = [$limit => 20, 20 => 0];
@@ -312,19 +318,19 @@ class RC2 extends BlockCipher
                 $limit = $actions[$limit];
             }
         }
-        return \pack('vvvv', $r0, $r1, $r2, $r3);
+        return pack('vvvv', $r0, $r1, $r2, $r3);
     }
     /**
      * Creates the key schedule
      *
      * @see Common\SymmetricKey::setupKey()
      */
-    protected function setupKey() : void
+    protected function setupKey(): void
     {
         // Key has already been expanded in \phpseclib4\Crypt\RC2::setKey():
         // Only the first value must be altered.
-        $l = \unpack('Ca/Cb/v*', $this->key);
-        \array_unshift($l, self::$pitable[$l['a']] | $l['b'] << 8);
+        $l = unpack('Ca/Cb/v*', $this->key);
+        array_unshift($l, self::$pitable[$l['a']] | $l['b'] << 8);
         unset($l['a']);
         unset($l['b']);
         $this->keys = $l;
@@ -334,7 +340,7 @@ class RC2 extends BlockCipher
      *
      * @see Common\SymmetricKey::setupInlineCrypt()
      */
-    protected function setupInlineCrypt() : void
+    protected function setupInlineCrypt(): void
     {
         // Init code for both, encrypt and decrypt.
         $init_crypt = '$keys = $this->keys;';

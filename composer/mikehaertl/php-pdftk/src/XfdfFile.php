@@ -48,7 +48,6 @@ use OCA\Libresign\Vendor\mikehaertl\tmp\File;
  * @author Tomas Holy <holy@interconnect.cz>
  * @author Michael Härtl <haertl.mike@gmail.com>
  * @license http://www.opensource.org/licenses/MIT
- * @internal
  */
 class XfdfFile extends File
 {
@@ -142,23 +141,23 @@ FDF;
      * @return array the result array in UTF-8 encoding with dot keys converted
      * to nested arrays
      */
-    protected function parseData($data, ?string $encoding) : array
+    protected function parseData($data, ?string $encoding): array
     {
-        $willConvert = $encoding !== 'UTF-8' && \function_exists('mb_convert_encoding');
+        $willConvert = $encoding !== 'UTF-8' && function_exists('mb_convert_encoding');
         $result = array();
         foreach ($data as $key => $value) {
             $key = (string) $key;
             if ($willConvert) {
-                $key = \mb_convert_encoding($key, 'UTF-8', $encoding);
-                $value = \mb_convert_encoding($value, 'UTF-8', $encoding);
+                $key = mb_convert_encoding($key, 'UTF-8', $encoding);
+                $value = mb_convert_encoding($value, 'UTF-8', $encoding);
             }
-            if (\strpos($key, '.') === \false) {
+            if (strpos($key, '.') === \false) {
                 $result['_' . $key] = $value;
             } else {
                 /** @var array<string, mixed> $target */
                 $target =& $result;
-                $keyParts = \explode('.', $key);
-                $lastPart = \array_pop($keyParts);
+                $keyParts = explode('.', $key);
+                $lastPart = array_pop($keyParts);
                 foreach ($keyParts as $part) {
                     if (!isset($target['_' . $part])) {
                         $target['_' . $part] = array();
@@ -176,14 +175,14 @@ FDF;
      *
      * @param array $fields the fields in a nested array structure
      */
-    protected function writeXml(array $fields) : void
+    protected function writeXml(array $fields): void
     {
         // Use fwrite, since file_put_contents() messes around with character encoding
-        $fp = \fopen($this->_fileName, 'w');
-        \fwrite($fp, self::XFDF_HEADER);
+        $fp = fopen($this->_fileName, 'w');
+        fwrite($fp, self::XFDF_HEADER);
         $this->writeFields($fp, $fields);
-        \fwrite($fp, self::XFDF_FOOTER);
-        \fclose($fp);
+        fwrite($fp, self::XFDF_FOOTER);
+        fclose($fp);
     }
     /**
      * Write the fields to the given filepointer
@@ -192,36 +191,36 @@ FDF;
      * @param mixed[] $fields an array of field values as returned by
      * `parseData()`.
      */
-    protected function writeFields($fp, array $fields) : void
+    protected function writeFields($fp, array $fields): void
     {
         foreach ($fields as $key => $value) {
-            $key = $this->xmlEncode(\substr($key, 1));
-            \fwrite($fp, "<field name=\"{$key}\">\n");
-            if (!\is_array($value)) {
+            $key = $this->xmlEncode(substr($key, 1));
+            fwrite($fp, "<field name=\"{$key}\">\n");
+            if (!is_array($value)) {
                 $value = array($value);
             }
-            if (\array_key_exists(0, $value)) {
+            if (array_key_exists(0, $value)) {
                 // Numeric keys: single or multi-value field
                 foreach ($value as $val) {
                     $val = $this->xmlEncode($val);
-                    \fwrite($fp, "<value>{$val}</value>\n");
+                    fwrite($fp, "<value>{$val}</value>\n");
                 }
             } else {
                 // String keys: nested/hierarchical fields
                 $this->writeFields($fp, $value);
             }
-            \fwrite($fp, "</field>\n");
+            fwrite($fp, "</field>\n");
         }
     }
     /**
      * @param string|null $value the value to encode
      * @return string|null the value correctly encoded for use in a XML document
      */
-    protected function xmlEncode(?string $value) : ?string
+    protected function xmlEncode(?string $value): ?string
     {
         if ($value === null) {
             return null;
         }
-        return \defined('ENT_XML1') ? \htmlspecialchars($value, \ENT_XML1, 'UTF-8') : \htmlspecialchars($value);
+        return defined('ENT_XML1') ? htmlspecialchars($value, \ENT_XML1, 'UTF-8') : htmlspecialchars($value);
     }
 }

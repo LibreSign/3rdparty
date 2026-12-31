@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\BaconQrCode\Encoder;
 use SplFixedArray;
 /**
  * Block pair.
- * @internal
  */
 final class BlockPair
 {
@@ -24,7 +23,7 @@ final class BlockPair
      *
      * @return SplFixedArray<int>
      */
-    public function getDataBytes() : SplFixedArray
+    public function getDataBytes(): SplFixedArray
     {
         return $this->dataBytes;
     }
@@ -33,7 +32,7 @@ final class BlockPair
      *
      * @return SplFixedArray<int>
      */
-    public function getErrorCorrectionBytes() : SplFixedArray
+    public function getErrorCorrectionBytes(): SplFixedArray
     {
         return $this->errorCorrectionBytes;
     }

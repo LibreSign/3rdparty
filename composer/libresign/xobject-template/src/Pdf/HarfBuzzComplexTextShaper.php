@@ -12,7 +12,6 @@ use InvalidArgumentException;
  *
  * The native executables are invoked with argument arrays, never a shell.
  * Text is limited and temporary font data is removed after each invocation.
- * @internal
  */
 final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInterface
 {
@@ -31,14 +30,14 @@ final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInter
      *   dx: int, dy: int, cluster: int, logical: int
      * }>
      */
-    public function shape(string $text, TrueTypeFont $font) : array
+    public function shape(string $text, TrueTypeFont $font): array
     {
         $runs = $this->paragraphRuns($text);
         if ($runs === []) {
             return [];
         }
         $runShaper = new HarfBuzzRunShaper($this->harfbuzzBinary, $this->run, $this->codec);
-        return $this->temporaryFontFile->withFont($font->fontData(), static function (string $path) use($runs, $runShaper) : array {
+        return $this->temporaryFontFile->withFont($font->fontData(), static function (string $path) use ($runs, $runShaper): array {
             $result = [];
             foreach ($runs as $run) {
                 foreach ($runShaper->shape($path, $run['text'], $run['rtl']) as $glyph) {
@@ -56,7 +55,7 @@ final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInter
      *   advance: int, dx: int, dy: int, cluster: int, logical: int
      * }>
      */
-    public function shapeWithFonts(string $text, array $fonts) : array
+    public function shapeWithFonts(string $text, array $fonts): array
     {
         $runs = $this->fontRuns($this->paragraphRuns($text), $fonts);
         $runShaper = new HarfBuzzRunShaper($this->harfbuzzBinary, $this->run, $this->codec);
@@ -70,19 +69,19 @@ final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInter
         return $result;
     }
     /** @return list<array{text: string, rtl: bool, visual: int, start: int}> */
-    private function paragraphRuns(string $text) : array
+    private function paragraphRuns(string $text): array
     {
         $codepoints = $this->codec->decode($text);
         if ($codepoints === []) {
             return [];
         }
-        if (\count($codepoints) > 4096 || \preg_match('/[\\r\\n\\x00]/', $text) === 1) {
+        if (count($codepoints) > 4096 || preg_match('/[\r\n\x00]/', $text) === 1) {
             throw new InvalidArgumentException('Complex text must be a single line with at most 4096 Unicode scalars.');
         }
         /** @var list<string> $characters */
-        $characters = \preg_split('//u', $text, -1, \PREG_SPLIT_NO_EMPTY);
+        $characters = preg_split('//u', $text, -1, \PREG_SPLIT_NO_EMPTY);
         $runs = (new FriBidiParagraphMapper($this->fribidiBinary, $this->run))->runs($text, $characters);
-        if (\count($runs) > 32) {
+        if (count($runs) > 32) {
             throw new InvalidArgumentException('Complex text exceeds the safe number of shaping runs.');
         }
         return $runs;
@@ -92,7 +91,7 @@ final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInter
      * @param list<TrueTypeFont> $fonts
      * @return list<array{fontIndex: int, text: string, start: int, rtl: bool, before: string, after: string}>
      */
-    private function fontRuns(array $bidiRuns, array $fonts) : array
+    private function fontRuns(array $bidiRuns, array $fonts): array
     {
         $result = [];
         $selector = new UnicodeFontRunSelector();
@@ -102,9 +101,9 @@ final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInter
                 throw new InvalidArgumentException('Unicode text requires an embedded TrueType font covering every shaped glyph.');
             }
             $segments = $this->withRunContext($segments, $bidiRun['start'], $bidiRun['rtl']);
-            \array_push($result, ...$segments);
+            array_push($result, ...$segments);
         }
-        if (\count($result) > 32) {
+        if (count($result) > 32) {
             throw new InvalidArgumentException('Complex text exceeds the safe number of shaping runs.');
         }
         return $result;
@@ -113,17 +112,17 @@ final readonly class HarfBuzzComplexTextShaper implements ComplexTextShaperInter
      * @param list<array{fontIndex: int, text: string, start: int}> $segments
      * @return list<array{fontIndex: int, text: string, start: int, rtl: bool, before: string, after: string}>
      */
-    private function withRunContext(array $segments, int $start, bool $rtl) : array
+    private function withRunContext(array $segments, int $start, bool $rtl): array
     {
         $before = '';
-        $after = \implode('', \array_column($segments, 'text'));
+        $after = implode('', array_column($segments, 'text'));
         $result = [];
         foreach ($segments as $segment) {
-            $after = \substr($after, \strlen($segment['text']));
+            $after = substr($after, strlen($segment['text']));
             $segment['start'] += $start;
             $result[] = $segment + ['rtl' => $rtl, 'before' => $before, 'after' => $after];
             $before .= $segment['text'];
         }
-        return $rtl ? \array_reverse($result) : $result;
+        return $rtl ? array_reverse($result) : $result;
     }
 }

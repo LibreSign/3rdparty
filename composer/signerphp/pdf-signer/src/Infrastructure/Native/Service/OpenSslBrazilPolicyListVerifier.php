@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms\C
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\ValueObject\SignaturePolicyVerification;
 /**
  * Verifies the signature of the ICP-Brasil LPA (PAdES policy list) in PHP (no `openssl` binary).
- * @internal
  */
 final class OpenSslBrazilPolicyListVerifier implements BrazilPolicyListVerifierInterface
 {
@@ -24,7 +23,7 @@ final class OpenSslBrazilPolicyListVerifier implements BrazilPolicyListVerifierI
     public function __construct(private readonly HttpClientInterface $httpClient = new CurlHttpClient(), ?ProcessRunnerInterface $processRunner = null, private readonly CmsSignatureVerifier $cmsVerifier = new CmsSignatureVerifier())
     {
     }
-    public function verifyPadesPolicy(SignatureValidationOptionsDto $options) : SignaturePolicyVerification
+    public function verifyPadesPolicy(SignatureValidationOptionsDto $options): SignaturePolicyVerification
     {
         $lpaUrl = $options->lpaUrlAsn1Pades;
         $sigUrl = $options->lpaUrlAsn1SignaturePades;
@@ -49,17 +48,17 @@ final class OpenSslBrazilPolicyListVerifier implements BrazilPolicyListVerifierI
     /**
      * The LPA signature is published as DER; PEM and S/MIME (base64 body) encodings are accepted too.
      */
-    private function signatureDer(string $signature) : string
+    private function signatureDer(string $signature): string
     {
-        if (\str_starts_with($signature, "0")) {
+        if (str_starts_with($signature, "0")) {
             return $signature;
         }
-        $body = \preg_replace('/-----[^-]+-----/', '', $signature) ?? '';
-        $headerEnd = \preg_match('/\\R\\R/', $body, $match, \PREG_OFFSET_CAPTURE) === 1 && \preg_match('/\\A[\\w-]+:/', $body) === 1 ? $match[0][1] : 0;
-        $decoded = \base64_decode(\preg_replace('/\\s+/', '', \substr($body, $headerEnd)) ?? '', \true);
+        $body = preg_replace('/-----[^-]+-----/', '', $signature) ?? '';
+        $headerEnd = preg_match('/\R\R/', $body, $match, \PREG_OFFSET_CAPTURE) === 1 && preg_match('/\A[\w-]+:/', $body) === 1 ? $match[0][1] : 0;
+        $decoded = base64_decode(preg_replace('/\s+/', '', substr($body, $headerEnd)) ?? '', \true);
         return $decoded === \false ? $signature : $decoded;
     }
-    private function download(string $url, int $timeoutSeconds) : ?string
+    private function download(string $url, int $timeoutSeconds): ?string
     {
         $response = $this->httpClient->request('GET', $url, [], '', $timeoutSeconds);
         if (!$response->isSuccessful() || $response->body === '' || $response->transportError !== null) {

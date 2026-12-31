@@ -23,7 +23,6 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\PdfProtectionSe
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\Service\PdfSigningService;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignerException;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\DefaultTimestampOptionsProvider;
-/** @internal */
 final class SignerBuilder
 {
     private ?PdfContentDto $content = null;
@@ -44,59 +43,59 @@ final class SignerBuilder
     public function __construct(private readonly PdfSigningService $service, private readonly ?PdfProtectionService $protectionService = null, private readonly DefaultTimestampOptionsProviderInterface $defaultTimestampProvider = new DefaultTimestampOptionsProvider())
     {
     }
-    public static function new(PdfSigningService $service, ?PdfProtectionService $protectionService = null, ?DefaultTimestampOptionsProviderInterface $defaultTimestampProvider = null) : self
+    public static function new(PdfSigningService $service, ?PdfProtectionService $protectionService = null, ?DefaultTimestampOptionsProviderInterface $defaultTimestampProvider = null): self
     {
         return new self($service, $protectionService, $defaultTimestampProvider ?? new DefaultTimestampOptionsProvider());
     }
-    public function withPdfContent(string $content) : self
+    public function withPdfContent(string $content): self
     {
         $this->content = new PdfContentDto($content);
         return $this;
     }
-    public function withCertificatePath(string $path, string $password) : self
+    public function withCertificatePath(string $path, string $password): self
     {
         $this->certificate = CertificateCredentialsDto::fromPath($path, $password);
         return $this;
     }
-    public function withCertificateContent(string $content, string $password) : self
+    public function withCertificateContent(string $content, string $password): self
     {
         $this->certificate = CertificateCredentialsDto::fromContent($content, $password);
         return $this;
     }
-    public function withMetadata(SignatureMetadataDto $metadata) : self
+    public function withMetadata(SignatureMetadataDto $metadata): self
     {
         $this->metadata = $metadata;
         return $this;
     }
-    public function withAppearance(SignatureAppearanceDto $appearance) : self
+    public function withAppearance(SignatureAppearanceDto $appearance): self
     {
         $this->appearance = $appearance;
         return $this;
     }
-    public function withoutDefaultAppearance() : self
+    public function withoutDefaultAppearance(): self
     {
         $this->useDefaultAppearance = \false;
         return $this;
     }
-    public function withTimestamp(?TimestampOptionsDto $timestamp = null) : self
+    public function withTimestamp(?TimestampOptionsDto $timestamp = null): self
     {
         $this->timestamp = $timestamp;
         $this->useDefaultTimestamp = \true;
         return $this;
     }
-    public function withDefaultTimestampProfile(TimestampOptionsDto $timestamp) : self
+    public function withDefaultTimestampProfile(TimestampOptionsDto $timestamp): self
     {
         $this->defaultTimestamp = $timestamp;
         $this->useDefaultTimestamp = \true;
         return $this;
     }
-    public function withoutTimestamp() : self
+    public function withoutTimestamp(): self
     {
         $this->timestamp = null;
         $this->useDefaultTimestamp = \false;
         return $this;
     }
-    public function withProtection(ProtectionOptionsDto $protection) : self
+    public function withProtection(ProtectionOptionsDto $protection): self
     {
         $this->protection = $protection;
         return $this;
@@ -105,27 +104,30 @@ final class SignerBuilder
      * Password that opens an already encrypted input PDF (user or owner password). Not needed when the PDF
      * has no user password, and set automatically by protectThenSign().
      */
-    public function withPdfPassword(#[\SensitiveParameter] string $password) : self
+    public function withPdfPassword(
+        #[\SensitiveParameter]
+        string $password
+    ): self
     {
         $this->pdfPassword = $password;
         return $this;
     }
-    public function withPadesBaselineB() : self
+    public function withPadesBaselineB(): self
     {
         $this->signatureProfile = SignatureProfile::PadesBaselineB;
         return $this;
     }
-    public function withPadesBaselineT() : self
+    public function withPadesBaselineT(): self
     {
         $this->signatureProfile = SignatureProfile::PadesBaselineT;
         return $this;
     }
-    public function withPadesBaselineLT() : self
+    public function withPadesBaselineLT(): self
     {
         $this->signatureProfile = SignatureProfile::PadesBaselineLT;
         return $this;
     }
-    public function withPadesBaselineLTA() : self
+    public function withPadesBaselineLTA(): self
     {
         $this->signatureProfile = SignatureProfile::PadesBaselineLTA;
         return $this;
@@ -134,14 +136,14 @@ final class SignerBuilder
      * Declares an explicit signature policy (signed attribute id-aa-ets-sigPolicyId).
      * Requires a PAdES profile.
      */
-    public function withSignaturePolicy(SignaturePolicyIdentifierDto|IcpBrasilPadesPolicy $policy) : self
+    public function withSignaturePolicy(SignaturePolicyIdentifierDto|IcpBrasilPadesPolicy $policy): self
     {
         $this->signaturePolicy = $policy instanceof IcpBrasilPadesPolicy ? $policy->toIdentifier() : $policy;
         return $this;
     }
-    public function withCertificationLevel(CertificationLevel|int $level) : self
+    public function withCertificationLevel(CertificationLevel|int $level): self
     {
-        $resolved = \is_int($level) ? CertificationLevel::fromInt($level) : $level;
+        $resolved = is_int($level) ? CertificationLevel::fromInt($level) : $level;
         if ($resolved === null) {
             throw new SignerException('Certification level must be one of: 1, 2 or 3.');
         }
@@ -152,7 +154,7 @@ final class SignerBuilder
      * Signs an existing, unsigned signature field, as named by Signer::signatureFields(). The signature takes
      * the page and rectangle of the field, and the ones of the appearance are ignored.
      */
-    public function withSignatureField(string $name) : self
+    public function withSignatureField(string $name): self
     {
         $this->signatureFieldName = $name;
         return $this;
@@ -160,12 +162,12 @@ final class SignerBuilder
     /**
      * Digest algorithm of the signature. The one of the timestamp is set in TimestampOptionsDto.
      */
-    public function withHashAlgorithm(HashAlgorithm|string $algorithm) : self
+    public function withHashAlgorithm(HashAlgorithm|string $algorithm): self
     {
         $this->hashAlgorithm = HashAlgorithm::fromString($algorithm);
         return $this;
     }
-    public function withBrazilPolicy(BrazilSignaturePolicyOptionsDto $policy) : self
+    public function withBrazilPolicy(BrazilSignaturePolicyOptionsDto $policy): self
     {
         $this->signatureProfile = SignatureProfile::PadesBaselineLTA;
         $this->certificationLevel = CertificationLevel::FormFillAndSignatures;
@@ -173,14 +175,14 @@ final class SignerBuilder
         $this->signaturePolicy = $policy->signaturePolicy->toIdentifier();
         return $this;
     }
-    public function protectThenSign() : string
+    public function protectThenSign(): string
     {
         if ($this->protection === null) {
             throw new SignerException('Protection options are required. Use withProtection().');
         }
         return $this->sign();
     }
-    public function sign() : string
+    public function sign(): string
     {
         if ($this->content === null) {
             throw new SignerException('PDF content is required. Use withPdfContent().');
@@ -196,8 +198,8 @@ final class SignerBuilder
             $pdfContent = $this->protectionService->protect(new ProtectPdfRequestDto(new PdfContentDto($pdfContent), $this->protection));
         }
         $resolvedTimestamp = $this->resolveTimestamp();
-        if (\in_array($this->signatureProfile, [SignatureProfile::PadesBaselineT, SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true) && $resolvedTimestamp === null) {
-            throw new SignerException(\sprintf('%s requires timestamp. Use withTimestamp().', match ($this->signatureProfile) {
+        if (in_array($this->signatureProfile, [SignatureProfile::PadesBaselineT, SignatureProfile::PadesBaselineLT, SignatureProfile::PadesBaselineLTA], \true) && $resolvedTimestamp === null) {
+            throw new SignerException(sprintf('%s requires timestamp. Use withTimestamp().', match ($this->signatureProfile) {
                 SignatureProfile::PadesBaselineLT => 'PAdES Baseline-LT',
                 SignatureProfile::PadesBaselineLTA => 'PAdES Baseline-LTA',
                 default => 'PAdES Baseline-T',
@@ -207,7 +209,7 @@ final class SignerBuilder
             throw new SignerException('A signature policy requires a PAdES profile (for example withPadesBaselineB()).');
         }
         if ($this->signaturePolicy?->requiresSignatureTimestamp === \true && $this->resolveTimestamp() === null) {
-            throw new SignerException(\sprintf('Signature policy %s requires a signature timestamp. Use withTimestamp().', $this->signaturePolicy->oid));
+            throw new SignerException(sprintf('Signature policy %s requires a signature timestamp. Use withTimestamp().', $this->signaturePolicy->oid));
         }
         $request = new SignPdfRequestDto(new PdfContentDto($pdfContent), $this->certificate, new SigningOptionsDto(
             $this->metadata,
@@ -224,7 +226,7 @@ final class SignerBuilder
         ));
         return $this->service->sign($request);
     }
-    private function resolveTimestamp() : ?TimestampOptionsDto
+    private function resolveTimestamp(): ?TimestampOptionsDto
     {
         if ($this->timestamp !== null) {
             return $this->timestamp;

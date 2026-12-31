@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
  * Represents a node for which we need to capture the output.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class CaptureNode extends Node
@@ -25,7 +24,7 @@ class CaptureNode extends Node
     {
         parent::__construct(['body' => $body], ['raw' => \false], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $useYield = $compiler->getEnvironment()->useYield();
         if (!$this->getAttribute('raw')) {

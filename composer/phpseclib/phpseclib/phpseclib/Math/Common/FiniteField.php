@@ -16,7 +16,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Math\Common;
  * Finite Fields
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class FiniteField
 {

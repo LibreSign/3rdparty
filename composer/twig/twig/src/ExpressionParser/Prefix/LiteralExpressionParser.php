@@ -29,7 +29,7 @@ use OCA\Libresign\Vendor\Twig\Token;
  */
 final class LiteralExpressionParser extends AbstractExpressionParser implements PrefixExpressionParserInterface, ExpressionParserDescriptionInterface
 {
-    public function parse(Parser $parser, Token $token) : AbstractExpression
+    public function parse(Parser $parser, Token $token): AbstractExpression
     {
         $stream = $parser->getStream();
         switch (\true) {
@@ -70,7 +70,7 @@ final class LiteralExpressionParser extends AbstractExpressionParser implements 
                 if ('[' === $token->getValue()) {
                     return $this->parseSequenceExpression($parser);
                 }
-                if (\preg_match(Lexer::REGEX_NAME, $token->getValue(), $matches) && $matches[0] == $token->getValue()) {
+                if (preg_match(Lexer::REGEX_NAME, $token->getValue(), $matches) && $matches[0] == $token->getValue()) {
                     // in this context, string operators are variable names
                     $stream->next();
                     return new ContextVariable($token->getValue(), $token->getLine());
@@ -80,19 +80,19 @@ final class LiteralExpressionParser extends AbstractExpressionParser implements 
                 throw new SyntaxError(\sprintf('Unexpected token "%s" of value "%s".', $token->toEnglish(), $token->getValue()), $token->getLine(), $stream->getSourceContext());
         }
     }
-    public function getName() : string
+    public function getName(): string
     {
         return 'literal';
     }
-    public function getOperatorTokens() : array
+    public function getOperatorTokens(): array
     {
         return [];
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return 'A literal value (boolean, string, number, sequence, mapping, ...)';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         // not used
         return 0;
@@ -104,7 +104,7 @@ final class LiteralExpressionParser extends AbstractExpressionParser implements 
         // a string cannot be followed by another string in a single expression
         $nextCanBeString = \true;
         while (\true) {
-            if ($nextCanBeString && ($token = $stream->nextIf(Token::STRING_TYPE))) {
+            if ($nextCanBeString && $token = $stream->nextIf(Token::STRING_TYPE)) {
                 $nodes[] = new ConstantExpression($token->getValue(), $token->getLine());
                 $nextCanBeString = \false;
             } elseif ($stream->nextIf(Token::INTERPOLATION_START_TYPE)) {
@@ -115,7 +115,7 @@ final class LiteralExpressionParser extends AbstractExpressionParser implements 
                 break;
             }
         }
-        $expr = \array_shift($nodes);
+        $expr = array_shift($nodes);
         foreach ($nodes as $node) {
             $expr = new ConcatBinary($expr, $node, $node->getTemplateLine());
         }
@@ -181,7 +181,7 @@ final class LiteralExpressionParser extends AbstractExpressionParser implements 
                     $node->addElement($value, $key);
                     continue;
                 }
-            } elseif (($token = $stream->nextIf(Token::STRING_TYPE)) || ($token = $stream->nextIf(Token::NUMBER_TYPE))) {
+            } elseif (($token = $stream->nextIf(Token::STRING_TYPE)) || $token = $stream->nextIf(Token::NUMBER_TYPE)) {
                 $key = new ConstantExpression($token->getValue(), $token->getLine());
             } elseif ($stream->test(Token::OPERATOR_TYPE, '(')) {
                 $key = $parser->parseExpression();

@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\Common\Traits;
  * Password Protected Trait for Private Keys
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait PasswordProtected
 {
@@ -33,17 +32,20 @@ trait PasswordProtected
      *
      * @return static
      */
-    public function withPassword(#[\SensitiveParameter] ?string $password = null) : self
+    public function withPassword(
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): self
     {
         $new = clone $this;
         $new->password = $password;
         return $new;
     }
-    public function withoutPassword() : self
+    public function withoutPassword(): self
     {
         return $this->withPassword();
     }
-    public function hasPassword() : bool
+    public function hasPassword(): bool
     {
         return isset($this->password);
     }

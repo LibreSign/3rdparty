@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf;
 
-/** @internal */
 class WatermarkText implements \OCA\Libresign\Vendor\Mpdf\Watermark
 {
     /** @var string */

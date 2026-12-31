@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
 
 /**
  * ContentInfo wrapping a SignedData (RFC 5652, 5.1), read without any external process.
- * @internal
  */
 final readonly class CmsSignedData
 {
@@ -22,7 +21,7 @@ final readonly class CmsSignedData
      *
      * @throws \UnexpectedValueException when the input is not a well-formed SignedData
      */
-    public static function fromDer(string $der) : self
+    public static function fromDer(string $der): self
     {
         $contentInfo = Asn1Node::read($der)->expectTag(Asn1Node::TAG_SEQUENCE);
         if ($contentInfo->child(0)->oid() !== self::OID_SIGNED_DATA) {
@@ -34,7 +33,7 @@ final readonly class CmsSignedData
         ($fields[1] ?? throw new \UnexpectedValueException('SignedData has no digestAlgorithms.'))->expectTag(Asn1Node::TAG_SET);
         $encapsulated = ($fields[2] ?? throw new \UnexpectedValueException('SignedData has no encapContentInfo.'))->expectTag(Asn1Node::TAG_SEQUENCE);
         $encapsulatedFields = $encapsulated->children();
-        if (\count($encapsulatedFields) > 2) {
+        if (count($encapsulatedFields) > 2) {
             throw new \UnexpectedValueException('Unexpected trailing fields in encapContentInfo.');
         }
         $encapsulatedContentType = $encapsulated->child(0)->oid();
@@ -72,10 +71,10 @@ final readonly class CmsSignedData
     /**
      * The single element inside an EXPLICIT [0] wrapper.
      */
-    private static function explicitContent(Asn1Node $explicit) : Asn1Node
+    private static function explicitContent(Asn1Node $explicit): Asn1Node
     {
         $children = $explicit->children();
-        if (\count($children) !== 1) {
+        if (count($children) !== 1) {
             throw new \UnexpectedValueException('EXPLICIT [0] wrapper must hold exactly one element.');
         }
         return $children[0];
@@ -85,12 +84,12 @@ final readonly class CmsSignedData
      *
      * @throws \UnexpectedValueException
      */
-    public static function fromHex(string $hex) : self
+    public static function fromHex(string $hex): self
     {
-        $hex = \preg_replace('/\\s+/', '', $hex) ?? '';
-        if ($hex === '' || \strlen($hex) % 2 !== 0 || !\ctype_xdigit($hex) || \trim($hex, '0') === '') {
+        $hex = preg_replace('/\s+/', '', $hex) ?? '';
+        if ($hex === '' || strlen($hex) % 2 !== 0 || !ctype_xdigit($hex) || trim($hex, '0') === '') {
             throw new \UnexpectedValueException('Empty or invalid CMS hex payload.');
         }
-        return self::fromDer((string) \hex2bin($hex));
+        return self::fromDer((string) hex2bin($hex));
     }
 }

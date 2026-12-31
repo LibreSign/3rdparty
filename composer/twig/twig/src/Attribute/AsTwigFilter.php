@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\Twig\TwigFilter;
  *    {{ 'string'|foo(arg1) }}
  *
  * @see TwigFilter
- * @internal
  */
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class AsTwigFilter

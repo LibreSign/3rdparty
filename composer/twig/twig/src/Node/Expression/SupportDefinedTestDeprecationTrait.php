@@ -27,7 +27,7 @@ trait SupportDefinedTestDeprecationTrait
         }
         return parent::getAttribute($name, $default);
     }
-    public function setAttribute(string $name, $value) : void
+    public function setAttribute(string $name, $value): void
     {
         if ('is_defined_test' === $name) {
             trigger_deprecation('twig/twig', '3.21', 'The "is_defined_test" attribute is deprecated, call "enableDefinedTest()" instead.');

@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Sandbox;
  * Exception thrown when a not allowed filter is used in a template.
  *
  * @author Martin Hasoň <martin.hason@gmail.com>
- * @internal
  */
 final class SecurityNotAllowedFilterError extends SecurityError
 {
@@ -24,7 +23,7 @@ final class SecurityNotAllowedFilterError extends SecurityError
         parent::__construct($message);
         $this->filterName = $functionName;
     }
-    public function getFilterName() : string
+    public function getFilterName(): string
     {
         return $this->filterName;
     }

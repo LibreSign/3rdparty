@@ -26,19 +26,18 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Polic
  * @psalm-import-type SignedRevision from PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from PdfIncrementalRevisionReader
  * @phpstan-import-type SignedRevision from PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpModificationInspector
 {
     public function __construct(private readonly PdfIncrementalRevisionReader $reader = new PdfIncrementalRevisionReader(), private readonly PdfSignatureInventoryReader $inventory = new PdfSignatureInventoryReader(), private readonly DocMdpValidationDataPolicy $validationData = new DocMdpValidationDataPolicy())
     {
     }
-    public function allows(string $content, int $certifiedEnd, DocMdpPermission $permission) : bool
+    public function allows(string $content, int $certifiedEnd, DocMdpPermission $permission): bool
     {
-        if ($certifiedEnd <= 0 || $certifiedEnd >= \strlen($content)) {
+        if ($certifiedEnd <= 0 || $certifiedEnd >= strlen($content)) {
             return \false;
         }
-        $signedContent = \substr($content, 0, $certifiedEnd);
+        $signedContent = substr($content, 0, $certifiedEnd);
         $signedInventory = $this->inventory->readFromString($signedContent);
         $certification = $this->certification($signedInventory, $certifiedEnd, $permission);
         if (!$certification instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ActiveSignature) {
@@ -63,10 +62,10 @@ final class DocMdpModificationInspector
      * @param list<array{objects:array<int,PdfObject>,eof:int,end:int,info:?string}> $history
      * @param list<SignatureInventory> $inventories
      */
-    private function allowsVerifiedChanges(string $signedContent, array $signed, array $history, array $inventories, DocMdpPermission $permission) : bool
+    private function allowsVerifiedChanges(string $signedContent, array $signed, array $history, array $inventories, DocMdpPermission $permission): bool
     {
-        $revisions = \array_column($history, 'objects');
-        if ($this->validationData->allows(new PdfRevisionSnapshot($signedContent, $signed, $revisions, $this->reader, \array_column($history, 'info')))) {
+        $revisions = array_column($history, 'objects');
+        if ($this->validationData->allows(new PdfRevisionSnapshot($signedContent, $signed, $revisions, $this->reader, array_column($history, 'info')))) {
             return \true;
         }
         if ($permission === DocMdpPermission::NO_CHANGES) {
@@ -80,7 +79,7 @@ final class DocMdpModificationInspector
      * @param list<array{objects:array<int,PdfObject>,eof:int,end:int,info:?string}> $history
      * @return list<SignatureInventory>|null
      */
-    private function verifiedInventories(string $content, ActiveSignature $certification, DocMdpPermission $permission, array $history) : ?array
+    private function verifiedInventories(string $content, ActiveSignature $certification, DocMdpPermission $permission, array $history): ?array
     {
         $inventories = [];
         $totalPrefixBytes = $certification->signedRevisionEnd;
@@ -89,7 +88,7 @@ final class DocMdpModificationInspector
             if ($totalPrefixBytes > 536870912) {
                 return null;
             }
-            $inventory = $this->inventory->readFromString(\substr($content, 0, $revision['end']));
+            $inventory = $this->inventory->readFromString(substr($content, 0, $revision['end']));
             $current = $this->certification($inventory, $certification->signedRevisionEnd, $permission);
             if (!$current instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ActiveSignature || $current->objectNumber !== $certification->objectNumber || $current->byteRanges !== $certification->byteRanges) {
                 return null;
@@ -103,7 +102,7 @@ final class DocMdpModificationInspector
      * @param list<array{objects:array<int,PdfObject>,eof:int,end:int,info:?string}> $history
      * @param list<SignatureInventory> $inventories
      */
-    private function allowsProjectedChanges(string $signedContent, array $signed, array $history, array $inventories, DocMdpPermission $permission) : bool
+    private function allowsProjectedChanges(string $signedContent, array $signed, array $history, array $inventories, DocMdpPermission $permission): bool
     {
         $original = PdfRevisionObjects::fromSigned($signedContent, $signed, $this->reader);
         if (!$original instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects) {
@@ -135,7 +134,7 @@ final class DocMdpModificationInspector
         }
         return $validationRevisions === [] || $this->validationData->allows(new PdfRevisionSnapshot($signedContent, $signed, $validationRevisions, $this->reader));
     }
-    private function certification(SignatureInventory $inventory, int $certifiedEnd, DocMdpPermission $permission) : ?ActiveSignature
+    private function certification(SignatureInventory $inventory, int $certifiedEnd, DocMdpPermission $permission): ?ActiveSignature
     {
         if (!$inventory->isConclusive || $inventory->docMdpPermission !== $permission) {
             return null;

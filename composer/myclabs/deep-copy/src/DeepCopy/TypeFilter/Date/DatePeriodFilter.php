@@ -6,7 +6,6 @@ use DatePeriod;
 use OCA\Libresign\Vendor\DeepCopy\TypeFilter\TypeFilter;
 /**
  * @final
- * @internal
  */
 class DatePeriodFilter implements TypeFilter
 {

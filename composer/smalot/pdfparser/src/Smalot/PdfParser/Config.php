@@ -36,7 +36,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser;
  * manually, in case default values aren't working.
  *
  * @see https://github.com/smalot/pdfparser/issues/305
- * @internal
  */
 class Config
 {
@@ -104,63 +103,63 @@ class Config
     {
         $this->fontSpaceLimit = $value;
     }
-    public function getHorizontalOffset() : string
+    public function getHorizontalOffset(): string
     {
         return $this->horizontalOffset;
     }
-    public function setHorizontalOffset($value) : void
+    public function setHorizontalOffset($value): void
     {
         $this->horizontalOffset = $value;
     }
-    public function getPdfWhitespaces() : string
+    public function getPdfWhitespaces(): string
     {
         return $this->pdfWhitespaces;
     }
-    public function setPdfWhitespaces(string $pdfWhitespaces) : void
+    public function setPdfWhitespaces(string $pdfWhitespaces): void
     {
         $this->pdfWhitespaces = $pdfWhitespaces;
     }
-    public function getPdfWhitespacesRegex() : string
+    public function getPdfWhitespacesRegex(): string
     {
         return $this->pdfWhitespacesRegex;
     }
-    public function setPdfWhitespacesRegex(string $pdfWhitespacesRegex) : void
+    public function setPdfWhitespacesRegex(string $pdfWhitespacesRegex): void
     {
         $this->pdfWhitespacesRegex = $pdfWhitespacesRegex;
     }
-    public function getRetainImageContent() : bool
+    public function getRetainImageContent(): bool
     {
         return $this->retainImageContent;
     }
-    public function setRetainImageContent(bool $retainImageContent) : void
+    public function setRetainImageContent(bool $retainImageContent): void
     {
         $this->retainImageContent = $retainImageContent;
     }
-    public function getDecodeMemoryLimit() : int
+    public function getDecodeMemoryLimit(): int
     {
         return $this->decodeMemoryLimit;
     }
-    public function setDecodeMemoryLimit(int $decodeMemoryLimit) : void
+    public function setDecodeMemoryLimit(int $decodeMemoryLimit): void
     {
         $this->decodeMemoryLimit = $decodeMemoryLimit;
     }
-    public function getMaxNestingDepth() : int
+    public function getMaxNestingDepth(): int
     {
         return $this->maxNestingDepth;
     }
-    public function setMaxNestingDepth(int $maxNestingDepth) : void
+    public function setMaxNestingDepth(int $maxNestingDepth): void
     {
         $this->maxNestingDepth = $maxNestingDepth;
     }
-    public function getDataTmFontInfoHasToBeIncluded() : bool
+    public function getDataTmFontInfoHasToBeIncluded(): bool
     {
         return $this->dataTmFontInfoHasToBeIncluded;
     }
-    public function setDataTmFontInfoHasToBeIncluded(bool $dataTmFontInfoHasToBeIncluded) : void
+    public function setDataTmFontInfoHasToBeIncluded(bool $dataTmFontInfoHasToBeIncluded): void
     {
         $this->dataTmFontInfoHasToBeIncluded = $dataTmFontInfoHasToBeIncluded;
     }
-    public function getIgnoreEncryption() : bool
+    public function getIgnoreEncryption(): bool
     {
         return $this->ignoreEncryption;
     }
@@ -168,7 +167,7 @@ class Config
      * @deprecated this is a temporary workaround, don't rely on it
      * @see https://github.com/smalot/pdfparser/pull/653
      */
-    public function setIgnoreEncryption(bool $ignoreEncryption) : void
+    public function setIgnoreEncryption(bool $ignoreEncryption): void
     {
         $this->ignoreEncryption = $ignoreEncryption;
     }

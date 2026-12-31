@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\ExpressionParser\PrecedenceChange;
  * @author Fabien Potencier <fabien@symfony.com>
  *
  * @deprecated since Twig 1.20 Use Twig\ExpressionParser\PrecedenceChange instead
- * @internal
  */
 class OperatorPrecedenceChange extends PrecedenceChange
 {

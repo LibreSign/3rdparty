@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * CharacterConversionException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class CharacterConversionException extends UnexpectedValueException
 {

@@ -22,10 +22,9 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\X509;
-/** @internal */
 class KeyTransRecipient extends Recipient implements DerivableKey, SearchableKey
 {
-    protected static function loadString(string $encoded) : Constructed
+    protected static function loadString(string $encoded): Constructed
     {
         //ASN1::disableCacheInvalidation();
         $decoded = ASN1::decodeBER($encoded);
@@ -35,7 +34,7 @@ class KeyTransRecipient extends Recipient implements DerivableKey, SearchableKey
         //ASN1::enableCacheInvalidation();
         return $recipient;
     }
-    public static function mapInAlgoParams(Constructed $algorithm) : void
+    public static function mapInAlgoParams(Constructed $algorithm): void
     {
         if (!isset($algorithm['parameters'])) {
             return;
@@ -60,20 +59,23 @@ class KeyTransRecipient extends Recipient implements DerivableKey, SearchableKey
             ASN1::enableCacheInvalidation();
         }
     }
-    public function withKey(#[\SensitiveParameter] RSA\PrivateKey $key) : self
+    public function withKey(
+        #[\SensitiveParameter]
+        RSA\PrivateKey $key
+    ): self
     {
         $kek =& $key;
         $encryptedKey = (string) $this->recipient['encryptedKey'];
         if ($this->recipient['keyEncryptionAlgorithm']['algorithm'] == 'id-RSAES-OAEP') {
             $kek = $kek->withPadding(RSA::ENCRYPTION_OAEP);
             $algorithm = Arrays::subArray($this->recipient, 'keyEncryptionAlgorithm/parameters/hashAlgorithm')['algorithm'] ?? 'sha1';
-            $kek = $kek->withHash(\preg_replace('#^id-#', '', "{$algorithm}"));
+            $kek = $kek->withHash(preg_replace('#^id-#', '', "{$algorithm}"));
             $algorithm = Arrays::subArray($this->recipient, 'keyEncryptionAlgorithm/parameters/maskGenAlgorithm')['algorithm'] ?? 'id-mgf1';
             if ($algorithm != 'id-mgf1') {
                 throw new UnsupportedAlgorithmException("Unsupported maskGenAlgorithm ({$algorithm}) found - only id-mgf1 is supported");
             }
             $algorithm = Arrays::subArray($this->recipient, 'keyEncryptionAlgorithm/parameters/maskGenAlgorithm/parameters')['algorithm'] ?? 'sha1';
-            $kek = $kek->withMGFHash(\preg_replace('#^id-#', '', "{$algorithm}"));
+            $kek = $kek->withMGFHash(preg_replace('#^id-#', '', "{$algorithm}"));
             $algorithm = Arrays::subArray($this->recipient, 'keyEncryptionAlgorithm/parameters/pSourceAlgorithm')['algorithm'] ?? 'id-pSpecified';
             if ($algorithm != 'id-pSpecified') {
                 throw new UnsupportedAlgorithmException("Unsupported maskGenAlgorithm ({$algorithm}) found - only id-mgf1 is supported");
@@ -86,11 +88,11 @@ class KeyTransRecipient extends Recipient implements DerivableKey, SearchableKey
         //}
         return $this;
     }
-    public function matchesX509(X509 $x509) : bool
+    public function matchesX509(X509 $x509): bool
     {
         return $x509->isIssuerOf($this->recipient['rid'], ['keyEncipherment']);
     }
-    public function toString() : string
+    public function toString(): string
     {
         $recipient = ASN1::encodeDER($this->recipient, Maps\KeyTransRecipientInfo::MAP);
         return $recipient;

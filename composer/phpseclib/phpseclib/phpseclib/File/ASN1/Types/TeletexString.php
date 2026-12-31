@@ -26,7 +26,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Types;
  * ASN.1 Teletex String
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class TeletexString extends BaseString
 {

@@ -20,7 +20,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
  * SMIMECapability
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class SMIMECapability extends AlgorithmIdentifier
 {

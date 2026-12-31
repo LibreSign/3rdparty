@@ -19,7 +19,7 @@ final class TstInfoParser
     /**
      * @param array<string, string> $certificateSubject
      */
-    public function parse(string $encoded, array $certificateSubject) : ?TimestampToken
+    public function parse(string $encoded, array $certificateSubject): ?TimestampToken
     {
         try {
             $root = ASN1::decodeBER($encoded);
@@ -36,25 +36,25 @@ final class TstInfoParser
      * @param list<array<array-key, mixed>> $nodes
      * @return array{generatedAt:?DateTimeImmutable,policyOid:?string,serialNumber:?string}
      */
-    private function readFields(array $nodes) : array
+    private function readFields(array $nodes): array
     {
         $policyOid = $this->findPolicyOid($nodes);
         $messageImprintIndex = $this->findMessageImprintIndex($nodes);
         return ['generatedAt' => $this->findGeneratedAt($nodes), 'policyOid' => $policyOid, 'serialNumber' => $messageImprintIndex === null ? null : $this->findSerialNumber($nodes, $messageImprintIndex)];
     }
     /** @param list<array<array-key, mixed>> $nodes */
-    private function findPolicyOid(array $nodes) : ?string
+    private function findPolicyOid(array $nodes): ?string
     {
         foreach ($nodes as $node) {
             $content = $this->reader->content($node);
-            if ($this->reader->type($node) === ASN1::TYPE_OBJECT_IDENTIFIER && \is_string($content)) {
+            if ($this->reader->type($node) === ASN1::TYPE_OBJECT_IDENTIFIER && is_string($content)) {
                 return ASN1::getOIDFromName($content);
             }
         }
         return null;
     }
     /** @param list<array<array-key, mixed>> $nodes */
-    private function findMessageImprintIndex(array $nodes) : ?int
+    private function findMessageImprintIndex(array $nodes): ?int
     {
         foreach ($nodes as $index => $node) {
             if ($this->reader->type($node) === ASN1::TYPE_SEQUENCE && $this->isMessageImprint($node)) {
@@ -64,9 +64,9 @@ final class TstInfoParser
         return null;
     }
     /** @param list<array<array-key, mixed>> $nodes */
-    private function findSerialNumber(array $nodes, int $afterIndex) : ?string
+    private function findSerialNumber(array $nodes, int $afterIndex): ?string
     {
-        foreach (\array_slice($nodes, $afterIndex + 1) as $node) {
+        foreach (array_slice($nodes, $afterIndex + 1) as $node) {
             if ($this->reader->type($node) === ASN1::TYPE_INTEGER) {
                 return $this->integerToString($this->reader->content($node));
             }
@@ -74,12 +74,12 @@ final class TstInfoParser
         return null;
     }
     /** @param list<array<array-key, mixed>> $nodes */
-    private function findGeneratedAt(array $nodes) : ?DateTimeImmutable
+    private function findGeneratedAt(array $nodes): ?DateTimeImmutable
     {
         foreach ($nodes as $node) {
             $type = $this->reader->type($node);
             $content = $this->reader->content($node);
-            if (($type === ASN1::TYPE_GENERALIZED_TIME || $type === ASN1::TYPE_UTC_TIME) && \is_string($content)) {
+            if (($type === ASN1::TYPE_GENERALIZED_TIME || $type === ASN1::TYPE_UTC_TIME) && is_string($content)) {
                 try {
                     return new DateTimeImmutable($content);
                 } catch (\Exception) {
@@ -90,7 +90,7 @@ final class TstInfoParser
         return null;
     }
     /** @param array<array-key, mixed> $node */
-    private function isMessageImprint(array $node) : bool
+    private function isMessageImprint(array $node): bool
     {
         $hasAlgorithm = \false;
         $hasDigest = \false;
@@ -104,12 +104,12 @@ final class TstInfoParser
         }
         return $hasAlgorithm && $hasDigest;
     }
-    private function integerToString(mixed $value) : ?string
+    private function integerToString(mixed $value): ?string
     {
         return match (\true) {
             $value instanceof BigInteger => $value->toString(),
-            \is_int($value) => (string) $value,
-            \is_string($value) && \ctype_digit($value) => $value,
+            is_int($value) => (string) $value,
+            is_string($value) && ctype_digit($value) => $value,
             default => null,
         };
     }

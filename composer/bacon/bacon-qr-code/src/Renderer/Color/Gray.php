@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\BaconQrCode\Renderer\Color;
 
 use OCA\Libresign\Vendor\BaconQrCode\Exception;
-/** @internal */
 final class Gray implements ColorInterface
 {
     /**
@@ -16,21 +15,21 @@ final class Gray implements ColorInterface
             throw new Exception\InvalidArgumentException('Gray must be between 0 and 100');
         }
     }
-    public function getGray() : int
+    public function getGray(): int
     {
         return $this->gray;
     }
-    public function toRgb() : Rgb
+    public function toRgb(): Rgb
     {
         // use 255/100 instead of 2.55 to avoid floating-point precision loss (100 * 2.55 = 254.999...)
-        $value = (int) \round($this->gray * 255 / 100);
+        $value = (int) round($this->gray * 255 / 100);
         return new Rgb($value, $value, $value);
     }
-    public function toCmyk() : Cmyk
+    public function toCmyk(): Cmyk
     {
         return new Cmyk(0, 0, 0, 100 - $this->gray);
     }
-    public function toGray() : Gray
+    public function toGray(): Gray
     {
         return $this;
     }

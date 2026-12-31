@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\Adapter;
  * An adapter supporting offset based pagination.
  *
  * @template-covariant T
- * @internal
  */
 interface OffsetAdapterInterface
 {
@@ -19,5 +18,5 @@ interface OffsetAdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable;
+    public function getSlice(int $offset, int $length): iterable;
 }

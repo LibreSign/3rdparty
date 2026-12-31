@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
  * Common Array Functions
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Arrays
 {
@@ -29,7 +28,7 @@ abstract class Arrays
      * This is kinda like Laravel's Arr::set() / Arr::get() method with their dot notation
      * except that / is used as the component separator instead
      */
-    public static function &subArray(array|\ArrayAccess|null &$root, string $path, bool $create = \false) : mixed
+    public static function &subArray(array|\ArrayAccess|null &$root, string $path, bool $create = \false): mixed
     {
         $false = null;
         if (!isset($root)) {
@@ -37,8 +36,8 @@ abstract class Arrays
             // Notice: Only variable references should be returned by reference
             return $false;
         }
-        foreach (\explode('/', $path) as $i) {
-            if (!\is_array($root) && !$root instanceof \ArrayAccess) {
+        foreach (explode('/', $path) as $i) {
+            if (!is_array($root) && !$root instanceof \ArrayAccess) {
                 return $false;
             }
             if (!isset($root[$i])) {
@@ -51,21 +50,21 @@ abstract class Arrays
         }
         return $root;
     }
-    public static function &subArrayWithWildcards(array|\ArrayAccess &$root, string $path, bool $create = \false) : mixed
+    public static function &subArrayWithWildcards(array|\ArrayAccess &$root, string $path, bool $create = \false): mixed
     {
-        $parts = \explode('/', $path);
+        $parts = explode('/', $path);
         foreach ($parts as $k => $i) {
             // @phpstan-ignore isset.variable (ArrayAccess::offsetExists() may be true while its referenced child is null; preserve the path-specific exception.)
             if (!isset($root)) {
-                $loc = \implode('/', \array_slice($parts, 0, $k));
+                $loc = implode('/', array_slice($parts, 0, $k));
                 throw new UnexpectedValueException("Unable to find node for {$loc}");
             }
-            if (!\is_array($root) && !$root instanceof \ArrayAccess) {
-                $loc = \implode('/', \array_slice($parts, 0, $k));
+            if (!is_array($root) && !$root instanceof \ArrayAccess) {
+                $loc = implode('/', array_slice($parts, 0, $k));
                 throw new UnexpectedValueException("{$loc} isn't an array or an instance of ArrayAccess");
             }
             if ($i == '*') {
-                $path = \implode('/', \array_slice($parts, $k + 1));
+                $path = implode('/', array_slice($parts, $k + 1));
                 foreach ($root as $key => $val) {
                     if (empty($path)) {
                         return $val;
@@ -74,12 +73,12 @@ abstract class Arrays
                         return $val;
                     }
                 }
-                $loc = \implode('/', \array_slice($parts, 0, $k));
+                $loc = implode('/', array_slice($parts, 0, $k));
                 throw new UnexpectedValueException("{$loc} wasn't found");
             }
             if (!isset($root[$i])) {
                 if (!$create) {
-                    $loc = \implode('/', \array_slice($parts, 0, $k));
+                    $loc = implode('/', array_slice($parts, 0, $k));
                     throw new UnexpectedValueException("{$loc} wasn't found and the create flag wasn't set");
                 }
                 $root[$i] = [];
@@ -88,19 +87,19 @@ abstract class Arrays
         }
         return $root;
     }
-    public static function subArrayMapWithWildcards(array|\ArrayAccess &$root, string $path, \Closure $func) : void
+    public static function subArrayMapWithWildcards(array|\ArrayAccess &$root, string $path, \Closure $func): void
     {
-        $parts = \explode('/', $path);
+        $parts = explode('/', $path);
         foreach ($parts as $k => $i) {
-            if (!\is_array($root) && !$root instanceof \ArrayAccess) {
+            if (!is_array($root) && !$root instanceof \ArrayAccess) {
                 return;
             }
             if ($i == '*') {
-                $path = \implode('/', \array_slice($parts, $k + 1));
+                $path = implode('/', array_slice($parts, $k + 1));
                 foreach ($root as $key => $val) {
                     if (empty($path)) {
                         $root[$key] = $func($val);
-                    } elseif (\is_array($root[$key]) || $root[$key] instanceof \ArrayAccess) {
+                    } elseif (is_array($root[$key]) || $root[$key] instanceof \ArrayAccess) {
                         self::subArrayMapWithWildcards($root[$key], $path, $func);
                     }
                 }
@@ -109,7 +108,7 @@ abstract class Arrays
             if (!isset($root[$i])) {
                 return;
             }
-            if ($k == \count($parts) - 1) {
+            if ($k == count($parts) - 1) {
                 $root[$i] = $func($root[$i]);
                 return;
             }

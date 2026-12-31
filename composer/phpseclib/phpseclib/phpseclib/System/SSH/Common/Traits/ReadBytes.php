@@ -19,21 +19,20 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
  * ReadBytes trait
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 trait ReadBytes
 {
     /**
      * Read data
      */
-    public function readBytes(int $length) : string
+    public function readBytes(int $length): string
     {
-        $temp = \fread($this->fsock, $length);
+        $temp = fread($this->fsock, $length);
         if ($temp === \false) {
             throw new ConnectionClosedException('\\fread() failed.');
         }
-        if (\strlen($temp) !== $length) {
-            throw new UnexpectedValueException("Expected {$length} bytes; got " . \strlen($temp));
+        if (strlen($temp) !== $length) {
+            throw new UnexpectedValueException("Expected {$length} bytes; got " . strlen($temp));
         }
         return $temp;
     }

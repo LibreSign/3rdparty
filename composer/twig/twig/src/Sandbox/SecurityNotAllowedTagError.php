@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Sandbox;
  * Exception thrown when a not allowed tag is used in a template.
  *
  * @author Martin Hasoň <martin.hason@gmail.com>
- * @internal
  */
 final class SecurityNotAllowedTagError extends SecurityError
 {
@@ -24,7 +23,7 @@ final class SecurityNotAllowedTagError extends SecurityError
         parent::__construct($message);
         $this->tagName = $tagName;
     }
-    public function getTagName() : string
+    public function getTagName(): string
     {
         return $this->tagName;
     }

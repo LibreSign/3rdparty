@@ -34,7 +34,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Document;
 /**
  * Class ElementHexa
- * @internal
  */
 class ElementHexa extends ElementString
 {
@@ -43,9 +42,9 @@ class ElementHexa extends ElementString
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*\\<(?P<name>[A-F0-9]+)\\>/is', $content, $match)) {
+        if (preg_match('/^\\s*\\<(?P<name>[A-F0-9]+)\\>/is', $content, $match)) {
             $name = $match['name'];
-            $offset += \strpos($content, '<' . $name) + \strlen($name) + 2;
+            $offset += strpos($content, '<' . $name) + \strlen($name) + 2;
             // 1 for '>'
             // repackage string as standard
             $name = '(' . self::decode($name) . ')';
@@ -57,27 +56,27 @@ class ElementHexa extends ElementString
         }
         return \false;
     }
-    public static function decode(string $value) : string
+    public static function decode(string $value): string
     {
         $text = '';
         // Filter $value of non-hexadecimal characters
-        $value = (string) \preg_replace('/[^0-9a-f]/i', '', $value);
+        $value = (string) preg_replace('/[^0-9a-f]/i', '', $value);
         // Check for leading zeros (4-byte hexadecimal indicator), or
         // the BE BOM
-        if ('00' === \substr($value, 0, 2) || 'feff' === \strtolower(\substr($value, 0, 4))) {
-            $value = (string) \preg_replace('/^feff/i', '', $value);
+        if ('00' === substr($value, 0, 2) || 'feff' === strtolower(substr($value, 0, 4))) {
+            $value = (string) preg_replace('/^feff/i', '', $value);
             for ($i = 0, $length = \strlen($value); $i < $length; $i += 4) {
-                $hex = \substr($value, $i, 4);
-                $text .= '&#' . \str_pad(\hexdec($hex), 4, '0', \STR_PAD_LEFT) . ';';
+                $hex = substr($value, $i, 4);
+                $text .= '&#' . str_pad(hexdec($hex), 4, '0', \STR_PAD_LEFT) . ';';
             }
         } else {
             // Otherwise decode this as 2-byte hexadecimal
             for ($i = 0, $length = \strlen($value); $i < $length; $i += 2) {
-                $hex = \substr($value, $i, 2);
-                $text .= \chr(\hexdec($hex));
+                $hex = substr($value, $i, 2);
+                $text .= \chr(hexdec($hex));
             }
         }
-        $text = \html_entity_decode($text, \ENT_NOQUOTES, 'UTF-8');
+        $text = html_entity_decode($text, \ENT_NOQUOTES, 'UTF-8');
         return $text;
     }
 }

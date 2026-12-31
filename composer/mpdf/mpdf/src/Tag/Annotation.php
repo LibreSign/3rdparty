@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class Annotation extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
@@ -21,7 +20,7 @@ class Annotation extends Tag
             $objattr['border_bottom']['w'] = 0;
             $objattr['border_left']['w'] = 0;
             $objattr['border_right']['w'] = 0;
-            $objattr['CONTENT'] = \htmlspecialchars_decode($attr['CONTENT'], \ENT_QUOTES);
+            $objattr['CONTENT'] = htmlspecialchars_decode($attr['CONTENT'], \ENT_QUOTES);
             $objattr['type'] = 'annot';
             $objattr['POPUP'] = '';
         } else {
@@ -77,14 +76,14 @@ class Annotation extends Tag
             $objattr['COLOR'] = $this->colorConverter->convert('yellow', $this->mpdf->PDFAXwarnings);
         }
         if (isset($attr['POPUP']) && !empty($attr['POPUP'])) {
-            $pop = \preg_split('/\\s+/', \trim($attr['POPUP']));
-            if (\count($pop) > 1) {
+            $pop = preg_split('/\\s+/', trim($attr['POPUP']));
+            if (count($pop) > 1) {
                 $objattr['POPUP'] = $pop;
             } else {
                 $objattr['POPUP'] = \true;
             }
         }
-        $e = Mpdf::OBJECT_IDENTIFIER . "type=annot,objattr=" . \serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
+        $e = Mpdf::OBJECT_IDENTIFIER . "type=annot,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
         if ($this->mpdf->tableLevel) {
             $this->mpdf->cell[$this->mpdf->row][$this->mpdf->col]['textbuffer'][] = [$e];
         } else {

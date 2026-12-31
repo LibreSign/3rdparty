@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision;
  * @psalm-import-type SignedRevision from PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from PdfIncrementalRevisionReader
  * @phpstan-import-type SignedRevision from PdfIncrementalRevisionReader
- * @internal
  */
 final class PdfRevisionTrailerPolicy
 {
@@ -21,10 +20,10 @@ final class PdfRevisionTrailerPolicy
      * @param SignedRevision $signed
      * @param array<int,PdfObject> $objects
      */
-    public function matches(array $trailer, int $previousXref, array $signed, array $objects, ?string &$currentInfo) : bool
+    public function matches(array $trailer, int $previousXref, array $signed, array $objects, ?string &$currentInfo): bool
     {
         $size = $trailer['/Size'] ?? '';
-        if (!\ctype_digit($size) || (int) $size < $signed['size'] || $objects !== [] && \max(\array_keys($objects)) >= (int) $size || ($trailer['/Prev'] ?? null) !== (string) $previousXref || ($trailer['/Root'] ?? null) !== $signed['root'] || isset($trailer['/Encrypt']) || isset($trailer['/XRefStm'])) {
+        if (!ctype_digit($size) || (int) $size < $signed['size'] || $objects !== [] && max(array_keys($objects)) >= (int) $size || ($trailer['/Prev'] ?? null) !== (string) $previousXref || ($trailer['/Root'] ?? null) !== $signed['root'] || isset($trailer['/Encrypt']) || isset($trailer['/XRefStm'])) {
             return \false;
         }
         $info = $trailer['/Info'] ?? $currentInfo;
@@ -44,9 +43,9 @@ final class PdfRevisionTrailerPolicy
      *
      * @param array<int,PdfObject> $objects
      */
-    private function isSafeNewInfo(string $reference, array $objects, int $originalSize) : bool
+    private function isSafeNewInfo(string $reference, array $objects, int $originalSize): bool
     {
-        if (!\preg_match('/^(\\d+) (\\d+) R$/', $reference, $match)) {
+        if (!preg_match('/^(\d+) (\d+) R$/', $reference, $match)) {
             return \false;
         }
         $number = (int) $match[1];
@@ -55,7 +54,7 @@ final class PdfRevisionTrailerPolicy
             return \false;
         }
         foreach ($object['entries'] as $key => $value) {
-            if (!\in_array($key, ['/ModDate', '/Producer'], \true) || \preg_match('/^<[0-9a-f]*>$/', $value) !== 1) {
+            if (!in_array($key, ['/ModDate', '/Producer'], \true) || preg_match('/^<[0-9a-f]*>$/', $value) !== 1) {
                 return \false;
             }
         }

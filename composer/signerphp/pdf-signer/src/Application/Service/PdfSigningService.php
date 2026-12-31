@@ -9,13 +9,12 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\LocalSigningContext
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SigningCertificateDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SigningContextDto;
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Application\DTO\SignPdfRequestDto;
-/** @internal */
 final readonly class PdfSigningService
 {
     public function __construct(private CertificateValidatorInterface $certificateValidator, private PdfSigningEngineInterface $signingEngine)
     {
     }
-    public function sign(SignPdfRequestDto $request) : string
+    public function sign(SignPdfRequestDto $request): string
     {
         $verified = $this->certificateValidator->validate($request->certificate);
         $certificate = new SigningCertificateDto((string) ($verified->bundle['cert'] ?? ''), $this->certificateChain($verified->bundle['extracerts'] ?? []));
@@ -23,11 +22,11 @@ final readonly class PdfSigningService
         return $this->signingEngine->sign($context);
     }
     /** @return list<string> */
-    private function certificateChain(mixed $chain) : array
+    private function certificateChain(mixed $chain): array
     {
-        if (\is_string($chain)) {
+        if (is_string($chain)) {
             return [$chain];
         }
-        return \is_array($chain) ? \array_values(\array_filter($chain, 'is_string')) : [];
+        return is_array($chain) ? array_values(array_filter($chain, 'is_string')) : [];
     }
 }

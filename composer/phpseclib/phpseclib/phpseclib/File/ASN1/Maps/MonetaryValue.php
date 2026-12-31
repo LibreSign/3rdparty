@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * MonetaryValue
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class MonetaryValue
 {

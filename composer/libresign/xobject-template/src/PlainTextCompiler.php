@@ -13,9 +13,7 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Layout\LayoutStyleResolver;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Layout\TextBoxLayouter;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\StandardFontMetrics;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\TemplateDocumentBuilder;
-/** Compiles literal text without HTML parsing or template interpolation.
- * @internal
- */
+/** Compiles literal text without HTML parsing or template interpolation. */
 final readonly class PlainTextCompiler
 {
     private TextBoxLayouter $layouter;
@@ -25,15 +23,15 @@ final readonly class PlainTextCompiler
         $this->layouter = new TextBoxLayouter(new LayoutStyleResolver(), $metrics);
     }
     /** @param list<PlainTextBlock> $blocks */
-    public function compile(array $blocks, float $width, float $height) : CompileResult
+    public function compile(array $blocks, float $width, float $height): CompileResult
     {
-        if (!\is_finite($width) || !\is_finite($height) || $width <= 0.0 || $height <= 0.0) {
+        if (!is_finite($width) || !is_finite($height) || $width <= 0.0 || $height <= 0.0) {
             throw new InvalidArgumentException('Canvas dimensions must be finite and positive.');
         }
-        $start = \hrtime(\true);
+        $start = hrtime(\true);
         $lines = [];
         foreach ($blocks as $block) {
-            \array_push($lines, ...$this->layouter->layoutLiteral($block, $height));
+            array_push($lines, ...$this->layouter->layoutLiteral($block, $height));
         }
         return $this->documentBuilder->buildLayout(new LayoutResult($lines, []), $width, $height, $start, 0);
     }

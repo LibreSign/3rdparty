@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig\Runtime;
 
 use OCA\Libresign\Vendor\Twig\Extension\RuntimeExtensionInterface;
 use OCA\Libresign\Vendor\Twig\Sandbox\SandboxInterface;
-/** @internal */
 final class SandboxBridgeRuntime implements RuntimeExtensionInterface
 {
     public function __construct(private SandboxInterface $sandbox)
@@ -21,7 +20,7 @@ final class SandboxBridgeRuntime implements RuntimeExtensionInterface
     /**
      * @param array<string, mixed> $context
      */
-    public function render(string $name, array $context) : string
+    public function render(string $name, array $context): string
     {
         return $this->sandbox->render($name, $context);
     }

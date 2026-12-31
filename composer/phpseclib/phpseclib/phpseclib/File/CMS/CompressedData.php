@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\CMS;
  * @author  Jim Wigginton <terrafrost@php.net>
  * @implements \ArrayAccess<string, mixed>
  * @implements \Iterator<string, mixed>
- * @internal
  */
 class CompressedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
 {
@@ -42,25 +41,25 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
      */
     public function __construct(string $data)
     {
-        if (!\function_exists('zlib_encode')) {
+        if (!function_exists('zlib_encode')) {
             throw new BadConfigurationException('zlib_encode() is not available');
         }
         $this->decompressed = $data;
-        $compressed = \zlib_encode($data, \ZLIB_ENCODING_DEFLATE);
+        $compressed = zlib_encode($data, \ZLIB_ENCODING_DEFLATE);
         $this->compressed = (string) $compressed;
         $this->cms = ['contentType' => 'id-ct-compressedData', 'content' => ['version' => 'v0', 'compressionAlgorithm' => ['algorithm' => 'id-alg-zlibCompress'], 'encapContentInfo' => ['eContentType' => 'id-data', 'eContent' => $compressed]]];
     }
     // CMS::load() takes care of the PEM / DER encoding toggling
     // if you want to load an array or Constructed as a SignedData instance you'll
     // need to call CMS\SignedData::load()
-    public static function load(string|array|Constructed $encoded) : self
+    public static function load(string|array|Constructed $encoded): self
     {
         $r = new \ReflectionClass(self::class);
         $cms = $r->newInstanceWithoutConstructor();
-        $cms->cms = \is_string($encoded) ? self::loadString($encoded) : $encoded;
+        $cms->cms = is_string($encoded) ? self::loadString($encoded) : $encoded;
         return $cms;
     }
-    private static function loadString(string $encoded) : Constructed
+    private static function loadString(string $encoded): Constructed
     {
         $decoded = ASN1::decodeBER($encoded);
         $cms = ASN1::mapConstructed($decoded, Maps\ContentInfo::MAP);
@@ -75,53 +74,53 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         $cms['content']->key = 'content';
         return $cms;
     }
-    public function &offsetGet(mixed $offset) : mixed
+    public function &offsetGet(mixed $offset): mixed
     {
         $this->compile();
         return $this->cms[$offset];
     }
-    public function offsetExists(mixed $offset) : bool
+    public function offsetExists(mixed $offset): bool
     {
         return isset($this->cms[$offset]);
     }
-    public function offsetSet(mixed $offset, mixed $value) : void
+    public function offsetSet(mixed $offset, mixed $value): void
     {
         $this->cms[$offset] = $value;
     }
-    public function offsetUnset(mixed $offset) : void
+    public function offsetUnset(mixed $offset): void
     {
         unset($this->cms[$offset]);
     }
-    public function count() : int
+    public function count(): int
     {
-        return \is_array($this->cms) ? \count($this->cms) : $this->cms->count();
+        return is_array($this->cms) ? count($this->cms) : $this->cms->count();
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->compile();
         $this->cms->rewind();
     }
-    public function current() : mixed
+    public function current(): mixed
     {
         $this->compile();
         return $this->cms->current();
     }
-    public function key() : mixed
+    public function key(): mixed
     {
         $this->compile();
         return $this->cms->key();
     }
-    public function next() : void
+    public function next(): void
     {
         $this->compile();
         $this->cms->next();
     }
-    public function valid() : bool
+    public function valid(): bool
     {
         $this->compile();
         return $this->cms->valid();
     }
-    public function toString(array $options = []) : string
+    public function toString(array $options = []): string
     {
         if ($this->cms instanceof Constructed) {
             ASN1::encodeDER($this->cms['content'], Maps\CompressedData::MAP);
@@ -138,32 +137,32 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         if ($options['binary'] ?? CMS::$binary) {
             return $cms;
         }
-        return "-----BEGIN CMS-----\r\n" . \chunk_split(Strings::base64_encode($cms), 64) . '-----END CMS-----';
+        return "-----BEGIN CMS-----\r\n" . chunk_split(Strings::base64_encode($cms), 64) . '-----END CMS-----';
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->toString();
     }
-    public function compile() : void
+    public function compile(): void
     {
         if (!$this->cms instanceof Constructed || !$this->cms->hasEncoded()) {
             $temp = self::load($this->toString(['binary' => \true]));
             $this->cms = $temp->cms;
         }
     }
-    public function __debugInfo() : array
+    public function __debugInfo(): array
     {
         $this->compile();
         return $this->cms->__debugInfo();
     }
-    public function getContent() : string
+    public function getContent(): string
     {
         $compressed = (string) $this->cms['content']['encapContentInfo']['eContent'];
         if ($this->decompressed === null || $this->compressed !== $compressed) {
-            if (!\function_exists('zlib_decode')) {
+            if (!function_exists('zlib_decode')) {
                 throw new BadConfigurationException('zlib_decode() is not available');
             }
-            $result = \zlib_decode($compressed);
+            $result = zlib_decode($compressed);
             if ($result === \false) {
                 throw new UnsupportedValueException('zlib_decode() returned false');
             }
@@ -172,7 +171,7 @@ class CompressedData implements \ArrayAccess, \Countable, \Iterator, \Stringable
         }
         return $this->decompressed;
     }
-    public function toArray(bool $convertPrimitives = \false) : array
+    public function toArray(bool $convertPrimitives = \false): array
     {
         $this->compile();
         return $this->cms instanceof Constructed ? $this->cms->toArray($convertPrimitives) : $this->cms;

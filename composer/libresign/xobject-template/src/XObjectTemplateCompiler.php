@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\ColorParser;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\PdfEscaper;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\TemplateDocumentBuilder;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\StandardFontMetrics;
-/** @internal */
 final readonly class XObjectTemplateCompiler implements XObjectTemplateCompilerInterface
 {
     private SubsetHtmlParser $htmlParser;
@@ -35,11 +34,11 @@ final readonly class XObjectTemplateCompiler implements XObjectTemplateCompilerI
      *
      * @throws UnsupportedSubsetException If the HTML fragment contains an unsupported element.
      */
-    public function compile(CompileRequest $request) : CompileResult
+    public function compile(CompileRequest $request): CompileResult
     {
-        $start = \hrtime(\true);
+        $start = hrtime(\true);
         $nodes = $this->htmlParser->parse($this->contextInterpolator->interpolate($request->html, $request->context));
         $layout = $this->layoutEngine->layout($nodes, $request->width, $request->height);
-        return $this->documentBuilder->build($request, $layout, $start, \count($nodes));
+        return $this->documentBuilder->build($request, $layout, $start, count($nodes));
     }
 }

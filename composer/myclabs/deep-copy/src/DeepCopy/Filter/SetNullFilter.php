@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\DeepCopy\Filter;
 use OCA\Libresign\Vendor\DeepCopy\Reflection\ReflectionHelper;
 /**
  * @final
- * @internal
  */
 class SetNullFilter implements Filter
 {

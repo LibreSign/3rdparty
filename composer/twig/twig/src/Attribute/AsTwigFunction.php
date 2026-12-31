@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\Twig\TwigFunction;
  *     {{ foo('string', arg1) }}
  *
  * @see TwigFunction
- * @internal
  */
 #[\Attribute(\Attribute::TARGET_METHOD | \Attribute::IS_REPEATABLE)]
 final class AsTwigFunction

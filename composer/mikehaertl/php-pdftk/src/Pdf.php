@@ -14,7 +14,6 @@ use OCA\Libresign\Vendor\mikehaertl\tmp\File;
  *
  * @author Michael Härtl <haertl.mike@gmail.com>
  * @license http://www.opensource.org/licenses/MIT
- * @internal
  */
 class Pdf
 {
@@ -84,11 +83,11 @@ class Pdf
         if ($options !== array()) {
             $command->setOptions($options);
         }
-        if (\is_string($pdf) || $pdf instanceof Pdf) {
+        if (is_string($pdf) || $pdf instanceof Pdf) {
             $this->addFile($pdf);
-        } elseif (\is_array($pdf)) {
+        } elseif (is_array($pdf)) {
             foreach ($pdf as $handle => $file) {
-                if (\is_array($file)) {
+                if (is_array($file)) {
                     $this->addFile($file[0], $handle, $file[1]);
                 } else {
                     $this->addFile($file, $handle);
@@ -105,9 +104,9 @@ class Pdf
      * @param string|null $password the owner (or user) password if any
      * @return Pdf the pdf instance for method chaining
      */
-    public function addFile(string|Pdf $name, ?string $handle = null, ?string $password = null) : self
+    public function addFile(string|Pdf $name, ?string $handle = null, ?string $password = null): self
     {
-        if ($handle === null || \is_numeric($handle)) {
+        if ($handle === null || is_numeric($handle)) {
             $handle = $this->nextHandle();
         }
         if ($name instanceof Pdf) {
@@ -159,9 +158,9 @@ class Pdf
      * @param string $rotation the rotation to apply to the pages.
      * @return Pdf the pdf instance for method chaining
      */
-    public function cat(int|string|array|null $start = null, int|string|null $end = null, ?string $handle = null, ?string $qualifier = null, ?string $rotation = null) : self
+    public function cat(int|string|array|null $start = null, int|string|null $end = null, ?string $handle = null, ?string $qualifier = null, ?string $rotation = null): self
     {
-        $this->getCommand()->setOperation('cat')->addPageRange(\is_null($start) ? "" : $start, $end, $handle, $qualifier, $rotation);
+        $this->getCommand()->setOperation('cat')->addPageRange(is_null($start) ? "" : $start, $end, $handle, $qualifier, $rotation);
         return $this;
     }
     /**
@@ -192,7 +191,7 @@ class Pdf
      * for more details.
      * @return Pdf the pdf instance for method chaining
      */
-    public function shuffle(int|string|array $start, int|string|null $end = null, ?string $handle = null, ?string $qualifier = null, ?string $rotation = null) : self
+    public function shuffle(int|string|array $start, int|string|null $end = null, ?string $handle = null, ?string $qualifier = null, ?string $rotation = null): self
     {
         $this->getCommand()->setOperation('shuffle')->addPageRange($start, $end, $handle, $qualifier, $rotation);
         return $this;
@@ -204,7 +203,7 @@ class Pdf
      * null for default 'pg_%04d.pdf'
      * @return bool whether the burst operation was successful
      */
-    public function burst(?string $filepattern = null) : bool
+    public function burst(?string $filepattern = null): bool
     {
         $this->constrainSingleFile();
         $this->getCommand()->setOperation('burst');
@@ -220,7 +219,7 @@ class Pdf
      *
      * @return self whether the operation was successful
      */
-    public function attachFiles(array $files, ?string $toPage = null) : self
+    public function attachFiles(array $files, ?string $toPage = null): self
     {
         $this->constrainSingleFile();
         if ($toPage !== null) {
@@ -236,7 +235,7 @@ class Pdf
      * @param string|null $dir the output directory
      * @return bool whether the operation was successful
      */
-    public function unpackFiles(?string $dir = null) : bool
+    public function unpackFiles(?string $dir = null): bool
     {
         $this->constrainSingleFile();
         $this->getCommand()->setOperation('unpack_files');
@@ -249,7 +248,7 @@ class Pdf
      * @param string $name name of the FDF file
      * @return bool whether the pdf is generated successful
      */
-    public function generateFdfFile(string $name) : bool
+    public function generateFdfFile(string $name): bool
     {
         $this->constrainSingleFile();
         $this->getCommand()->setOperation('generate_fdf');
@@ -269,11 +268,11 @@ class Pdf
      * give best results so you should not have to change the default.
      * @return Pdf the pdf instance for method chaining
      */
-    public function fillForm(string|array $data, string $encoding = 'UTF-8', bool $dropXfa = \true, string $format = 'xfdf') : self
+    public function fillForm(string|array $data, string $encoding = 'UTF-8', bool $dropXfa = \true, string $format = 'xfdf'): self
     {
         $this->constrainSingleFile();
-        if (\is_array($data)) {
-            $className = '\\mikehaertl\\pdftk\\' . ($format === 'xfdf' ? 'XfdfFile' : 'FdfFile');
+        if (is_array($data)) {
+            $className = '\mikehaertl\pdftk\\' . ($format === 'xfdf' ? 'XfdfFile' : 'FdfFile');
             $data = new $className($data, null, null, $this->tempDir, $encoding);
         }
         $this->getCommand()->setOperation('fill_form')->setOperationArgument($data, \true);
@@ -290,10 +289,10 @@ class Pdf
      * @param string the encoding of the data. Default is 'UTF-8'.
      * @return Pdf the pdf instance for method chaining
      */
-    public function updateInfo(string|array|InfoFields|InfoFile $data, string $encoding = 'UTF-8') : self
+    public function updateInfo(string|array|InfoFields|InfoFile $data, string $encoding = 'UTF-8'): self
     {
         $this->constrainSingleFile();
-        if (\is_array($data) || $data instanceof InfoFields) {
+        if (is_array($data) || $data instanceof InfoFields) {
             $data = new InfoFile($data, null, null, $this->tempDir, $encoding);
         }
         $this->getCommand()->setOperation($encoding == 'UTF-8' ? 'update_info_utf8' : 'update_info')->setOperationArgument($data, \true);
@@ -309,7 +308,7 @@ class Pdf
      * is used.
      * @return Pdf the pdf instance for method chaining
      */
-    public function background(string $file) : self
+    public function background(string $file): self
     {
         $this->constrainSingleFile();
         $this->getCommand()->setOperation('background')->setOperationArgument($file, \true);
@@ -325,7 +324,7 @@ class Pdf
      * @param string $file name of the background PDF file.
      * @return Pdf the pdf instance for method chaining
      */
-    public function multiBackground(string $file) : self
+    public function multiBackground(string $file): self
     {
         $this->getCommand()->setOperation('multibackground')->setOperationArgument($file, \true);
         return $this;
@@ -339,7 +338,7 @@ class Pdf
      * first page is used.
      * @return Pdf the pdf instance for method chaining
      */
-    public function stamp(string $file) : self
+    public function stamp(string $file): self
     {
         $this->constrainSingleFile();
         $this->getCommand()->setOperation('stamp')->setOperationArgument($file, \true);
@@ -355,7 +354,7 @@ class Pdf
      * @param string $file name of the PDF file to add as overlay
      * @return Pdf the pdf instance for method chaining
      */
-    public function multiStamp(string $file) : self
+    public function multiStamp(string $file): self
     {
         $this->getCommand()->setOperation('multistamp')->setOperationArgument($file, \true);
         return $this;
@@ -365,7 +364,7 @@ class Pdf
      * true.
      * @return InfoFields|bool meta data about the PDF or false on failure
      */
-    public function getData(bool $utf8 = \true) : InfoFields|bool
+    public function getData(bool $utf8 = \true): InfoFields|bool
     {
         $property = $utf8 ? '_data_utf8' : '_data';
         if ($this->{$property} === null) {
@@ -375,7 +374,7 @@ class Pdf
                 $this->_error = $command->getError();
                 return \false;
             } else {
-                $this->{$property} = new InfoFields(\trim($command->getOutput()));
+                $this->{$property} = new InfoFields(trim($command->getOutput()));
             }
         }
         return $this->{$property};
@@ -386,7 +385,7 @@ class Pdf
      * @return DataFields|bool data about the PDF form fields or false on
      * failure
      */
-    public function getDataFields(bool $utf8 = \true) : DataFields|bool
+    public function getDataFields(bool $utf8 = \true): DataFields|bool
     {
         $property = $utf8 ? '_dataFields_utf8' : '_dataFields';
         if ($this->{$property} === null) {
@@ -396,7 +395,7 @@ class Pdf
                 $this->_error = $command->getError();
                 return \false;
             } else {
-                $this->{$property} = new DataFields(\trim($command->getOutput()));
+                $this->{$property} = new DataFields(trim($command->getOutput()));
             }
         }
         return $this->{$property};
@@ -411,7 +410,7 @@ class Pdf
      * ModifyAnnotations, FillIn, AllFeatures.
      * @return Pdf the pdf instance for method chaining
      */
-    public function allow($permissions = null) : self
+    public function allow($permissions = null): self
     {
         $this->getCommand()->addOption('allow', $permissions, \false);
         return $this;
@@ -421,7 +420,7 @@ class Pdf
      *
      * @return Pdf the pdf instance for method chaining
      */
-    public function flatten() : self
+    public function flatten(): self
     {
         $this->getCommand()->addOption('flatten');
         return $this;
@@ -433,7 +432,7 @@ class Pdf
      * compression
      * @return Pdf the pdf instance for method chaining
      */
-    public function compress($compress = \true) : self
+    public function compress($compress = \true): self
     {
         $this->getCommand()->addOption($compress ? 'compress' : 'uncompress');
         return $this;
@@ -445,7 +444,7 @@ class Pdf
      * @param string $id, either 'first' (default) or 'last'
      * @return Pdf the pdf instance for method chaining
      */
-    public function keepId($id = 'first') : self
+    public function keepId($id = 'first'): self
     {
         $this->getCommand()->addOption($id === 'first' ? 'keep_first_id' : 'keep_final_id');
         return $this;
@@ -460,7 +459,7 @@ class Pdf
      *
      * @return Pdf the pdf instance for method chaining
      */
-    public function needAppearances() : self
+    public function needAppearances(): self
     {
         $this->getCommand()->addOption('need_appearances');
         return $this;
@@ -475,7 +474,7 @@ class Pdf
      *
      * @return Pdf the pdf instance for method chaining
      */
-    public function dropXfa() : self
+    public function dropXfa(): self
     {
         $this->getCommand()->addOption('drop_xfa');
         return $this;
@@ -490,7 +489,7 @@ class Pdf
      *
      * @return Pdf the pdf instance for method chaining
      */
-    public function dropXmp() : self
+    public function dropXmp(): self
     {
         $this->getCommand()->addOption('drop_xmp');
         return $this;
@@ -499,7 +498,7 @@ class Pdf
      * @param string $password the owner password to set on the output PDF
      * @return Pdf the pdf instance for method chaining
      */
-    public function setPassword(string $password) : self
+    public function setPassword(string $password): self
     {
         $this->getCommand()->addOption('owner_pw', $password, \true);
         return $this;
@@ -508,7 +507,7 @@ class Pdf
      * @param string $password the user password to set on the output PDF
      * @return Pdf the pdf instance for method chaining
      */
-    public function setUserPassword(string $password) : self
+    public function setUserPassword(string $password): self
     {
         $this->getCommand()->addOption('user_pw', $password, \true);
         return $this;
@@ -532,7 +531,7 @@ class Pdf
      * @param string $fontName the path to the font or the name of a font family.
      * @return Pdf the pdf instance for method chaining
      */
-    public function replacementFont(string $path) : self
+    public function replacementFont(string $path): self
     {
         $this->getCommand()->addOption('replacement_font', $path);
         return $this;
@@ -543,13 +542,13 @@ class Pdf
      * @param string $name of output file
      * @return bool whether the PDF could be processed and saved
      */
-    public function saveAs(string $name) : bool
+    public function saveAs(string $name): bool
     {
         if (!$this->getCommand()->getExecuted() && !$this->execute()) {
             return \false;
         }
         $tmpFile = (string) $this->getTmpFile();
-        if (!\copy($tmpFile, $name)) {
+        if (!copy($tmpFile, $name)) {
             $this->_error = "Could not copy PDF from tmp location '{$tmpFile}' to '{$name}'";
             return \false;
         }
@@ -571,7 +570,7 @@ class Pdf
      * automatically created headers, `false` can also be used as header value.
      * @return bool whether PDF was created successfully
      */
-    public function send(?string $filename = null, bool $inline = \false, array $headers = array()) : bool
+    public function send(?string $filename = null, bool $inline = \false, array $headers = array()): bool
     {
         if (!$this->getCommand()->getExecuted() && !$this->execute()) {
             return \false;
@@ -585,17 +584,17 @@ class Pdf
      * @return string|bool the PDF content as a string or `false` if the PDF
      * wasn't created successfully.
      */
-    public function toString() : string|bool
+    public function toString(): string|bool
     {
         if (!$this->getCommand()->getExecuted() && !$this->execute()) {
             return \false;
         }
-        return \file_get_contents($this->getTmpFile()->getFileName());
+        return file_get_contents($this->getTmpFile()->getFileName());
     }
     /**
      * @return Command the command instance that executes pdftk
      */
-    public function getCommand() : Command
+    public function getCommand(): Command
     {
         if ($this->_command === null) {
             $this->_command = new Command();
@@ -605,7 +604,7 @@ class Pdf
     /**
      * @return File the temporary output file instance
      */
-    public function getTmpFile() : File
+    public function getTmpFile(): File
     {
         if ($this->_tmpFile === null) {
             $this->_tmpFile = new File('', '.pdf', self::TMP_PREFIX, $this->tempDir);
@@ -615,7 +614,7 @@ class Pdf
     /**
      * @return string the error message or an empty string if none
      */
-    public function getError() : string
+    public function getError(): string
     {
         return $this->_error;
     }
@@ -626,7 +625,7 @@ class Pdf
      *
      * @return bool whether the command was executed successfully
      */
-    public function execute() : bool
+    public function execute(): bool
     {
         $command = $this->getCommand();
         if ($command->getExecuted()) {
@@ -639,7 +638,7 @@ class Pdf
         }
         if (!$command->execute($filename)) {
             $this->_error = $command->getError();
-            if ($filename && !(\file_exists($filename) && \filesize($filename) !== 0 && $this->ignoreWarnings)) {
+            if ($filename && !(file_exists($filename) && filesize($filename) !== 0 && $this->ignoreWarnings)) {
                 return \false;
             }
         }
@@ -648,7 +647,7 @@ class Pdf
     /**
      * Make sure, that only one file is present
      */
-    protected function constrainSingleFile() : void
+    protected function constrainSingleFile(): void
     {
         if ($this->getCommand()->getFileCount() > 1) {
             throw new \Exception('This operation can only process single files');
@@ -657,13 +656,13 @@ class Pdf
     /**
      * @return string the next handle in the series A, B, C, ... Z, AA, AB...
      */
-    protected function nextHandle() : string
+    protected function nextHandle(): string
     {
         // N.B. Multi-character handles are only available in pdftk 1.45+
         $i = $this->_handle++;
         $char = 'A';
         while ($i-- > 0) {
-            if (\function_exists('OCA\\Libresign\\Vendor\\str_increment')) {
+            if (function_exists('str_increment')) {
                 $char = str_increment($char);
             } else {
                 $char++;

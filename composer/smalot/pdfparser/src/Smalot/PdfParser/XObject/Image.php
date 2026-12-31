@@ -35,11 +35,10 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Page;
 use OCA\Libresign\Vendor\Smalot\PdfParser\PDFObject;
 /**
  * Class Image
- * @internal
  */
 class Image extends PDFObject
 {
-    public function getText(?Page $page = null) : string
+    public function getText(?Page $page = null): string
     {
         return '';
     }

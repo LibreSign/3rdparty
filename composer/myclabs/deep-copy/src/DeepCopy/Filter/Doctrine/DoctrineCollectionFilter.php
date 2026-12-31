@@ -6,7 +6,6 @@ use OCA\Libresign\Vendor\DeepCopy\Filter\Filter;
 use OCA\Libresign\Vendor\DeepCopy\Reflection\ReflectionHelper;
 /**
  * @final
- * @internal
  */
 class DoctrineCollectionFilter implements Filter
 {
@@ -22,7 +21,7 @@ class DoctrineCollectionFilter implements Filter
             $reflectionProperty->setAccessible(\true);
         }
         $oldCollection = $reflectionProperty->getValue($object);
-        $newCollection = $oldCollection->map(function ($item) use($objectCopier) {
+        $newCollection = $oldCollection->map(function ($item) use ($objectCopier) {
             return $objectCopier($item);
         });
         $reflectionProperty->setValue($object, $newCollection);

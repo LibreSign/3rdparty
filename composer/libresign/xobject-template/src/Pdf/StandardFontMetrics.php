@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 
-/** @internal */
 final readonly class StandardFontMetrics
 {
     private const DEFAULT_WIDTH = 600.0;
@@ -15,7 +14,7 @@ final readonly class StandardFontMetrics
     public function __construct(private array $unicodeFonts = [], private ComplexTextShaperInterface $complexShaper = new HarfBuzzComplexTextShaper())
     {
     }
-    public function measureString(string $fontAlias, float $fontSize, string $text) : float
+    public function measureString(string $fontAlias, float $fontSize, string $text): float
     {
         if ($text === '') {
             return 0.0;
@@ -23,10 +22,10 @@ final readonly class StandardFontMetrics
         if ($fontSize === 0.0) {
             return 0.0;
         }
-        if (\max($fontSize, 0.0) !== $fontSize) {
+        if (max($fontSize, 0.0) !== $fontSize) {
             return 0.0;
         }
-        if (\preg_match('/[^\\x00-\\x7f]/', $text) && $this->unicodeFonts !== []) {
+        if (preg_match('/[^\x00-\x7f]/', $text) && $this->unicodeFonts !== []) {
             return $this->measureUnicode($fontSize, $text);
         }
         $width = 0.0;
@@ -35,28 +34,28 @@ final readonly class StandardFontMetrics
         }
         return $width / 1000.0 * $fontSize;
     }
-    private function measureUnicode(float $fontSize, string $text) : float
+    private function measureUnicode(float $fontSize, string $text): float
     {
         $plan = (new UnicodeTextPlanner($this->complexShaper))->plan($text, $this->unicodeFonts);
         if ($plan === null) {
             return 0.0;
         }
-        return \array_sum(\array_column($plan['glyphs'], 'advance')) * $fontSize / 1000;
+        return array_sum(array_column($plan['glyphs'], 'advance')) * $fontSize / 1000;
     }
-    private function resolveCharacterWidth(string $fontAlias, string $character) : float
+    private function resolveCharacterWidth(string $fontAlias, string $character): float
     {
-        if (\in_array($fontAlias, ['F5', 'F6'], \true)) {
+        if (in_array($fontAlias, ['F5', 'F6'], \true)) {
             return self::DEFAULT_WIDTH;
         }
-        $widths = \in_array($fontAlias, ['F3', 'F4'], \true) ? self::TIMES_WIDTHS : self::HELVETICA_WIDTHS;
+        $widths = in_array($fontAlias, ['F3', 'F4'], \true) ? self::TIMES_WIDTHS : self::HELVETICA_WIDTHS;
         return $widths[$character] ?? self::DEFAULT_WIDTH;
     }
     /**
      * @return list<string>
      */
-    private function splitCharacters(string $text) : array
+    private function splitCharacters(string $text): array
     {
-        $characters = \preg_split('//u', $text, -1, \PREG_SPLIT_NO_EMPTY);
+        $characters = preg_split('//u', $text, -1, \PREG_SPLIT_NO_EMPTY);
         return $characters === \false ? [] : $characters;
     }
 }

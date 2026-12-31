@@ -37,7 +37,7 @@ final readonly class UnicodeTextResources
         $selected = [];
         $bindings = [];
         foreach ($lines as $index => $line) {
-            if (\preg_match('/[^\\x00-\\x7f]/', $line->text) !== 1) {
+            if (preg_match('/[^\x00-\x7f]/', $line->text) !== 1) {
                 continue;
             }
             $plan = $planner->plan($line->text, $fonts);
@@ -64,21 +64,21 @@ final readonly class UnicodeTextResources
      * @param-out list<array{glyph: int, unicode: list<int>, glyphId?: int}> $mappings
      * @param Glyph $glyph
      */
-    private function bindGlyph(array &$mappings, array $glyph) : int
+    private function bindGlyph(array &$mappings, array $glyph): int
     {
         $mapping = ['glyph' => $glyph['glyph'], 'unicode' => $glyph['unicode']];
         if (isset($glyph['glyphId'])) {
             $mapping['glyphId'] = $glyph['glyphId'];
         }
-        $index = \array_search($mapping, $mappings, \true);
+        $index = array_search($mapping, $mappings, \true);
         if ($index === \false) {
             $mappings[] = $mapping;
-            $index = \count($mappings) - 1;
+            $index = count($mappings) - 1;
         }
         return $index + 1;
     }
     /** @return array<string, array<string, mixed>> */
-    public function fonts() : array
+    public function fonts(): array
     {
         $resources = [];
         foreach ($this->selected as $alias => $record) {
@@ -86,22 +86,22 @@ final readonly class UnicodeTextResources
         }
         return $resources;
     }
-    public function aliasFor(int $lineIndex, string $original) : string
+    public function aliasFor(int $lineIndex, string $original): string
     {
         return $this->lineBindings[$lineIndex]['alias'] ?? $original;
     }
-    public function textOperator(int $lineIndex, string $text, PdfEscaper $escaper) : string
+    public function textOperator(int $lineIndex, string $text, PdfEscaper $escaper): string
     {
         $binding = $this->lineBindings[$lineIndex] ?? null;
         if ($binding === null) {
-            return \sprintf('(%s) Tj', $escaper->escapeLiteralString($text));
+            return sprintf('(%s) Tj', $escaper->escapeLiteralString($text));
         }
         if ($binding['complex']) {
             return $this->complexTextOperator($binding);
         }
         $hex = '';
         foreach ($binding['cids'] as $cid) {
-            $hex .= \sprintf('%04X', $cid);
+            $hex .= sprintf('%04X', $cid);
         }
         return '<' . $hex . '> Tj';
     }
@@ -109,7 +109,7 @@ final readonly class UnicodeTextResources
      * @param array{alias: string, cids: list<int>, aliases: list<string>, complex: bool,
      * positions: list<Glyph>, x: float, y: float, fontSize: float, text: string} $binding
      */
-    private function complexTextOperator(array $binding) : string
+    private function complexTextOperator(array $binding): string
     {
         $codec = new UnicodeScalarCodec();
         $unicodeHex = 'FEFF';
@@ -127,16 +127,16 @@ final readonly class UnicodeTextResources
         }
         // PDF text operators may be emitted in logical order, regardless of
         // absolute glyph placement, so text extraction retains original order.
-        \usort($positions, static fn(array $first, array $second): int => $first['logical'] <=> $second['logical'] ?: $first['visual'] <=> $second['visual']);
+        usort($positions, static fn(array $first, array $second): int => $first['logical'] <=> $second['logical'] ?: $first['visual'] <=> $second['visual']);
         $currentAlias = $binding['alias'];
         foreach ($positions as $position) {
             if ($position['alias'] !== $currentAlias) {
-                $commands[] = \sprintf('/%s %F Tf', $position['alias'], $binding['fontSize']);
+                $commands[] = sprintf('/%s %F Tf', $position['alias'], $binding['fontSize']);
                 $currentAlias = $position['alias'];
             }
-            $commands[] = \sprintf('1 0 0 1 %F %F Tm <%04X> Tj', $position['x'], $position['y'], $position['cid']);
+            $commands[] = sprintf('1 0 0 1 %F %F Tm <%04X> Tj', $position['x'], $position['y'], $position['cid']);
         }
         $commands[] = 'EMC';
-        return \implode("\n", $commands);
+        return implode("\n", $commands);
     }
 }

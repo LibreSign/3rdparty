@@ -53,7 +53,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
  * Pure-PHP implementation of AES.
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class AES extends Rijndael
 {
@@ -64,7 +63,7 @@ class AES extends Rijndael
      *
      * @see \phpseclib4\Crypt\Rijndael::setBlockLength()
      */
-    public function setBlockLength(int $length) : void
+    public function setBlockLength(int $length): void
     {
         throw new BadMethodCallException('The block length cannot be set for AES.');
     }
@@ -75,7 +74,7 @@ class AES extends Rijndael
      *
      * @see \phpseclib4\Crypt\Rijndael:setKeyLength()
      */
-    public function setKeyLength(int $length) : void
+    public function setKeyLength(int $length): void
     {
         switch ($length) {
             case 128:
@@ -95,15 +94,18 @@ class AES extends Rijndael
      * @see \phpseclib4\Crypt\Rijndael:setKey()
      * @see setKeyLength()
      */
-    public function setKey(#[\SensitiveParameter] string $key) : void
+    public function setKey(
+        #[\SensitiveParameter]
+        string $key
+    ): void
     {
-        switch (\strlen($key)) {
+        switch (strlen($key)) {
             case 16:
             case 24:
             case 32:
                 break;
             default:
-                throw new LengthException('Key of size ' . \strlen($key) . ' not supported by this algorithm. Only keys of sizes 16, 24 or 32 supported');
+                throw new LengthException('Key of size ' . strlen($key) . ' not supported by this algorithm. Only keys of sizes 16, 24 or 32 supported');
         }
         parent::setKey($key);
     }

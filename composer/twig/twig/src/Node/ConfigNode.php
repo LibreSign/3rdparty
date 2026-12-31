@@ -17,7 +17,6 @@ use OCA\Libresign\Vendor\Twig\Attribute\YieldReady;
  * Such nodes must be at the root level of the body of a template.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 #[YieldReady]
 class ConfigNode extends Node

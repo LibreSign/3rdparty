@@ -35,7 +35,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
  * Curves over y^2 = x^3 + b
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class KoblitzPrime extends Prime
 {
@@ -62,7 +61,7 @@ class KoblitzPrime extends Prime
      *
      * @return PrimeInteger[]
      */
-    public function multiplyAddPoints(array $points, array $scalars) : array
+    public function multiplyAddPoints(array $points, array $scalars): array
     {
         static $one, $two;
         if (!isset($two)) {
@@ -90,7 +89,7 @@ class KoblitzPrime extends Prime
             $this->basis = static::extendedGCD($lambda->toBigInteger(), $this->order);
         }
         $npoints = $nscalars = [];
-        for ($i = 0; $i < \count($points); $i++) {
+        for ($i = 0; $i < count($points); $i++) {
             $p = $points[$i];
             $k = $scalars[$i]->toBigInteger();
             // begin split
@@ -114,7 +113,7 @@ class KoblitzPrime extends Prime
             // end split
             $beta = [$p[0]->multiply($this->beta), $p[1], clone $this->one];
             if (isset($p['naf'])) {
-                $beta['naf'] = \array_map(fn(array $p): array => [$p[0]->multiply($this->beta), $p[1], clone $this->one], $p['naf']);
+                $beta['naf'] = array_map(fn(array $p): array => [$p[0]->multiply($this->beta), $p[1], clone $this->one], $p['naf']);
                 $beta['nafwidth'] = $p['nafwidth'];
             }
             if ($k1->isNegative()) {
@@ -139,7 +138,7 @@ class KoblitzPrime extends Prime
      *
      * @return PrimeInteger[]
      */
-    protected function doublePointHelper(array $p) : array
+    protected function doublePointHelper(array $p): array
     {
         $numerator = $this->three->multiply($p[0])->multiply($p[0]);
         $denominator = $this->two->multiply($p[1]);
@@ -152,7 +151,7 @@ class KoblitzPrime extends Prime
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianDoublePoint(array $p) : array
+    protected function jacobianDoublePoint(array $p): array
     {
         [$x1, $y1, $z1] = $p;
         $a = $x1->multiply($x1);
@@ -174,7 +173,7 @@ class KoblitzPrime extends Prime
      *
      * @return PrimeInteger[]
      */
-    protected function jacobianDoublePointMixed(array $p) : array
+    protected function jacobianDoublePointMixed(array $p): array
     {
         [$x1, $y1] = $p;
         $xx = $x1->multiply($x1);
@@ -193,7 +192,7 @@ class KoblitzPrime extends Prime
     /**
      * Tests whether or not the x / y values satisfy the equation
      */
-    public function verifyPoint(array $p) : bool
+    public function verifyPoint(array $p): bool
     {
         [$x, $y] = $p;
         $lhs = $y->multiply($y);
@@ -210,7 +209,7 @@ class KoblitzPrime extends Prime
      *     array{a: BigInteger, b: BigInteger}
      * }
      */
-    protected static function extendedGCD(BigInteger $u, BigInteger $v) : array
+    protected static function extendedGCD(BigInteger $u, BigInteger $v): array
     {
         $one = new BigInteger(1);
         $zero = new BigInteger();

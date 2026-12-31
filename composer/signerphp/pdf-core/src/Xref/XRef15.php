@@ -7,36 +7,35 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfDocument;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Xref\Service\XRef15Parser;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  **/
 class XRef15
 {
     private PdfDocument $pdfDocument;
     private int $xrefPosition;
     private ?XRef15Parser $parser = null;
-    public static function new() : static
+    public static function new(): static
     {
         return new static();
     }
-    public function withPdfDocument(PdfDocument $pdfDocument) : self
+    public function withPdfDocument(PdfDocument $pdfDocument): self
     {
         $this->pdfDocument = $pdfDocument;
         return $this;
     }
-    public function withXrefPosition(?int $xrefPos) : self
+    public function withXrefPosition(?int $xrefPos): self
     {
         $this->xrefPosition = $xrefPos;
         return $this;
     }
-    public function parse() : XrefParseResult
+    public function parse(): XrefParseResult
     {
         return $this->parser()->parse($this->pdfDocument, $this->xrefPosition);
     }
-    public function toLegacyTuple() : array
+    public function toLegacyTuple(): array
     {
         return $this->parse()->toLegacyTuple();
     }
-    private function parser() : XRef15Parser
+    private function parser(): XRef15Parser
     {
         $this->parser ??= new XRef15Parser();
         return $this->parser;

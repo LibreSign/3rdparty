@@ -16,21 +16,20 @@ use OCA\Libresign\Vendor\Pagerfanta\View\Template\SequentialTemplateInterface;
  * View which renders previous and next links for any pager, independent of its pagination strategy.
  *
  * The previous link is omitted for cursor pagers which do not support backward navigation.
- * @internal
  */
 final class SequentialView implements PagerViewInterface
 {
     public function __construct(private readonly SequentialTemplateInterface $template, private readonly string $name = 'sequential')
     {
     }
-    public function getName() : string
+    public function getName(): string
     {
         return $this->name;
     }
     /**
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager
      */
-    public function supports(PagerfantaInterface|PagerInterface $pager) : bool
+    public function supports(PagerfantaInterface|PagerInterface $pager): bool
     {
         return \true;
     }
@@ -39,7 +38,7 @@ final class SequentialView implements PagerViewInterface
      * @param PositionRouteGeneratorInterface|RouteGeneratorInterface|callable(int): string $routeGenerator
      * @param array<string, mixed>                                                          $options
      */
-    public function render(PagerfantaInterface|PagerInterface $pager, callable $routeGenerator, array $options = []) : string
+    public function render(PagerfantaInterface|PagerInterface $pager, callable $routeGenerator, array $options = []): string
     {
         if (!$routeGenerator instanceof PositionRouteGeneratorInterface) {
             trigger_deprecation('pagerfanta/core', '4.10', 'Passing a page number based route generator to "%s::render()" is deprecated, pass an instance of "%s" instead.', self::class, PositionRouteGeneratorInterface::class);
@@ -48,12 +47,12 @@ final class SequentialView implements PagerViewInterface
         $template = clone $this->template;
         $template->setPositionRouteGenerator(PageRouteGeneratorWrapper::wrap($routeGenerator));
         $template->setOptions($options);
-        return \str_replace('%pages%', $this->previous($template, $pager) . $this->next($template, $pager), $template->container());
+        return str_replace('%pages%', $this->previous($template, $pager) . $this->next($template, $pager), $template->container());
     }
     /**
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager
      */
-    private function previous(SequentialTemplateInterface $template, PagerfantaInterface|PagerInterface $pager) : string
+    private function previous(SequentialTemplateInterface $template, PagerfantaInterface|PagerInterface $pager): string
     {
         if ($pager instanceof CursorPagerInterface && !$pager->supportsBackwardNavigation()) {
             return '';
@@ -68,7 +67,7 @@ final class SequentialView implements PagerViewInterface
     /**
      * @param PagerfantaInterface<mixed>|PagerInterface<mixed, Position> $pager
      */
-    private function next(SequentialTemplateInterface $template, PagerfantaInterface|PagerInterface $pager) : string
+    private function next(SequentialTemplateInterface $template, PagerfantaInterface|PagerInterface $pager): string
     {
         if (!$pager->hasNextPage()) {
             return $template->nextDisabled();

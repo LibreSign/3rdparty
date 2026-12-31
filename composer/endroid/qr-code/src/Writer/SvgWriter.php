@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\Endroid\QrCode\Matrix\MatrixInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\QrCodeInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result\ResultInterface;
 use OCA\Libresign\Vendor\Endroid\QrCode\Writer\Result\SvgResult;
-/** @internal */
 final readonly class SvgWriter implements WriterInterface
 {
     public const DECIMAL_PRECISION = 2;
@@ -20,7 +19,7 @@ final readonly class SvgWriter implements WriterInterface
     public const WRITER_OPTION_EXCLUDE_XML_DECLARATION = 'exclude_xml_declaration';
     public const WRITER_OPTION_EXCLUDE_SVG_WIDTH_AND_HEIGHT = 'exclude_svg_width_and_height';
     public const WRITER_OPTION_FORCE_XLINK_HREF = 'force_xlink_href';
-    public function write(QrCodeInterface $qrCode, ?LogoInterface $logo = null, ?LabelInterface $label = null, array $options = []) : ResultInterface
+    public function write(QrCodeInterface $qrCode, ?LogoInterface $logo = null, ?LabelInterface $label = null, array $options = []): ResultInterface
     {
         if (!isset($options[self::WRITER_OPTION_COMPACT])) {
             $options[self::WRITER_OPTION_COMPACT] = \true;
@@ -46,22 +45,22 @@ final readonly class SvgWriter implements WriterInterface
         $background = $xml->addChild('rect');
         $background->addAttribute('x', '0');
         $background->addAttribute('y', '0');
-        $background->addAttribute('width', \strval($matrix->getOuterSize()));
-        $background->addAttribute('height', \strval($matrix->getOuterSize()));
-        $background->addAttribute('fill', '#' . \sprintf('%02x%02x%02x', $qrCode->getBackgroundColor()->getRed(), $qrCode->getBackgroundColor()->getGreen(), $qrCode->getBackgroundColor()->getBlue()));
-        $background->addAttribute('fill-opacity', \strval($qrCode->getBackgroundColor()->getOpacity()));
+        $background->addAttribute('width', strval($matrix->getOuterSize()));
+        $background->addAttribute('height', strval($matrix->getOuterSize()));
+        $background->addAttribute('fill', '#' . sprintf('%02x%02x%02x', $qrCode->getBackgroundColor()->getRed(), $qrCode->getBackgroundColor()->getGreen(), $qrCode->getBackgroundColor()->getBlue()));
+        $background->addAttribute('fill-opacity', strval($qrCode->getBackgroundColor()->getOpacity()));
         if ($options[self::WRITER_OPTION_COMPACT]) {
             $this->writePath($xml, $qrCode, $matrix);
         } else {
             $this->writeBlockDefinitions($xml, $qrCode, $matrix, $options);
         }
-        $result = new SvgResult($matrix, $xml, \boolval($options[self::WRITER_OPTION_EXCLUDE_XML_DECLARATION]));
+        $result = new SvgResult($matrix, $xml, boolval($options[self::WRITER_OPTION_EXCLUDE_XML_DECLARATION]));
         if ($logo instanceof LogoInterface) {
             $this->addLogo($logo, $result, $options);
         }
         return $result;
     }
-    private function writePath(\SimpleXMLElement $xml, QrCodeInterface $qrCode, MatrixInterface $matrix) : void
+    private function writePath(\SimpleXMLElement $xml, QrCodeInterface $qrCode, MatrixInterface $matrix): void
     {
         $path = '';
         for ($rowIndex = 0; $rowIndex < $matrix->getBlockCount(); ++$rowIndex) {
@@ -86,20 +85,20 @@ final readonly class SvgWriter implements WriterInterface
             }
         }
         $pathDefinition = $xml->addChild('path');
-        $pathDefinition->addAttribute('fill', '#' . \sprintf('%02x%02x%02x', $qrCode->getForegroundColor()->getRed(), $qrCode->getForegroundColor()->getGreen(), $qrCode->getForegroundColor()->getBlue()));
-        $pathDefinition->addAttribute('fill-opacity', \strval($qrCode->getForegroundColor()->getOpacity()));
+        $pathDefinition->addAttribute('fill', '#' . sprintf('%02x%02x%02x', $qrCode->getForegroundColor()->getRed(), $qrCode->getForegroundColor()->getGreen(), $qrCode->getForegroundColor()->getBlue()));
+        $pathDefinition->addAttribute('fill-opacity', strval($qrCode->getForegroundColor()->getOpacity()));
         $pathDefinition->addAttribute('d', $path);
     }
     /** @param array<string, mixed> $options */
-    private function writeBlockDefinitions(\SimpleXMLElement $xml, QrCodeInterface $qrCode, MatrixInterface $matrix, array $options) : void
+    private function writeBlockDefinitions(\SimpleXMLElement $xml, QrCodeInterface $qrCode, MatrixInterface $matrix, array $options): void
     {
         $xml->addChild('defs');
         $blockDefinition = $xml->defs->addChild('rect');
-        $blockDefinition->addAttribute('id', \strval($options[self::WRITER_OPTION_BLOCK_ID]));
+        $blockDefinition->addAttribute('id', strval($options[self::WRITER_OPTION_BLOCK_ID]));
         $blockDefinition->addAttribute('width', $this->formatNumber($matrix->getBlockSize()));
         $blockDefinition->addAttribute('height', $this->formatNumber($matrix->getBlockSize()));
-        $blockDefinition->addAttribute('fill', '#' . \sprintf('%02x%02x%02x', $qrCode->getForegroundColor()->getRed(), $qrCode->getForegroundColor()->getGreen(), $qrCode->getForegroundColor()->getBlue()));
-        $blockDefinition->addAttribute('fill-opacity', \strval($qrCode->getForegroundColor()->getOpacity()));
+        $blockDefinition->addAttribute('fill', '#' . sprintf('%02x%02x%02x', $qrCode->getForegroundColor()->getRed(), $qrCode->getForegroundColor()->getGreen(), $qrCode->getForegroundColor()->getBlue()));
+        $blockDefinition->addAttribute('fill-opacity', strval($qrCode->getForegroundColor()->getOpacity()));
         for ($rowIndex = 0; $rowIndex < $matrix->getBlockCount(); ++$rowIndex) {
             for ($columnIndex = 0; $columnIndex < $matrix->getBlockCount(); ++$columnIndex) {
                 if (1 === $matrix->getBlockValue($rowIndex, $columnIndex)) {
@@ -112,7 +111,7 @@ final readonly class SvgWriter implements WriterInterface
         }
     }
     /** @param array<string, mixed> $options */
-    private function addLogo(LogoInterface $logo, SvgResult $result, array $options) : void
+    private function addLogo(LogoInterface $logo, SvgResult $result, array $options): void
     {
         if ($logo->getPunchoutBackground()) {
             throw new \Exception('The SVG writer does not support logo punchout background');
@@ -124,13 +123,13 @@ final readonly class SvgWriter implements WriterInterface
         $xml = $result->getXml();
         /** @var \SimpleXMLElement $xmlAttributes */
         $xmlAttributes = $xml->attributes();
-        $x = \intval($xmlAttributes->width) / 2 - $logoImageData->getWidth() / 2;
-        $y = \intval($xmlAttributes->height) / 2 - $logoImageData->getHeight() / 2;
+        $x = intval($xmlAttributes->width) / 2 - $logoImageData->getWidth() / 2;
+        $y = intval($xmlAttributes->height) / 2 - $logoImageData->getHeight() / 2;
         $imageDefinition = $xml->addChild('image');
-        $imageDefinition->addAttribute('x', \strval($x));
-        $imageDefinition->addAttribute('y', \strval($y));
-        $imageDefinition->addAttribute('width', \strval($logoImageData->getWidth()));
-        $imageDefinition->addAttribute('height', \strval($logoImageData->getHeight()));
+        $imageDefinition->addAttribute('x', strval($x));
+        $imageDefinition->addAttribute('y', strval($y));
+        $imageDefinition->addAttribute('width', strval($logoImageData->getWidth()));
+        $imageDefinition->addAttribute('height', strval($logoImageData->getHeight()));
         $imageDefinition->addAttribute('preserveAspectRatio', 'none');
         if ($options[self::WRITER_OPTION_FORCE_XLINK_HREF]) {
             $imageDefinition->addAttribute('xlink:href', $logoImageData->createDataUri(), 'http://www.w3.org/1999/xlink');
@@ -138,10 +137,10 @@ final readonly class SvgWriter implements WriterInterface
             $imageDefinition->addAttribute('href', $logoImageData->createDataUri());
         }
     }
-    private function formatNumber(float $number) : string
+    private function formatNumber(float $number): string
     {
-        $string = \number_format($number, self::DECIMAL_PRECISION, '.', '');
-        $string = \rtrim($string, '0');
-        return \rtrim($string, '.');
+        $string = number_format($number, self::DECIMAL_PRECISION, '.', '');
+        $string = rtrim($string, '0');
+        return rtrim($string, '.');
     }
 }

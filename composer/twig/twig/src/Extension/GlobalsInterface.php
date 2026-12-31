@@ -14,12 +14,11 @@ namespace OCA\Libresign\Vendor\Twig\Extension;
  * Allows Twig extensions to add globals to the context.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 interface GlobalsInterface
 {
     /**
      * @return array<array-key, mixed>
      */
-    public function getGlobals() : array;
+    public function getGlobals(): array;
 }

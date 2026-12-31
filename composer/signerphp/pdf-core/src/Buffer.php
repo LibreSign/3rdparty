@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 use Stringable;
 /**
  * @author Jeidison Farias <jeidison.farias@gmail.com>
- * @internal
  **/
 class Buffer implements Stringable
 {
@@ -18,30 +17,30 @@ class Buffer implements Stringable
             $string = '';
         }
         $this->buffer = $string;
-        $this->bufferLen = \strlen($string);
+        $this->bufferLen = strlen($string);
     }
-    public function data(string ...$datas) : void
+    public function data(string ...$datas): void
     {
         foreach ($datas as $data) {
-            $this->bufferLen += \strlen($data);
+            $this->bufferLen += strlen($data);
             $this->buffer .= $data;
         }
     }
-    public function size() : int
+    public function size(): int
     {
         return $this->bufferLen;
     }
-    public function raw() : string
+    public function raw(): string
     {
         return $this->buffer;
     }
-    public function append(Buffer $b) : static
+    public function append(Buffer $b): static
     {
         $this->buffer .= $b->raw();
-        $this->bufferLen = \strlen($this->buffer);
+        $this->bufferLen = strlen($this->buffer);
         return $this;
     }
-    public function add(...$bs) : Buffer
+    public function add(...$bs): Buffer
     {
         $buffer = new Buffer($this->buffer);
         foreach ($bs as $b) {
@@ -49,7 +48,7 @@ class Buffer implements Stringable
         }
         return $buffer;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return $this->buffer;
     }

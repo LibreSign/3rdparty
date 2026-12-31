@@ -17,15 +17,20 @@ final readonly class OpenSslPkcs12Reader
     {
     }
     /** @return array{cert?: string, pkey?: string, extracerts?: list<string>} */
-    public function read(#[\SensitiveParameter] string $content, #[\SensitiveParameter] string $password) : array
+    public function read(
+        #[\SensitiveParameter]
+        string $content,
+        #[\SensitiveParameter]
+        string $password
+    ): array
     {
         self::drainErrors();
         $bundle = [];
-        if (\openssl_pkcs12_read($content, $bundle, $password)) {
+        if (openssl_pkcs12_read($content, $bundle, $password)) {
             return $bundle;
         }
         $errors = self::drainErrors();
-        $message = 'Could not decode PKCS#12 certificate: ' . ($errors === [] ? 'unknown error' : \implode('; ', $errors));
+        $message = 'Could not decode PKCS#12 certificate: ' . ($errors === [] ? 'unknown error' : implode('; ', $errors));
         // Never retry MAC/password failures. Independently authenticate the
         // original archive before passing it to the compatibility decoder.
         // OpenSSL checks the MAC before decrypting, so an unsupported-cipher
@@ -61,36 +66,43 @@ final readonly class OpenSslPkcs12Reader
      *
      * @param  list<string>  $errors
      */
-    private static function isPasswordFailure(array $errors, #[\SensitiveParameter] string $content) : bool
+    private static function isPasswordFailure(
+        array $errors,
+        #[\SensitiveParameter]
+        string $content
+    ): bool
     {
-        $log = \implode("\n", $errors);
-        return \str_contains($log, 'mac verify failure') || \str_contains($log, 'bad decrypt') || \str_contains($log, 'pkcs12 cipherfinal error') || \str_contains($log, 'asn1 encoding routines') && \str_contains($log, 'PKCS12 routines::decode error') && self::hasNoMac($content);
+        $log = implode("\n", $errors);
+        return str_contains($log, 'mac verify failure') || str_contains($log, 'bad decrypt') || str_contains($log, 'pkcs12 cipherfinal error') || str_contains($log, 'asn1 encoding routines') && str_contains($log, 'PKCS12 routines::decode error') && self::hasNoMac($content);
     }
-    private static function hasNoMac(#[\SensitiveParameter] string $content) : bool
+    private static function hasNoMac(
+        #[\SensitiveParameter]
+        string $content
+    ): bool
     {
         try {
-            return \count(Asn1Node::read($content)->expectTag(Asn1Node::TAG_SEQUENCE)->children()) === 2;
+            return count(Asn1Node::read($content)->expectTag(Asn1Node::TAG_SEQUENCE)->children()) === 2;
         } catch (\UnexpectedValueException) {
             return \false;
         }
     }
     /** @param list<string> $errors */
-    private static function canRetry(array $errors) : bool
+    private static function canRetry(array $errors): bool
     {
         $unsupported = \false;
         foreach ($errors as $error) {
-            if (\str_contains($error, 'mac verify failure')) {
+            if (str_contains($error, 'mac verify failure')) {
                 return \false;
             }
-            $unsupported = $unsupported || \str_ends_with($error, '::unsupported') || \str_ends_with($error, '::unknown cipher');
+            $unsupported = $unsupported || str_ends_with($error, '::unsupported') || str_ends_with($error, '::unknown cipher');
         }
         return $unsupported;
     }
     /** @return list<string> */
-    private static function drainErrors() : array
+    private static function drainErrors(): array
     {
         $errors = [];
-        while (($error = \openssl_error_string()) !== \false) {
+        while (($error = openssl_error_string()) !== \false) {
             $errors[] = $error;
         }
         return $errors;

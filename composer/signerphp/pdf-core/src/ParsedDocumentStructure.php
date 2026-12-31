@@ -4,7 +4,6 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfCore;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValue;
-/** @internal */
 final readonly class ParsedDocumentStructure
 {
     /**
@@ -17,7 +16,7 @@ final readonly class ParsedDocumentStructure
     /**
      * @return array{trailer:PDFValue|null,version:string,xref:array<int, int|array{stmoid:int,pos:int}|null>,xrefposition:int,xrefversion:string,revisions:array<int,int>}
      */
-    public function toArray() : array
+    public function toArray(): array
     {
         return ['trailer' => $this->trailer, 'version' => $this->version, 'xref' => $this->xrefTable, 'xrefposition' => $this->xrefPosition, 'xrefversion' => $this->xrefVersion, 'revisions' => $this->revisions];
     }

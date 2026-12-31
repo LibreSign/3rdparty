@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Proje
  *
  * @psalm-import-type PdfObject from PdfIncrementalRevisionReader
  * @phpstan-import-type PdfObject from PdfIncrementalRevisionReader
- * @internal
  */
 final class DocMdpRevisionChangeInspector
 {
@@ -30,7 +29,7 @@ final class DocMdpRevisionChangeInspector
      * @param array{objects:array<int,PdfObject>,eof:int,end:int,info:?string} $revision
      * @return array{after:DocMdpDocumentGraph,remaining:array<int,PdfObject>}|null
      */
-    public function inspect(DocMdpDocumentGraph $before, PdfRevisionObjects $shadow, string $root, array $revision, SignatureInventory $inventory, bool $allowAnnotations, ?string $previousInfo) : ?array
+    public function inspect(DocMdpDocumentGraph $before, PdfRevisionObjects $shadow, string $root, array $revision, SignatureInventory $inventory, bool $allowAnnotations, ?string $previousInfo): ?array
     {
         $objects = $before->document->apply($revision['objects']);
         if (!$objects instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects) {
@@ -62,7 +61,7 @@ final class DocMdpRevisionChangeInspector
      * @param array<int,true> $newRoots
      * @return array<int,true>|null
      */
-    private function appearanceChanges(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array $objects, array $oldRoots, array $newRoots) : ?array
+    private function appearanceChanges(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after, array $objects, array $oldRoots, array $newRoots): ?array
     {
         $old = $this->appearances->inspect($before, $oldRoots);
         $new = $this->appearances->inspect($after, $newRoots);
@@ -85,7 +84,7 @@ final class DocMdpRevisionChangeInspector
         }
         return $accepted;
     }
-    private function hasAnnotationListChange(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after) : bool
+    private function hasAnnotationListChange(DocMdpDocumentGraph $before, DocMdpDocumentGraph $after): bool
     {
         foreach ($after->pages as $number => $page) {
             if ($page['annotations'] !== $before->pages[$number]['annotations']) {

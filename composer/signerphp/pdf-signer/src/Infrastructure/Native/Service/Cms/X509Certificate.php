@@ -4,17 +4,16 @@ declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Cms;
 
 use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Domain\Exception\SignProcessException;
-/** @internal */
 final readonly class X509Certificate
 {
     public function __construct(public string $der, public string $issuerNameDer, public string $serialIntegerDer, public string $pem)
     {
     }
-    public static function fromPem(string $pem) : self
+    public static function fromPem(string $pem): self
     {
         $der = self::pemToDer($pem);
         [$tag, $certificate, $end] = Der::readTlv($der, 0);
-        if ($tag !== 0x30 || $end !== \strlen($der)) {
+        if ($tag !== 0x30 || $end !== strlen($der)) {
             throw new SignProcessException('Signing certificate is not a DER SEQUENCE.');
         }
         [$tbsTag, $tbs] = Der::readTlv($certificate, 0);
@@ -46,43 +45,43 @@ final readonly class X509Certificate
      * @param  list<string>  $chain
      * @return list<string>
      */
-    public static function normalizeChain(array $chain) : array
+    public static function normalizeChain(array $chain): array
     {
         $certificates = [];
         foreach ($chain as $entry) {
-            if (\trim($entry, " \t\r\n") === '') {
+            if (trim($entry, " \t\r\n") === '') {
                 continue;
             }
-            if (\str_starts_with($entry, "0") || !\str_contains($entry, '-----BEGIN CERTIFICATE-----')) {
+            if (str_starts_with($entry, "0") || !str_contains($entry, '-----BEGIN CERTIFICATE-----')) {
                 // The CMS assembler also accepts individual DER certificates.
                 $der = $entry;
                 $certificates[$der] ??= self::validatedChainCertificatePem($der);
                 continue;
             }
-            $remaining = \preg_replace_callback('/-----BEGIN CERTIFICATE-----([A-Za-z0-9+\\/=\\s]+)-----END CERTIFICATE-----/', static function (array $match) use(&$certificates) : string {
-                $der = \base64_decode(\preg_replace('/\\s+/', '', $match[1]) ?? '', \true);
+            $remaining = preg_replace_callback('/-----BEGIN CERTIFICATE-----([A-Za-z0-9+\/=\s]+)-----END CERTIFICATE-----/', static function (array $match) use (&$certificates): string {
+                $der = base64_decode(preg_replace('/\s+/', '', $match[1]) ?? '', \true);
                 if ($der === \false || $der === '') {
                     throw new SignProcessException('Invalid certificate in CMS certificate chain.');
                 }
                 $certificates[$der] ??= self::validatedChainCertificatePem($der);
                 return '';
             }, $entry);
-            if ($remaining === null || \trim($remaining, " \t\r\n") !== '') {
+            if ($remaining === null || trim($remaining, " \t\r\n") !== '') {
                 throw new SignProcessException('Invalid certificate in CMS certificate chain.');
             }
         }
-        return \array_values($certificates);
+        return array_values($certificates);
     }
-    private static function validatedChainCertificatePem(string $der) : string
+    private static function validatedChainCertificatePem(string $der): string
     {
-        $pem = "-----BEGIN CERTIFICATE-----\n" . \chunk_split(\base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
+        $pem = "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
         // A malformed certificate is an expected input error. Use the same scoped
         // error handling as the external signing certificate validator.
-        \set_error_handler(static fn(): bool => \true);
+        set_error_handler(static fn(): bool => \true);
         try {
-            $certificate = \openssl_x509_read($pem);
+            $certificate = openssl_x509_read($pem);
         } finally {
-            \restore_error_handler();
+            restore_error_handler();
         }
         if ($certificate === \false) {
             throw new SignProcessException('Invalid certificate in CMS certificate chain.');
@@ -96,9 +95,9 @@ final readonly class X509Certificate
         }
         return $pem;
     }
-    public function keyType() : string
+    public function keyType(): string
     {
-        $parsed = \openssl_pkey_get_details(\openssl_pkey_get_public($this->pem) ?: throw new SignProcessException('Could not read signing certificate public key.'));
+        $parsed = openssl_pkey_get_details(openssl_pkey_get_public($this->pem) ?: throw new SignProcessException('Could not read signing certificate public key.'));
         $type = $parsed['type'] ?? null;
         return match ($type) {
             \OPENSSL_KEYTYPE_RSA => 'rsa',
@@ -106,13 +105,13 @@ final readonly class X509Certificate
             default => throw new SignProcessException('Unsupported signing certificate key type.'),
         };
     }
-    private static function pemToDer(string $pem) : string
+    private static function pemToDer(string $pem): string
     {
-        if (!\str_contains($pem, 'BEGIN')) {
+        if (!str_contains($pem, 'BEGIN')) {
             return $pem;
         }
-        $body = \preg_replace('/-----[^-]+-----/', '', $pem) ?? '';
-        $decoded = \base64_decode(\preg_replace('/\\s+/', '', $body) ?? '', \true);
+        $body = preg_replace('/-----[^-]+-----/', '', $pem) ?? '';
+        $decoded = base64_decode(preg_replace('/\s+/', '', $body) ?? '', \true);
         if ($decoded === \false || $decoded === '') {
             throw new SignProcessException('Could not decode signing certificate PEM.');
         }

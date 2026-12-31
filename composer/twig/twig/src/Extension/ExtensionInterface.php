@@ -26,7 +26,6 @@ use OCA\Libresign\Vendor\Twig\TwigTest;
  * @author Fabien Potencier <fabien@symfony.com>
  *
  * @method array<ExpressionParserInterface> getExpressionParsers()
- * @internal
  */
 interface ExtensionInterface
 {

@@ -13,7 +13,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\StreamReader;
 use OCA\Libresign\Vendor\setasign\Fpdi\PdfParser\Tokenizer;
 /**
  * Class representing a PDF name object
- * @internal
  */
 class PdfName extends PdfType
 {
@@ -45,7 +44,7 @@ class PdfName extends PdfType
         if (\strpos($value, '#') === \false) {
             return $value;
         }
-        return \preg_replace_callback('/#([a-fA-F\\d]{2})/', static function ($matches) {
+        return \preg_replace_callback('/#([a-fA-F\d]{2})/', static function ($matches) {
             return \chr(\hexdec($matches[1]));
         }, $value);
     }
@@ -55,9 +54,9 @@ class PdfName extends PdfType
      * @param string $value
      * @return string
      */
-    public static function escape(string $value) : string
+    public static function escape(string $value): string
     {
-        $pattern = '/[\\x00-\\x21\\x7E-\\xFF()<>\\[\\]{}\\/%#]/';
+        $pattern = '/[\x00-\x21\x7E-\xFF()<>\[\]{}\/%#]/';
         if (!\preg_match($pattern, $value)) {
             return $value;
         }

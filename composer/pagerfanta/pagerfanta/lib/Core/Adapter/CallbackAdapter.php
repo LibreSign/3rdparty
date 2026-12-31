@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\NotValidResultCountException;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class CallbackAdapter implements AdapterInterface
 {
@@ -36,7 +35,7 @@ class CallbackAdapter implements AdapterInterface
      *
      * @throws NotValidResultCountException if the number of results is less than zero
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         $callable = $this->nbResultsCallable;
         $count = $callable();
@@ -51,7 +50,7 @@ class CallbackAdapter implements AdapterInterface
      *
      * @return iterable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         $callable = $this->sliceCallable;
         return $callable($offset, $length);

@@ -9,13 +9,13 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\Png;
 final class PhpPngHeaderUnpacker implements PngHeaderUnpackerInterface
 {
     private const HEADER_BYTES = 13;
-    public function unpack(string $data) : array|false
+    public function unpack(string $data): array|false
     {
-        if (\strlen($data) < self::HEADER_BYTES) {
+        if (strlen($data) < self::HEADER_BYTES) {
             return \false;
         }
         /** @var array{width: int, height: int, bitDepth: int, colorType: int, compression: int, filter: int, interlace: int} $header */
-        $header = \unpack('Nwidth/Nheight/CbitDepth/CcolorType/Ccompression/Cfilter/Cinterlace', $data);
+        $header = unpack('Nwidth/Nheight/CbitDepth/CcolorType/Ccompression/Cfilter/Cinterlace', $data);
         return $header;
     }
 }

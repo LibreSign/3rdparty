@@ -36,7 +36,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\PrimeField\Integer as PrimeInteger;
  * Curves over y^2 = x^3 + a*x + x
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class Montgomery extends Base
 {
@@ -78,14 +77,14 @@ class Montgomery extends Base
      *
      * @return PrimeInteger
      */
-    public function randomInteger() : FiniteFieldInteger
+    public function randomInteger(): FiniteFieldInteger
     {
         return $this->factory->randomInteger();
     }
     /**
      * Sets the modulo
      */
-    public function setModulo(BigInteger $modulo) : void
+    public function setModulo(BigInteger $modulo): void
     {
         $this->modulo = $modulo;
         $this->factory = new PrimeField($modulo);
@@ -95,7 +94,7 @@ class Montgomery extends Base
     /**
      * Set coefficients a
      */
-    public function setCoefficients(BigInteger $a) : void
+    public function setCoefficients(BigInteger $a): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -108,7 +107,7 @@ class Montgomery extends Base
     /**
      * Set x and y coordinates for the base point
      */
-    public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y) : void
+    public function setBasePoint(BigInteger|PrimeInteger $x, BigInteger|PrimeInteger $y): void
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -120,7 +119,7 @@ class Montgomery extends Base
      *
      * @return PrimeInteger[]
      */
-    public function getBasePoint() : array
+    public function getBasePoint(): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
@@ -139,12 +138,12 @@ class Montgomery extends Base
      *
      * @return PrimeInteger[][]
      */
-    private function doubleAndAddPoint(array $p, array $q, PrimeInteger $x1) : array
+    private function doubleAndAddPoint(array $p, array $q, PrimeInteger $x1): array
     {
         if (!isset($this->factory)) {
             throw new InvalidStateException('setModulo needs to be called before this method');
         }
-        if (!\count($p) || !\count($q)) {
+        if (!count($p) || !count($q)) {
             return [];
         }
         if (!isset($p[1])) {
@@ -178,7 +177,11 @@ class Montgomery extends Base
      * https://en.wikipedia.org/wiki/Elliptic_curve_point_multiplication#Montgomery_ladder
      * https://github.com/phpecc/phpecc/issues/16#issuecomment-59176772
      */
-    public function multiplyPoint(array $p, #[\SensitiveParameter] BigInteger $d) : array
+    public function multiplyPoint(
+        array $p,
+        #[\SensitiveParameter]
+        BigInteger $d
+    ): array
     {
         $p1 = [$this->one, $this->zero];
         $alreadyInternal = isset($p[1]);
@@ -187,8 +190,8 @@ class Montgomery extends Base
         $r = $this->randomInteger();
         $p2 = [$p2[0]->multiply($r), $p2[1]->multiply($r)];
         $b = $d->toBits();
-        $b = \str_pad($b, 256, '0', \STR_PAD_LEFT);
-        for ($i = 0; $i < \strlen($b); $i++) {
+        $b = str_pad($b, 256, '0', \STR_PAD_LEFT);
+        for ($i = 0; $i < strlen($b); $i++) {
             $b_i = (int) $b[$i];
             if ($b_i) {
                 [$p2, $p1] = $this->doubleAndAddPoint($p2, $p1, $x);
@@ -204,7 +207,7 @@ class Montgomery extends Base
      * The Montgomery ladder only uses the x-coordinate and, without the y-coordinate, arbitrary points can't be added
      * together. Montgomery curves are only used for key agreement (eg. X25519 and X448), which doesn't need this.
      */
-    public function multiplyAddPoints(array $points, array $scalars) : array
+    public function multiplyAddPoints(array $points, array $scalars): array
     {
         throw new BadMethodCallException('Montgomery curves do not support the addition of arbitrary points');
     }
@@ -219,7 +222,7 @@ class Montgomery extends Base
      *
      * @return PrimeInteger[]
      */
-    public function convertToInternal(array $p) : array
+    public function convertToInternal(array $p): array
     {
         if (empty($p)) {
             return [clone $this->zero, clone $this->one];
@@ -235,7 +238,7 @@ class Montgomery extends Base
      *
      * @return PrimeInteger[]
      */
-    public function convertToAffine(array $p) : array
+    public function convertToAffine(array $p): array
     {
         if (!isset($p[1])) {
             return $p;

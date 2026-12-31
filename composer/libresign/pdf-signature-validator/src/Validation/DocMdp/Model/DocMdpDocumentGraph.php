@@ -12,7 +12,6 @@ use UnexpectedValueException;
  * Identifies fields and annotations by their structural ownership, never by
  * a type name found in the document's bytes. Incoming edges are also recorded
  * so a shared object cannot be modified under just one of its usages.
- * @internal
  */
 final class DocMdpDocumentGraph
 {
@@ -64,13 +63,13 @@ final class DocMdpDocumentGraph
         }
         $this->incoming = $incoming;
     }
-    private function validateRoles() : void
+    private function validateRoles(): void
     {
-        if (isset($this->visitedPages[$this->root]) || isset($this->fields[$this->root]) || isset($this->annotations[$this->root]) || $this->formObject !== null && ($this->formObject === $this->root || isset($this->visitedPages[$this->formObject]) || isset($this->fields[$this->formObject]) || isset($this->annotations[$this->formObject])) || \array_intersect_key($this->visitedPages, $this->fields + $this->annotations) !== []) {
+        if (isset($this->visitedPages[$this->root]) || isset($this->fields[$this->root]) || isset($this->annotations[$this->root]) || $this->formObject !== null && ($this->formObject === $this->root || isset($this->visitedPages[$this->formObject]) || isset($this->fields[$this->formObject]) || isset($this->annotations[$this->formObject])) || array_intersect_key($this->visitedPages, $this->fields + $this->annotations) !== []) {
             throw new UnexpectedValueException('Ambiguous object roles');
         }
     }
-    public static function read(PdfRevisionObjects $document, string $root) : ?self
+    public static function read(PdfRevisionObjects $document, string $root): ?self
     {
         try {
             return new self($document, $root);
@@ -78,7 +77,7 @@ final class DocMdpDocumentGraph
             return null;
         }
     }
-    private function walkPages(string $reference, ?string $parent) : int
+    private function walkPages(string $reference, ?string $parent): int
     {
         $object = $this->requireDictionary($reference);
         $number = $object['num'];
@@ -111,7 +110,7 @@ final class DocMdpDocumentGraph
         }
         return 1;
     }
-    private function walkField(string $reference, ?int $parent, ?string $inheritedType) : void
+    private function walkField(string $reference, ?int $parent, ?string $inheritedType): void
     {
         $object = $this->requireDictionary($reference);
         $number = $object['num'];
@@ -136,7 +135,7 @@ final class DocMdpDocumentGraph
         }
     }
     /** @return list<string> */
-    private function listReferences(string $value, int $owner, string $path) : array
+    private function listReferences(string $value, int $owner, string $path): array
     {
         $references = $this->document->referenceArray($value);
         if ($references === null) {
@@ -158,7 +157,7 @@ final class DocMdpDocumentGraph
         return $references;
     }
     /** @return array{num:int,gen:int,entries:array<string,string>} */
-    private function requireDictionary(string $reference) : array
+    private function requireDictionary(string $reference): array
     {
         $object = $this->document->resolve($reference);
         if ($object === null || $object['entries'] === null || $object['stream'] !== null) {
@@ -167,7 +166,7 @@ final class DocMdpDocumentGraph
         return ['num' => $object['num'], 'gen' => $object['gen'], 'entries' => $object['entries']];
     }
     /** A field/annotation must not also be used through an unrelated path. */
-    public function hasOnlyRoleReferences(int $number) : bool
+    public function hasOnlyRoleReferences(int $number): bool
     {
         foreach ($this->incoming[$number] ?? [] as $edge) {
             if (!isset($this->roleEdges[$number][$edge['owner'] . ':' . $edge['path']])) {

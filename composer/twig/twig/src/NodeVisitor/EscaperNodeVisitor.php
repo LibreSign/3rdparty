@@ -43,11 +43,11 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
     {
         $this->safeAnalysis = new SafeAnalysisNodeVisitor();
     }
-    public function enterNode(Node $node, Environment $env) : Node
+    public function enterNode(Node $node, Environment $env): Node
     {
         if ($node instanceof ModuleNode) {
             $this->defaultStrategy = \false;
-            if ($env->hasExtension(EscaperExtension::class) && ($defaultStrategy = $env->getExtension(EscaperExtension::class)->getDefaultStrategy($node->getTemplateName()))) {
+            if ($env->hasExtension(EscaperExtension::class) && $defaultStrategy = $env->getExtension(EscaperExtension::class)->getDefaultStrategy($node->getTemplateName())) {
                 $this->defaultStrategy = $defaultStrategy;
             }
             $node->setAttribute('strategy', \is_string($this->defaultStrategy) ? $this->defaultStrategy : \false);
@@ -63,7 +63,7 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
         }
         return $node;
     }
-    public function leaveNode(Node $node, Environment $env) : ?Node
+    public function leaveNode(Node $node, Environment $env): ?Node
     {
         if ($node instanceof ModuleNode) {
             $node->setAttribute('escaper', $this->usesEscaper);
@@ -74,7 +74,7 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
                 $this->useTemplateEscaper($node);
             }
             return $this->preEscapeFilterNode($node, $env);
-        } elseif ($node instanceof PrintNode && \false !== ($type = $this->needEscaping())) {
+        } elseif ($node instanceof PrintNode && \false !== $type = $this->needEscaping()) {
             $expression = $node->getNode('expr');
             if ($expression instanceof OperatorEscapeInterface) {
                 $this->escapeConditional($expression, $env, $type);
@@ -84,7 +84,7 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
             return $node;
         }
         if ($node instanceof AutoEscapeNode || $node instanceof BlockNode || $node instanceof MacroNode) {
-            \array_pop($this->statusStack);
+            array_pop($this->statusStack);
         } elseif ($node instanceof BlockReferenceNode) {
             $this->blocks[$node->getAttribute('name')] = $this->needEscaping();
         }
@@ -93,7 +93,7 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
     /**
      * @param AbstractExpression&OperatorEscapeInterface $expression
      */
-    private function escapeConditional($expression, Environment $env, string $type) : void
+    private function escapeConditional($expression, Environment $env, string $type): void
     {
         foreach ($expression->getOperandNamesToEscape() as $name) {
             /** @var AbstractExpression $operand */
@@ -105,11 +105,11 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
             }
         }
     }
-    private function escapeExpression(AbstractExpression $expression, Environment $env, string $type) : AbstractExpression
+    private function escapeExpression(AbstractExpression $expression, Environment $env, string $type): AbstractExpression
     {
         return $this->isSafeFor($type, $expression, $env) ? $expression : $this->getEscaperFilter($env, $type, $expression);
     }
-    private function preEscapeFilterNode(FilterExpression $filter, Environment $env) : FilterExpression
+    private function preEscapeFilterNode(FilterExpression $filter, Environment $env): FilterExpression
     {
         if ($filter->hasAttribute('twig_callable')) {
             $type = $filter->getAttribute('twig_callable')->getPreEscape();
@@ -129,7 +129,7 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
         $filter->setNode('node', $this->getEscaperFilter($env, $type, $node));
         return $filter;
     }
-    private function isSafeFor(string $type, AbstractExpression $expression, Environment $env) : bool
+    private function isSafeFor(string $type, AbstractExpression $expression, Environment $env): bool
     {
         $safe = $this->safeAnalysis->getSafe($expression);
         if (!$safe) {
@@ -144,14 +144,14 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
     /**
      * @return string|false
      */
-    private function needEscaping() : string|bool
+    private function needEscaping(): string|bool
     {
         if (\count($this->statusStack)) {
             return $this->statusStack[\count($this->statusStack) - 1];
         }
         return $this->defaultStrategy ?: \false;
     }
-    private function getEscaperFilter(Environment $env, string $type, AbstractExpression $node) : FilterExpression
+    private function getEscaperFilter(Environment $env, string $type, AbstractExpression $node): FilterExpression
     {
         $line = $node->getTemplateLine();
         $filter = $env->getFilter('escape');
@@ -163,12 +163,12 @@ final class EscaperNodeVisitor implements NodeVisitorInterface
         }
         return $expression;
     }
-    private function useTemplateEscaper(EscapeFilter $filter) : void
+    private function useTemplateEscaper(EscapeFilter $filter): void
     {
         $filter->setAttribute('template_escaper', \true);
         $this->usesEscaper = \true;
     }
-    public function getPriority() : int
+    public function getPriority(): int
     {
         return 0;
     }

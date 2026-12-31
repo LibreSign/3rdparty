@@ -36,7 +36,6 @@ use OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Font;
 /**
  * Class ElementName
- * @internal
  */
 class ElementName extends Element
 {
@@ -44,7 +43,7 @@ class ElementName extends Element
     {
         parent::__construct($value, null);
     }
-    public function equals($value) : bool
+    public function equals($value): bool
     {
         return $value == $this->value;
     }
@@ -53,9 +52,9 @@ class ElementName extends Element
      */
     public static function parse(string $content, ?Document $document = null, int &$offset = 0)
     {
-        if (\preg_match('/^\\s*\\/([A-Z0-9\\-\\+,#\\.]+)/is', $content, $match)) {
+        if (preg_match('/^\\s*\\/([A-Z0-9\\-\\+,#\\.]+)/is', $content, $match)) {
             $name = $match[1];
-            $offset += \strpos($content, $name) + \strlen($name);
+            $offset += strpos($content, $name) + \strlen($name);
             $name = Font::decodeEntities($name);
             return new self($name);
         }

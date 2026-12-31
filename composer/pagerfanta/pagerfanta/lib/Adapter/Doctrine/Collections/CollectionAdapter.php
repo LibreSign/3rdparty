@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Adapter\AdapterInterface;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class CollectionAdapter implements AdapterInterface
 {
@@ -25,7 +24,7 @@ class CollectionAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         return $this->collection->count();
     }
@@ -35,7 +34,7 @@ class CollectionAdapter implements AdapterInterface
      *
      * @return iterable<TKey, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         return $this->collection->slice($offset, $length);
     }

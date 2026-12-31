@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\MaxMind\Exception;
  * is a missing or invalid field.
  *
  * @final
- * @internal
  */
 class InvalidInputException extends WebServiceException
 {

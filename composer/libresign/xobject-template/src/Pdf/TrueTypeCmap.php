@@ -31,14 +31,14 @@ final readonly class TrueTypeCmap
             $this->validateSegments();
         }
     }
-    public function glyphFor(int $codepoint) : int
+    public function glyphFor(int $codepoint): int
     {
         if ($codepoint < 0 || $codepoint > 0x10ffff) {
             return 0;
         }
         return $this->format === 12 ? $this->glyphFromGroups($codepoint) : $this->glyphFromSegments($codepoint);
     }
-    private function chooseCmapOffset(int $tableOffset, int $tableLength) : int
+    private function chooseCmapOffset(int $tableOffset, int $tableLength): int
     {
         $records = $this->reader->u16($tableOffset + 2);
         if ($records > 256 || $records * 8 > $tableLength - 4) {
@@ -67,15 +67,15 @@ final readonly class TrueTypeCmap
     /**
      * @param array{platform: int, encoding: int, format: int, offset: int} $entry
      */
-    private function matchesPreference(array $entry, int $platform, ?int $encoding, int $format) : bool
+    private function matchesPreference(array $entry, int $platform, ?int $encoding, int $format): bool
     {
         return $entry['platform'] === $platform && ($encoding === null || $entry['encoding'] === $encoding) && $entry['format'] === $format;
     }
     /** @return list<array{start: int, end: int, glyph: int}> */
-    private function readGroups() : array
+    private function readGroups(): array
     {
         $groupCount = $this->reader->u32($this->offset + 12);
-        if ($groupCount > \intdiv($this->length - 16, 12)) {
+        if ($groupCount > intdiv($this->length - 16, 12)) {
             throw new InvalidArgumentException('Truncated TrueType format 12 cmap.');
         }
         if ($groupCount > 16384) {
@@ -96,14 +96,14 @@ final readonly class TrueTypeCmap
         }
         return $groups;
     }
-    private function validateSegments() : void
+    private function validateSegments(): void
     {
-        $segments = \intdiv($this->reader->u16($this->offset + 6), 2);
+        $segments = intdiv($this->reader->u16($this->offset + 6), 2);
         if ($segments === 0 || 16 + $segments * 8 > $this->length) {
             throw new InvalidArgumentException('Truncated TrueType format 4 cmap.');
         }
     }
-    private function glyphFromGroups(int $codepoint) : int
+    private function glyphFromGroups(int $codepoint): int
     {
         foreach ($this->groups as $group) {
             if ($codepoint < $group['start']) {
@@ -115,12 +115,12 @@ final readonly class TrueTypeCmap
         }
         return 0;
     }
-    private function glyphFromSegments(int $codepoint) : int
+    private function glyphFromSegments(int $codepoint): int
     {
         if ($codepoint > 0xffff) {
             return 0;
         }
-        $segments = \intdiv($this->reader->u16($this->offset + 6), 2);
+        $segments = intdiv($this->reader->u16($this->offset + 6), 2);
         $endOffset = $this->offset + 14;
         $startOffset = $endOffset + 2 * $segments + 2;
         $deltaOffset = $startOffset + 2 * $segments;
@@ -144,7 +144,7 @@ final readonly class TrueTypeCmap
         }
         return 0;
     }
-    private function segmentGlyph(int $codepoint, int $startCursor, int $deltaCursor, int $rangeCursor) : int
+    private function segmentGlyph(int $codepoint, int $startCursor, int $deltaCursor, int $rangeCursor): int
     {
         $delta = $this->reader->u16($deltaCursor);
         $range = $this->reader->u16($rangeCursor);

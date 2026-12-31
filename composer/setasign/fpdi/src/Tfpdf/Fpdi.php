@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\setasign\Fpdi\FpdiTrait;
  * Class Fpdi
  *
  * This class let you import pages of existing PDF documents into a reusable structure for tFPDF.
- * @internal
  */
 class Fpdi extends FpdfTpl
 {

@@ -49,7 +49,7 @@ if ($tempfilename && \file_exists($path . $tempfilename)) {
     // Clear any files in directory that are >24 hrs old
     $interval = 86400;
     if ($handle = \opendir(\dirname($path . 'dummy'))) {
-        while (\false !== ($file = \readdir($handle))) {
+        while (\false !== $file = \readdir($handle)) {
             if (\filemtime($path . $file) + $interval < \time() && $file != ".." && $file != "." && \substr($file, -3) == 'pdf') {
                 \unlink($path . $file);
             }

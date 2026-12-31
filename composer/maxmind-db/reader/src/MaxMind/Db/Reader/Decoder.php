@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\MaxMind\Db\Reader;
 // @codingStandardsIgnoreLine
 /**
  * @final
- * @internal
  */
 class Decoder
 {
@@ -105,7 +104,7 @@ class Decoder
      *
      * @return array<mixed>
      */
-    public function decode(int $offset) : array
+    public function decode(int $offset): array
     {
         // Reset both budgets for each lookup. Charge the root value here and
         // container children when entering each container. Reader prevents
@@ -123,7 +122,7 @@ class Decoder
      *
      * @return array<mixed>
      */
-    private function decodeWithBudget(int $offset, int $depth, bool $allowPointer = \true) : array
+    private function decodeWithBudget(int $offset, int $depth, bool $allowPointer = \true): array
     {
         $ctrlByte = \ord($this->read($offset, 1));
         ++$offset;
@@ -168,7 +167,7 @@ class Decoder
      *
      * @return array{0:mixed, 1:int}
      */
-    private function decodeByType(int $type, int $offset, int $size, int $depth) : array
+    private function decodeByType(int $type, int $offset, int $size, int $depth): array
     {
         switch ($type) {
             case self::_MAP:
@@ -230,17 +229,17 @@ class Decoder
      *
      * @throws InvalidDatabaseException
      */
-    private function read(int $offset, int $numberOfBytes) : string
+    private function read(int $offset, int $numberOfBytes): string
     {
         if ($numberOfBytes === 0) {
             return '';
         }
         $stream = $this->fileStream;
-        if ($offset !== $this->position && \fseek($stream, $offset) !== 0) {
+        if ($offset !== $this->position && fseek($stream, $offset) !== 0) {
             $this->position = -1;
             throw new InvalidDatabaseException('The MaxMind DB file contains bad data');
         }
-        $value = \fread($stream, $numberOfBytes);
+        $value = fread($stream, $numberOfBytes);
         if ($value === \false || \strlen($value) !== $numberOfBytes) {
             $this->position = -1;
             throw new InvalidDatabaseException('The MaxMind DB file contains bad data');
@@ -251,7 +250,7 @@ class Decoder
     /**
      * @throws InvalidDatabaseException
      */
-    private function verifySize(int $expected, int $actual) : void
+    private function verifySize(int $expected, int $actual): void
     {
         if ($expected !== $actual) {
             throw new InvalidDatabaseException("The MaxMind DB file's data section contains bad data (unknown data type or corrupt data)");
@@ -264,12 +263,12 @@ class Decoder
      *
      * @throws InvalidDatabaseException
      */
-    private function enterContainer(int $size, int $depth, int $valuesPerEntry = 1) : void
+    private function enterContainer(int $size, int $depth, int $valuesPerEntry = 1): void
     {
         if ($depth >= self::MAX_DEPTH) {
             throw new InvalidDatabaseException('The MaxMind DB file exceeds the maximum depth');
         }
-        if ($size > \intdiv($this->budget, $valuesPerEntry)) {
+        if ($size > intdiv($this->budget, $valuesPerEntry)) {
             throw new InvalidDatabaseException('The MaxMind DB file exceeds the maximum number of values');
         }
         $this->budget -= $size * $valuesPerEntry;
@@ -280,7 +279,7 @@ class Decoder
      *
      * @return array{0:array<mixed>, 1:int}
      */
-    private function decodeArray(int $size, int $offset, int $depth) : array
+    private function decodeArray(int $size, int $offset, int $depth): array
     {
         $this->enterContainer($size, $depth);
         $array = [];
@@ -290,18 +289,18 @@ class Decoder
         }
         return [$array, $offset];
     }
-    private function decodeBoolean(int $size) : bool
+    private function decodeBoolean(int $size): bool
     {
         return $size !== 0;
     }
     /**
      * @throws InvalidDatabaseException
      */
-    private function decodeDouble(string $bytes) : float
+    private function decodeDouble(string $bytes): float
     {
         // This assumes IEEE 754 doubles, but most (all?) modern platforms
         // use them.
-        $rc = \unpack('E', $bytes);
+        $rc = unpack('E', $bytes);
         if ($rc === \false) {
             throw new InvalidDatabaseException('Could not unpack a double value from the given bytes.');
         }
@@ -311,11 +310,11 @@ class Decoder
     /**
      * @throws InvalidDatabaseException
      */
-    private function decodeFloat(string $bytes) : float
+    private function decodeFloat(string $bytes): float
     {
         // This assumes IEEE 754 floats, but most (all?) modern platforms
         // use them.
-        $rc = \unpack('G', $bytes);
+        $rc = unpack('G', $bytes);
         if ($rc === \false) {
             throw new InvalidDatabaseException('Could not unpack a float value from the given bytes.');
         }
@@ -325,7 +324,7 @@ class Decoder
     /**
      * @throws InvalidDatabaseException
      */
-    private function decodeInt32(string $bytes, int $size) : int
+    private function decodeInt32(string $bytes, int $size): int
     {
         switch ($size) {
             case 0:
@@ -333,14 +332,14 @@ class Decoder
             case 1:
             case 2:
             case 3:
-                $bytes = \str_pad($bytes, 4, "\x00", \STR_PAD_LEFT);
+                $bytes = str_pad($bytes, 4, "\x00", \STR_PAD_LEFT);
                 break;
             case 4:
                 break;
             default:
                 throw new InvalidDatabaseException("The MaxMind DB file's data section contains bad data (unknown data type or corrupt data)");
         }
-        $rc = \unpack('l', $this->maybeSwitchByteOrder($bytes));
+        $rc = unpack('l', $this->maybeSwitchByteOrder($bytes));
         if ($rc === \false) {
             throw new InvalidDatabaseException('Could not unpack a 32bit integer value from the given bytes.');
         }
@@ -353,7 +352,7 @@ class Decoder
      *
      * @return array{0:array<string, mixed>, 1:int}
      */
-    private function decodeMap(int $size, int $offset, int $depth) : array
+    private function decodeMap(int $size, int $offset, int $depth): array
     {
         // A map entry decodes a key and a value, so it costs two values.
         $this->enterContainer($size, $depth, 2);
@@ -374,7 +373,7 @@ class Decoder
      *
      * @return array{0:int, 1:int}
      */
-    private function decodePointer(int $ctrlByte, int $offset) : array
+    private function decodePointer(int $ctrlByte, int $offset): array
     {
         $pointerSize = ($ctrlByte >> 3 & 0x3) + 1;
         $buffer = $this->read($offset, $pointerSize);
@@ -382,7 +381,7 @@ class Decoder
         switch ($pointerSize) {
             case 1:
                 $packed = \chr($ctrlByte & 0x7) . $buffer;
-                $rc = \unpack('n', $packed);
+                $rc = unpack('n', $packed);
                 if ($rc === \false) {
                     throw new InvalidDatabaseException('Could not unpack an unsigned short value from the given bytes (pointerSize is 1).');
                 }
@@ -391,7 +390,7 @@ class Decoder
                 break;
             case 2:
                 $packed = "\x00" . \chr($ctrlByte & 0x7) . $buffer;
-                $rc = \unpack('N', $packed);
+                $rc = unpack('N', $packed);
                 if ($rc === \false) {
                     throw new InvalidDatabaseException('Could not unpack an unsigned long value from the given bytes (pointerSize is 2).');
                 }
@@ -402,7 +401,7 @@ class Decoder
                 $packed = \chr($ctrlByte & 0x7) . $buffer;
                 // It is safe to use 'N' here, even on 32 bit machines as the
                 // first bit is 0.
-                $rc = \unpack('N', $packed);
+                $rc = unpack('N', $packed);
                 if ($rc === \false) {
                     throw new InvalidDatabaseException('Could not unpack an unsigned long value from the given bytes (pointerSize is 3).');
                 }
@@ -452,9 +451,9 @@ class Decoder
         for ($i = 0; $i < $byteLength; ++$i) {
             $part = \ord($bytes[$i]);
             if (\extension_loaded('gmp')) {
-                $integerAsString = \gmp_strval(\gmp_add(\gmp_mul($integerAsString, '256'), $part));
+                $integerAsString = gmp_strval(gmp_add(gmp_mul($integerAsString, '256'), $part));
             } elseif (\extension_loaded('bcmath')) {
-                $integerAsString = \bcadd(\bcmul($integerAsString, '256'), (string) $part);
+                $integerAsString = bcadd(bcmul($integerAsString, '256'), (string) $part);
             } else {
                 throw new UnsupportedPlatformException('The gmp or bcmath extension must be installed to read this database.');
             }
@@ -466,7 +465,7 @@ class Decoder
      *
      * @return array{0:int, 1:int}
      */
-    private function sizeFromCtrlByte(int $ctrlByte, int $offset) : array
+    private function sizeFromCtrlByte(int $ctrlByte, int $offset): array
     {
         $size = $ctrlByte & 0x1f;
         if ($size < 29) {
@@ -477,14 +476,14 @@ class Decoder
         if ($size === 29) {
             $size = 29 + \ord($bytes);
         } elseif ($size === 30) {
-            $rc = \unpack('n', $bytes);
+            $rc = unpack('n', $bytes);
             if ($rc === \false) {
                 throw new InvalidDatabaseException('Could not unpack an unsigned short value from the given bytes.');
             }
             [, $adjust] = $rc;
             $size = 285 + $adjust;
         } else {
-            $rc = \unpack('N', "\x00" . $bytes);
+            $rc = unpack('N', "\x00" . $bytes);
             if ($rc === \false) {
                 throw new InvalidDatabaseException('Could not unpack an unsigned long value from the given bytes.');
             }
@@ -493,18 +492,18 @@ class Decoder
         }
         return [$size, $offset + $bytesToRead];
     }
-    private function maybeSwitchByteOrder(string $bytes) : string
+    private function maybeSwitchByteOrder(string $bytes): string
     {
-        return $this->switchByteOrder ? \strrev($bytes) : $bytes;
+        return $this->switchByteOrder ? strrev($bytes) : $bytes;
     }
-    private function isPlatformLittleEndian() : bool
+    private function isPlatformLittleEndian(): bool
     {
         $testint = 0xff;
-        $packed = \pack('S', $testint);
-        $rc = \unpack('v', $packed);
+        $packed = pack('S', $testint);
+        $rc = unpack('v', $packed);
         if ($rc === \false) {
             throw new \Error('Could not unpack an unsigned short value from the given bytes.');
         }
-        return $testint === \current($rc);
+        return $testint === current($rc);
     }
 }

@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\DeepCopy\Filter\Doctrine;
 use OCA\Libresign\Vendor\DeepCopy\Filter\Filter;
 /**
  * @final
- * @internal
  */
 class DoctrineProxyFilter implements Filter
 {

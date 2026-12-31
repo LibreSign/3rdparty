@@ -7,31 +7,30 @@ use ArrayAccess;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Compat\LegacyPdfValueCompat;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Exception\PdfCoreStructureException;
 use Stringable;
-/** @internal */
 abstract class PDFValue implements ArrayAccess, Stringable
 {
     use LegacyPdfValueCompat;
     public function __construct(protected mixed $value)
     {
     }
-    public function val() : mixed
+    public function val(): mixed
     {
         return $this->value;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return '' . $this->value;
     }
-    public function offsetExists($offset) : bool
+    public function offsetExists($offset): bool
     {
-        if (!\is_array($this->value)) {
+        if (!is_array($this->value)) {
             return \false;
         }
         return isset($this->value[$offset]);
     }
-    public function offsetGet($offset) : mixed
+    public function offsetGet($offset): mixed
     {
-        if (!\is_array($this->value)) {
+        if (!is_array($this->value)) {
             return null;
         }
         if (!isset($this->value[$offset])) {
@@ -39,39 +38,39 @@ abstract class PDFValue implements ArrayAccess, Stringable
         }
         return $this->value[$offset];
     }
-    public function offsetSet($offset, $value) : void
+    public function offsetSet($offset, $value): void
     {
-        if (!\is_array($this->value)) {
+        if (!is_array($this->value)) {
             return;
         }
         $this->value[$offset] = $value;
     }
-    public function offsetUnset($offset) : void
+    public function offsetUnset($offset): void
     {
-        if (!\is_array($this->value) || !isset($this->value[$offset])) {
+        if (!is_array($this->value) || !isset($this->value[$offset])) {
             throw new PdfCoreStructureException('Invalid offset');
         }
         unset($this->value[$offset]);
     }
-    public function push(mixed $value) : bool
+    public function push(mixed $value): bool
     {
         return \false;
     }
-    public function asIntOrNull() : ?int
+    public function asIntOrNull(): ?int
     {
         return null;
     }
-    public function asObjectReferenceOrNull() : int|array|null
+    public function asObjectReferenceOrNull(): int|array|null
     {
         return null;
     }
-    public function getKeys() : ?array
+    public function getKeys(): ?array
     {
         return null;
     }
-    protected static function convert(mixed $value) : PDFValue
+    protected static function convert(mixed $value): PDFValue
     {
-        switch (\gettype($value)) {
+        switch (gettype($value)) {
             case 'integer':
             case 'double':
                 return new PDFValueSimple($value);
@@ -80,9 +79,9 @@ abstract class PDFValue implements ArrayAccess, Stringable
                     return new PDFValueSimple($value);
                 }
                 if ($value[0] === '/') {
-                    return new PDFValueType(\substr($value, 1));
-                } elseif (\preg_match("/\\s/ms", $value) === 1) {
-                    return new PDFValueString(\trim($value));
+                    return new PDFValueType(substr($value, 1));
+                } elseif (preg_match("/\\s/ms", $value) === 1) {
+                    return new PDFValueString(trim($value));
                 }
                 return new PDFValueSimple($value);
             case 'array':

@@ -13,30 +13,30 @@ class CompileResultResourceExtractor
     /**
      * @return array<string, array<string, mixed>>
      */
-    public function extract(CompileResult $result, string $resourceType, string $itemMessageTemplate) : array
+    public function extract(CompileResult $result, string $resourceType, string $itemMessageTemplate): array
     {
-        if (!\array_key_exists($resourceType, $result->resources)) {
+        if (!array_key_exists($resourceType, $result->resources)) {
             return [];
         }
         /** @var mixed $rawResources */
         $rawResources = $result->resources[$resourceType];
-        $resources = $this->requireStringKeyedArray($rawResources, \sprintf('%s resources must be an array.', $resourceType));
+        $resources = $this->requireStringKeyedArray($rawResources, sprintf('%s resources must be an array.', $resourceType));
         $normalizedResources = [];
-        foreach (\array_keys($resources) as $alias) {
-            $normalizedResources[$alias] = $this->requireStringKeyedArray($resources[$alias], \sprintf($itemMessageTemplate, $alias));
+        foreach (array_keys($resources) as $alias) {
+            $normalizedResources[$alias] = $this->requireStringKeyedArray($resources[$alias], sprintf($itemMessageTemplate, $alias));
         }
         return $normalizedResources;
     }
     /**
      * @return array<string, mixed>
      */
-    private function requireStringKeyedArray(mixed $value, string $message) : array
+    private function requireStringKeyedArray(mixed $value, string $message): array
     {
-        if (!\is_array($value)) {
+        if (!is_array($value)) {
             throw new InvalidArgumentException($message);
         }
-        foreach (\array_keys($value) as $key) {
-            if (!\is_string($key)) {
+        foreach (array_keys($value) as $key) {
+            if (!is_string($key)) {
                 throw new InvalidArgumentException($message);
             }
         }

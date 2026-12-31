@@ -22,41 +22,51 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\LengthException;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\CMS\EncryptedData;
-/** @internal */
 trait KeyDerivation
 {
     use \OCA\Libresign\Vendor\phpseclib4\Crypt\Common\Traits\ASN1AlgorithmIdentifier;
     // used by both KEKRecipient and KeyAgreeRecipient
-    protected static function unwrapAES(#[\SensitiveParameter] string $key, #[\SensitiveParameter] string $iv, string $ciphertext) : string
+    protected static function unwrapAES(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        string $iv,
+        string $ciphertext
+    ): string
     {
-        $c = \str_split($ciphertext, 8);
-        $n = \count($c) - 1;
+        $c = str_split($ciphertext, 8);
+        $n = count($c) - 1;
         $aes = new AES('ecb');
         $aes->setKey($key);
         $aes->disablePadding();
         // 1) Initialize variables.
         $r = $c;
-        $a = \array_shift($r);
+        $a = array_shift($r);
         // 2) Compute intermediate values.
         for ($j = 5; $j >= 0; $j--) {
             for ($i = $n - 1; $i >= 0; $i--) {
-                $t = \pack('J', $n * $j + $i + 1);
+                $t = pack('J', $n * $j + $i + 1);
                 $b = $aes->decrypt(($a ^ $t) . $r[$i]);
                 // @phpstan-ignore binaryOp.invalid ($inner loop requires at least two 8-byte chunks, so the accumulator initialized by array_shift is a string whenever this XOR runs.)
-                $a = \substr($b, 0, 8);
-                $r[$i] = \substr($b, 8);
+                $a = substr($b, 0, 8);
+                $r[$i] = substr($b, 8);
             }
         }
         if ($a != $iv) {
             throw new UnexpectedValueException('Error with unwrapping');
         }
-        return \implode('', $r);
+        return implode('', $r);
     }
     // used by both KEKRecipient and KeyAgreeRecipient
     // from https://www.rfc-editor.org/rfc/rfc3217#section-3.2
-    protected static function unwrap3DES(#[\SensitiveParameter] string $kek, #[\SensitiveParameter] string $wrapped) : string
+    protected static function unwrap3DES(
+        #[\SensitiveParameter]
+        string $kek,
+        #[\SensitiveParameter]
+        string $wrapped
+    ): string
     {
-        if (\strlen($wrapped) != 40) {
+        if (strlen($wrapped) != 40) {
             throw new LengthException('Wrapped key should be 40 octets in length');
         }
         $cipher = new TripleDES('cbc');
@@ -64,20 +74,20 @@ trait KeyDerivation
         $cipher->setKey($kek);
         $cipher->setIV("Jݢ,y\xe8!\x05");
         $temp3 = $cipher->decrypt($wrapped);
-        $temp2 = \strrev($temp3);
-        $iv = \substr($temp2, 0, 8);
-        $temp1 = \substr($temp2, 8);
+        $temp2 = strrev($temp3);
+        $iv = substr($temp2, 0, 8);
+        $temp1 = substr($temp2, 8);
         //$cipher->setKey($kek);
         $cipher->setIV($iv);
         $cekicv = $cipher->decrypt($temp1);
-        $cek = \substr($cekicv, 0, 24);
-        $icv = \substr($cekicv, -8);
-        if ($icv != \substr(\sha1($cek, \true), 0, 8)) {
+        $cek = substr($cekicv, 0, 24);
+        $icv = substr($cekicv, -8);
+        if ($icv != substr(sha1($cek, \true), 0, 8)) {
             throw new UnexpectedValueException('Checksum validation failed');
         }
         return $cek;
     }
-    public function decrypt() : string
+    public function decrypt(): string
     {
         if ($this instanceof EncryptedData) {
             $cek =& $this->cek;

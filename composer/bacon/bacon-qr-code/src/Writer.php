@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\BaconQrCode\Exception\InvalidArgumentException;
 use OCA\Libresign\Vendor\BaconQrCode\Renderer\RendererInterface;
 /**
  * QR code writer.
- * @internal
  */
 final class Writer
 {
@@ -28,9 +27,9 @@ final class Writer
      *
      * @throws InvalidArgumentException if the content is empty
      */
-    public function writeString(string $content, string $encoding = Encoder::DEFAULT_BYTE_MODE_ENCODING, ?ErrorCorrectionLevel $ecLevel = null, ?Version $forcedVersion = null) : string
+    public function writeString(string $content, string $encoding = Encoder::DEFAULT_BYTE_MODE_ENCODING, ?ErrorCorrectionLevel $ecLevel = null, ?Version $forcedVersion = null): string
     {
-        if (\strlen($content) === 0) {
+        if (strlen($content) === 0) {
             throw new InvalidArgumentException('Found empty contents');
         }
         if (null === $ecLevel) {
@@ -43,8 +42,8 @@ final class Writer
      *
      * @see Writer::writeString()
      */
-    public function writeFile(string $content, string $filename, string $encoding = Encoder::DEFAULT_BYTE_MODE_ENCODING, ?ErrorCorrectionLevel $ecLevel = null, ?Version $forcedVersion = null) : void
+    public function writeFile(string $content, string $filename, string $encoding = Encoder::DEFAULT_BYTE_MODE_ENCODING, ?ErrorCorrectionLevel $ecLevel = null, ?Version $forcedVersion = null): void
     {
-        \file_put_contents($filename, $this->writeString($content, $encoding, $ecLevel, $forcedVersion));
+        file_put_contents($filename, $this->writeString($content, $encoding, $ecLevel, $forcedVersion));
     }
 }

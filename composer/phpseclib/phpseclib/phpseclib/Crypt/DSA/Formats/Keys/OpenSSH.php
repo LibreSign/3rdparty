@@ -24,7 +24,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * OpenSSH Formatted DSA Key Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class OpenSSH extends Progenitor
 {
@@ -50,7 +49,12 @@ abstract class OpenSSH extends Progenitor
      *     comment: ?string,
      * }
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         $parsed = parent::load($key, $password);
         if (isset($parsed['paddedKey'])) {
@@ -63,8 +67,8 @@ abstract class OpenSSH extends Progenitor
         }
         // RFC 4253 § 6.6: string "ssh-dss", mpint p, mpint q, mpint g, mpint y
         [$p, $q, $g, $y] = Strings::unpackSSH2('iiii', $parsed['publicKey']);
-        if (\strlen($parsed['publicKey'])) {
-            throw new UnexpectedValueException('Unexpected trailing data after the public key (' . \strlen($parsed['publicKey']) . ' bytes)');
+        if (strlen($parsed['publicKey'])) {
+            throw new UnexpectedValueException('Unexpected trailing data after the public key (' . strlen($parsed['publicKey']) . ' bytes)');
         }
         $comment = $parsed['comment'];
         return ['p' => $p, 'q' => $q, 'g' => $g, 'y' => $y, 'comment' => $comment];
@@ -72,7 +76,7 @@ abstract class OpenSSH extends Progenitor
     /**
      * Convert a public key to the appropriate format
      */
-    public static function savePublicKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, array $options = []) : string
+    public static function savePublicKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, array $options = []): string
     {
         if ($q->getLength() != 160) {
             throw new LengthException('SSH only supports keys with an N (length of Group Order q) of 160');
@@ -88,13 +92,23 @@ abstract class OpenSSH extends Progenitor
             return $DSAPublicKey;
         }
         $comment = $options['comment'] ?? self::$comment;
-        $DSAPublicKey = 'ssh-dss ' . \base64_encode($DSAPublicKey) . ' ' . $comment;
+        $DSAPublicKey = 'ssh-dss ' . base64_encode($DSAPublicKey) . ' ' . $comment;
         return $DSAPublicKey;
     }
     /**
      * Convert a private key to the appropriate format.
      */
-    public static function savePrivateKey(BigInteger $p, BigInteger $q, BigInteger $g, BigInteger $y, #[\SensitiveParameter] BigInteger $x, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        BigInteger $p,
+        BigInteger $q,
+        BigInteger $g,
+        BigInteger $y,
+        #[\SensitiveParameter]
+        BigInteger $x,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         $publicKey = self::savePublicKey($p, $q, $g, $y, ['binary' => \true]);
         $privateKey = Strings::packSSH2('si5', 'ssh-dss', $p, $q, $g, $y, $x);

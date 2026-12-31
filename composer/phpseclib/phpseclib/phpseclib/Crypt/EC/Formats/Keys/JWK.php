@@ -30,7 +30,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
  * JWK Formatted EC Handler
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class JWK extends Progenitor
 {
@@ -55,7 +54,12 @@ abstract class JWK extends Progenitor
      *     dA: BigInteger,
      * }
      */
-    public static function load(#[\SensitiveParameter] string $key, #[\SensitiveParameter] ?string $password = null) : array
+    public static function load(
+        #[\SensitiveParameter]
+        string $key,
+        #[\SensitiveParameter]
+        ?string $password = null
+    ): array
     {
         $key = parent::loadHelper($key);
         switch ($key->kty) {
@@ -82,7 +86,7 @@ abstract class JWK extends Progenitor
             default:
                 throw new UnexpectedValueException('Only EC and OKP JWK keys are supported');
         }
-        $curve = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . \str_replace('P-', 'nistp', $key->crv);
+        $curve = '\\OCA\\Libresign\\Vendor\\phpseclib4\\Crypt\\EC\\Curves\\' . str_replace('P-', 'nistp', $key->crv);
         $curve = new $curve();
         if ($curve instanceof TwistedEdwardsCurve) {
             $QA = self::extractPoint(Strings::base64url_decode($key->x), $curve);
@@ -107,7 +111,7 @@ abstract class JWK extends Progenitor
     /**
      * Returns the alias that corresponds to a curve
      */
-    private static function getAlias(BaseCurve $curve) : string
+    private static function getAlias(BaseCurve $curve): string
     {
         switch (\true) {
             case $curve instanceof secp256r1:
@@ -128,7 +132,7 @@ abstract class JWK extends Progenitor
      *
      * @param \phpseclib4\Math\Common\FiniteField\Integer[] $publicKey
      */
-    private static function savePublicKeyHelper(BaseCurve $curve, array $publicKey) : array
+    private static function savePublicKeyHelper(BaseCurve $curve, array $publicKey): array
     {
         if ($curve instanceof TwistedEdwardsCurve) {
             return ['kty' => 'OKP', 'crv' => $curve instanceof Ed25519 ? 'Ed25519' : 'Ed448', 'x' => Strings::base64url_encode($curve->encodePoint($publicKey))];
@@ -140,7 +144,7 @@ abstract class JWK extends Progenitor
      *
      * @param \phpseclib4\Math\Common\FiniteField\Integer[] $publicKey
      */
-    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []) : string
+    public static function savePublicKey(BaseCurve $curve, array $publicKey, array $options = []): string
     {
         $key = self::savePublicKeyHelper($curve, $publicKey);
         return self::wrapKey($key, $options);
@@ -150,7 +154,17 @@ abstract class JWK extends Progenitor
      *
      * @param \phpseclib4\Math\Common\FiniteField\Integer[] $publicKey
      */
-    public static function savePrivateKey(#[\SensitiveParameter] BigInteger $privateKey, BaseCurve $curve, array $publicKey, #[\SensitiveParameter] ?string $secret = null, #[\SensitiveParameter] ?string $password = null, array $options = []) : string
+    public static function savePrivateKey(
+        #[\SensitiveParameter]
+        BigInteger $privateKey,
+        BaseCurve $curve,
+        array $publicKey,
+        #[\SensitiveParameter]
+        ?string $secret = null,
+        #[\SensitiveParameter]
+        ?string $password = null,
+        array $options = []
+    ): string
     {
         if (isset($password)) {
             throw new InvalidArgumentException('JWK private keys do not support encryption');

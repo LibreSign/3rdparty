@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class Select extends Tag
 {
     public function open($attr, &$ahtml, &$ihtml)
@@ -19,7 +18,7 @@ class Select extends Tag
             $mmsize = $this->sizeConverter->convert($properties['FONT-SIZE'], $this->mpdf->default_font_size / Mpdf::SCALE);
             $this->mpdf->SetFontSize($mmsize * Mpdf::SCALE, \false);
         }
-        if (isset($attr['SPELLCHECK']) && \strtolower($attr['SPELLCHECK']) === 'true') {
+        if (isset($attr['SPELLCHECK']) && strtolower($attr['SPELLCHECK']) === 'true') {
             $this->mpdf->selectoption['SPELLCHECK'] = \true;
         }
         if (isset($properties['COLOR'])) {
@@ -123,7 +122,7 @@ class Select extends Tag
         $objattr['fontsize'] = $this->mpdf->FontSizePt;
         $objattr['width'] = $w + $this->form->form_element_spacing['select']['outer']['h'] * 2 + $this->form->form_element_spacing['select']['inner']['h'] * 2 + $this->mpdf->FontSize * 1.4;
         $objattr['height'] = $this->mpdf->FontSize * $rows + $this->form->form_element_spacing['select']['outer']['v'] * 2 + $this->form->form_element_spacing['select']['inner']['v'] * 2;
-        $e = Mpdf::OBJECT_IDENTIFIER . "type=select,objattr=" . \serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
+        $e = Mpdf::OBJECT_IDENTIFIER . "type=select,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
         // Output it to buffers
         if ($this->mpdf->tableLevel) {
             // *TABLES*

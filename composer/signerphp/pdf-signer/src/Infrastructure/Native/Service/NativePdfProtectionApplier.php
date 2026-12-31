@@ -18,18 +18,17 @@ use OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Encry
  *
  * 256-bit keys use AES-256 (/V 5 /R 6, ISO 32000-2); 128-bit keys use AES-128 (/V 4 /R 4).
  * The document is rewritten as a single revision, so any existing signature is invalidated.
- * @internal
  */
 final readonly class NativePdfProtectionApplier implements PdfProtectionApplierInterface
 {
     public function __construct(private PdfObjectGraphReader $graphReader = new PdfObjectGraphReader(), private PdfEncryptedDocumentWriter $documentWriter = new PdfEncryptedDocumentWriter())
     {
     }
-    public function apply(string $pdfContent, ProtectionOptionsDto $options) : string
+    public function apply(string $pdfContent, ProtectionOptionsDto $options): string
     {
         $graph = $this->graphReader->read($pdfContent);
         $documentId = self::documentId($graph->trailer);
-        $ownerPassword = $options->ownerPassword ?? \bin2hex(\random_bytes(16));
+        $ownerPassword = $options->ownerPassword ?? bin2hex(random_bytes(16));
         $permissions = StandardSecurityPermissions::fromOptions($options);
         $handler = $options->keyLengthBits === 128 ? new Aes128StandardSecurityHandler($options->userPassword, $ownerPassword, $permissions, $options->encryptMetadata, $documentId[0]) : new Aes256StandardSecurityHandler($options->userPassword, $ownerPassword, $permissions, $options->encryptMetadata);
         return $this->documentWriter->write($graph, $handler, $documentId, $options->encryptMetadata);
@@ -40,11 +39,11 @@ final readonly class NativePdfProtectionApplier implements PdfProtectionApplierI
      *
      * @return array{0: string, 1: string}
      */
-    private static function documentId(PdfDictionaryNode $trailer) : array
+    private static function documentId(PdfDictionaryNode $trailer): array
     {
         $id = $trailer->get('ID');
         $first = $id instanceof PdfArrayNode ? $id->items[0] ?? null : null;
-        $permanent = $first instanceof PdfStringNode && $first->bytes !== '' ? $first->bytes : \random_bytes(16);
-        return [$permanent, \random_bytes(16)];
+        $permanent = $first instanceof PdfStringNode && $first->bytes !== '' ? $first->bytes : random_bytes(16);
+        return [$permanent, random_bytes(16)];
     }
 }

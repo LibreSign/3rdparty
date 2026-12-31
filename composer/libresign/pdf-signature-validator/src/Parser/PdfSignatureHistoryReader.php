@@ -12,7 +12,6 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisio
 /**
  * Resolve the certification in the revision in which it was actually active.
  * Absence from the final catalog/field tree is not proof of no certification.
- * @internal
  */
 final class PdfSignatureHistoryReader
 {
@@ -20,7 +19,7 @@ final class PdfSignatureHistoryReader
     public function __construct(private readonly PdfSignatureInventoryReader $inventory = new PdfSignatureInventoryReader(), private readonly PdfRevisionBoundaryReader $xref = new PdfRevisionBoundaryReader())
     {
     }
-    public function readFromString(string $content) : PdfSignatureHistory
+    public function readFromString(string $content): PdfSignatureHistory
     {
         $current = $this->inventory->readFromString($content);
         $boundaries = $this->xref->read($content);
@@ -39,7 +38,7 @@ final class PdfSignatureHistoryReader
                 return new PdfSignatureHistory(\false, $current, $certification, $permission);
             }
             $knownBoundaries[] = $boundary;
-            $inventory = $boundary['end'] === \strlen($content) ? $current : $this->inventory->readFromString(\substr($content, 0, $boundary['end']));
+            $inventory = $boundary['end'] === strlen($content) ? $current : $this->inventory->readFromString(substr($content, 0, $boundary['end']));
             if (!$inventory->isConclusive) {
                 $conclusive = \false;
                 continue;
@@ -60,7 +59,7 @@ final class PdfSignatureHistoryReader
         return new PdfSignatureHistory($conclusive, $current, $certification, $permission);
     }
     /** @param list<array{eof:int,end:int,xref:int}> $boundaries */
-    private function matchesKnownRevisions(SignatureInventory $inventory, array $boundaries) : bool
+    private function matchesKnownRevisions(SignatureInventory $inventory, array $boundaries): bool
     {
         foreach ($inventory->activeSignatures as $signature) {
             if (!$this->coversKnownRevision($signature, $boundaries)) {
@@ -69,11 +68,11 @@ final class PdfSignatureHistoryReader
         }
         return \true;
     }
-    private function sameCertification(ActiveSignature $original, ?ActiveSignature $current) : bool
+    private function sameCertification(ActiveSignature $original, ?ActiveSignature $current): bool
     {
         return $current instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Model\ActiveSignature && $current->objectNumber === $original->objectNumber && $current->byteRanges === $original->byteRanges;
     }
-    private function hasApproval(SignatureInventory $inventory) : bool
+    private function hasApproval(SignatureInventory $inventory): bool
     {
         foreach ($inventory->activeSignatures as $signature) {
             if (!$signature->isCertifying) {
@@ -82,7 +81,7 @@ final class PdfSignatureHistoryReader
         }
         return \false;
     }
-    private function certification(SignatureInventory $inventory) : ?ActiveSignature
+    private function certification(SignatureInventory $inventory): ?ActiveSignature
     {
         foreach ($inventory->activeSignatures as $signature) {
             if ($signature->isCertifying) {
@@ -92,7 +91,7 @@ final class PdfSignatureHistoryReader
         return null;
     }
     /** @param list<array{eof:int,end:int,xref:int}> $boundaries */
-    private function coversKnownRevision(ActiveSignature $signature, array $boundaries) : bool
+    private function coversKnownRevision(ActiveSignature $signature, array $boundaries): bool
     {
         foreach ($boundaries as $boundary) {
             if ($signature->signedRevisionEnd >= $boundary['eof'] && $signature->signedRevisionEnd <= $boundary['end']) {

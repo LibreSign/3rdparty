@@ -18,7 +18,6 @@ use OCA\Libresign\Vendor\Twig\Node\Node;
  * Represents a block call node.
  *
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 class BlockReferenceExpression extends AbstractExpression implements SupportDefinedTestInterface, CoercesChildrenToStringInterface
 {
@@ -38,26 +37,24 @@ class BlockReferenceExpression extends AbstractExpression implements SupportDefi
         }
         parent::__construct($nodes, ['output' => \false], $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         if ($this->definedTest) {
             $this->compileTemplateCall($compiler, 'hasBlock');
+        } else if ($this->getAttribute('output')) {
+            $compiler->addDebugInfo($this);
+            $compiler->write('yield from ');
+            $this->compileTemplateCall($compiler, 'yieldBlock')->raw(";\n");
         } else {
-            if ($this->getAttribute('output')) {
-                $compiler->addDebugInfo($this);
-                $compiler->write('yield from ');
-                $this->compileTemplateCall($compiler, 'yieldBlock')->raw(";\n");
-            } else {
-                $this->compileTemplateCall($compiler, 'renderBlock');
-            }
+            $this->compileTemplateCall($compiler, 'renderBlock');
         }
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // the template expression is resolved through the loader, which coerces it to a string
         return $this->hasNode('template') ? ['template'] : [];
     }
-    private function compileTemplateCall(Compiler $compiler, string $method) : Compiler
+    private function compileTemplateCall(Compiler $compiler, string $method): Compiler
     {
         if (!$this->hasNode('template')) {
             $compiler->write('$this');
@@ -67,7 +64,7 @@ class BlockReferenceExpression extends AbstractExpression implements SupportDefi
         $compiler->raw(\sprintf('->unwrap()->%s', $method));
         return $this->compileBlockArguments($compiler);
     }
-    private function compileBlockArguments(Compiler $compiler) : Compiler
+    private function compileBlockArguments(Compiler $compiler): Compiler
     {
         $compiler->raw('(')->subcompile($this->getNode('name'))->raw(', $context');
         if (!$this->hasNode('template')) {

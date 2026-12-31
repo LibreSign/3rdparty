@@ -8,5 +8,5 @@ namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf;
 /** @internal */
 interface WarningToExceptionConverterInterface
 {
-    public function run(callable $operation, string $message) : mixed;
+    public function run(callable $operation, string $message): mixed;
 }

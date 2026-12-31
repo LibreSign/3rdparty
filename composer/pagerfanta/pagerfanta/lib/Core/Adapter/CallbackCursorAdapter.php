@@ -11,7 +11,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\LogicException;
  * @template T
  *
  * @implements CursorAdapterInterface<T>
- * @internal
  */
 class CallbackCursorAdapter implements CursorAdapterInterface
 {
@@ -27,7 +26,7 @@ class CallbackCursorAdapter implements CursorAdapterInterface
     {
         $this->sliceCallable = $sliceCallable;
     }
-    public function supportsBackwardNavigation() : bool
+    public function supportsBackwardNavigation(): bool
     {
         return $this->supportsBackwardNavigation;
     }
@@ -38,12 +37,12 @@ class CallbackCursorAdapter implements CursorAdapterInterface
      *
      * @throws LogicException if the callable does not return a {@see CursorSlice}
      */
-    public function getSlice(?Cursor $cursor, int $limit) : CursorSlice
+    public function getSlice(?Cursor $cursor, int $limit): CursorSlice
     {
         $callable = $this->sliceCallable;
         $slice = $callable($cursor, $limit);
         if (!$slice instanceof CursorSlice) {
-            throw new LogicException(\sprintf('The callable in "%s()" must return an instance of "%s", "%s" returned.', __METHOD__, CursorSlice::class, \get_debug_type($slice)));
+            throw new LogicException(\sprintf('The callable in "%s()" must return an instance of "%s", "%s" returned.', __METHOD__, CursorSlice::class, get_debug_type($slice)));
         }
         return $slice;
     }

@@ -41,7 +41,7 @@ final class ExpressionParsers implements \IteratorAggregate
      *
      * @return $this
      */
-    public function add(array $parsers) : static
+    public function add(array $parsers): static
     {
         foreach ($parsers as $parser) {
             if ($parser->getPrecedence() > 512 || $parser->getPrecedence() < 0) {
@@ -63,7 +63,7 @@ final class ExpressionParsers implements \IteratorAggregate
      *
      * @return T|null
      */
-    public function getByClass(string $class) : ?ExpressionParserInterface
+    public function getByClass(string $class): ?ExpressionParserInterface
     {
         return $this->parsersByClass[$class] ?? null;
     }
@@ -74,27 +74,27 @@ final class ExpressionParsers implements \IteratorAggregate
      *
      * @return T|null
      */
-    public function getByName(string $interface, string $name) : ?ExpressionParserInterface
+    public function getByName(string $interface, string $name): ?ExpressionParserInterface
     {
         return $this->parsersByName[$interface][$name] ?? null;
     }
-    public function getIterator() : \Traversable
+    public function getIterator(): \Traversable
     {
         $seen = [];
         foreach ($this->parsersByName as $parsers) {
             foreach ($parsers as $parser) {
-                $id = \spl_object_id($parser);
+                $id = spl_object_id($parser);
                 if (!isset($seen[$id])) {
                     $seen[$id] = \true;
-                    (yield $parser);
+                    yield $parser;
                 }
             }
         }
         foreach ($this->parsersByClass as $parser) {
-            $id = \spl_object_id($parser);
+            $id = spl_object_id($parser);
             if (!isset($seen[$id])) {
                 $seen[$id] = \true;
-                (yield $parser);
+                yield $parser;
             }
         }
     }
@@ -103,7 +103,7 @@ final class ExpressionParsers implements \IteratorAggregate
      *
      * @return \WeakMap<ExpressionParserInterface, array<ExpressionParserInterface>>
      */
-    public function getPrecedenceChanges() : \WeakMap
+    public function getPrecedenceChanges(): \WeakMap
     {
         if (null === $this->precedenceChanges) {
             $this->precedenceChanges = new \WeakMap();
@@ -111,8 +111,8 @@ final class ExpressionParsers implements \IteratorAggregate
                 if (!$ep->getPrecedenceChange()) {
                     continue;
                 }
-                $min = \min($ep->getPrecedenceChange()->getNewPrecedence(), $ep->getPrecedence());
-                $max = \max($ep->getPrecedenceChange()->getNewPrecedence(), $ep->getPrecedence());
+                $min = min($ep->getPrecedenceChange()->getNewPrecedence(), $ep->getPrecedence());
+                $max = max($ep->getPrecedenceChange()->getNewPrecedence(), $ep->getPrecedence());
                 foreach ($this as $e) {
                     if ($e->getPrecedence() > $min && $e->getPrecedence() < $max) {
                         if (!isset($this->precedenceChanges[$e])) {
@@ -130,9 +130,9 @@ final class ExpressionParsers implements \IteratorAggregate
      *
      * @return array<string>
      */
-    public static function getOperatorTokensFor(ExpressionParserInterface $parser) : array
+    public static function getOperatorTokensFor(ExpressionParserInterface $parser): array
     {
-        if (\method_exists($parser, 'getOperatorTokens')) {
+        if (method_exists($parser, 'getOperatorTokens')) {
             return $parser->getOperatorTokens();
         }
         trigger_deprecation('twig/twig', '3.24', 'Not implementing the "getOperatorTokens()" method in "%s" is deprecated. This method will be part of the "%s" interface in 4.0.', $parser::class, ExpressionParserInterface::class);

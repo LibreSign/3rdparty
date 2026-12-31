@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger\Engines\PHP\Base;
  * PHP Barrett Modular Exponentiation Engine
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class Barrett extends Base
 {
@@ -43,12 +42,12 @@ abstract class Barrett extends Base
      *
      * @param class-string<PHP> $class
      */
-    protected static function reduce(array $n, array $m, string $class) : array
+    protected static function reduce(array $n, array $m, string $class): array
     {
         static $cache = [self::VARIABLE => [], self::DATA => []];
-        $m_length = \count($m);
+        $m_length = count($m);
         // if (self::compareHelper($n, $static::square($m)) >= 0) {
-        if (\count($n) > 2 * $m_length) {
+        if (count($n) > 2 * $m_length) {
             $lhs = new $class();
             $rhs = new $class();
             $lhs->value = $n;
@@ -64,11 +63,11 @@ abstract class Barrett extends Base
         $correctionNeeded = \false;
         if ($m_length & 1) {
             $correctionNeeded = \true;
-            \array_unshift($n, 0);
-            \array_unshift($m, 0);
+            array_unshift($n, 0);
+            array_unshift($m, 0);
             $m_length++;
         }
-        if (($key = \array_search($m, $cache[self::VARIABLE])) === \false) {
+        if (($key = array_search($m, $cache[self::VARIABLE])) === \false) {
             $cache[self::VARIABLE][] = $m;
             $lhs = new $class();
             $lhs_value =& $lhs->value;
@@ -88,9 +87,9 @@ abstract class Barrett extends Base
             ['u' => $u, 'm1' => $m1] = $cache[self::DATA][$key];
         }
         $cutoff = $m_length + ($m_length >> 1);
-        $lsd = \array_slice($n, 0, $cutoff);
+        $lsd = array_slice($n, 0, $cutoff);
         // m.length + (m.length >> 1)
-        $msd = \array_slice($n, $cutoff);
+        $msd = array_slice($n, $cutoff);
         // m.length >> 1
         $lsd = self::trim($lsd);
         $temp = $class::multiplyHelper($msd, \false, $m1, \false);
@@ -101,7 +100,7 @@ abstract class Barrett extends Base
         //    return self::regularBarrett($n[self::VALUE], $m, $class);
         //}
         // (m.length + (m.length >> 1) + 1) - (m.length - 1) == (m.length >> 1) + 2
-        $temp = \array_slice($n[self::VALUE], $m_length - 1);
+        $temp = array_slice($n[self::VALUE], $m_length - 1);
         // if even: ((m.length >> 1) + 2) + (m.length >> 1) == m.length + 2
         // if odd:  ((m.length >> 1) + 2) + (m.length >> 1) == (m.length - 1) + 2 == m.length + 1
         // note that these are upper bounds. let's say m.length is 2. then you'd be multiplying a
@@ -111,7 +110,7 @@ abstract class Barrett extends Base
         $temp = $class::multiplyHelper($temp, \false, $u, \false);
         // if even: (m.length + 2) - ((m.length >> 1) + 1) = m.length - (m.length >> 1) + 1
         // if odd:  (m.length + 1) - ((m.length >> 1) + 1) = m.length - (m.length >> 1)
-        $temp = \array_slice($temp[self::VALUE], ($m_length >> 1) + 1);
+        $temp = array_slice($temp[self::VALUE], ($m_length >> 1) + 1);
         // if even: (m.length - (m.length >> 1) + 1) + m.length = 2 * m.length - (m.length >> 1) + 1
         // if odd:  (m.length - (m.length >> 1)) + m.length     = 2 * m.length - (m.length >> 1)
         $temp = $class::multiplyHelper($temp, \false, $m, \false);
@@ -123,7 +122,7 @@ abstract class Barrett extends Base
             $result = $class::subtractHelper($result[self::VALUE], $result[self::SIGN], $m, \false);
         }
         if ($correctionNeeded) {
-            \array_shift($result[self::VALUE]);
+            array_shift($result[self::VALUE]);
         }
         return $result[self::VALUE];
     }
@@ -133,11 +132,11 @@ abstract class Barrett extends Base
      * For numbers with more than four digits BigInteger::_barrett() is faster.  The difference between that and this
      * is that this function does not fold the denominator into a smaller form.
      */
-    private static function regularBarrett(array $x, array $n, string $class) : array
+    private static function regularBarrett(array $x, array $n, string $class): array
     {
         static $cache = [self::VARIABLE => [], self::DATA => []];
-        $n_length = \count($n);
-        if (\count($x) > 2 * $n_length) {
+        $n_length = count($n);
+        if (count($x) > 2 * $n_length) {
             $lhs = new $class();
             $rhs = new $class();
             $lhs->value = $x;
@@ -145,8 +144,8 @@ abstract class Barrett extends Base
             [, $temp] = $lhs->divide($rhs);
             return $temp->value;
         }
-        if (($key = \array_search($n, $cache[self::VARIABLE])) === \false) {
-            $key = \count($cache[self::VARIABLE]);
+        if (($key = array_search($n, $cache[self::VARIABLE])) === \false) {
+            $key = count($cache[self::VARIABLE]);
             $cache[self::VARIABLE][] = $n;
             $lhs = new $class();
             $lhs_value =& $lhs->value;
@@ -159,19 +158,19 @@ abstract class Barrett extends Base
             $cache[self::DATA][] = $temp->value;
         }
         // 2 * m.length - (m.length - 1) = m.length + 1
-        $temp = \array_slice($x, $n_length - 1);
+        $temp = array_slice($x, $n_length - 1);
         // (m.length + 1) + m.length = 2 * m.length + 1
         $temp = $class::multiplyHelper($temp, \false, $cache[self::DATA][$key], \false);
         // (2 * m.length + 1) - (m.length - 1) = m.length + 2
-        $temp = \array_slice($temp[self::VALUE], $n_length + 1);
+        $temp = array_slice($temp[self::VALUE], $n_length + 1);
         // m.length + 1
-        $result = \array_slice($x, 0, $n_length + 1);
+        $result = array_slice($x, 0, $n_length + 1);
         // m.length + 1
         $temp = self::multiplyLower($temp, \false, $n, \false, $n_length + 1, $class);
         // $temp == array_slice($class::regularMultiply($temp, false, $n, false)->value, 0, $n_length + 1)
         if (self::compareHelper($result, \false, $temp[self::VALUE], $temp[self::SIGN]) < 0) {
             $corrector_value = self::array_repeat(0, $n_length + 1);
-            $corrector_value[\count($corrector_value)] = 1;
+            $corrector_value[count($corrector_value)] = 1;
             $result = $class::addHelper($result, \false, $corrector_value, \false);
             $result = $result[self::VALUE];
         }
@@ -189,10 +188,10 @@ abstract class Barrett extends Base
      *
      * @see self::regularBarrett()
      */
-    private static function multiplyLower(array $x_value, bool $x_negative, array $y_value, bool $y_negative, int $stop, string $class) : array
+    private static function multiplyLower(array $x_value, bool $x_negative, array $y_value, bool $y_negative, int $stop, string $class): array
     {
-        $x_length = \count($x_value);
-        $y_length = \count($y_value);
+        $x_length = count($x_value);
+        $y_length = count($y_value);
         if (!$x_length || !$y_length) {
             // a 0 is being multiplied
             return [self::VALUE => [], self::SIGN => \false];
@@ -201,8 +200,8 @@ abstract class Barrett extends Base
             $temp = $x_value;
             $x_value = $y_value;
             $y_value = $temp;
-            $x_length = \count($x_value);
-            $y_length = \count($y_value);
+            $x_length = count($x_value);
+            $y_length = count($y_value);
         }
         $product_value = self::array_repeat(0, $x_length + $y_length);
         // the following for loop could be removed if the for loop following it
@@ -215,7 +214,7 @@ abstract class Barrett extends Base
             // ie. $i = 0, $k = $i
             $temp = $x_value[$j] * $y_value[0] + $carry;
             // $product_value[$k] == 0
-            $carry = $class::BASE === 26 ? \intval($temp / 0x4000000) : $temp >> 31;
+            $carry = $class::BASE === 26 ? intval($temp / 0x4000000) : $temp >> 31;
             $product_value[$j] = (int) ($temp - $class::BASE_FULL * $carry);
         }
         if ($j < $stop) {
@@ -227,7 +226,7 @@ abstract class Barrett extends Base
             $carry = 0;
             for ($j = 0, $k = $i; $j < $x_length && $k < $stop; ++$j, ++$k) {
                 $temp = $product_value[$k] + $x_value[$j] * $y_value[$i] + $carry;
-                $carry = $class::BASE === 26 ? \intval($temp / 0x4000000) : $temp >> 31;
+                $carry = $class::BASE === 26 ? intval($temp / 0x4000000) : $temp >> 31;
                 $product_value[$k] = (int) ($temp - $class::BASE_FULL * $carry);
             }
             if ($k < $stop) {

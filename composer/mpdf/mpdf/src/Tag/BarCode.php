@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class BarCode extends Tag
 {
     /**
@@ -31,17 +30,17 @@ class BarCode extends Tag
             $objattr['border_bottom']['w'] = 0;
             $objattr['border_left']['w'] = 0;
             $objattr['border_right']['w'] = 0;
-            $objattr['code'] = \htmlspecialchars_decode($attr['CODE']);
+            $objattr['code'] = htmlspecialchars_decode($attr['CODE']);
             if (isset($attr['TYPE'])) {
-                $objattr['btype'] = \strtoupper(\trim($attr['TYPE']));
+                $objattr['btype'] = strtoupper(trim($attr['TYPE']));
             } else {
                 $objattr['btype'] = 'EAN13';
             }
             // default
-            if (\preg_match('/^(EAN13|ISBN|ISSN|EAN8|UPCA|UPCE)P([25])$/', $objattr['btype'], $m)) {
+            if (preg_match('/^(EAN13|ISBN|ISSN|EAN8|UPCA|UPCE)P([25])$/', $objattr['btype'], $m)) {
                 $objattr['btype'] = $m[1];
                 $objattr['bsupp'] = $m[2];
-                if (\preg_match('/^(\\S+)\\s+(.*)$/', $objattr['code'], $mm)) {
+                if (preg_match('/^(\\S+)\\s+(.*)$/', $objattr['code'], $mm)) {
                     $objattr['code'] = $mm[1];
                     $objattr['bsupp_code'] = $mm[2];
                 }
@@ -68,18 +67,18 @@ class BarCode extends Tag
             } else {
                 $objattr['pr_ratio'] = '';
             }
-            if (isset($attr['QUIET_ZONE_LEFT']) && \is_numeric($attr['QUIET_ZONE_LEFT'])) {
+            if (isset($attr['QUIET_ZONE_LEFT']) && is_numeric($attr['QUIET_ZONE_LEFT'])) {
                 $objattr['quiet_zone_left'] = $attr['QUIET_ZONE_LEFT'];
             } else {
                 $objattr['quiet_zone_left'] = null;
             }
-            if (isset($attr['QUIET_ZONE_RIGHT']) && \is_numeric($attr['QUIET_ZONE_RIGHT'])) {
+            if (isset($attr['QUIET_ZONE_RIGHT']) && is_numeric($attr['QUIET_ZONE_RIGHT'])) {
                 $objattr['quiet_zone_right'] = $attr['QUIET_ZONE_RIGHT'];
             } else {
                 $objattr['quiet_zone_right'] = null;
             }
             $properties = $this->cssManager->MergeCSS('', 'BARCODE', $attr);
-            if (isset($properties['DISPLAY']) && \strtolower($properties['DISPLAY']) === 'none') {
+            if (isset($properties['DISPLAY']) && strtolower($properties['DISPLAY']) === 'none') {
                 return;
             }
             if (isset($properties['MARGIN-TOP'])) {
@@ -132,8 +131,8 @@ class BarCode extends Tag
                 $objattr['bgcolor'] = \false;
             }
             $this->barcode = new \OCA\Libresign\Vendor\Mpdf\Barcode();
-            if (\in_array($objattr['btype'], ['EAN13', 'ISBN', 'ISSN', 'UPCA', 'UPCE', 'EAN8'])) {
-                $code = \preg_replace('/\\-/', '', $objattr['code']);
+            if (in_array($objattr['btype'], ['EAN13', 'ISBN', 'ISSN', 'UPCA', 'UPCE', 'EAN8'])) {
+                $code = preg_replace('/\\-/', '', $objattr['code']);
                 $arrcode = $this->barcode->getBarcodeArray($code, $objattr['btype'], '', $objattr['quiet_l'], $objattr['quiet_r']);
                 if ($objattr['bsupp'] == 2 || $objattr['bsupp'] == 5) {
                     // EAN-2 or -5 Supplement
@@ -162,11 +161,11 @@ class BarCode extends Tag
                 if (isset($attr['DISABLEBORDER'])) {
                     $objattr['disableborder'] = (bool) $attr['DISABLEBORDER'];
                 }
-            } elseif (\in_array($objattr['btype'], ['IMB', 'RM4SCC', 'KIX', 'POSTNET', 'PLANET'])) {
+            } elseif (in_array($objattr['btype'], ['IMB', 'RM4SCC', 'KIX', 'POSTNET', 'PLANET'])) {
                 $arrcode = $this->barcode->getBarcodeArray($objattr['code'], $objattr['btype'], '', $objattr['quiet_l'], $objattr['quiet_r']);
                 $w = $arrcode['maxw'] * $arrcode['nom-X'] * $objattr['bsize'] + $arrcode['quietL'] + $arrcode['quietR'];
                 $h = $arrcode['nom-H'] * $objattr['bsize'] + 2 * $arrcode['quietTB'];
-            } elseif (\in_array($objattr['btype'], ['C128A', 'C128B', 'C128C', 'C128RAW', 'EAN128A', 'EAN128B', 'EAN128C', 'C39', 'C39+', 'C39E', 'C39E+', 'S25', 'S25+', 'I25', 'I25+', 'I25B', 'I25B+', 'C93', 'MSI', 'MSI+', 'CODABAR', 'CODE11'])) {
+            } elseif (in_array($objattr['btype'], ['C128A', 'C128B', 'C128C', 'C128RAW', 'EAN128A', 'EAN128B', 'EAN128C', 'C39', 'C39+', 'C39E', 'C39E+', 'S25', 'S25+', 'I25', 'I25+', 'I25B', 'I25B+', 'C93', 'MSI', 'MSI+', 'CODABAR', 'CODE11'])) {
                 $arrcode = $this->barcode->getBarcodeArray($objattr['code'], $objattr['btype'], $objattr['pr_ratio'], $objattr['quiet_zone_left'], $objattr['quiet_zone_right']);
                 $w = ($arrcode['maxw'] + $arrcode['lightmL'] + $arrcode['lightmR']) * $arrcode['nom-X'] * $objattr['bsize'];
                 $h = (2 * $arrcode['lightTB'] * $arrcode['nom-X'] + $arrcode['nom-H']) * $objattr['bsize'] * $objattr['bheight'];
@@ -182,12 +181,12 @@ class BarCode extends Tag
             $objattr['barcode_width'] = $w;
             /* -- CSS-IMAGE-FLOAT -- */
             if (!$this->mpdf->ColActive && !$this->mpdf->tableLevel && !$this->mpdf->listlvl && !$this->mpdf->kwt) {
-                if (isset($properties['FLOAT']) && (\strtoupper($properties['FLOAT']) === 'RIGHT' || \strtoupper($properties['FLOAT']) === 'LEFT')) {
-                    $objattr['float'] = \strtoupper(\substr($properties['FLOAT'], 0, 1));
+                if (isset($properties['FLOAT']) && (strtoupper($properties['FLOAT']) === 'RIGHT' || strtoupper($properties['FLOAT']) === 'LEFT')) {
+                    $objattr['float'] = strtoupper(substr($properties['FLOAT'], 0, 1));
                 }
             }
             /* -- END CSS-IMAGE-FLOAT -- */
-            $e = Mpdf::OBJECT_IDENTIFIER . "type=barcode,objattr=" . \serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
+            $e = Mpdf::OBJECT_IDENTIFIER . "type=barcode,objattr=" . serialize($objattr) . Mpdf::OBJECT_IDENTIFIER;
             /* -- TABLES -- */
             // Output it to buffers
             if ($this->mpdf->tableLevel) {

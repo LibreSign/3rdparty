@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Css;
 
 use OCA\Libresign\Vendor\Mpdf\Mpdf;
-/** @internal */
 class MediaQueryProcessor
 {
     /**
@@ -25,10 +24,10 @@ class MediaQueryProcessor
      */
     public function filterByMediaQuery($html, $pattern)
     {
-        \preg_match_all($pattern, $html, $m);
+        preg_match_all($pattern, $html, $m);
         foreach ($m[0] as $i => $url) {
-            if (!$this->mpdf->CSSselectMedia || !\preg_match('/(' . \trim($this->mpdf->CSSselectMedia) . '|all)/i', $m[1][$i])) {
-                $html = \str_replace($m[0][$i], '', $html);
+            if (!$this->mpdf->CSSselectMedia || !preg_match('/(' . trim($this->mpdf->CSSselectMedia) . '|all)/i', $m[1][$i])) {
+                $html = str_replace($m[0][$i], '', $html);
             }
         }
         return $html;
@@ -45,15 +44,15 @@ class MediaQueryProcessor
      */
     public function processMediaQueries($cssStr)
     {
-        if (!\preg_match('/@media/', $cssStr)) {
+        if (!preg_match('/@media/', $cssStr)) {
             return $cssStr;
         }
-        \preg_match_all('/@media(.*?)\\{(([^\\{\\}]*\\{[^\\{\\}]*\\})+)\\s*\\}/is', $cssStr, $m);
+        preg_match_all('/@media(.*?)\\{(([^\\{\\}]*\\{[^\\{\\}]*\\})+)\\s*\\}/is', $cssStr, $m);
         foreach ($m[0] as $i => $value) {
-            if ($this->mpdf->CSSselectMedia && !\preg_match('/(' . \trim($this->mpdf->CSSselectMedia) . '|all)/i', $m[1][$i])) {
-                $cssStr = \str_replace($m[0][$i], '', $cssStr);
+            if ($this->mpdf->CSSselectMedia && !preg_match('/(' . trim($this->mpdf->CSSselectMedia) . '|all)/i', $m[1][$i])) {
+                $cssStr = str_replace($m[0][$i], '', $cssStr);
             } else {
-                $cssStr = \str_replace($m[0][$i], ' ' . $m[2][$i] . ' ', $cssStr);
+                $cssStr = str_replace($m[0][$i], ' ' . $m[2][$i] . ' ', $cssStr);
             }
         }
         return $cssStr;

@@ -15,7 +15,7 @@ final class SvgArcMath
     /**
      * Normalize arc radii to satisfy SVG constraints.
      */
-    public function normalizeArcRadii(ArcParams $params) : ArcParams
+    public function normalizeArcRadii(ArcParams $params): ArcParams
     {
         $deltaX2 = ($params->fromX - $params->toX) / 2.0;
         $deltaY2 = ($params->fromY - $params->toY) / 2.0;
@@ -29,23 +29,23 @@ final class SvgArcMath
         if ($scale <= 1.0) {
             return $params;
         }
-        $scaleFactor = \sqrt($scale);
+        $scaleFactor = sqrt($scale);
         return $params->withRadii($params->radiusX * $scaleFactor, $params->radiusY * $scaleFactor);
     }
     /**
      * @return array{0:float,1:float} [$cx, $cy]
      */
-    public function calculateArcCenter(ArcParams $params) : array
+    public function calculateArcCenter(ArcParams $params): array
     {
         [$primeX, $primeY] = $this->calculatePrimeCoordinates($params);
         $radiusX2 = $params->radiusX * $params->radiusX;
         $radiusY2 = $params->radiusY * $params->radiusY;
         $primeX2 = $primeX * $primeX;
         $primeY2 = $primeY * $primeY;
-        $numerator = \max(0.0, $radiusX2 * $radiusY2 - $radiusX2 * $primeY2 - $radiusY2 * $primeX2);
+        $numerator = max(0.0, $radiusX2 * $radiusY2 - $radiusX2 * $primeY2 - $radiusY2 * $primeX2);
         $denominator = $radiusX2 * $primeY2 + $radiusY2 * $primeX2;
-        $denominatorBucket = \floor($denominator * 10000000000.0);
-        $squareRoot = $denominatorBucket > 0 ? \sqrt($numerator / $denominator) : 0.0;
+        $denominatorBucket = floor($denominator * 10000000000.0);
+        $squareRoot = $denominatorBucket > 0 ? sqrt($numerator / $denominator) : 0.0;
         if ($params->largeArc === $params->sweep) {
             $squareRoot = -$squareRoot;
         }
@@ -60,14 +60,14 @@ final class SvgArcMath
     /**
      * @return array{0:float,1:float} [$startAngle, $dAngle]
      */
-    public function calculateArcAngles(ArcParams $params) : array
+    public function calculateArcAngles(ArcParams $params): array
     {
         [$primeX, $primeY] = $this->calculatePrimeCoordinates($params);
         $vectorUX = $primeX / $params->radiusX;
         $vectorUY = $primeY / $params->radiusY;
-        $startAngle = \atan2($vectorUY, $vectorUX);
+        $startAngle = atan2($vectorUY, $vectorUX);
         $normSquared = $vectorUX * $vectorUX + $vectorUY * $vectorUY;
-        $magnitudeBucket = \floor($normSquared * 10000000000.0);
+        $magnitudeBucket = floor($normSquared * 10000000000.0);
         $deltaAngle = $magnitudeBucket > 0 ? \M_PI : \M_PI / 2.0;
         if ($params->sweep === 0) {
             $deltaAngle -= 2.0 * \M_PI;
@@ -77,22 +77,22 @@ final class SvgArcMath
     /**
      * @return array<int, array<int, float>>
      */
-    public function generateArcCurves(ArcParams $params, float $centerX, float $centerY, float $startAngle, float $deltaAngle) : array
+    public function generateArcCurves(ArcParams $params, float $centerX, float $centerY, float $startAngle, float $deltaAngle): array
     {
-        $segments = \max(1, \intval(\ceil(\abs($deltaAngle) / (\M_PI / 2.0))));
+        $segments = max(1, intval(ceil(abs($deltaAngle) / (\M_PI / 2.0))));
         $angleStep = $deltaAngle / $segments;
-        $tanHalfAngleStep = \tan($angleStep / 2.0);
-        $alpha = \abs($angleStep) > 1.0E-10 ? \sin($angleStep) * (\sqrt(4.0 + 3.0 * $tanHalfAngleStep * $tanHalfAngleStep) - 1.0) / 3.0 : 0.0;
+        $tanHalfAngleStep = tan($angleStep / 2.0);
+        $alpha = abs($angleStep) > 1.0E-10 ? sin($angleStep) * (sqrt(4.0 + 3.0 * $tanHalfAngleStep * $tanHalfAngleStep) - 1.0) / 3.0 : 0.0;
         $curves = [];
         $angle1 = $startAngle;
-        $cos1 = \cos($angle1);
-        $sin1 = \sin($angle1);
+        $cos1 = cos($angle1);
+        $sin1 = sin($angle1);
         $endX1 = $centerX + $params->cosTh * $params->radiusX * $cos1 - $params->sinTh * $params->radiusY * $sin1;
         $endY1 = $centerY + $params->sinTh * $params->radiusX * $cos1 + $params->cosTh * $params->radiusY * $sin1;
-        foreach (\range(0, $segments - 1) as $i) {
+        foreach (range(0, $segments - 1) as $i) {
             $angle2 = $angle1 + $angleStep;
-            $cos2 = \cos($angle2);
-            $sin2 = \sin($angle2);
+            $cos2 = cos($angle2);
+            $sin2 = sin($angle2);
             $endX2 = $centerX + $params->cosTh * $params->radiusX * $cos2 - $params->sinTh * $params->radiusY * $sin2;
             $endY2 = $centerY + $params->sinTh * $params->radiusX * $cos2 + $params->cosTh * $params->radiusY * $sin2;
             if ($i === $segments - 1) {
@@ -115,7 +115,7 @@ final class SvgArcMath
     /**
      * @return array{0:float,1:float} [$px, $py]
      */
-    private function calculatePrimeCoordinates(ArcParams $params) : array
+    private function calculatePrimeCoordinates(ArcParams $params): array
     {
         $deltaX2 = ($params->fromX - $params->toX) / 2.0;
         $deltaY2 = ($params->fromY - $params->toY) / 2.0;

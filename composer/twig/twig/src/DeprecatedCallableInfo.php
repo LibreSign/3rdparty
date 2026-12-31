@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\Twig;
 
 /**
  * @author Fabien Potencier <fabien@symfony.com>
- * @internal
  */
 final class DeprecatedCallableInfo
 {
@@ -21,17 +20,17 @@ final class DeprecatedCallableInfo
     public function __construct(private string $package, private string $version, private ?string $altName = null, private ?string $altPackage = null, private ?string $altVersion = null)
     {
     }
-    public function setType(string $type) : void
+    public function setType(string $type): void
     {
         $this->type = $type;
     }
-    public function setName(string $name) : void
+    public function setName(string $name): void
     {
         $this->name = $name;
     }
-    public function triggerDeprecation(?string $file = null, ?int $line = null) : void
+    public function triggerDeprecation(?string $file = null, ?int $line = null): void
     {
-        $message = \sprintf('Twig %s "%s" is deprecated', \ucfirst($this->type), $this->name);
+        $message = \sprintf('Twig %s "%s" is deprecated', ucfirst($this->type), $this->name);
         if ($this->altName) {
             $message .= \sprintf('; use "%s"', $this->altName);
             if ($this->altPackage) {

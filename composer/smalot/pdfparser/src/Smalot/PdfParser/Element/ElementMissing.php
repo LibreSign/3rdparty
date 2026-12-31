@@ -34,7 +34,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element;
 /**
  * Class ElementMissing
- * @internal
  */
 class ElementMissing extends Element
 {
@@ -42,19 +41,19 @@ class ElementMissing extends Element
     {
         parent::__construct(null, null);
     }
-    public function equals($value) : bool
+    public function equals($value): bool
     {
         return \false;
     }
-    public function contains($value) : bool
+    public function contains($value): bool
     {
         return \false;
     }
-    public function getContent() : bool
+    public function getContent(): bool
     {
         return \false;
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         return '';
     }

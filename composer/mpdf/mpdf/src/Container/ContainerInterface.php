@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Container;
 
-/** @internal */
 interface ContainerInterface
 {
     public function get($id);

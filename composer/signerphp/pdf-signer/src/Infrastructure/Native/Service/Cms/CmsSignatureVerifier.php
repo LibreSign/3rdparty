@@ -7,7 +7,6 @@ namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service
  * Verifies the signature of CMS SignerInfos with PHP's OpenSSL extension, the native
  * counterpart of `openssl cms -verify -noverify`: it proves the signature and content binding,
  * not trust in the signer's certificate, which the trust verifier checks separately.
- * @internal
  */
 final class CmsSignatureVerifier
 {
@@ -52,7 +51,7 @@ final class CmsSignatureVerifier
      *
      * @param  string|null  $detachedContent  the signed content when the CMS is detached
      */
-    public function verify(CmsSignedData $signedData, ?string $detachedContent = null) : CmsSignatureVerification
+    public function verify(CmsSignedData $signedData, ?string $detachedContent = null): CmsSignatureVerification
     {
         if ($signedData->signerInfos === []) {
             return new CmsSignatureVerification(\false, 'CMS SignedData has no SignerInfo.');
@@ -71,7 +70,7 @@ final class CmsSignatureVerifier
         }
         return $first ?? new CmsSignatureVerification(\false, 'CMS SignedData has no SignerInfo.');
     }
-    private function verifySignerInfo(CmsSignedData $signedData, CmsSignerInfo $signerInfo, string $content) : CmsSignatureVerification
+    private function verifySignerInfo(CmsSignedData $signedData, CmsSignerInfo $signerInfo, string $content): CmsSignatureVerification
     {
         $certificate = $this->signerCertificate($signedData->certificates, $signerInfo);
         if ($certificate === null) {
@@ -79,14 +78,14 @@ final class CmsSignatureVerifier
         }
         $digest = self::DIGESTS[$signerInfo->digestAlgorithm] ?? null;
         if ($digest === null) {
-            return new CmsSignatureVerification(\false, \sprintf('Unsupported CMS digest algorithm %s.', $signerInfo->digestAlgorithm));
+            return new CmsSignatureVerification(\false, sprintf('Unsupported CMS digest algorithm %s.', $signerInfo->digestAlgorithm));
         }
         try {
             $signedBytes = $this->signedBytes($signedData, $signerInfo, $content, $digest);
         } catch (\UnexpectedValueException $exception) {
             return new CmsSignatureVerification(\false, $exception->getMessage());
         }
-        $publicKey = @\openssl_pkey_get_public(self::pem($certificate));
+        $publicKey = @openssl_pkey_get_public(self::pem($certificate));
         if ($publicKey === \false) {
             return new CmsSignatureVerification(\false, 'Could not read the signer certificate public key.');
         }
@@ -101,7 +100,7 @@ final class CmsSignatureVerifier
      * With signed attributes the signature covers their DER, which must carry the content type
      * and the digest of the content (RFC 5652, 5.3 and 5.4); without them it covers the content.
      */
-    private function signedBytes(CmsSignedData $signedData, CmsSignerInfo $signerInfo, string $content, string $digest) : string
+    private function signedBytes(CmsSignedData $signedData, CmsSignerInfo $signerInfo, string $content, string $digest): string
     {
         $signedAttributes = $signerInfo->signedAttributesDer();
         if ($signedAttributes === null) {
@@ -119,12 +118,12 @@ final class CmsSignatureVerifier
         if ($messageDigest === null || $messageDigest->tag !== Asn1Node::TAG_OCTET_STRING) {
             throw new \UnexpectedValueException('CMS message-digest attribute is missing.');
         }
-        if (!\hash_equals($messageDigest->octets(), \hash($digest, $content, \true))) {
+        if (!hash_equals($messageDigest->octets(), hash($digest, $content, \true))) {
             throw new \UnexpectedValueException('CMS message digest does not match the signed content.');
         }
         return $signedAttributes;
     }
-    private function verifySignatureValue(CmsSignerInfo $signerInfo, string $signedBytes, \OpenSSLAsymmetricKey $publicKey, string $digest) : bool
+    private function verifySignatureValue(CmsSignerInfo $signerInfo, string $signedBytes, \OpenSSLAsymmetricKey $publicKey, string $digest): bool
     {
         $algorithm = $signerInfo->signatureAlgorithm;
         if (!$this->keyMatchesAlgorithm($algorithm, $publicKey)) {
@@ -133,69 +132,69 @@ final class CmsSignatureVerifier
         if ($algorithm === self::OID_RSASSA_PSS) {
             return $this->verifyRsaPss($signedBytes, $signerInfo->signature, $publicKey, $signerInfo->signatureAlgorithmParameters);
         }
-        $hash = self::SIGNATURE_DIGESTS[$algorithm] ?? (\in_array($algorithm, self::BARE_KEY_ALGORITHMS, \true) ? $digest : null);
+        $hash = self::SIGNATURE_DIGESTS[$algorithm] ?? (in_array($algorithm, self::BARE_KEY_ALGORITHMS, \true) ? $digest : null);
         if ($hash === null) {
-            throw new \UnexpectedValueException(\sprintf('Unsupported CMS signature algorithm %s.', $algorithm));
+            throw new \UnexpectedValueException(sprintf('Unsupported CMS signature algorithm %s.', $algorithm));
         }
-        return \openssl_verify($signedBytes, $signerInfo->signature, $publicKey, $hash) === 1;
+        return openssl_verify($signedBytes, $signerInfo->signature, $publicKey, $hash) === 1;
     }
     /**
      * The signature algorithm names the key family (RSA under PKCS#1, EC under ANSI X9.62);
      * a key of another family must not be used to verify it.
      */
-    private function keyMatchesAlgorithm(string $algorithm, \OpenSSLAsymmetricKey $publicKey) : bool
+    private function keyMatchesAlgorithm(string $algorithm, \OpenSSLAsymmetricKey $publicKey): bool
     {
         $expected = self::NIST_SIGNATURE_KEY_TYPES[$algorithm] ?? match (\true) {
-            \str_starts_with($algorithm, '1.2.840.113549.1.1.') => \OPENSSL_KEYTYPE_RSA,
-            \str_starts_with($algorithm, '1.2.840.10045.') => \OPENSSL_KEYTYPE_EC,
+            str_starts_with($algorithm, '1.2.840.113549.1.1.') => \OPENSSL_KEYTYPE_RSA,
+            str_starts_with($algorithm, '1.2.840.10045.') => \OPENSSL_KEYTYPE_EC,
             default => null,
         };
         if ($expected === null) {
             return \true;
         }
-        $details = \openssl_pkey_get_details($publicKey);
-        return \is_array($details) && ($details['type'] ?? null) === $expected;
+        $details = openssl_pkey_get_details($publicKey);
+        return is_array($details) && ($details['type'] ?? null) === $expected;
     }
     /**
      * RSASSA-PSS (RFC 8017, 8.1.2 and 9.1.2); PHP's openssl_verify() has no PSS padding.
      */
-    private function verifyRsaPss(string $message, string $signature, \OpenSSLAsymmetricKey $publicKey, ?Asn1Node $parameters) : bool
+    private function verifyRsaPss(string $message, string $signature, \OpenSSLAsymmetricKey $publicKey, ?Asn1Node $parameters): bool
     {
         [$hash, $mgfHash, $saltLength] = $this->pssParameters($parameters);
         // keyMatchesAlgorithm() has established that this is an RSA key.
-        $modulusBits = (int) ((\openssl_pkey_get_details($publicKey) ?: [])['bits'] ?? 0);
-        $modulusLength = \intdiv($modulusBits + 7, 8);
-        if (\strlen($signature) !== $modulusLength) {
+        $modulusBits = (int) ((openssl_pkey_get_details($publicKey) ?: [])['bits'] ?? 0);
+        $modulusLength = intdiv($modulusBits + 7, 8);
+        if (strlen($signature) !== $modulusLength) {
             return \false;
         }
-        if (!@\openssl_public_decrypt($signature, $decrypted, $publicKey, \OPENSSL_NO_PADDING)) {
+        if (!@openssl_public_decrypt($signature, $decrypted, $publicKey, \OPENSSL_NO_PADDING)) {
             return \false;
         }
         $emBits = $modulusBits - 1;
-        $emLength = \intdiv($emBits + 7, 8);
-        $decrypted = \str_pad((string) $decrypted, $modulusLength, "\x00", \STR_PAD_LEFT);
+        $emLength = intdiv($emBits + 7, 8);
+        $decrypted = str_pad((string) $decrypted, $modulusLength, "\x00", \STR_PAD_LEFT);
         if ($modulusLength > $emLength && $decrypted[0] !== "\x00") {
             return \false;
         }
-        $encoded = \substr($decrypted, $modulusLength - $emLength);
-        $hashLength = \strlen(\hash($hash, '', \true));
+        $encoded = substr($decrypted, $modulusLength - $emLength);
+        $hashLength = strlen(hash($hash, '', \true));
         if ($emLength < $hashLength + $saltLength + 2 || $encoded[$emLength - 1] !== "\xbc") {
             return \false;
         }
-        $maskedDb = \substr($encoded, 0, $emLength - $hashLength - 1);
-        $h = \substr($encoded, $emLength - $hashLength - 1, $hashLength);
+        $maskedDb = substr($encoded, 0, $emLength - $hashLength - 1);
+        $h = substr($encoded, $emLength - $hashLength - 1, $hashLength);
         $topMask = 0xff >> 8 * $emLength - $emBits;
-        if ((\ord($maskedDb[0]) & ~$topMask & 0xff) !== 0) {
+        if ((ord($maskedDb[0]) & ~$topMask & 0xff) !== 0) {
             return \false;
         }
-        $db = $maskedDb ^ $this->mgf1($h, \strlen($maskedDb), $mgfHash);
-        $db[0] = \chr(\ord($db[0]) & $topMask);
+        $db = $maskedDb ^ $this->mgf1($h, strlen($maskedDb), $mgfHash);
+        $db[0] = chr(ord($db[0]) & $topMask);
         $paddingLength = $emLength - $hashLength - $saltLength - 2;
-        if (\substr($db, 0, $paddingLength) !== \str_repeat("\x00", $paddingLength) || $db[$paddingLength] !== "\x01") {
+        if (substr($db, 0, $paddingLength) !== str_repeat("\x00", $paddingLength) || $db[$paddingLength] !== "\x01") {
             return \false;
         }
-        $salt = \substr($db, $paddingLength + 1);
-        return \hash_equals($h, \hash($hash, \str_repeat("\x00", 8) . \hash($hash, $message, \true) . $salt, \true));
+        $salt = substr($db, $paddingLength + 1);
+        return hash_equals($h, hash($hash, str_repeat("\x00", 8) . hash($hash, $message, \true) . $salt, \true));
     }
     /**
      * RSASSA-PSS-params defaults: SHA-1, MGF1 with SHA-1, 20-byte salt, trailer field 1. The
@@ -203,7 +202,7 @@ final class CmsSignatureVerifier
      *
      * @return array{0:string, 1:string, 2:int}
      */
-    private function pssParameters(?Asn1Node $parameters) : array
+    private function pssParameters(?Asn1Node $parameters): array
     {
         $hash = 'sha1';
         $mgfHash = 'sha1';
@@ -237,26 +236,26 @@ final class CmsSignatureVerifier
         }
         return [$hash, $mgfHash, $saltLength];
     }
-    private function smallInteger(Asn1Node $integer) : int
+    private function smallInteger(Asn1Node $integer): int
     {
         $bytes = $integer->expectTag(Asn1Node::TAG_INTEGER)->content;
-        if ($bytes === '' || \strlen($bytes) > 4 || (\ord($bytes[0]) & 0x80) !== 0) {
+        if ($bytes === '' || strlen($bytes) > 4 || (ord($bytes[0]) & 0x80) !== 0) {
             throw new \UnexpectedValueException('Malformed RSASSA-PSS integer parameter.');
         }
-        return (int) \hexdec(\bin2hex($bytes));
+        return (int) hexdec(bin2hex($bytes));
     }
-    private function mgf1(string $seed, int $length, string $hash) : string
+    private function mgf1(string $seed, int $length, string $hash): string
     {
         $mask = '';
-        for ($counter = 0; \strlen($mask) < $length; $counter++) {
-            $mask .= \hash($hash, $seed . \pack('N', $counter), \true);
+        for ($counter = 0; strlen($mask) < $length; $counter++) {
+            $mask .= hash($hash, $seed . pack('N', $counter), \true);
         }
-        return \substr($mask, 0, $length);
+        return substr($mask, 0, $length);
     }
     /**
      * @param  list<string>  $certificates
      */
-    private function signerCertificate(array $certificates, CmsSignerInfo $signerInfo) : ?string
+    private function signerCertificate(array $certificates, CmsSignerInfo $signerInfo): ?string
     {
         foreach ($certificates as $certificate) {
             if ($signerInfo->identifiesCertificate($certificate)) {
@@ -265,8 +264,8 @@ final class CmsSignatureVerifier
         }
         return null;
     }
-    private static function pem(string $der) : string
+    private static function pem(string $der): string
     {
-        return "-----BEGIN CERTIFICATE-----\n" . \chunk_split(\base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
+        return "-----BEGIN CERTIFICATE-----\n" . chunk_split(base64_encode($der), 64, "\n") . "-----END CERTIFICATE-----\n";
     }
 }

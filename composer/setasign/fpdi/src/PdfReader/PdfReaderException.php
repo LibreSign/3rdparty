@@ -12,7 +12,6 @@ namespace OCA\Libresign\Vendor\setasign\Fpdi\PdfReader;
 use OCA\Libresign\Vendor\setasign\Fpdi\FpdiException;
 /**
  * Exception for the pdf reader class
- * @internal
  */
 class PdfReaderException extends FpdiException
 {

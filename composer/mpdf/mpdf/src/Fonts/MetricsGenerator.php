@@ -3,7 +3,6 @@
 namespace OCA\Libresign\Vendor\Mpdf\Fonts;
 
 use OCA\Libresign\Vendor\Mpdf\TTFontFile;
-/** @internal */
 class MetricsGenerator
 {
     private $fontCache;
@@ -22,24 +21,24 @@ class MetricsGenerator
             'name' => $this->getFontName($ttf->fullName),
             'type' => 'TTF',
             'desc' => [
-                'CapHeight' => \round($ttf->capHeight),
-                'XHeight' => \round($ttf->xHeight),
-                'FontBBox' => '[' . \round($ttf->bbox[0]) . " " . \round($ttf->bbox[1]) . " " . \round($ttf->bbox[2]) . " " . \round($ttf->bbox[3]) . ']',
+                'CapHeight' => round($ttf->capHeight),
+                'XHeight' => round($ttf->xHeight),
+                'FontBBox' => '[' . round($ttf->bbox[0]) . " " . round($ttf->bbox[1]) . " " . round($ttf->bbox[2]) . " " . round($ttf->bbox[3]) . ']',
                 /* FontBBox from head table */
                 /* 		'MaxWidth' => round($ttf->advanceWidthMax),	// AdvanceWidthMax from hhea table	NB ArialUnicode MS = 31990 ! */
                 'Flags' => $ttf->flags,
-                'Ascent' => \round($ttf->ascent),
-                'Descent' => \round($ttf->descent),
-                'Leading' => \round($ttf->lineGap),
+                'Ascent' => round($ttf->ascent),
+                'Descent' => round($ttf->descent),
+                'Leading' => round($ttf->lineGap),
                 'ItalicAngle' => $ttf->italicAngle,
-                'StemV' => \round($ttf->stemV),
-                'MissingWidth' => \round($ttf->defaultWidth),
+                'StemV' => round($ttf->stemV),
+                'MissingWidth' => round($ttf->defaultWidth),
             ],
-            'unitsPerEm' => \round($ttf->unitsPerEm),
-            'up' => \round($ttf->underlinePosition),
-            'ut' => \round($ttf->underlineThickness),
-            'strp' => \round($ttf->strikeoutPosition),
-            'strs' => \round($ttf->strikeoutSize),
+            'unitsPerEm' => round($ttf->unitsPerEm),
+            'up' => round($ttf->underlinePosition),
+            'ut' => round($ttf->underlineThickness),
+            'strp' => round($ttf->strikeoutPosition),
+            'strs' => round($ttf->strikeoutSize),
             'ttffile' => $ttffile,
             'TTCfontID' => $TTCfontID,
             'originalsize' => $ttfstat['size'] + 0,
@@ -82,15 +81,15 @@ class MetricsGenerator
     }
     protected function getFontName($fullName)
     {
-        return \preg_replace('/[ ()]/', '', $fullName);
+        return preg_replace('/[ ()]/', '', $fullName);
     }
     protected function getPanose($ttf)
     {
         $panose = '';
-        if (\count($ttf->panose)) {
-            $panoseArray = \array_merge([$ttf->sFamilyClass, $ttf->sFamilySubClass], $ttf->panose);
+        if (count($ttf->panose)) {
+            $panoseArray = array_merge([$ttf->sFamilyClass, $ttf->sFamilySubClass], $ttf->panose);
             foreach ($panoseArray as $value) {
-                $panose .= ' ' . \dechex($value);
+                $panose .= ' ' . dechex($value);
             }
         }
         return $panose;

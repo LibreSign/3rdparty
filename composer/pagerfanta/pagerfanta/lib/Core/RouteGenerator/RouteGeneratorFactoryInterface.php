@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\Pagerfanta\RouteGenerator;
 use OCA\Libresign\Vendor\Pagerfanta\Exception\RuntimeException;
 /**
  * @deprecated since Pagerfanta 4.10, implement {@see PositionRouteGeneratorFactoryInterface} instead
- * @internal
  */
 interface RouteGeneratorFactoryInterface
 {
@@ -15,5 +14,5 @@ interface RouteGeneratorFactoryInterface
      *
      * @throws RuntimeException if the route generator cannot be created
      */
-    public function create(array $options = []) : RouteGeneratorInterface;
+    public function create(array $options = []): RouteGeneratorInterface;
 }

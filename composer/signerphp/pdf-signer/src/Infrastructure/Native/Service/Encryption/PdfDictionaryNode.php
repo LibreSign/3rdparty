@@ -3,7 +3,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\SignerPHP\PdfSigner\Infrastructure\Native\Service\Encryption;
 
-/** @internal */
 final class PdfDictionaryNode implements PdfNode
 {
     /**
@@ -15,11 +14,11 @@ final class PdfDictionaryNode implements PdfNode
     /**
      * @return list<array{0: string, 1: PdfNode}>
      */
-    public function entries() : array
+    public function entries(): array
     {
         return $this->entries;
     }
-    public function get(string $key) : ?PdfNode
+    public function get(string $key): ?PdfNode
     {
         foreach ($this->entries as [$entryKey, $value]) {
             if ($entryKey === $key) {
@@ -28,11 +27,11 @@ final class PdfDictionaryNode implements PdfNode
         }
         return null;
     }
-    public function has(string $key) : bool
+    public function has(string $key): bool
     {
         return $this->get($key) !== null;
     }
-    public function set(string $key, PdfNode $value) : self
+    public function set(string $key, PdfNode $value): self
     {
         foreach ($this->entries as $index => [$entryKey]) {
             if ($entryKey === $key) {
@@ -46,7 +45,7 @@ final class PdfDictionaryNode implements PdfNode
     /**
      * Returns the token of a raw value (e.g. "/Sig", "12", "3 0 R"), or null when absent or not a raw token.
      */
-    public function rawToken(string $key) : ?string
+    public function rawToken(string $key): ?string
     {
         $value = $this->get($key);
         return $value instanceof PdfRawNode ? $value->token : null;

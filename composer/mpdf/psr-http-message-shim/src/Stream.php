@@ -4,7 +4,6 @@ namespace OCA\Libresign\Vendor\Mpdf\PsrHttpMessageShim;
 
 /**
  * @link nyholm/psr7
- * @internal
  */
 class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
 {
@@ -46,12 +45,12 @@ class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
      */
     public static function createFromResource($resource)
     {
-        if (!\is_resource($resource)) {
+        if (!is_resource($resource)) {
             throw new \InvalidArgumentException('Stream must be a resource');
         }
         $obj = new self();
         $obj->stream = $resource;
-        $meta = \stream_get_meta_data($obj->stream);
+        $meta = stream_get_meta_data($obj->stream);
         $obj->seekable = $meta['seekable'];
         $obj->readable = isset(self::$readWriteHash['read'][$meta['mode']]);
         $obj->writable = isset(self::$readWriteHash['write'][$meta['mode']]);
@@ -65,7 +64,7 @@ class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
      */
     public static function create($content)
     {
-        $resource = \fopen('php://temp', 'rwb+');
+        $resource = fopen('php://temp', 'rwb+');
         $stream = self::createFromResource($resource);
         $stream->write($content);
         $stream->seek(0);
@@ -78,7 +77,7 @@ class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
     {
         $this->close();
     }
-    public function __toString() : string
+    public function __toString(): string
     {
         try {
             if ($this->isSeekable()) {
@@ -89,11 +88,11 @@ class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
             return '';
         }
     }
-    public function close() : void
+    public function close(): void
     {
         if (isset($this->stream)) {
-            if (\is_resource($this->stream)) {
-                \fclose($this->stream);
+            if (is_resource($this->stream)) {
+                fclose($this->stream);
             }
             $this->detach();
         }
@@ -109,7 +108,7 @@ class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
         $this->readable = $this->writable = $this->seekable = \false;
         return $result;
     }
-    public function getSize() : ?int
+    public function getSize(): ?int
     {
         if ($this->size !== null) {
             return $this->size;
@@ -119,92 +118,92 @@ class Stream implements \OCA\Libresign\Vendor\Psr\Http\Message\StreamInterface
         }
         // Clear the stat cache if the stream has a URI
         if ($this->uri) {
-            \clearstatcache(\true, $this->uri);
+            clearstatcache(\true, $this->uri);
         }
-        $stats = \fstat($this->stream);
+        $stats = fstat($this->stream);
         if (isset($stats['size'])) {
             $this->size = $stats['size'];
             return $this->size;
         }
         return null;
     }
-    public function tell() : int
+    public function tell(): int
     {
-        $result = \ftell($this->stream);
+        $result = ftell($this->stream);
         if ($result === \false) {
             throw new \RuntimeException('Unable to determine stream position');
         }
         return $result;
     }
-    public function eof() : bool
+    public function eof(): bool
     {
-        return !$this->stream || \feof($this->stream);
+        return !$this->stream || feof($this->stream);
     }
-    public function isSeekable() : bool
+    public function isSeekable(): bool
     {
         return $this->seekable;
     }
-    public function seek(int $offset, int $whence = \SEEK_SET) : void
+    public function seek(int $offset, int $whence = \SEEK_SET): void
     {
         if (!$this->seekable) {
             throw new \RuntimeException('Stream is not seekable');
         }
-        if (\fseek($this->stream, $offset, $whence) === -1) {
-            throw new \RuntimeException('Unable to seek to stream position ' . $offset . ' with whence ' . \var_export($whence, \true));
+        if (fseek($this->stream, $offset, $whence) === -1) {
+            throw new \RuntimeException('Unable to seek to stream position ' . $offset . ' with whence ' . var_export($whence, \true));
         }
     }
-    public function rewind() : void
+    public function rewind(): void
     {
         $this->seek(0);
     }
-    public function isWritable() : bool
+    public function isWritable(): bool
     {
         return $this->writable;
     }
-    public function write(string $string) : int
+    public function write(string $string): int
     {
         if (!$this->writable) {
             throw new \RuntimeException('Cannot write to a non-writable stream');
         }
         // We can't know the size after writing anything
         $this->size = null;
-        $result = \fwrite($this->stream, $string);
+        $result = fwrite($this->stream, $string);
         if ($result === \false) {
             throw new \RuntimeException('Unable to write to stream');
         }
         return $result;
     }
-    public function isReadable() : bool
+    public function isReadable(): bool
     {
         return $this->readable;
     }
-    public function read(int $length) : string
+    public function read(int $length): string
     {
         if (!$this->readable) {
             throw new \RuntimeException('Cannot read from non-readable stream');
         }
-        return \fread($this->stream, $length);
+        return fread($this->stream, $length);
     }
-    public function getContents() : string
+    public function getContents(): string
     {
         if (!isset($this->stream)) {
             throw new \RuntimeException('Unable to read stream contents');
         }
-        $contents = \stream_get_contents($this->stream);
+        $contents = stream_get_contents($this->stream);
         if ($contents === \false) {
             throw new \RuntimeException('Unable to read stream contents');
         }
         return $contents;
     }
-    public function getMetadata(?string $key = null) : bool
+    public function getMetadata(?string $key = null): bool
     {
         if (!isset($this->stream)) {
             return $key ? null : [];
         }
         if ($key === null) {
-            return \stream_get_meta_data($this->stream);
+            return stream_get_meta_data($this->stream);
         }
-        $meta = \stream_get_meta_data($this->stream);
+        $meta = stream_get_meta_data($this->stream);
         return isset($meta[$key]) ? $meta[$key] : null;
     }
 }

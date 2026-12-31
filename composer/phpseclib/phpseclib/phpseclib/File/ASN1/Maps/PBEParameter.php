@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * from https://tools.ietf.org/html/rfc2898#appendix-A.3
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class PBEParameter
 {

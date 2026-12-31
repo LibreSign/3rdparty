@@ -19,7 +19,6 @@ use OCA\Libresign\Vendor\phpseclib4\Exception\InvalidArgumentException;
  * Base Class for all block cipher classes
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class BlockCipher extends SymmetricKey
 {

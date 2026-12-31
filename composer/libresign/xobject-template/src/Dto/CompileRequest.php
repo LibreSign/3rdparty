@@ -5,7 +5,6 @@
 declare (strict_types=1);
 namespace OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Dto;
 
-/** @internal */
 final readonly class CompileRequest
 {
     public function __construct(

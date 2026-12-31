@@ -9,7 +9,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * This record is returned by the GeoIP Insights web service.
  *
  * @final
- * @internal
  */
 class Anonymizer implements \JsonSerializable
 {
@@ -91,7 +90,7 @@ class Anonymizer implements \JsonSerializable
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = [];
         if ($this->confidence !== null) {

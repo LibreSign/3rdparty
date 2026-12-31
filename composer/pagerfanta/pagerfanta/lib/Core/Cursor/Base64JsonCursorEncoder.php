@@ -10,7 +10,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Exception\InvalidCursorException;
  *
  * Encoded cursors are not signed, a client can decode and alter them to paginate from any position allowed by the underlying
  * query. Applications which need to prevent tampering should decorate this encoder with one which signs the payload.
- * @internal
  */
 final class Base64JsonCursorEncoder implements CursorEncoderInterface
 {
@@ -19,30 +18,30 @@ final class Base64JsonCursorEncoder implements CursorEncoderInterface
     /**
      * @throws InvalidArgumentException if the cursor cannot be encoded to JSON
      */
-    public function encode(Cursor $cursor) : string
+    public function encode(Cursor $cursor): string
     {
         $payload = ['f' => $cursor->fields, 'd' => match ($cursor->direction) {
             Direction::Next => self::DIRECTION_NEXT,
             Direction::Previous => self::DIRECTION_PREVIOUS,
         }];
         try {
-            $json = \json_encode($payload, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+            $json = json_encode($payload, \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
         } catch (\JsonException $exception) {
             throw new InvalidArgumentException(\sprintf('The cursor could not be encoded: %s', $exception->getMessage()), 0, $exception);
         }
-        return \rtrim(\strtr(\base64_encode($json), '+/', '-_'), '=');
+        return rtrim(strtr(base64_encode($json), '+/', '-_'), '=');
     }
     /**
      * @throws InvalidCursorException if the string cannot be decoded to a valid cursor
      */
-    public function decode(string $encoded) : Cursor
+    public function decode(string $encoded): Cursor
     {
-        $json = \base64_decode(\strtr($encoded, '-_', '+/'), \true);
+        $json = base64_decode(strtr($encoded, '-_', '+/'), \true);
         if (\false === $json || '' === $json) {
             throw new InvalidCursorException('The cursor is not a valid Base64 string.');
         }
         try {
-            $payload = \json_decode($json, \true, 3, \JSON_THROW_ON_ERROR);
+            $payload = json_decode($json, \true, 3, \JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
             throw new InvalidCursorException('The cursor is not valid JSON.', 0, $exception);
         }

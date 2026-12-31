@@ -14,15 +14,14 @@ use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Node\Expression\TestExpression;
 /**
  * Checks that an expression is the `true` boolean (`=== true` in PHP).
- * @internal
  */
 final class SameAsTrueTest extends TestExpression
 {
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('(true === ')->subcompile($this->getNode('node'))->raw(')');
     }
-    public function getStringCoercedChildNames() : array
+    public function getStringCoercedChildNames(): array
     {
         // `=== true` is strict, no coercion
         return [];

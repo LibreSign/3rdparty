@@ -18,10 +18,9 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Constructed;
 use OCA\Libresign\Vendor\phpseclib4\File\ASN1\Maps;
-/** @internal */
 class KeyAgreeRecipient extends Recipient
 {
-    protected static function loadString(string $encoded) : Constructed
+    protected static function loadString(string $encoded): Constructed
     {
         //ASN1::disableCacheInvalidation();
         $decoded = ASN1::decodeBER($encoded);
@@ -32,7 +31,7 @@ class KeyAgreeRecipient extends Recipient
         //ASN1::enableCacheInvalidation();
         return $recipient;
     }
-    public static function mapInAlgoParams(Constructed $algorithm) : void
+    public static function mapInAlgoParams(Constructed $algorithm): void
     {
         if (!isset($algorithm['parameters'])) {
             return;
@@ -45,7 +44,7 @@ class KeyAgreeRecipient extends Recipient
             ASN1::enableCacheInvalidation();
         }
     }
-    public static function mapInEncryptedKeys(Constructed $keys) : void
+    public static function mapInEncryptedKeys(Constructed $keys): void
     {
         ASN1::disableCacheInvalidation();
         try {
@@ -61,12 +60,12 @@ class KeyAgreeRecipient extends Recipient
             ASN1::enableCacheInvalidation();
         }
     }
-    public function toString() : string
+    public function toString(): string
     {
         $recipient = ASN1::encodeDER($this->recipient, Maps\KeyAgreeRecipientInfo::MAP);
         return $recipient;
     }
-    public function compile() : void
+    public function compile(): void
     {
         if (!$this->recipient instanceof Constructed) {
             $temp = self::load("{$this}");
@@ -84,7 +83,7 @@ class KeyAgreeRecipient extends Recipient
             $this->recipient[$key] = $val;
         }
     }
-    public function getEncryptedKeys() : array
+    public function getEncryptedKeys(): array
     {
         $result = [];
         foreach ($this->recipient['recipientEncryptedKeys'] as $key) {

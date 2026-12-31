@@ -65,14 +65,14 @@ final class OptimizerNodeVisitor implements NodeVisitorInterface
             trigger_deprecation('twig/twig', '3.12', 'The "Twig\\NodeVisitor\\OptimizerNodeVisitor::OPTIMIZE_TEXT_NODES" option is deprecated and does nothing.');
         }
     }
-    public function enterNode(Node $node, Environment $env) : Node
+    public function enterNode(Node $node, Environment $env): Node
     {
         if (self::OPTIMIZE_FOR === (self::OPTIMIZE_FOR & $this->optimizers)) {
             $this->enterOptimizeFor($node);
         }
         return $node;
     }
-    public function leaveNode(Node $node, Environment $env) : ?Node
+    public function leaveNode(Node $node, Environment $env): ?Node
     {
         if (self::OPTIMIZE_FOR === (self::OPTIMIZE_FOR & $this->optimizers)) {
             $this->leaveOptimizeFor($node);
@@ -87,7 +87,7 @@ final class OptimizerNodeVisitor implements NodeVisitorInterface
      *
      *   * "echo $this->render(Parent)Block()" with "$this->display(Parent)Block()"
      */
-    private function optimizePrintNode(Node $node) : Node
+    private function optimizePrintNode(Node $node): Node
     {
         if (!$node instanceof PrintNode) {
             return $node;
@@ -105,22 +105,22 @@ final class OptimizerNodeVisitor implements NodeVisitorInterface
     /**
      * Optimizes "for" tag by removing the "loop" variable creation whenever possible.
      */
-    private function enterOptimizeFor(Node $node) : void
+    private function enterOptimizeFor(Node $node): void
     {
         // the body of a "with" tag with "only" has no access to the loops around it
         if ($this->isolatedBodies && $node === $this->isolatedBodies[0]) {
-            \array_shift($this->isolatedBodies);
+            array_shift($this->isolatedBodies);
             $this->suspendScope($node, [], []);
         }
         if ($node instanceof WithNode && $node->getAttribute('only') && $node->hasNode('variables')) {
-            \array_unshift($this->isolatedBodies, $node->getNode('body'));
+            array_unshift($this->isolatedBodies, $node->getNode('body'));
         }
         if ($node instanceof ForNode) {
             // disable the loop variable by default
             $node->setAttribute('with_loop', \false);
-            \array_unshift($this->loops, $node);
-            \array_unshift($this->loopsTargets, $node->getNode('value_target')->getAttribute('name'));
-            \array_unshift($this->loopsTargets, $node->getNode('key_target')->getAttribute('name'));
+            array_unshift($this->loops, $node);
+            array_unshift($this->loopsTargets, $node->getNode('value_target')->getAttribute('name'));
+            array_unshift($this->loopsTargets, $node->getNode('key_target')->getAttribute('name'));
             return;
         }
         if ($this->loops && $node === $this->loops[0]->getNode('seq')) {
@@ -158,15 +158,15 @@ final class OptimizerNodeVisitor implements NodeVisitorInterface
     /**
      * Optimizes "for" tag by removing the "loop" variable creation whenever possible.
      */
-    private function leaveOptimizeFor(Node $node) : void
+    private function leaveOptimizeFor(Node $node): void
     {
         if ($node instanceof ForNode) {
-            \array_shift($this->loops);
-            \array_shift($this->loopsTargets);
-            \array_shift($this->loopsTargets);
+            array_shift($this->loops);
+            array_shift($this->loopsTargets);
+            array_shift($this->loopsTargets);
         }
         if ($this->suspendedScopes && $node === $this->suspendedScopes[0][0]) {
-            [, $this->loops, $this->loopsTargets] = \array_shift($this->suspendedScopes);
+            [, $this->loops, $this->loopsTargets] = array_shift($this->suspendedScopes);
         }
     }
     /**
@@ -175,23 +175,23 @@ final class OptimizerNodeVisitor implements NodeVisitorInterface
      * @param list<ForNode> $loops
      * @param list<string>  $loopsTargets
      */
-    private function suspendScope(Node $node, array $loops, array $loopsTargets) : void
+    private function suspendScope(Node $node, array $loops, array $loopsTargets): void
     {
-        \array_unshift($this->suspendedScopes, [$node, $this->loops, $this->loopsTargets]);
+        array_unshift($this->suspendedScopes, [$node, $this->loops, $this->loopsTargets]);
         $this->loops = $loops;
         $this->loopsTargets = $loopsTargets;
     }
-    private function addLoopToCurrent() : void
+    private function addLoopToCurrent(): void
     {
         $this->loops[0]->setAttribute('with_loop', \true);
     }
-    private function addLoopToAll() : void
+    private function addLoopToAll(): void
     {
         foreach ($this->loops as $loop) {
             $loop->setAttribute('with_loop', \true);
         }
     }
-    public function getPriority() : int
+    public function getPriority(): int
     {
         return 255;
     }

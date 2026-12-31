@@ -20,7 +20,6 @@ use OCA\Libresign\Vendor\phpseclib4\File\ASN1;
  * mapping is from <http://www.mozilla.org/projects/security/pki/nss/tech-notes/tn3.html>
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 abstract class netscape_cert_type
 {

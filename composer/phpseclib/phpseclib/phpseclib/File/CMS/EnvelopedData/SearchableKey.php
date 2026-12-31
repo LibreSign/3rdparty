@@ -15,7 +15,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData;
  * Searchable interface
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 interface SearchableKey
 {

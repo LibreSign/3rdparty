@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf;
 
-/** @internal */
 class PageBox implements \ArrayAccess
 {
     private $container = [];
@@ -27,7 +26,7 @@ class PageBox implements \ArrayAccess
     #[\ReturnTypeWillChange]
     public function offsetExists($offset)
     {
-        return \array_key_exists($offset, $this->container);
+        return array_key_exists($offset, $this->container);
     }
     /**
      * @return void

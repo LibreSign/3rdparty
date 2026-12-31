@@ -15,9 +15,8 @@ namespace OCA\Libresign\Vendor\phpseclib4\File\CMS\EnvelopedData;
  * DerivableKey interface
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 interface DerivableKey
 {
-    public function decrypt() : string;
+    public function decrypt(): string;
 }

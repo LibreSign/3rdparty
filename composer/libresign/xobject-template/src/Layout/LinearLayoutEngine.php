@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Css\InlineStyleParser;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Css\StyleMap;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Html\Node;
 use OCA\Libresign\Vendor\LibreSign\XObjectTemplate\Pdf\StandardFontMetrics;
-/** @internal */
 final readonly class LinearLayoutEngine
 {
     private InlineStyleParser $styleParser;
@@ -26,7 +25,7 @@ final readonly class LinearLayoutEngine
     /**
      * @param list<Node> $nodes
      */
-    public function layout(array $nodes, float $width, float $height) : LayoutResult
+    public function layout(array $nodes, float $width, float $height): LayoutResult
     {
         if ($this->requiresStructuredLayout($nodes)) {
             return $this->structuredRenderer->layout($nodes, $width, $height);
@@ -36,7 +35,7 @@ final readonly class LinearLayoutEngine
     /**
      * @param list<Node> $nodes
      */
-    private function layoutLinear(array $nodes, float $width, float $height) : LayoutResult
+    private function layoutLinear(array $nodes, float $width, float $height): LayoutResult
     {
         $lines = [];
         $images = [];
@@ -53,7 +52,7 @@ final readonly class LinearLayoutEngine
             $fontAlias = $this->resolveFontAlias($this->styleValue($style, 'font-family', 'helvetica'), $this->styleValue($style, 'font-weight', 'normal'));
             $boxWidth = $this->toPoints($this->styleValue($style, 'width', '0'));
             if ($boxWidth <= 0) {
-                $boxWidth = \max($width - $margin['left'] - $margin['right'] - $padding['left'] - $padding['right'], $this->toPoints('0'));
+                $boxWidth = max($width - $margin['left'] - $margin['right'] - $padding['left'] - $padding['right'], $this->toPoints('0'));
             }
             $leftBase = $margin['left'] + $padding['left'];
             if ($node->tag === 'img') {
@@ -65,7 +64,7 @@ final readonly class LinearLayoutEngine
                 if ($imgHeight <= 0) {
                     $imgHeight = 32.0;
                 }
-                $images[] = new LayoutImage(alias: 'Im' . $imageCount, x: $leftBase, y: \max($cursorY - $imgHeight, 0), width: \min($imgWidth, $width), height: \min($imgHeight, $height), source: $node->attributes['src'] ?? '');
+                $images[] = new LayoutImage(alias: 'Im' . $imageCount, x: $leftBase, y: max($cursorY - $imgHeight, 0), width: min($imgWidth, $width), height: min($imgHeight, $height), source: $node->attributes['src'] ?? '');
                 ++$imageCount;
                 $cursorY -= $imgHeight + 2.0 + $margin['bottom'] + $padding['bottom'];
                 continue;
@@ -74,18 +73,18 @@ final readonly class LinearLayoutEngine
                 $cursorY -= $lineHeight;
                 continue;
             }
-            $text = \trim($node->text);
+            $text = trim($node->text);
             if ($text === '') {
                 continue;
             }
-            $align = \strtolower($this->styleValue($style, 'text-align', 'left'));
+            $align = strtolower($this->styleValue($style, 'text-align', 'left'));
             $textWidth = $this->fontMetrics->measureString($fontAlias, $fontSize, $text);
             $lineX = match ($align) {
-                'center' => $leftBase + \max(($boxWidth - $textWidth) / 2.0, 0.0),
-                'right' => $leftBase + \max($boxWidth - $textWidth, 0.0),
+                'center' => $leftBase + max(($boxWidth - $textWidth) / 2.0, 0.0),
+                'right' => $leftBase + max($boxWidth - $textWidth, 0.0),
                 default => $leftBase,
             };
-            $lines[] = new LayoutLine(text: $text, x: $lineX, y: \max($cursorY, 0), fontSize: $fontSize, fontAlias: $fontAlias, rgbColor: $this->styleValue($style, 'color', '#000000'));
+            $lines[] = new LayoutLine(text: $text, x: $lineX, y: max($cursorY, 0), fontSize: $fontSize, fontAlias: $fontAlias, rgbColor: $this->styleValue($style, 'color', '#000000'));
             $cursorY -= $lineHeight + $margin['bottom'] + $padding['bottom'];
         }
         return new LayoutResult(lines: $lines, images: $images);
@@ -93,7 +92,7 @@ final readonly class LinearLayoutEngine
     /**
      * @param list<Node> $nodes
      */
-    private function requiresStructuredLayout(array $nodes) : bool
+    private function requiresStructuredLayout(array $nodes): bool
     {
         foreach ($this->walk($nodes) as $node) {
             $style = $this->styleParser->parse($node->attributes['style'] ?? '');
@@ -103,9 +102,9 @@ final readonly class LinearLayoutEngine
         }
         return \false;
     }
-    private function containsStructuredLayoutRules(StyleMap $style) : bool
+    private function containsStructuredLayoutRules(StyleMap $style): bool
     {
-        if (\strtolower($this->styleValue($style, 'display', '')) === 'flex') {
+        if (strtolower($this->styleValue($style, 'display', '')) === 'flex') {
             return \true;
         }
         if ($this->styleResolver->isAbsolutelyPositioned($style)) {
@@ -117,16 +116,16 @@ final readonly class LinearLayoutEngine
             }
         }
         foreach (['width', 'height', 'left', 'top', 'right', 'bottom', 'gap'] as $property) {
-            if (\str_contains($this->styleValue($style, $property, ''), '%')) {
+            if (str_contains($this->styleValue($style, $property, ''), '%')) {
                 return \true;
             }
         }
-        if (\strtolower($this->styleValue($style, 'text-align', '')) === 'justify') {
+        if (strtolower($this->styleValue($style, 'text-align', '')) === 'justify') {
             return \true;
         }
         return \false;
     }
-    private function styleValue(StyleMap $style, string $property, string $default) : string
+    private function styleValue(StyleMap $style, string $property, string $default): string
     {
         return $this->styleResolver->styleValue($style, $property, $default);
     }
@@ -134,38 +133,38 @@ final readonly class LinearLayoutEngine
      * @param list<Node> $nodes
      * @return list<Node>
      */
-    private function walk(array $nodes) : array
+    private function walk(array $nodes): array
     {
         $result = [];
-        $stack = \array_reverse($nodes);
+        $stack = array_reverse($nodes);
         while ($stack !== []) {
-            $node = \array_pop($stack);
+            $node = array_pop($stack);
             $result[] = $node;
             if ($node->children === []) {
                 continue;
             }
-            foreach (\array_reverse($node->children) as $child) {
+            foreach (array_reverse($node->children) as $child) {
                 $stack[] = $child;
             }
         }
         return $result;
     }
-    private function toPoints(string $value) : float
+    private function toPoints(string $value): float
     {
         return $this->styleResolver->toPoints($value);
     }
-    private function resolveLineHeight(StyleMap $style, float $fontSize) : float
+    private function resolveLineHeight(StyleMap $style, float $fontSize): float
     {
         return $this->styleResolver->resolveLineHeight($style, $fontSize);
     }
     /**
      * @return array{top: float, right: float, bottom: float, left: float}
      */
-    private function parseBoxSpacing(string $value) : array
+    private function parseBoxSpacing(string $value): array
     {
         return $this->styleResolver->parseBoxSpacing($value);
     }
-    private function resolveFontAlias(string $fontFamily, string $fontWeight) : string
+    private function resolveFontAlias(string $fontFamily, string $fontWeight): string
     {
         return $this->styleResolver->resolveFontAlias($fontFamily, $fontWeight);
     }

@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Css;
 
-/** @internal */
 class TextVars
 {
     // font-decoration

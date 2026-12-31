@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * UnexpectedSFTPPacketException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UnexpectedSFTPPacketException extends UnexpectedValueException
 {

@@ -2,7 +2,6 @@
 
 namespace OCA\Libresign\Vendor\Mpdf\Tag;
 
-/** @internal */
 abstract class SubstituteTag extends Tag
 {
     public function close(&$ahtml, &$ihtml)
@@ -12,7 +11,7 @@ abstract class SubstituteTag extends Tag
             $this->mpdf->restoreInlineProperties($this->mpdf->InlineProperties[$tag]);
         }
         unset($this->mpdf->InlineProperties[$tag]);
-        $ltag = \strtolower($tag);
+        $ltag = strtolower($tag);
         $this->mpdf->{$ltag} = \false;
     }
 }

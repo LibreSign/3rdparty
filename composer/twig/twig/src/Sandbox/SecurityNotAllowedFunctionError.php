@@ -14,7 +14,6 @@ namespace OCA\Libresign\Vendor\Twig\Sandbox;
  * Exception thrown when a not allowed function is used in a template.
  *
  * @author Martin Hasoň <martin.hason@gmail.com>
- * @internal
  */
 final class SecurityNotAllowedFunctionError extends SecurityError
 {
@@ -24,7 +23,7 @@ final class SecurityNotAllowedFunctionError extends SecurityError
         parent::__construct($message);
         $this->functionName = $functionName;
     }
-    public function getFunctionName() : string
+    public function getFunctionName(): string
     {
         return $this->functionName;
     }

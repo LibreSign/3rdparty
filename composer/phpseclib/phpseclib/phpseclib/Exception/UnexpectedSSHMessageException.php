@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * UnexpectedSSHMessageException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class UnexpectedSSHMessageException extends UnexpectedValueException
 {

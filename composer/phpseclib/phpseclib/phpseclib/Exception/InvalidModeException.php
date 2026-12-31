@@ -17,7 +17,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Exception;
  * InvalidModeException
  *
  * @author  Jim Wigginton <terrafrost@php.net>
- * @internal
  */
 class InvalidModeException extends InvalidStateException
 {

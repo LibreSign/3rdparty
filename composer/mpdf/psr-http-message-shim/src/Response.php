@@ -9,7 +9,6 @@ use OCA\Libresign\Vendor\Psr\Http\Message\MessageInterface;
  * PSR-7 URI implementation ported from nyholm/psr7 and adapted for PHP 5.6
  *
  * @link https://github.com/Nyholm/psr7/blob/master/src/Uri.php
- * @internal
  */
 class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterface
 {
@@ -49,15 +48,15 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
         }
         $this->protocol = $version;
     }
-    public function getStatusCode() : int
+    public function getStatusCode(): int
     {
         return $this->statusCode;
     }
-    public function getReasonPhrase() : string
+    public function getReasonPhrase(): string
     {
         return $this->reasonPhrase;
     }
-    public function withStatus(int $code, string $reasonPhrase = '') : ResponseInterface
+    public function withStatus(int $code, string $reasonPhrase = ''): ResponseInterface
     {
         if (!\is_int($code) && !\is_string($code)) {
             throw new \InvalidArgumentException('Status code has to be an integer');
@@ -74,11 +73,11 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
         $new->reasonPhrase = $reasonPhrase;
         return $new;
     }
-    public function getProtocolVersion() : string
+    public function getProtocolVersion(): string
     {
         return $this->protocol;
     }
-    public function withProtocolVersion(string $version) : MessageInterface
+    public function withProtocolVersion(string $version): MessageInterface
     {
         if ($this->protocol === $version) {
             return $this;
@@ -87,34 +86,34 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
         $new->protocol = $version;
         return $new;
     }
-    public function getHeaders() : array
+    public function getHeaders(): array
     {
         return $this->headers;
     }
-    public function hasHeader(string $header) : bool
+    public function hasHeader(string $header): bool
     {
-        return isset($this->headerNames[\strtolower($header)]);
+        return isset($this->headerNames[strtolower($header)]);
     }
-    public function getHeader(string $header) : array
+    public function getHeader(string $header): array
     {
-        $header = \strtolower($header);
+        $header = strtolower($header);
         if (!isset($this->headerNames[$header])) {
             return [];
         }
         $header = $this->headerNames[$header];
         return $this->headers[$header];
     }
-    public function getHeaderLine(string $header) : string
+    public function getHeaderLine(string $header): string
     {
-        return \implode(', ', $this->getHeader($header));
+        return implode(', ', $this->getHeader($header));
     }
-    public function withHeader(string $header, $value) : MessageInterface
+    public function withHeader(string $header, $value): MessageInterface
     {
-        if (!\is_array($value)) {
+        if (!is_array($value)) {
             $value = [$value];
         }
         $value = $this->trimHeaderValues($value);
-        $normalized = \strtolower($header);
+        $normalized = strtolower($header);
         $new = clone $this;
         if (isset($new->headerNames[$normalized])) {
             unset($new->headers[$new->headerNames[$normalized]]);
@@ -123,26 +122,26 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
         $new->headers[$header] = $value;
         return $new;
     }
-    public function withAddedHeader(string $header, $value) : MessageInterface
+    public function withAddedHeader(string $header, $value): MessageInterface
     {
-        if (!\is_array($value)) {
+        if (!is_array($value)) {
             $value = [$value];
         }
         $value = $this->trimHeaderValues($value);
-        $normalized = \strtolower($header);
+        $normalized = strtolower($header);
         $new = clone $this;
         if (isset($new->headerNames[$normalized])) {
             $header = $this->headerNames[$normalized];
-            $new->headers[$header] = \array_merge($this->headers[$header], $value);
+            $new->headers[$header] = array_merge($this->headers[$header], $value);
         } else {
             $new->headerNames[$normalized] = $header;
             $new->headers[$header] = $value;
         }
         return $new;
     }
-    public function withoutHeader(string $header) : MessageInterface
+    public function withoutHeader(string $header): MessageInterface
     {
-        $normalized = \strtolower($header);
+        $normalized = strtolower($header);
         if (!isset($this->headerNames[$normalized])) {
             return $this;
         }
@@ -151,14 +150,14 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
         unset($new->headers[$header], $new->headerNames[$normalized]);
         return $new;
     }
-    public function getBody() : StreamInterface
+    public function getBody(): StreamInterface
     {
         if (!$this->stream) {
             $this->stream = Stream::create('');
         }
         return $this->stream;
     }
-    public function withBody(StreamInterface $body) : MessageInterface
+    public function withBody(StreamInterface $body): MessageInterface
     {
         if ($body === $this->stream) {
             return $this;
@@ -171,14 +170,14 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
     {
         $this->headerNames = $this->headers = [];
         foreach ($headers as $header => $value) {
-            if (!\is_array($value)) {
+            if (!is_array($value)) {
                 $value = [$value];
             }
             $value = $this->trimHeaderValues($value);
-            $normalized = \strtolower($header);
+            $normalized = strtolower($header);
             if (isset($this->headerNames[$normalized])) {
                 $header = $this->headerNames[$normalized];
-                $this->headers[$header] = \array_merge($this->headers[$header], $value);
+                $this->headers[$header] = array_merge($this->headers[$header], $value);
             } else {
                 $this->headerNames[$normalized] = $header;
                 $this->headers[$header] = $value;
@@ -201,8 +200,8 @@ class Response implements \OCA\Libresign\Vendor\Psr\Http\Message\ResponseInterfa
      */
     private function trimHeaderValues(array $values)
     {
-        return \array_map(function ($value) {
-            return \trim($value, " \t");
+        return array_map(function ($value) {
+            return trim($value, " \t");
         }, $values);
     }
 }

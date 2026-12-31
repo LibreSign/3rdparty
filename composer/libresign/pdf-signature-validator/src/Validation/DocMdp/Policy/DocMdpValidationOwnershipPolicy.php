@@ -12,15 +12,13 @@ use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpValidationOwnership;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Ownership\DocMdpDssOwnershipReader;
 use OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Ownership\DocMdpTimestampOwnershipReader;
-/** Ensures that all new objects belong to a valid, isolated validation role.
- * @internal
- */
+/** Ensures that all new objects belong to a valid, isolated validation role. */
 final class DocMdpValidationOwnershipPolicy
 {
     public function __construct(private readonly DocMdpDssOwnershipReader $dssReader = new DocMdpDssOwnershipReader(), private readonly DocMdpTimestampOwnershipReader $timestampReader = new DocMdpTimestampOwnershipReader(), private readonly DocMdpValidationReferencePolicy $references = new DocMdpValidationReferencePolicy())
     {
     }
-    public function allows(PdfRevisionSnapshot $document, DocMdpRevisionState $state) : bool
+    public function allows(PdfRevisionSnapshot $document, DocMdpRevisionState $state): bool
     {
         $live = $document->signedObjects();
         if (!$live instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Pdf\Revision\PdfRevisionObjects) {
@@ -34,7 +32,7 @@ final class DocMdpValidationOwnershipPolicy
                 return \false;
             }
             $roles = $this->readRoles($live, $document, $state, $index, $historicalDss);
-            if (!$roles instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpValidationOwnership || !$this->ownsAllObjects(\array_keys($revision), $roles) || !$this->references->allows($live, $roles, $budget)) {
+            if (!$roles instanceof \OCA\Libresign\Vendor\LibreSign\PdfSignatureValidator\Validation\DocMdp\Model\DocMdpValidationOwnership || !$this->ownsAllObjects(array_keys($revision), $roles) || !$this->references->allows($live, $roles, $budget)) {
                 return \false;
             }
             $historicalDss = $roles->historicalDss;
@@ -44,7 +42,7 @@ final class DocMdpValidationOwnershipPolicy
     /**
      * @param array<int,true> $historicalDss
      */
-    private function readRoles(PdfRevisionObjects $live, PdfRevisionSnapshot $document, DocMdpRevisionState $state, int $index, array $historicalDss) : ?DocMdpValidationOwnership
+    private function readRoles(PdfRevisionObjects $live, PdfRevisionSnapshot $document, DocMdpRevisionState $state, int $index, array $historicalDss): ?DocMdpValidationOwnership
     {
         $catalog = $live->objects[$state->rootNumber]['entries'] ?? null;
         if ($catalog === null) {
@@ -62,7 +60,7 @@ final class DocMdpValidationOwnershipPolicy
         return new DocMdpValidationOwnership($state->rootNumber, $document->signed['size'], $dss, $historicalDss + $dss, $timestamps['owner'], $timestamps['path'], $timestamps['timestamps'], $timestamps['values'], $info);
     }
     /** @param list<int> $numbers */
-    private function ownsAllObjects(array $numbers, DocMdpValidationOwnership $roles) : bool
+    private function ownsAllObjects(array $numbers, DocMdpValidationOwnership $roles): bool
     {
         foreach ($numbers as $number) {
             if (!$roles->containsNewObject($number)) {

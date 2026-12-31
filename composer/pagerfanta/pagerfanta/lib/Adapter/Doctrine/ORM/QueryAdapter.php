@@ -16,7 +16,6 @@ use OCA\Libresign\Vendor\Pagerfanta\Adapter\AdapterInterface;
  * @template T
  *
  * @implements AdapterInterface<T>
- * @internal
  */
 class QueryAdapter implements AdapterInterface
 {
@@ -34,7 +33,7 @@ class QueryAdapter implements AdapterInterface
      */
     public function __construct(private readonly Query|QueryBuilder $query, bool $fetchJoinCollection = \true, ?bool $useOutputWalkers = null)
     {
-        if (\class_exists(OffsetPaginator::class)) {
+        if (class_exists(OffsetPaginator::class)) {
             $this->paginator = new OffsetPaginator($fetchJoinCollection, $useOutputWalkers);
         } else {
             $this->paginator = new Paginator($query, $fetchJoinCollection);
@@ -44,14 +43,14 @@ class QueryAdapter implements AdapterInterface
     /**
      * @return int<0, max>
      */
-    public function getNbResults() : int
+    public function getNbResults(): int
     {
         if ($this->paginator instanceof OffsetPaginator) {
             if ($this->page instanceof WindowPage) {
                 return $this->page->getTotalCount();
             }
             // OffsetPaginator::getTotalCount() is only available as of doctrine/orm 3.8
-            if (\method_exists($this->paginator, 'getTotalCount')) {
+            if (method_exists($this->paginator, 'getTotalCount')) {
                 return $this->paginator->getTotalCount($this->query);
             }
             /*
@@ -69,7 +68,7 @@ class QueryAdapter implements AdapterInterface
      *
      * @return \Traversable<array-key, T>
      */
-    public function getSlice(int $offset, int $length) : iterable
+    public function getSlice(int $offset, int $length): iterable
     {
         if ($this->paginator instanceof OffsetPaginator) {
             if (0 === $length) {

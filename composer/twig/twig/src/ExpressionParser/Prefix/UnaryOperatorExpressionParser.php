@@ -38,27 +38,27 @@ final class UnaryOperatorExpressionParser extends AbstractExpressionParser imple
     /**
      * @return AbstractUnary
      */
-    public function parse(Parser $parser, Token $token) : AbstractExpression
+    public function parse(Parser $parser, Token $token): AbstractExpression
     {
         return new $this->nodeClass($parser->parseExpression($this->operandPrecedence ?? $this->precedence), $token->getLine());
     }
-    public function getName() : string
+    public function getName(): string
     {
         return $this->name;
     }
-    public function getDescription() : string
+    public function getDescription(): string
     {
         return $this->description ?? '';
     }
-    public function getPrecedence() : int
+    public function getPrecedence(): int
     {
         return $this->precedence;
     }
-    public function getPrecedenceChange() : ?PrecedenceChange
+    public function getPrecedenceChange(): ?PrecedenceChange
     {
         return $this->precedenceChange;
     }
-    public function getAliases() : array
+    public function getAliases(): array
     {
         return $this->aliases;
     }

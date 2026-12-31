@@ -10,7 +10,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * Country.
  *
  * @final
- * @internal
  */
 // phpcs:disable
 class City extends AbstractPlaceRecord

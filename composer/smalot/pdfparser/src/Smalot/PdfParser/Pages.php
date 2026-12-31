@@ -34,7 +34,6 @@ namespace OCA\Libresign\Vendor\Smalot\PdfParser;
 use OCA\Libresign\Vendor\Smalot\PdfParser\Element\ElementArray;
 /**
  * Class Pages
- * @internal
  */
 class Pages extends PDFObject
 {
@@ -53,7 +52,7 @@ class Pages extends PDFObject
      * @see https://github.com/smalot/pdfparser/issues/331
      * @see https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf#page=83 ISO 32000-1:2008, 7.7.3 (page tree)
      */
-    public function getPages(bool $deep = \false, ?\SplObjectStorage $ancestorRefs = null) : array
+    public function getPages(bool $deep = \false, ?\SplObjectStorage $ancestorRefs = null): array
     {
         if (!$this->has('Kids')) {
             return [];
@@ -84,7 +83,7 @@ class Pages extends PDFObject
             $pages = [];
             foreach ($kids as $kid) {
                 if ($kid instanceof self) {
-                    $pages = \array_merge($pages, $kid->getPages(\true, $ancestorRefs));
+                    $pages = array_merge($pages, $kid->getPages(\true, $ancestorRefs));
                 } elseif ($kid instanceof Page) {
                     if ($fontsAvailable) {
                         $kid->setFonts($this->fonts);
@@ -107,7 +106,7 @@ class Pages extends PDFObject
     protected function setupFonts()
     {
         $resources = $this->get('Resources');
-        if (\method_exists($resources, 'has') && $resources->has('Font')) {
+        if (method_exists($resources, 'has') && $resources->has('Font')) {
             // no fonts available, therefore stop here
             if ($resources->get('Font') instanceof Element\ElementMissing) {
                 return;
@@ -122,7 +121,7 @@ class Pages extends PDFObject
                 if ($font instanceof Font) {
                     $table[$id] = $font;
                     // Store too on cleaned id value (only numeric)
-                    $id = \preg_replace('/[^0-9\\.\\-_]/', '', $id);
+                    $id = preg_replace('/[^0-9\\.\\-_]/', '', $id);
                     if ('' != $id) {
                         $table[$id] = $font;
                     }

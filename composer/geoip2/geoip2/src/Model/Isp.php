@@ -6,7 +6,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Model;
 use OCA\Libresign\Vendor\GeoIp2\Util;
 /**
  * This class provides the GeoIP ISP model.
- * @internal
  */
 class Isp implements \JsonSerializable
 {
@@ -74,7 +73,7 @@ class Isp implements \JsonSerializable
     /**
      * @return array<string, mixed>|null
      */
-    public function jsonSerialize() : ?array
+    public function jsonSerialize(): ?array
     {
         $js = [];
         if ($this->autonomousSystemNumber !== null) {

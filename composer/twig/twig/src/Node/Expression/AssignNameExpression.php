@@ -15,7 +15,6 @@ use OCA\Libresign\Vendor\Twig\Compiler;
 use OCA\Libresign\Vendor\Twig\Error\SyntaxError;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\AssignContextVariable;
 use OCA\Libresign\Vendor\Twig\Node\Expression\Variable\ContextVariable;
-/** @internal */
 class AssignNameExpression extends ContextVariable
 {
     public function __construct(string $name, int $lineno)
@@ -24,12 +23,12 @@ class AssignNameExpression extends ContextVariable
             trigger_deprecation('twig/twig', '3.15', 'The "%s" class is deprecated, use "%s" instead.', self::class, AssignContextVariable::class);
         }
         // All names supported by ExpressionParser::parsePrimaryExpression() should be excluded
-        if (\in_array(\strtolower($name), ['true', 'false', 'none', 'null'], \true)) {
+        if (\in_array(strtolower($name), ['true', 'false', 'none', 'null'], \true)) {
             throw new SyntaxError(\sprintf('You cannot assign a value to "%s".', $name), $lineno);
         }
         parent::__construct($name, $lineno);
     }
-    public function compile(Compiler $compiler) : void
+    public function compile(Compiler $compiler): void
     {
         $compiler->raw('$context[')->string($this->getAttribute('name'))->raw(']');
     }

@@ -10,7 +10,6 @@ namespace OCA\Libresign\Vendor\GeoIp2\Record;
  * Country.
  *
  * @final
- * @internal
  */
 class Subdivision extends AbstractPlaceRecord
 {
@@ -35,7 +34,7 @@ class Subdivision extends AbstractPlaceRecord
     /**
      * @return array<string, mixed>
      */
-    public function jsonSerialize() : array
+    public function jsonSerialize(): array
     {
         $js = parent::jsonSerialize();
         if ($this->isoCode !== null) {

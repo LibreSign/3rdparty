@@ -5,7 +5,6 @@ namespace OCA\Libresign\Vendor\BaconQrCode\Encoder;
 
 /**
  * Mask utility.
- * @internal
  */
 final class MaskUtil
 {
@@ -26,7 +25,7 @@ final class MaskUtil
      * Finds repetitive cells with the same color and gives penalty to them.
      * Example: 00000 or 11111.
      */
-    public static function applyMaskPenaltyRule1(ByteMatrix $matrix) : int
+    public static function applyMaskPenaltyRule1(ByteMatrix $matrix): int
     {
         return self::applyMaskPenaltyRule1Internal($matrix, \true) + self::applyMaskPenaltyRule1Internal($matrix, \false);
     }
@@ -38,7 +37,7 @@ final class MaskUtil
      * give a penalty proportional to (M-1)x(N-1), because this is the number of
      * 2x2 blocks inside such a block.
      */
-    public static function applyMaskPenaltyRule2(ByteMatrix $matrix) : int
+    public static function applyMaskPenaltyRule2(ByteMatrix $matrix): int
     {
         $penalty = 0;
         $array = $matrix->getArray();
@@ -61,7 +60,7 @@ final class MaskUtil
      * to them. If we find patterns like 000010111010000, we give penalties
      * twice (i.e. 40 * 2).
      */
-    public static function applyMaskPenaltyRule3(ByteMatrix $matrix) : int
+    public static function applyMaskPenaltyRule3(ByteMatrix $matrix): int
     {
         $penalty = 0;
         $array = $matrix->getArray();
@@ -85,7 +84,7 @@ final class MaskUtil
      * Calculates the ratio of dark cells and gives penalty if the ratio is far
      * from 50%. It gives 10 penalty for 5% distance.
      */
-    public static function applyMaskPenaltyRule4(ByteMatrix $matrix) : int
+    public static function applyMaskPenaltyRule4(ByteMatrix $matrix): int
     {
         $numDarkCells = 0;
         $array = $matrix->getArray();
@@ -101,7 +100,7 @@ final class MaskUtil
         }
         $numTotalCells = $height * $width;
         $darkRatio = $numDarkCells / $numTotalCells;
-        $fixedPercentVariances = (int) \floor(\abs($darkRatio - 0.5) * 20);
+        $fixedPercentVariances = (int) floor(abs($darkRatio - 0.5) * 20);
         return $fixedPercentVariances * self::N4;
     }
     /**
@@ -109,14 +108,14 @@ final class MaskUtil
      *
      * See 8.8 of JISX0510:2004 for mask pattern conditions.
      */
-    public static function getDataMaskBit(int $maskPattern, int $x, int $y) : bool
+    public static function getDataMaskBit(int $maskPattern, int $x, int $y): bool
     {
         return 0 === match ($maskPattern) {
             0 => ($x + $y) % 2,
             1 => $y % 2,
             2 => $x % 3,
             3 => ($x + $y) % 3,
-            4 => (\intdiv($y, 2) + \intdiv($x, 3)) % 2,
+            4 => (intdiv($y, 2) + intdiv($x, 3)) % 2,
             5 => $x * $y % 2 + $x * $y % 3,
             6 => ($x * $y % 2 + $x * $y % 3) % 2,
             7 => (($x + $y) % 2 + $x * $y % 3) % 2,
@@ -128,7 +127,7 @@ final class MaskUtil
      * We need this for doing this calculation in both vertical and horizontal
      * orders respectively.
      */
-    private static function applyMaskPenaltyRule1Internal(ByteMatrix $matrix, bool $isHorizontal) : int
+    private static function applyMaskPenaltyRule1Internal(ByteMatrix $matrix, bool $isHorizontal): int
     {
         $penalty = 0;
         $iLimit = $isHorizontal ? $matrix->getHeight() : $matrix->getWidth();

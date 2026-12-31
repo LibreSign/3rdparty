@@ -16,7 +16,6 @@ namespace OCA\Libresign\Vendor\phpseclib4\Crypt\EC\Curves;
 use OCA\Libresign\Vendor\phpseclib4\Crypt\EC\BaseCurves\Montgomery;
 use OCA\Libresign\Vendor\phpseclib4\Exception\UnexpectedValueException;
 use OCA\Libresign\Vendor\phpseclib4\Math\BigInteger;
-/** @internal */
 class Curve25519 extends Montgomery
 {
     public const SIZE = 32;
@@ -43,14 +42,18 @@ class Curve25519 extends Montgomery
      *
      * Modifies the scalar as described at https://tools.ietf.org/html/rfc7748#page-8
      */
-    public function multiplyPoint(array $p, #[\SensitiveParameter] BigInteger $d) : array
+    public function multiplyPoint(
+        array $p,
+        #[\SensitiveParameter]
+        BigInteger $d
+    ): array
     {
         $d = $d->toBytes();
-        $d = \str_pad($d, 32, "\x00", \STR_PAD_LEFT);
+        $d = str_pad($d, 32, "\x00", \STR_PAD_LEFT);
         //$r = strrev(sodium_crypto_scalarmult($d, strrev($p[0]->toBytes())));
         //return [$this->factory->newInteger(new BigInteger($r, 256))];
-        $d &= "\xf8" . \str_repeat("\xff", 30) . "";
-        $d = \strrev($d);
+        $d &= "\xf8" . str_repeat("\xff", 30) . "";
+        $d = strrev($d);
         $d |= "@";
         $d = new BigInteger($d, -256);
         return parent::multiplyPoint($p, $d);
@@ -58,14 +61,14 @@ class Curve25519 extends Montgomery
     /**
      * Creates a random scalar multiplier
      */
-    public function createRandomMultiplier() : BigInteger
+    public function createRandomMultiplier(): BigInteger
     {
         return BigInteger::random(256);
     }
     /**
      * Performs range check
      */
-    public function rangeCheck(BigInteger $x) : void
+    public function rangeCheck(BigInteger $x): void
     {
         if ($x->getLength() > 256 || $x->isNegative()) {
             throw new UnexpectedValueException('x must be a positive integer less than 256 bytes in length');
