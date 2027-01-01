@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3110ccd789baf7dbf1bd6665bc07694b",
+    "content-hash": "03069cc10a1bc1d67833e5447142a731",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -300,25 +300,29 @@
         },
         {
             "name": "libresign/pdf-signature-validator",
-            "version": "v0.7.0",
+            "version": "v0.7.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/LibreSign/pdf-signature-validator.git",
-                "reference": "49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4"
+                "reference": "5539f26058c67ba21ee2f88135b841b67e69a799"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/LibreSign/pdf-signature-validator/zipball/49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4",
-                "reference": "49133fadccae2bc5ae91eee93acc1c0b3b3b0fb4",
+                "url": "https://api.github.com/repos/LibreSign/pdf-signature-validator/zipball/5539f26058c67ba21ee2f88135b841b67e69a799",
+                "reference": "5539f26058c67ba21ee2f88135b841b67e69a799",
                 "shasum": ""
             },
             "require": {
+                "ext-ctype": "*",
+                "ext-mbstring": "*",
+                "ext-openssl": "*",
                 "php": "^8.2",
                 "phpseclib/phpseclib": "^4.0",
-                "signerphp/pdf-core": "^0.1.2 || ^0.2.0"
+                "signerphp/pdf-core": "^0.1.2 || ^0.2.0 || ^0.3.0"
             },
             "require-dev": {
                 "bamarni/composer-bin-plugin": "^1.8",
+                "cweagans/composer-patches": "^2.0",
                 "roave/security-advisories": "dev-latest"
             },
             "type": "library",
@@ -340,7 +344,7 @@
             "description": "High-quality PDF signature extraction and validation primitives for LibreSign and external consumers.",
             "support": {
                 "issues": "https://github.com/LibreSign/pdf-signature-validator/issues",
-                "source": "https://github.com/LibreSign/pdf-signature-validator/tree/v0.7.0"
+                "source": "https://github.com/LibreSign/pdf-signature-validator/tree/v0.7.1"
             },
             "funding": [
                 {
@@ -348,7 +352,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-11-25T19:21:35+00:00"
+            "time": "2026-12-31T10:45:51+00:00"
         },
         {
             "name": "libresign/whatosami",
@@ -2283,21 +2287,20 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-16T10:06:59+00:00",
-            "published-time": "2026-12-16T10:09:25+00:00"
+            "time": "2026-12-16T10:06:59+00:00"
         },
         {
             "name": "signerphp/pdf-core",
-            "version": "v0.1.3",
+            "version": "v0.2.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/SignerPHP/pdf-core.git",
-                "reference": "459de679ba5c6d77716a5db0a990aed85d9def6f"
+                "reference": "31641a4df2fc150cb0c3d500f5aeae454c40d1da"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/SignerPHP/pdf-core/zipball/459de679ba5c6d77716a5db0a990aed85d9def6f",
-                "reference": "459de679ba5c6d77716a5db0a990aed85d9def6f",
+                "url": "https://api.github.com/repos/SignerPHP/pdf-core/zipball/31641a4df2fc150cb0c3d500f5aeae454c40d1da",
+                "reference": "31641a4df2fc150cb0c3d500f5aeae454c40d1da",
                 "shasum": ""
             },
             "require": {
@@ -2344,8 +2347,7 @@
                 "issues": "https://github.com/SignerPHP/pdf-core/issues",
                 "source": "https://github.com/SignerPHP/pdf-core"
             },
-            "time": "2026-12-31T11:19:23+00:00",
-            "published-time": "2026-12-31T11:20:14+00:00"
+            "time": "2026-12-31T11:19:31+00:00"
         },
         {
             "name": "smalot/pdfparser",
@@ -2396,8 +2398,7 @@
                 "issues": "https://github.com/smalot/pdfparser/issues",
                 "source": "https://github.com/smalot/pdfparser/tree/v2.15.0"
             },
-            "time": "2026-12-07T11:19:25+00:00",
-            "published-time": "2026-12-07T11:25:04+00:00"
+            "time": "2026-12-07T11:19:25+00:00"
         },
         {
             "name": "symfony/deprecation-contracts",
@@ -2857,8 +2858,7 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-21T07:59:46+00:00",
-            "published-time": "2026-12-21T08:00:16+00:00"
+            "time": "2026-12-21T07:59:46+00:00"
         },
         {
             "name": "wobeto/email-blur",
@@ -2914,5 +2914,5 @@
     "platform-overrides": {
         "php": "8.2"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
