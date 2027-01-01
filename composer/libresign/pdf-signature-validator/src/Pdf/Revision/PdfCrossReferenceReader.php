@@ -79,7 +79,7 @@ final class PdfCrossReferenceReader
                 return null;
             }
         }
-        return $trailer === null ? null : [$offsets, $trailer, $compressed];
+        return [$offsets, $trailer, $compressed];
     }
     /**
      * Latest historical xref entry wins, including free and compressed ones.
