@@ -14,22 +14,36 @@ use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueReference;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueSimple;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\PdfValue\PDFValueString;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\SignatureAppearance;
+use OCA\Libresign\Vendor\SignerPHP\PdfCore\SignatureField;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\SignatureObject;
 use OCA\Libresign\Vendor\SignerPHP\PdfCore\Utils\Str;
 /** @internal */
 final class SignatureObjectAssembler
 {
-    public function assemble(PdfDocument $pdfDocument, SignatureAppearance $appearance, Metadata $metadata, ?int $certificationLevel = null) : SignatureObject
+    public function __construct(private readonly SignatureFieldFinder $fieldFinder = new SignatureFieldFinder())
+    {
+    }
+    /**
+     * @param  string|null  $fieldName  Fully qualified name of an existing, unsigned signature field. The
+     *                                  signature takes its page and rectangle, and the ones of the
+     *                                  appearance are ignored. A new field is created when null.
+     */
+    public function assemble(PdfDocument $pdfDocument, SignatureAppearance $appearance, Metadata $metadata, ?int $certificationLevel = null, ?string $fieldName = null) : SignatureObject
     {
         $rootObject = $this->resolveRootObject($pdfDocument);
+        $signatureObject = $fieldName === null ? $this->attachToNewField($pdfDocument, $rootObject, $appearance) : $this->attachToExistingField($pdfDocument, $rootObject, $appearance, $fieldName);
+        $this->applyCertificationIfRequested($pdfDocument, $rootObject, $signatureObject, $certificationLevel);
+        return $signatureObject->withName($metadata->getName())->withLocation($metadata->getLocation())->withReason($metadata->getReason())->withContactInfo($metadata->getContactInfo());
+    }
+    private function attachToNewField(PdfDocument $pdfDocument, PDFObject $rootObject, SignatureAppearance $appearance) : SignatureObject
+    {
         $pageObject = $this->resolvePageObject($pdfDocument, $appearance->getPageToAppear());
         $annotationObject = $this->buildAnnotationObject($pdfDocument, $pageObject, $appearance->getRect());
         $signatureObject = $pdfDocument->createObject([], SignatureObject::class, \false);
         \assert($signatureObject instanceof SignatureObject);
         $annotationObject['V'] = new PDFValueReference($signatureObject->getOid());
-        if ($appearance->getBackgroundImage() !== null || $appearance->getXObject() !== null || $appearance->getSignatureImage() !== null) {
-            $pageRotation = $pageObject['Rotate'] ?? new PDFValueSimple(0);
-            $annotationObject = $appearance->withPageRotate($pageRotation)->withAnnotationObject($annotationObject)->withPdfDocument($pdfDocument)->generate();
+        if ($this->isVisible($appearance)) {
+            $annotationObject = $this->generateAppearance($pdfDocument, $pageObject, $annotationObject, $appearance);
         }
         $annotationList = $this->resolveListValue($pdfDocument, $pageObject['Annots'] ?? new PDFValueList(), 'annotation list', fallbackWhenMissingReference: \true);
         $annotationList->push(new PDFValueReference($annotationObject->getOid()));
@@ -40,9 +54,60 @@ final class SignatureObjectAssembler
         $fieldsList->push(new PDFValueReference($annotationObject->getOid()));
         $acroFormObject['Fields'] = $fieldsList;
         $pdfDocument->addObject($pageObject);
-        $pdfDocument->addObject($acroFormObject);
-        $this->applyCertificationIfRequested($pdfDocument, $rootObject, $signatureObject, $certificationLevel);
-        return $signatureObject->withName($metadata->getName())->withLocation($metadata->getLocation())->withReason($metadata->getReason())->withContactInfo($metadata->getContactInfo());
+        $this->registerAcroForm($pdfDocument, $rootObject, $acroFormObject);
+        return $signatureObject;
+    }
+    private function attachToExistingField(PdfDocument $pdfDocument, PDFObject $rootObject, SignatureAppearance $appearance, string $fieldName) : SignatureObject
+    {
+        $field = $this->findUnsignedField($pdfDocument, $fieldName);
+        $widgetObject = $pdfDocument->getObject($field->widgetOid);
+        $fieldObject = $field->fieldOid === $field->widgetOid ? $widgetObject : $pdfDocument->getObject($field->fieldOid);
+        if ($widgetObject === null || $fieldObject === null) {
+            throw new PdfCoreStructureException('Could not resolve the signature field "' . $fieldName . '".');
+        }
+        $signatureObject = $pdfDocument->createObject([], SignatureObject::class, \false);
+        \assert($signatureObject instanceof SignatureObject);
+        if ($field->page !== null && $field->hasVisibleRectangle() && $this->isVisible($appearance)) {
+            $originalRect = $widgetObject['Rect'];
+            [$llx, $lly, $urx, $ury] = $field->rect;
+            // Only the size matters here: the field keeps its own rectangle.
+            $widgetObject = $this->generateAppearance($pdfDocument, $this->resolvePageObject($pdfDocument, $field->page), $widgetObject, (clone $appearance)->addSignAppearanceInPage($field->page)->withRect([0, 0, $urx - $llx, $ury - $lly]));
+            $widgetObject['Rect'] = $originalRect;
+        }
+        // Last, so a failure above does not leave the field as signed.
+        $fieldObject['V'] = new PDFValueReference($signatureObject->getOid());
+        $acroForm = $this->resolveOrCreateAcroForm($pdfDocument, $rootObject);
+        $acroForm['SigFlags'] = 3;
+        $pdfDocument->addObject($widgetObject);
+        $pdfDocument->addObject($fieldObject);
+        $this->registerAcroForm($pdfDocument, $rootObject, $acroForm);
+        return $signatureObject;
+    }
+    private function findUnsignedField(PdfDocument $pdfDocument, string $fieldName) : SignatureField
+    {
+        foreach ($this->fieldFinder->find($pdfDocument) as $field) {
+            if ($field->name !== $fieldName) {
+                continue;
+            }
+            if ($field->signed) {
+                throw new PdfCoreStructureException('The signature field "' . $fieldName . '" is already signed.');
+            }
+            return $field;
+        }
+        throw new PdfCoreStructureException('The document has no signature field named "' . $fieldName . '".');
+    }
+    private function isVisible(SignatureAppearance $appearance) : bool
+    {
+        return $appearance->getBackgroundImage() !== null || $appearance->getXObject() !== null || $appearance->getSignatureImage() !== null;
+    }
+    private function generateAppearance(PdfDocument $pdfDocument, PDFObject $pageObject, PDFObject $annotationObject, SignatureAppearance $appearance) : PDFObject
+    {
+        return $appearance->withPageRotate($pageObject['Rotate'] ?? new PDFValueSimple(0))->withAnnotationObject($annotationObject)->withPdfDocument($pdfDocument)->generate();
+    }
+    /** An inline /AcroForm has no object of its own: it is written with the catalog. */
+    private function registerAcroForm(PdfDocument $pdfDocument, PDFObject $rootObject, PDFObject|PDFValueObject $acroForm) : void
+    {
+        $pdfDocument->addObject($acroForm instanceof PDFObject ? $acroForm : $rootObject);
     }
     private function resolveRootObject(PdfDocument $pdfDocument) : PDFObject
     {
@@ -85,7 +150,7 @@ final class SignatureObjectAssembler
         }
         return new PDFValueList();
     }
-    private function resolveOrCreateAcroForm(PdfDocument $pdfDocument, PDFObject $rootObject) : PDFObject
+    private function resolveOrCreateAcroForm(PdfDocument $pdfDocument, PDFObject $rootObject) : PDFObject|PDFValueObject
     {
         if (!isset($rootObject['AcroForm'])) {
             $acroFormObject = $pdfDocument->createObject(['Fields' => new PDFValueList()]);
@@ -94,6 +159,9 @@ final class SignatureObjectAssembler
             return $acroFormObject;
         }
         $acroForm = $rootObject['AcroForm'];
+        if ($acroForm instanceof PDFValueObject) {
+            return $acroForm;
+        }
         if (($reference = $acroForm->asObjectReferenceOrNull()) !== null && !\is_array($reference)) {
             $resolvedAcroForm = $pdfDocument->getObject($reference);
             if ($resolvedAcroForm === null) {
@@ -101,7 +169,7 @@ final class SignatureObjectAssembler
             }
             return $resolvedAcroForm;
         }
-        return $rootObject;
+        throw new PdfCoreStructureException('Invalid AcroForm dictionary');
     }
     /**
      * @param  array<int, int|float>  $rect
@@ -119,9 +187,7 @@ final class SignatureObjectAssembler
             return;
         }
         $signatureObject['Reference'] = new PDFValueList([new PDFValueObject(['Type' => '/SigRef', 'TransformMethod' => '/DocMDP', 'Data' => new PDFValueReference($rootObject->getOid()), 'TransformParams' => new PDFValueObject(['Type' => '/TransformParams', 'V' => '/1.2', 'P' => $certificationLevel])])]);
-        $permsObject = $this->resolveOrCreatePermsObject($pdfDocument, $rootObject);
-        $permsObject['DocMDP'] = new PDFValueReference($signatureObject->getOid());
-        $pdfDocument->addObject($permsObject);
+        $this->setPermsEntry($pdfDocument, $rootObject, 'DocMDP', new PDFValueReference($signatureObject->getOid()));
     }
     private function hasExistingDocMdp(PdfDocument $pdfDocument, PDFValue $permsValue) : bool
     {
@@ -138,22 +204,28 @@ final class SignatureObjectAssembler
         }
         return isset($permsObject['DocMDP']);
     }
-    private function resolveOrCreatePermsObject(PdfDocument $pdfDocument, PDFObject $rootObject) : PDFObject
+    /**
+     * Writes an entry into the catalog's /Perms dictionary (ISO 32000-1, 12.8.4),
+     * whether /Perms is missing, inline or an indirect object.
+     */
+    private function setPermsEntry(PdfDocument $pdfDocument, PDFObject $rootObject, string $key, PDFValue $value) : void
     {
-        if (!isset($rootObject['Perms'])) {
-            $rootObject['Perms'] = new PDFValueObject();
-            $pdfDocument->addObject($rootObject);
-            return $rootObject;
-        }
-        $perms = $rootObject['Perms'];
-        $reference = $perms->asObjectReferenceOrNull();
-        if ($reference !== null && !\is_array($reference)) {
-            $resolvedPerms = $pdfDocument->getObject($reference);
-            if ($resolvedPerms === null) {
-                throw new PdfCoreStructureException('Could not resolve existing Perms object.');
+        $perms = $rootObject['Perms'] ?? null;
+        if ($perms !== null && !$perms instanceof PDFValueObject) {
+            $reference = $perms->asObjectReferenceOrNull();
+            if ($reference !== null && !\is_array($reference)) {
+                $permsObject = $pdfDocument->getObject($reference);
+                if ($permsObject === null) {
+                    throw new PdfCoreStructureException('Could not resolve existing Perms object.');
+                }
+                $permsObject[$key] = $value;
+                $pdfDocument->addObject($permsObject);
+                return;
             }
-            return $resolvedPerms;
         }
-        return $rootObject;
+        $entries = $perms instanceof PDFValueObject ? $perms->val() : [];
+        $entries[$key] = $value;
+        $rootObject['Perms'] = new PDFValueObject($entries);
+        $pdfDocument->addObject($rootObject);
     }
 }
